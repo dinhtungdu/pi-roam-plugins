@@ -1,0 +1,55 @@
+/*
+ * The type: few sizes, told apart by weight as much as by size. A heading is always the heavier and tighter one; what
+ * supports a line is a step smaller and quieter. A phone keeps 16px for text (Safari zooms into a field below it), a
+ * desktop reads at 15px.
+ */
+:root:root:root {
+	--semantic-typography-heading-app-1-font-size: 1.875rem;
+	--semantic-typography-heading-app-1-line-height: 1.2;
+	--semantic-typography-heading-app-1-font-weight: 650;
+	--semantic-typography-heading-app-1-letter-spacing: -0.015em;
+	--semantic-typography-heading-app-2-font-size: 1.75rem;
+	--semantic-typography-heading-app-2-line-height: 1.2;
+	--semantic-typography-heading-app-2-font-weight: 650;
+	--semantic-typography-heading-app-2-letter-spacing: -0.015em;
+	--semantic-typography-heading-app-3-font-size: 1.5rem;
+	--semantic-typography-heading-app-3-line-height: 1.25;
+	--semantic-typography-heading-app-3-font-weight: 650;
+	--semantic-typography-heading-app-3-letter-spacing: -0.015em;
+	--semantic-typography-heading-app-4-font-size: 1.3125rem;
+	--semantic-typography-heading-app-4-line-height: 1.3;
+	--semantic-typography-heading-app-4-font-weight: 650;
+	--semantic-typography-heading-app-4-letter-spacing: -0.015em;
+	--semantic-typography-heading-app-5-font-size: 1.1875rem;
+	--semantic-typography-heading-app-5-line-height: 1.3;
+	--semantic-typography-heading-app-5-font-weight: 650;
+	--semantic-typography-heading-app-5-letter-spacing: -0.015em;
+	--semantic-typography-heading-app-6-font-size: 1.0625rem;
+	--semantic-typography-heading-app-6-line-height: 1.35;
+	--semantic-typography-heading-app-6-font-weight: 650;
+	--semantic-typography-heading-app-6-letter-spacing: -0.015em;
+	--semantic-typography-ui-label-font-weight: 600;
+	--semantic-typography-code-primary-font-size: 0.875rem;
+	--semantic-typography-code-primary-line-height: 1.6;
+	--semantic-typography-prose-primary-line-height: 1.55;
+}
+
+/* The letter spacing of a heading's own size (the font shorthand carries none). */
+:root [class*="heading-module_heading"] {
+	letter-spacing: -0.015em;
+	font-weight: 650;
+}
+
+@media (width >= 48rem) {
+	:root:root:root {
+		--semantic-typography-ui-primary-font-size: 0.9375rem;
+		--semantic-typography-ui-label-font-size: 0.9375rem;
+		--semantic-typography-prose-primary-font-size: 0.9375rem;
+		--semantic-typography-ui-secondary-font-size: 0.84375rem;
+		--semantic-typography-code-primary-font-size: 0.8125rem;
+	}
+}
+
+:root [class*="inline-code-module_root"] {
+	font-size: 0.875em;
+}

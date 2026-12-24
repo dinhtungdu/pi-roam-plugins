@@ -18,8 +18,8 @@ it("reaches Pi's parts, in light and in dark", { skip: BROWSER_SKIP }, async () 
 		await page.open(`/?app=${CodingApp}`);
 		await browser.wait(`document.querySelector("[data-composer] [class*='composer-module_inputGroup']") !== null`);
 		await browser.wait(`document.querySelector("[data-coding-rail]") !== null`);
-		assert.match(await style("body", "fontFamily"), /system/, "the device's font");
-		assert.equal(await style("[class*='composer-module_inputGroup']", "borderTopLeftRadius"), "24px");
+		assert.match(await style("body", "fontFamily"), /Niphra Sans/, "one family");
+		assert.equal(await style("[class*='composer-module_inputGroup']", "borderTopLeftRadius"), "26px");
 		const light = await style("[data-coding-sidebar]", "backgroundColor");
 		assert.notEqual(light, await style("[data-frame]", "backgroundColor"), "the sidebar is a panel");
 		await browser.colorScheme("dark");

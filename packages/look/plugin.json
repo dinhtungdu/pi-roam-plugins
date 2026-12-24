@@ -3,6 +3,6 @@
 	"name": "tung.look",
 	"version": "0.1.0",
 	"title": "Look",
-	"description": "One calm look for all of Pi: soft neutral surfaces, round shapes, chat bubbles, a clear blue and the device's own font, light and dark. It changes how Pi looks, never what it does.",
+	"description": "One calm look for all of Pi: soft neutral surfaces, round shapes, chat bubbles, a clear blue and one type scale, light and dark. It changes how Pi looks, never what it does.",
 	"requires": ["pi.chrome", "pi.coding", "pi.transcript"]
 }

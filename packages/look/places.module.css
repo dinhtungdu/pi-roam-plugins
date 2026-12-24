@@ -6,9 +6,14 @@
 	background: var(--tung-bubble);
 }
 
-/* The field floats over the page. */
+/* The field floats over the page: one line, what adds to the message before it and Send after it, growing with what is
+ * written. The controls keep their order in the tree (the attach button first), so the keyboard's order is the eye's. */
 :root [class*="composer-module_inputGroup"] {
-	--composer-radius: 24px;
+	--composer-radius: 26px;
+	flex-direction: row;
+	align-items: flex-end;
+	gap: 2px;
+	padding: 6px;
 	border-color: var(--semantic-color-border-edge);
 	background: var(--tung-raised);
 	box-shadow: var(--tung-lift);
@@ -19,7 +24,49 @@
 }
 
 :root [class*="composer-module_inputGroup"]:focus-within {
-	border-color: color-mix(in oklab, var(--semantic-color-focus-ring) 45%, transparent);
+	border-color: color-mix(in oklab, var(--semantic-color-focus-ring) 40%, transparent);
+}
+
+:root [class*="composer-module_inputGroup"] > [class*="composer-module_scroll"] {
+	flex: 1;
+	min-inline-size: 0;
+	margin-inline: 0;
+}
+
+:root [class*="composer-module_inputGroup"] > [class*="composer-module_controls"] {
+	display: contents;
+}
+
+:root [class*="composer-module_inputGroup"] [data-composer-attach] {
+	order: -1;
+}
+
+:root
+	[class*="composer-module_inputGroup"]
+	> [class*="composer-module_controls"]
+	:is([data-icon-button], [data-icon-button]::before) {
+	inline-size: 38px;
+	block-size: 38px;
+}
+
+/* A line of text is as tall as the buttons beside it, so the two stand level, and the field grows from there. */
+:root [class*="composer-module_inputGroup"] [class*="composer-module_scroll"] {
+	--composer-padding: 0px;
+	--composer-indent: 6px;
+	--composer-prompt-padding: calc((38px - 1lh) / 2);
+}
+
+:root [class*="composer-module_inputGroup"] [class*="composer-module_prompt"] {
+	--composer-padding: 0px;
+	--composer-indent: 6px;
+	padding-block: calc((38px - 1lh) / 2);
+	min-block-size: 38px;
+}
+
+/* Under it, what runs the conversation: small and quiet until wanted. */
+:root [data-composer-footer] {
+	--semantic-color-text-primary: var(--semantic-color-text-secondary);
+	font-size: 0.8125rem;
 }
 
 /* The sidebar and the tabs beside it are one quiet panel. */
@@ -40,6 +87,14 @@
 	:is([data-coding-rail], [data-coding-drawer])
 	:is([class*="_rail_line"], [class*="_rail_top"], [data-icon-start]) {
 	border-radius: 10px;
+}
+
+/* One size of text in the sidebar, for its actions as for its rows. */
+@media (width >= 48rem) {
+	:root [data-coding-rail-actions] :is(button, a) {
+		min-block-size: 32px;
+		font: var(--semantic-typography-ui-secondary);
+	}
 }
 
 /* No line under the title bar: the page starts where its words do. */
@@ -84,6 +139,33 @@
 	background: var(--semantic-color-background-fill-secondary);
 }
 
+/* A desktop's session, as a phone's: showing its chat alone it needs no tab to say so, and its + stands by the account.
+ * With a second view, or a pane beside it, the pills are back, clear of the sidebar. */
+@media (width >= 48rem) {
+	:root [class*="_tab_bar_band"][data-top-band] > [class*="_tab_bar_tabs"] {
+		margin-inline-start: 12px;
+	}
+
+	:root [class*="_tab_bar_end"] [data-coding-add],
+	:root [class*="_tab_bar_end"] [data-coding-add]::before {
+		inline-size: 32px;
+		block-size: 32px;
+	}
+
+	:root [data-pane-layout]:not(:has([role="separator"])) [data-pane-solo="transcript"] > [class*="_tab_bar_tabs"] {
+		display: none;
+	}
+
+	:root [data-pane-layout]:not(:has([role="separator"])) [data-pane-solo="transcript"] > [class*="_tab_bar_end"] {
+		margin-inline: auto 4px;
+	}
+}
+
+/* A full-window sheet that takes the focus as it opens is no control: its own controls show theirs. */
+:root [class*="_me_modal_route_sheet"]:focus-visible {
+	outline: none;
+}
+
 /* Home's tiles are cards. */
 :root [data-app-tile] {
 	border: 0;
@@ -111,7 +193,142 @@
 	content: none;
 }
 
-/* A phone's strip starts where the page's words do. */
-:root [class$="_coding_strip"] {
-	padding-inline-start: 8px;
+/* A phone's one header: round buttons, and what shows named in the middle over the place it is in. */
+@media (width < 48rem) {
+	:root [data-frame] > header[data-standalone-phone-bar] {
+		min-block-size: 60px;
+		background: transparent;
+		pointer-events: none;
+	}
+
+	:root header[data-standalone-phone-bar] :is(button, a, [data-title-bar-item]) {
+		pointer-events: auto;
+	}
+
+	:root header[data-standalone-phone-bar] > [data-title-bar-slot="title"] {
+		justify-content: center;
+		align-items: center;
+		padding-inline-end: 0;
+	}
+
+	:root header[data-standalone-phone-bar] [data-title-bar-title] {
+		display: grid;
+		flex: 0 1 auto;
+		grid-template-columns: auto minmax(0, 1fr);
+		grid-template-rows: auto auto;
+		align-items: center;
+		justify-items: center;
+		gap: 0;
+		max-inline-size: 100%;
+		padding: 5px 18px;
+		border-radius: 999px;
+		background: var(--tung-raised);
+		box-shadow:
+			0 0 0 1px var(--semantic-color-border-edge),
+			var(--tung-lift);
+	}
+
+	:root header[data-standalone-phone-bar] [data-title-bar-title] > [class*="_title_bar_titleLine"] {
+		grid-area: 1 / 2;
+		block-size: auto;
+		max-inline-size: 100%;
+	}
+
+	/* What kind of thing it is, or how the session stands, at the pill's start. */
+	:root header[data-standalone-phone-bar] [data-title-bar-title] > [class*="_title_bar_icon"] {
+		--title-bar-idle-mark: none;
+		display: grid;
+		grid-area: 1 / 1 / 3 / 2;
+		inline-size: auto;
+		margin-inline-end: 0;
+	}
+
+	:root
+		header[data-standalone-phone-bar]
+		[data-title-bar-title]
+		> [class*="_title_bar_icon"]:has(> svg, > :not([data-coding-title-mark="idle"], :empty)) {
+		margin-inline-end: 8px;
+	}
+
+	:root header[data-standalone-phone-bar] [data-title-bar-title] > [class*="_title_bar_titleLine"]::before {
+		content: none;
+	}
+
+	:root header[data-standalone-phone-bar] [data-title-bar-title] h1 {
+		font-size: 0.9375rem;
+		line-height: 1.3;
+		letter-spacing: -0.01em;
+	}
+
+	:root header[data-standalone-phone-bar] [data-title-bar-subtitle] {
+		grid-area: 2 / 2;
+		max-inline-size: 100%;
+		font-size: 0.75rem;
+		line-height: 1.25;
+	}
+
+	:root header[data-standalone-phone-bar] [data-icon-button]::before {
+		inline-size: 40px;
+		block-size: 40px;
+		border-radius: 50%;
+		background: var(--tung-raised);
+		box-shadow:
+			0 0 0 1px var(--semantic-color-border-edge),
+			var(--tung-lift);
+	}
+
+	:root header[data-standalone-phone-bar] [data-account] [data-person-initial] {
+		inline-size: 40px;
+		block-size: 40px;
+	}
+
+	/* A session showing its chat alone needs no row to say so: the row goes, and its + joins the header. With other
+	 * views open the row is back, as pills. The page's main area holds no scroller of its own there. */
+	:root [data-frame] > main:has([data-coding-strip]) {
+		overflow: visible;
+	}
+
+	:root [data-coding-strip-form] {
+		position: relative;
+	}
+
+	:root [data-coding-strip]:has([data-coding-strip-views]:empty) {
+		position: absolute;
+		z-index: 2;
+		inset-block-start: -50px;
+		inset-inline-end: 56px;
+		background: transparent;
+	}
+
+	:root [data-coding-strip]:has([data-coding-strip-views]:empty) > [role="tablist"] {
+		display: none;
+	}
+
+	:root [data-coding-strip]:has([data-coding-strip-views]:empty) > [data-coding-add] {
+		inline-size: 40px;
+		block-size: 40px;
+	}
+
+	:root [data-coding-strip]:has([data-coding-strip-views]:empty) > [data-coding-add]::before {
+		inline-size: 40px;
+		block-size: 40px;
+		background: var(--tung-raised);
+		box-shadow:
+			0 0 0 1px var(--semantic-color-border-edge),
+			var(--tung-lift);
+	}
+
+	:root:has([data-coding-strip-views]:empty) header[data-standalone-phone-bar] > [data-title-bar-slot="title"] {
+		padding-inline-end: 48px;
+	}
+
+	:root [data-coding-strip]:not(:has([data-coding-strip-views]:empty)) {
+		padding-inline: 10px;
+	}
+
+	/* A view beside the chat runs to the window's edges; the lists in it are cards all the same. */
+	:root [class*="_coding_stripView"] ul[class*="_rows_list"] {
+		inline-size: auto;
+		margin-inline: 12px;
+	}
 }
