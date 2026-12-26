@@ -21,7 +21,6 @@ One concern each. Something that belongs to another's concern is built there.
 | Selection | What is done with words selected in a chat | |
 | Studio | The look, the way around, Home's list, and how calm a chat is | What any other plugin's lines mean, or what it has for Home |
 | Titles | A session's name | |
-| Tour | A change, explained in steps | Reading or commenting on it line by line (Pi's Changes) |
 | Tutor | Topics, levels and lessons | |
 | Visuals | An answer that is drawn | Where next steps go |
 | Web | What an agent looks up outside: searching, reading a page, whose words those are | Research of many steps; what an answer makes of it |
@@ -33,8 +32,8 @@ All of it, with how, stands under "For other plugins" in the owner's README. Not
 
 | Owner | Offers | Used by |
 | --- | --- | --- |
-| Replies | `SessionLines`, `SessionActions` with `PillAction`, `ArchiveHolds`, `OffAtFirst`, `AnswerOffers` to give to; `data-tung-next-steps`, `--replies-row` on the page | Worktrees, Tour, Tutor, Visuals; Studio |
-| Studio | `homeRows` to give to: rows for Home; `SessionFace`, a session's creature; `data-studio-asks` for a question outside a chat; `data-studio-ends`, `data-studio-rests` and `data-studio-chat` for the row at a chat's foot | Tutor and Coordinator give rows; Coordinator uses the next two; it, Tutor, Worktrees and Tour use `data-studio-ends`; Dictation, Replies, Limits, Notify and Coordinator stand in the row |
+| Replies | `SessionLines`, `SessionActions` with `PillAction`, `ArchiveHolds`, `OffAtFirst`, `AnswerOffers` to give to; `data-tung-next-steps`, `--replies-row` on the page | Worktrees, Tutor, Visuals; Studio |
+| Studio | `homeRows` to give to: rows for Home; `SessionFace`, a session's creature; `data-studio-asks` for a question outside a chat; `data-studio-ends`, `data-studio-rests` and `data-studio-chat` for the row at a chat's foot | Tutor and Coordinator give rows; Coordinator uses the next two; it, Tutor and Worktrees use `data-studio-ends`; Dictation, Replies, Limits, Notify and Coordinator stand in the row |
 | Dictation | `BeginDictation`: a button that begins one with a quote | Selection |
 | Next | `data-next-from`: where the arrow begins | Replies |
 | Drive | `find`, `start`, `use`, `record`, `stop`; its agent tools | Nobody yet; Prove's prompt names the tools |
@@ -66,7 +65,6 @@ compares them. A shared folder would need all plugins in one source, and so a ch
 | Tutor | **Reached:** hid Replies by its attribute, while a model was still paid for; its note keeper spoke as the person, so the phone rang | Says that replies are off at first there; the keeper speaks as Tutor |
 | Visuals | **Doubled** Pi's storage on a device | Pi's own, for each person |
 | Selection | Quoting a file's chip lost its path | Whole path |
-| Tour | Read every change after each turn, seen or not | Only while it is seen |
 
 ## Left as it is, and why
 
@@ -94,6 +92,8 @@ Doubled or fought on purpose. Look here again when Pi changes.
 
 ## What was taken out
 
+- **Tour** (`packages/tour`), 27 December 2026: a large change explained as a few steps, in a pane beside the chat. An agent explains a
+  change when asked. To go back: 18df786. With it went the pill "Take a tour" over the message box.
 - **Queue** (`packages/queue`), 26 December 2026: Send held to queue, and what waits as lines over the message field, to change, move or send now.
   Pi has it: Alt+Enter or Send's menu, and Edit and Cancel in the chat. To go back: a2236ae.
 - **Tasks** (`packages/tasks`), 26 December 2026: one conversation for a whole project, which split its work off to sessions. A project has

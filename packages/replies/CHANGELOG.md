@@ -11,7 +11,7 @@
 - In a lesson suggested replies are off until a person turns them on there, and no model is asked.
 - Other plugins say what they know of a session, where the replies are off at first, and what an answer brings itself; none is named here.
 - The replies help run the thread too: they end a finished one, look again later or start side work, by what the agent's plugins can do and where the work stands.
-- A pill can be an action as well as words: a press does it at once, with no message and no model. Archive, with Undo, the changes, a file the answer names, your next session that waits; and what other plugins offer, such as landing the work, a tour, or a look in an hour.
+- A pill can be an action as well as words: a press does it at once, with no message and no model. Archive, with Undo, the changes, a file the answer names, your next session that waits; and what other plugins offer, such as landing the work or a look in an hour.
 
 ### Fixed
 

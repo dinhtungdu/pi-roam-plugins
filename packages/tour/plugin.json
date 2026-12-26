@@ -1,8 +1,0 @@
-{
-	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
-	"name": "tung.tour",
-	"version": "0.1.0",
-	"title": "Tour",
-	"description": "Explains a large change as a few steps in the order they make sense, beside the conversation. Every changed file is in one of them, and a comment on a step goes to the agent.",
-	"requires": ["pi.harness", "pi.sessions", "pi.transcript", "pi.vcs"]
-}

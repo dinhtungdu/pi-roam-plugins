@@ -4,7 +4,7 @@
 # `kill $(cat $WALK/pid)`, not by a name: other sessions have test servers too.
 cd "$(dirname "$0")/../.." || exit 1
 export RIG_PORT="${1:-4747}" WALK="${WALK:-/tmp/pi-walk}" PI_ROAM_BROWSER_TESTS=1
-export RIG_BESIDE="${RIG_BESIDE-worktrees,selection,drive,tour,titles,visuals,notify,next,claude-agent,dictation,limits}"
+export RIG_BESIDE="${RIG_BESIDE-worktrees,selection,drive,titles,visuals,notify,next,claude-agent,dictation,limits}"
 mkdir -p "$WALK"
 order() { curl -s -X POST --data-binary "$2" "http://127.0.0.1:$RIG_PORT/$1"; }
 if order made "" >/dev/null 2>&1; then echo "Something is on port $RIG_PORT already."; exit 1; fi

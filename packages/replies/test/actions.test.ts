@@ -1,5 +1,5 @@
 // What a press on a pill does by itself, by Pi and by the plugins that offer theirs, on a repository: the changes, a file,
-// a tour, a look in an hour, the next session, and work landed and put away. On a phone with Studio and on a
+// a look in an hour, the next session, and work landed and put away. On a phone with Studio and on a
 // desktop without. Skipped without PI_ROAM_BROWSER_TESTS=1 and CHROMIUM_BIN; REPLIES_SHOTS=<folder> keeps screenshots.
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
@@ -43,7 +43,6 @@ const says = (text: string) => `document.body.textContent.includes(${JSON.string
 const pill = (id: string) => `[data-tung-action="${id}"]`;
 const PILLS = `JSON.stringify([...document.querySelectorAll("[data-tung-replies] fieldset:not([data-waits]) :is(button, a)")].map((one) => one.textContent))`;
 const [CHANGES, FILE, NEXT] = ["tung.replies.changes", "tung.replies.file", "tung.replies.next"] as const;
-const TOUR = "tung.tour.open";
 const LAND = "tung.worktrees.land-away";
 
 async function world(phone: boolean, signal: AbortSignal) {
@@ -58,7 +57,7 @@ async function world(phone: boolean, signal: AbortSignal) {
 	await writeFile(join(root, "package.json"), '{ "name": "shop" }\n');
 	await git(root, "add", ".");
 	await git(root, "commit", "-qm", "The shop");
-	const plugins = ["../", "../../worktrees/", "../../tour/"].map(at);
+	const plugins = ["../", "../../worktrees/"].map(at);
 	const page = await openPage(
 		{
 			plugins: [...plugins, ...(phone ? [at("../../studio/")] : []), TEST_MODEL_PROVIDER],
@@ -155,30 +154,25 @@ describe("a press on a pill", { concurrency: 2, skip: BROWSER_SKIP }, () => {
 			const w = await world(phone, signal);
 			const { browser } = w;
 			try {
-				for (const name of ["cart", "drawer", "total", "price", "footer"])
-					await writeFile(join(w.root, `${name}.ts`), `export const ${name} = 1;\n`);
+				await writeFile(join(w.root, "drawer.ts"), "export const drawer = 1;\n");
 				await writeFile(join(w.root, "Report.md"), "# How it went\n\nFaster.\n");
-				const steps = [{ do: FILE }, "Commit it", { do: CHANGES }, { do: TOUR }];
+				const steps = [{ do: FILE }, "Commit it", { do: CHANGES }];
 				const own = await w.session("Cart", [
 					JSON.stringify({ open: ["the commit"], close: null, replies: steps, key: null }),
 					"It is faster now: what I measured is in `Report.md`. Nothing is committed yet.",
 				]);
 				await w.tell(own, 2);
 				await w.open(own);
-				await w.shows("Open Report.md", "Commit it", "See changes", "Take a tour");
+				await w.shows("Open Report.md", "Commit it", "See changes");
 				await w.shot("row");
 				const before = await w.answersOf(own);
 				await w.press(FILE);
 				await browser.wait(says("How it went"));
 				await w.shot("file");
 				await w.open(own);
-				await w.shows("Open Report.md", "Commit it", "See changes", "Take a tour");
+				await w.shows("Open Report.md", "Commit it", "See changes");
 				await w.press(CHANGES);
 				await browser.wait(says("drawer.ts"));
-				await w.open(own);
-				await w.shows("Open Report.md", "Commit it", "See changes", "Take a tour");
-				await w.press(TOUR);
-				await browser.wait(there("[data-tung-tour]"));
 				assert.equal(await w.answersOf(own), before, "nothing was said to the agent");
 				w.well();
 			} finally {

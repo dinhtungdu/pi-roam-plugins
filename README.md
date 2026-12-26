@@ -17,7 +17,6 @@ changelog and tests.
 | [`tung.selection`](packages/selection) | A menu at the text selected in a conversation: reply to it by voice, quote it, discuss it in a new session, copy it, link to it |
 | [`tung.studio`](packages/studio) | A simpler way around Pi and a calmer look: the apps on every page, a Home of what needs you, a creature for every session |
 | [`tung.titles`](packages/titles) | Short session titles, written by a cheap model after the first answer and checked after the second |
-| [`tung.tour`](packages/tour) | A large change explained as a few steps in the order they make sense, with every changed file in one of them |
 | [`tung.tutor`](packages/tutor) | A Socratic tutor with skill levels worked out from graded answers, and spaced review |
 | [`tung.visuals`](packages/visuals) | Answers drawn in the reply: tables, charts, cards, tabs and forms, with the whole OpenUI library, and pictures and films |
 | [`tung.web`](packages/web) | Agents search the web, open pages, PDFs and GitHub addresses as clean text and check claims against sources: at once, without a key, and with Google where Antigravity is signed in |

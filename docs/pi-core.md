@@ -113,7 +113,7 @@ Pi's four preferences: `pi.transcript.detail`, `pi.chrome.theme`, `pi.chrome.lan
 ## Files, changes, machines
 
 - **Changes** (`v1/vcs`, `ChangesPaneToken`): what changed, patches, comments to the agent. It only reads. **Pi has none:** worktrees,
-  commits, merging, pull requests (ours: Worktrees), a guide through a change (Tour).
+  commits, merging, pull requests (ours: Worktrees).
 - **Files:** `Files`, `fileViewer`, the pickers. **A command on a machine:** `reachMachine(…)`, then `env.exec`; never
   `node:child_process`. **Terminals** outlive the page; other plugins can't open one.
 - **Documents, boards, widgets:** `DocumentKind`, `BoardKind`, `WidgetKind`, made by people and agents. An answer can't be drawn by Pi,
