@@ -21,6 +21,7 @@ import { Output } from "./excerpt.tsx";
 import { Gallery, type Shot, type Words } from "./gallery.tsx";
 import { messages } from "./messages.ts";
 import { verdictOf, wholeOf } from "./points.ts";
+import { tells } from "./rules.ts";
 import type { Checks } from "./setup.tsx";
 import { Sign } from "./standing.tsx";
 
@@ -293,21 +294,22 @@ function OneStep({
 					{before === null ? now.saw : t("sawAfter", now.saw)}
 				</span>
 				{mine.length === 0 ? null : <div className={styles.shots}>{mine.map(draw)}</div>}
-				{before === null || before.read === "" ? null : <Read said={t("readBefore")} text={before.read} />}
+				{before === null || before.read === "" ? null : <Read of={before} said={t("readBefore")} />}
 				{now.read === "" ? null : (
-					<Read said={before === null || before.read === "" ? undefined : t("readAfter")} text={now.read} />
+					<Read of={now} said={before === null || before.read === "" ? undefined : t("readAfter")} />
 				)}
 			</div>
 		</li>
 	);
 }
 
-/** What a program printed, or what was read underneath. */
-function Read({ said, text }: { readonly said: string | undefined; readonly text: string }) {
+/** What a program printed, or what was read underneath. Where it went well and there is a picture, a long one waits for a press. */
+function Read({ said, of: { read, held, picture } }: { readonly said: string | undefined; readonly of: Seen }) {
+	const folded = held && picture !== null && !tells(read);
 	return (
 		<div className={styles.read}>
 			{said === undefined ? null : <span className={styles.hint}>{said}</span>}
-			<Output text={text} />
+			<Output folded={folded} text={read} />
 		</div>
 	);
 }

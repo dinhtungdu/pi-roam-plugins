@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { Goal, Result } from "../contract.ts";
-import { afterFailure, commandsIn, endOf, failureOf, gistOf, standingOf, suggested } from "../rules.ts";
+import { afterFailure, commandsIn, endOf, failureOf, gistOf, standingOf, suggested, tells } from "../rules.ts";
 
 const result = (command: string, state: Result["state"], output = "", exit = state === "passed" ? 0 : 1): Result => ({
 	command,
@@ -108,4 +108,14 @@ describe("what is shown of an output at first", () => {
 	it("is the end of one that names no failure", () => {
 		assert.ok(gistOf([...passed, "0 errors", "done"].join("\n")).endsWith("0 errors\ndone"));
 	});
+});
+
+it("knows what was read under a step that went well and tells a person something at a glance", () => {
+	for (const text of ['1 rows\n{"name":"North side"}', "POST /api/beds → 500", "It ended with 0.\nTODO: 1 added."])
+		assert.equal(tells(text), true, text);
+	for (const text of [
+		"GET / (page) → 200\nGET https://fonts.example.com/css → kept from it: outside of this run\nlog: kept",
+		"a\n".repeat(9),
+	])
+		assert.equal(tells(text), false, text);
 });

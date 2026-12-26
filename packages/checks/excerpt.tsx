@@ -10,15 +10,18 @@ import { gistOf } from "./rules.ts";
 /** How much of a goal is read at a glance: two or three lines of a phone. */
 const WISH = 140;
 
-export function Output({ text }: { readonly text: string }) {
-	const gist = gistOf(text);
+/** `folded`: only a press shows any of it. */
+export function Output({ text, folded = false }: { readonly text: string; readonly folded?: boolean }) {
+	const gist = folded ? "" : gistOf(text);
 	return (
-		<Excerpt cut={gist !== text}>
-			{(all) => (
-				<pre className={styles.output} data-tung-check-output="">
-					{all ? text : gist}
-				</pre>
-			)}
+		<Excerpt cut={gist !== text} folded={folded}>
+			{(all) =>
+				folded && !all ? null : (
+					<pre className={styles.output} data-tung-check-output="">
+						{all ? text : gist}
+					</pre>
+				)
+			}
 		</Excerpt>
 	);
 }
@@ -37,10 +40,12 @@ export function Wish({ text }: { readonly text: string }) {
 
 function Excerpt({
 	cut,
+	folded = false,
 	children,
 }: {
 	/** Whether there is more than it shows at first. */
 	readonly cut: boolean;
+	readonly folded?: boolean;
 	readonly children: (all: boolean) => React.ReactNode;
 }) {
 	const { t } = useMessages(messages);
@@ -57,7 +62,7 @@ function Excerpt({
 					hierarchy="tertiary"
 					onClick={() => setAll(!all)}
 				>
-					{t(all ? "less" : "all")}
+					{t(all ? (folded ? "hide" : "less") : folded ? "underneath" : "all")}
 				</Button>
 			) : null}
 		</div>

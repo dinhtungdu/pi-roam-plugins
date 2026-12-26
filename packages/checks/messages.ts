@@ -74,6 +74,8 @@ export const messages = checksPlugin.messages({
 		},
 		all: "Show all",
 		less: "Show less",
+		underneath: "Show what happened underneath",
+		hide: "Hide",
 		// Setting them.
 		commands: "Commands that check the project",
 		commandsSet: "Pi runs them itself and says whether they pass",

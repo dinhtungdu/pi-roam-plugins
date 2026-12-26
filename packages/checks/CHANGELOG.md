@@ -16,6 +16,7 @@
 
 ### Changed
 
+- What happened underneath a step that went well waits for a press where it is long or only the page's own requests; short words, such as the row that is there, and all of a step that went wrong stand open.
 - The project's commands and the goal stand under the points: one line until a command fails, and a row to open where none are named yet.
 - The mark in the message box says how all of it stands, points and commands.
 - The mark in the message box is a sign alone while there is nothing to do, "Failed" in red when they failed, and "Try 2" while Pi works towards a goal.

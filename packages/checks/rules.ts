@@ -119,6 +119,15 @@ export function gistOf(output: string): string {
 	return found < 0 ? `…${text.slice(-GIST.length)}` : `${text.slice(0, GIST.length)}…`;
 }
 
+/** A request that went well or was meant for elsewhere, or a line of an app's log: what goes on under any page. */
+const TRAFFIC = /^(?:(?:GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS) .* → (?:[123]\d\d\b|kept from it).*|log: .*)$/;
+const GLANCE = 5;
+/** Whether what was read under a step that went well tells a person something at a glance, beside the step's picture. */
+export const tells = (text: string): boolean => {
+	const lines = text.split("\n").filter((line) => line.trim() !== "");
+	return lines.length <= GLANCE && !lines.every((line) => TRAFFIC.test(line));
+};
+
 /**
  * What names a failure, the same whenever it comes back: the commands that failed and what they said, without what
  * differs from one run to the next (times, temporary folders, the order tests end in).
