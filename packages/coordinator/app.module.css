@@ -1,36 +1,62 @@
-/* The app: a workspace's title row over its chat and its panel, the lists' rows, and the coordinators at home. An app
- * draws the main area to its edges, so each part insets what it draws. Elanor's tokens only. */
+/* The app: its page of coordinators, one's chat beside its threads, the lists' rows, a question's card and a report's line.
+ * An app draws the main area to its edges, so each part insets what it draws. Elanor's tokens only. */
 
-.screen {
+/* Coding doesn't list what has an app of its own (`coding-rail.tsx`). */
+[data-coding-item]:has(.railHidden):not(:has([data-coding-item] .railHidden)) {
+	display: none;
+}
+
+/* The coordinators. */
+.page {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	inline-size: 100%;
+	max-inline-size: 42rem;
+	margin-inline: auto;
+	padding: 32px 16px;
+	box-sizing: border-box;
+}
+
+.pageHead {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	min-block-size: 44px;
+}
+
+/* Without a box a row's sign stands under the page's name, and it lights up past its words. */
+.places {
+	display: flex;
+	flex-direction: column;
+	margin-inline: -12px;
+}
+
+.none,
+.words {
+	margin: 0;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-primary);
+}
+
+/* One coordinator. */
+.screen,
+.main,
+.side,
+.chat,
+.panel,
+.frame,
+.guest {
 	flex: 1;
 	min-block-size: 0;
 	min-inline-size: 0;
 	display: flex;
 	flex-direction: column;
-	--edge: var(--semantic-dimension-space-padding-large);
-	--head: calc(var(--semantic-dimension-size-large) + var(--semantic-dimension-space-padding-xx-small));
 }
 
-.title {
-	padding: var(--semantic-dimension-space-padding-small) var(--edge);
-	border-block-end: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-secondary);
-}
-
-a.goal {
-	text-decoration: none;
-}
-
-a.goal:hover {
-	color: var(--semantic-color-text-primary);
-}
-
-.goal {
-	min-inline-size: 0;
-	overflow: hidden;
-	color: var(--semantic-color-text-secondary);
-	font: var(--semantic-typography-ui-secondary);
-	text-overflow: ellipsis;
-	white-space: nowrap;
+.chat[hidden] {
+	display: none;
 }
 
 .columns {
@@ -40,93 +66,114 @@ a.goal:hover {
 	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 
-.main {
-	min-block-size: 0;
-	min-inline-size: 0;
-	display: flex;
-	flex-direction: column;
+.side {
+	border-inline-start: 1px solid var(--semantic-color-border-secondary);
 }
 
-/* As tall as the panel's row of tabs beside it, so one line runs under both. */
-.chatHead {
+/* Under a phone's bar, and in a pane's place on a desktop. */
+.tabs {
+	flex: none;
+	padding-inline: 16px;
+}
+
+.tabs > * {
+	flex: 1;
+	border: 0;
+}
+
+.said {
+	position: relative;
+}
+
+/* The head of both columns, on one line. */
+.head,
+.side > .tabs {
 	flex: none;
 	display: flex;
 	align-items: center;
-	block-size: var(--head);
-	margin: 0;
-	padding-inline: var(--edge);
-	border-block-end: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-secondary);
-	font: var(--semantic-typography-ui-primary);
+	gap: 8px;
+	box-sizing: border-box;
+	block-size: 48px;
+	padding-inline: 12px 16px;
 }
 
-.first {
-	margin: 0;
-	padding: var(--semantic-dimension-space-padding-large) var(--edge);
-	color: var(--semantic-color-text-secondary);
-	font: var(--semantic-typography-ui-primary);
-}
-
-.side {
-	min-block-size: 0;
-	display: flex;
-	flex-direction: column;
-	border-inline-start: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-secondary);
-}
-
-.chat,
-.frame,
-.guest,
-.phone,
-.panel {
-	flex: 1;
-	min-block-size: 0;
+.title,
+.name {
 	min-inline-size: 0;
-	display: flex;
-	flex-direction: column;
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-primary);
+	font-weight: 600;
 }
 
-.frame > *,
+.title,
+.name > span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.name {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	max-inline-size: 100%;
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+
+/* A finger's room, without moving the line. */
+.name::after {
+	content: "";
+	position: absolute;
+	inset: -12px -4px;
+}
+
+.name > span {
+	min-inline-size: 0;
+}
+
+.name > svg {
+	flex: none;
+	inline-size: 18px;
+	block-size: 18px;
+	color: var(--semantic-color-icon-secondary);
+}
+
+.side > .tabs {
+	padding-inline-start: 16px;
+}
+
+/* Beside its word and out of the line: nothing moves as it comes and goes. */
+.waits {
+	position: absolute;
+	inset-inline-start: calc(100% + 2px);
+	inset-block-start: 2px;
+	inline-size: 7px;
+	block-size: 7px;
+	border-radius: 50%;
+	background: var(--primitive-color-cream-yellow-300);
+}
+
+.chat > .words,
+.panel > .words,
+.body > .words {
+	padding: 16px;
+}
+
+.chat > :not(.words),
+.frame > :not(.head),
 .guest > * {
 	flex: 1;
 	min-block-size: 0;
 }
 
-.quiet {
-	margin: auto;
-	padding: var(--semantic-dimension-space-padding-large);
-	color: var(--semantic-color-text-secondary);
-	font: var(--semantic-typography-ui-primary);
-}
-
-.tabs,
-.bar {
-	flex: none;
-	min-block-size: var(--head);
-	box-sizing: border-box;
-	display: flex;
-	align-items: center;
-	gap: var(--semantic-dimension-space-gap-small);
-	padding-inline: var(--semantic-dimension-space-padding-small);
-	border-block-end: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-secondary);
-}
-
-.tabs > :first-child {
-	flex: 1;
-	border: 0;
-}
-
-.badge {
-	display: inline-grid;
-	place-items: center;
-	min-inline-size: 1.25rem;
-	block-size: 1.25rem;
-	margin-inline-start: var(--semantic-dimension-space-gap-x-small);
-	padding-inline: 0.25rem;
-	border-radius: 0.625rem;
-	background: var(--semantic-color-background-fill-primary);
-	color: var(--semantic-color-text-on-primary-fill);
-	font: var(--semantic-typography-ui-secondary);
-	line-height: 1;
+/* The name stands over it already. */
+.frame :has(> [data-coding-session-header]) {
+	display: none;
 }
 
 .body,
@@ -141,7 +188,7 @@ a.goal:hover {
 .settings {
 	display: flex;
 	flex-direction: column;
-	padding: var(--semantic-dimension-space-padding-large);
+	padding: 16px;
 }
 
 .start {
@@ -150,54 +197,53 @@ a.goal:hover {
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
-	padding-inline: var(--edge);
+	padding-inline: 16px;
 }
 
-.groups > [data-coordinator-no-threads],
-.body > [data-coordinator-no-threads] {
-	padding: var(--semantic-dimension-space-padding-large);
-}
-
-.groups {
+/* Rows. */
+.list {
 	display: flex;
 	flex-direction: column;
-	gap: var(--semantic-dimension-space-gap-large);
-	padding: var(--semantic-dimension-space-padding-medium) var(--semantic-dimension-space-padding-small);
+	padding: 4px 4px 32px;
 }
 
-.group {
-	display: flex;
-	flex-direction: column;
+.list > .none {
+	padding: 12px;
 }
 
 .heading {
 	margin: 0;
-	padding: var(--semantic-dimension-space-padding-xx-small) var(--semantic-dimension-space-padding-small);
-	font: var(--semantic-typography-ui-primary);
-	font-weight: 600;
-}
-
-.count {
-	color: var(--semantic-color-text-secondary);
-	font-weight: 400;
+	padding: 12px;
+	font: var(--semantic-typography-ui-secondary);
 }
 
 .fold {
+	position: relative;
 	display: inline-flex;
 	align-items: center;
-	gap: var(--semantic-dimension-space-gap-x-small);
+	gap: 4px;
 	padding: 0;
 	border: 0;
 	background: none;
-	color: inherit;
+	color: var(--semantic-color-text-secondary);
 	font: inherit;
 	cursor: pointer;
 }
 
+.fold::after {
+	content: "";
+	position: absolute;
+	inset: -12px;
+}
+
 .fold svg {
-	inline-size: var(--semantic-dimension-size-icon-small);
-	block-size: var(--semantic-dimension-size-icon-small);
-	color: var(--semantic-color-icon-secondary);
+	inline-size: 16px;
+	block-size: 16px;
+}
+
+.fold[aria-expanded="true"] svg,
+.reportLine[aria-expanded="true"] > svg:last-child {
+	rotate: 180deg;
 }
 
 .thread {
@@ -206,48 +252,59 @@ a.goal:hover {
 	flex-direction: column;
 }
 
-/* A row: its mark, its words (the name, where it stands), its time at the end. The whole row is the link. */
+/* As high with a second line as without: one that comes later moves nothing under it. */
 .row {
 	display: flex;
-	align-items: flex-start;
-	gap: var(--semantic-dimension-space-gap-small);
-	padding: var(--semantic-dimension-space-padding-x-small) var(--semantic-dimension-space-padding-small);
+	align-items: center;
+	gap: 12px;
+	box-sizing: border-box;
+	min-block-size: 52px;
+	padding: 6px 12px;
 	border-radius: var(--semantic-dimension-radius-medium);
-	color: inherit;
+	color: var(--semantic-color-text-primary);
 	font: var(--semantic-typography-ui-primary);
 	text-decoration: none;
+	-webkit-tap-highlight-color: transparent;
 }
 
-.row:hover {
-	background: var(--semantic-color-background-fill-ghost-hover);
+@media (hover: hover) {
+	.row:hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
 }
 
 .row:active {
-	background: var(--semantic-color-background-fill-ghost-active);
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
 }
 
-.row:focus-visible,
-.fold:focus-visible {
-	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
-	outline-offset: 0;
+:is(.row, .name, .fold, .reportLine, .asker, .ways a):focus-visible {
+	outline: 2px solid var(--semantic-color-focus-ring);
+	outline-offset: -2px;
 }
 
-/* One slot for every mark as wide as Coding's, so the names line up. */
-.mark {
+/* As large as a creature's tile, so that all names begin in one line. */
+.sign {
 	flex: none;
-	inline-size: var(--semantic-dimension-size-icon);
 	display: grid;
 	place-items: center;
-	block-size: 1lh;
+	inline-size: 33px;
+	block-size: 33px;
+	border-radius: 10px;
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
 	color: var(--semantic-color-icon-secondary);
 }
 
-.mark svg {
-	inline-size: var(--semantic-dimension-size-icon-small);
-	block-size: var(--semantic-dimension-size-icon-small);
+.sign[data-waits] {
+	background: var(--semantic-color-background-fill-secondary-warning);
+	color: var(--semantic-color-icon-on-secondary-fill-warning);
 }
 
-/* The comet, centred in the slot it stands in and in the text's colour, as in Coding's rail. */
+.sign svg {
+	inline-size: 18px;
+	block-size: 18px;
+}
+
+/* Studio's off: Pi's own mark for a session at work, in the text's colour as in Coding's sidebar. */
 .working {
 	display: inline-flex;
 	align-items: center;
@@ -255,35 +312,42 @@ a.goal:hover {
 	color: var(--semantic-color-text-primary);
 }
 
-.works {
-	display: inline-flex;
-	align-items: center;
-	gap: var(--semantic-dimension-space-gap-x-small);
-}
-
-.words {
+.about {
 	flex: 1;
 	min-inline-size: 0;
 	display: flex;
 	flex-direction: column;
+	gap: 1px;
 }
 
 .nameLine {
 	display: flex;
 	align-items: center;
-	gap: var(--semantic-dimension-space-gap-x-small);
+	gap: 4px;
 	min-inline-size: 0;
 }
 
-.name {
+.called,
+.line {
 	min-inline-size: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
-.row[data-unread] .name {
-	font-weight: 600;
+.called {
+	font-weight: 500;
+}
+
+.line,
+.time {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+.time {
+	flex: none;
+	font-variant-numeric: tabular-nums;
 }
 
 .lock {
@@ -293,46 +357,20 @@ a.goal:hover {
 }
 
 .lock svg {
-	inline-size: var(--semantic-dimension-size-icon-small);
-	block-size: var(--semantic-dimension-size-icon-small);
-}
-
-.line,
-.time {
-	color: var(--semantic-color-text-secondary);
-	font: var(--semantic-typography-ui-secondary);
-}
-
-.line {
-	min-inline-size: 0;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-.line > * + *::before {
-	content: "·";
-	margin-inline: var(--semantic-dimension-space-gap-x-small);
-	color: var(--semantic-color-text-secondary);
-	font-weight: 400;
-}
-
-.waits {
-	color: var(--semantic-color-text-primary);
-	font-weight: 600;
-}
-
-.time {
-	flex: none;
-	line-height: 1lh;
+	inline-size: 16px;
+	block-size: 16px;
 }
 
 /* A row's act takes its time's place under a pointer or the focus; without a pointer it isn't there. */
 .rowAct {
 	position: absolute;
-	inset-block-start: var(--semantic-dimension-space-padding-xx-small);
-	inset-inline-end: var(--semantic-dimension-space-padding-xx-small);
+	inset-block-start: 12px;
+	inset-inline-end: 8px;
 	opacity: 0;
+}
+
+.rowAct:focus-visible {
+	opacity: 1;
 }
 
 @media (hover: hover) {
@@ -340,13 +378,9 @@ a.goal:hover {
 		opacity: 1;
 	}
 
-	.thread:hover > .row > .time {
+	.thread:hover > .row:has(+ .rowAct) > .time {
 		visibility: hidden;
 	}
-}
-
-.rowAct:focus-visible {
-	opacity: 1;
 }
 
 @media (hover: none) {
@@ -355,132 +389,161 @@ a.goal:hover {
 	}
 }
 
-/* What a thread asks, under its words. */
-.card,
-.asked {
-	margin-block: var(--semantic-dimension-space-gap-x-small) var(--semantic-dimension-space-gap-small);
-	margin-inline: calc(
-			var(--semantic-dimension-space-padding-small) +
-			var(--semantic-dimension-size-icon-small) +
-			var(--semantic-dimension-space-gap-small)
-		)
-		var(--semantic-dimension-space-padding-small);
+/* What a thread asks: under its row from where its words begin, and over the chat's message box. */
+.thread > .card {
+	margin: 4px 12px 16px;
 }
 
-/* A thread's report in the chat: its line, what it made, and the whole report unfolded. */
-.report {
+.asked {
 	display: flex;
 	flex-direction: column;
-	gap: var(--semantic-dimension-space-gap-x-small);
+	gap: 8px;
+	max-block-size: 50vh;
+	/* What stands out past the edge of a creature isn't cut. */
+	margin: -4px;
+	padding: 4px;
+	overflow: auto;
+	border-radius: 14px;
+	background: var(--semantic-color-background-canvas);
 }
 
-.reportLine {
-	display: flex;
-	align-items: flex-start;
-	gap: var(--semantic-dimension-space-gap-small);
-}
-
-.clamped {
-	display: -webkit-box;
-	overflow: hidden;
-	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 2;
-	line-clamp: 2;
-}
-
-.reportLine > button {
-	flex: none;
-	block-size: 1lh;
-}
-
-.reportLine a,
-.made a {
-	color: inherit;
+.asker {
+	display: inline-flex;
+	align-items: center;
+	align-self: flex-start;
+	gap: 8px;
+	max-inline-size: 100%;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
 	text-decoration: none;
 }
 
-.reportLine a:hover,
-.made a:hover {
-	text-decoration: underline;
-}
-
-.made {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--semantic-dimension-space-gap-x-small) var(--semantic-dimension-space-gap-medium);
-	font: var(--semantic-typography-ui-secondary);
-}
-
-.made a {
-	display: inline-flex;
-	align-items: center;
-	gap: var(--semantic-dimension-space-gap-x-small);
-	color: var(--semantic-color-text-link);
-}
-
-.made svg {
-	inline-size: var(--semantic-dimension-size-icon-small);
-	block-size: var(--semantic-dimension-size-icon-small);
-}
-
-.all {
-	display: inline-flex;
-	color: var(--semantic-color-icon-secondary);
-}
-
-.all svg {
-	inline-size: var(--semantic-dimension-size-icon);
-	block-size: var(--semantic-dimension-size-icon);
-}
-
-.barName {
-	min-inline-size: 0;
+.asker > span:last-child {
 	overflow: hidden;
-	font: var(--semantic-typography-ui-primary);
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
-.add {
-	display: flex;
-	justify-content: center;
+/* A thread's report in the chat: Pi's bubble and the sender's line over it give way to one line. */
+:root:root [data-transcript-user]:has(.report),
+:root:root [data-transcript-user] > :has(.report) {
+	display: block;
+	max-inline-size: none;
+	padding: 0;
+	border-radius: 0;
+	background: none;
 }
 
+[data-transcript-user] > * > :not([data-transcript-drawn]):has(~ [data-transcript-drawn] .report),
+[data-transcript-user] > * > [data-transcript-drawn]:has(.report) ~ * {
+	display: none;
+}
+
+.reportLine {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	max-inline-size: 100%;
+	min-block-size: 28px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	text-align: start;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+
+/* It answers a finger past its edges. */
+.reportLine::after {
+	content: "";
+	position: absolute;
+	inset: -8px;
+}
+
+.reportLine > svg {
+	flex: none;
+	inline-size: 16px;
+	block-size: 16px;
+}
+
+.reported {
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.reported > strong {
+	color: var(--semantic-color-text-primary);
+	font-weight: 500;
+}
+
+.unfolded {
+	padding-block: 8px;
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-primary);
+	overflow-wrap: anywhere;
+}
+
+.ways {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	margin-block-start: 12px;
+}
+
+.ways a {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-block-size: 28px;
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-secondary);
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.ways svg {
+	inline-size: 16px;
+	block-size: 16px;
+	color: var(--semantic-color-icon-secondary);
+}
+
+.add {
+	margin-block-start: 8px;
+	padding-inline: 4px;
+}
+
+/* Forms. */
 .make,
 .goalField {
 	display: flex;
 	flex-direction: column;
-	gap: var(--semantic-dimension-space-gap-medium);
+	gap: 16px;
 }
 
 .goalField {
-	align-items: stretch;
-	gap: var(--semantic-dimension-space-gap-small);
+	gap: 8px;
 }
 
 .goalField > button {
 	align-self: flex-end;
 }
 
-.page {
-	padding-block: var(--semantic-dimension-space-padding-large);
-}
-
-.home {
-	display: flex;
-	flex-direction: column;
-	gap: var(--semantic-dimension-space-gap-large);
-	max-inline-size: 48rem;
-	margin-inline: auto;
-}
-
 @media (width < 48rem) {
-	.screen {
-		--edge: var(--semantic-dimension-space-padding-medium);
+	.row {
+		min-block-size: 60px;
 	}
 
-	.hosted,
-	.settings {
-		padding: var(--semantic-dimension-space-padding-medium);
+	.asker,
+	.ways a {
+		min-block-size: 44px;
+	}
+
+	.ways {
+		row-gap: 0;
 	}
 }

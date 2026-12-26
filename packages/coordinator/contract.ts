@@ -208,7 +208,7 @@ export const CoordinatedSummary = defineSummary({ version: 1, schema: obj({ sess
 
 /**
  * A coordinated workspace: opens with the app, wherever it is made or moved; made with its Coordinator, its session
- * defaults (where its sessions work: `location`, the nearest defaults' when left out) and, right after, its
+ * defaults (where its sessions work: `location`; left out, a new folder of its own, or in a place with a folder that one) and, right after, its
  * coordinator's session. The threads are the other sessions right below it.
  */
 export const CoordinatedWorkspace = coordinatorPlugin.workspace("workspace", {

@@ -1,55 +1,54 @@
-// A thread's report in the chat, under its thread's name: where it stands in a sentence, the link to the thread; under it
-// what the thread made for people, and the whole report for someone who unfolds it.
+// A thread's report in the chat: one quiet line, the thread's sign and name and where it stands. A press unfolds the whole
+// of it in its place, with the way to the thread and to what it made. Pi draws a message in a bubble under its sender's
+// name; the line says that name, so `app.module.css` takes both off this one.
 
 import { Markdown } from "@earendil-works/elanor-markdown/react";
 import { Collapsible } from "@earendil-works/elanor-react";
 import type { SessionId } from "@earendil-works/pi-roam/v1";
-import { ExpandLessIcon, ExpandMoreIcon, useKindIcon, useLinks, useMessages } from "@earendil-works/pi-roam/v1/web";
+import { inputAuthor } from "@earendil-works/pi-roam/v1/harness";
+import { ExpandMoreIcon, useKindIcon, useLinks, useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { EntryRendererProps } from "@earendil-works/pi-roam/v1/web/transcript";
 import { useState } from "react";
 import styles from "./app.module.css";
 import type { Made, ReportData } from "./contract.ts";
+import { Face } from "./face.tsx";
 import { messages } from "./messages.ts";
 import { lineOf } from "./words.ts";
 
 const NONE: readonly Made[] = [];
 
-/** How many characters the card's two rows surely hold. */
-const ROWS_HOLD = 60;
-
 /** The report's body (see the file's head). */
-export function ReportBody({ entry }: EntryRendererProps<ReportData>) {
+export function ReportBody({ entry, committed }: EntryRendererProps<ReportData>) {
 	const { t } = useMessages(messages);
 	const links = useLinks();
 	const [open, setOpen] = useState(false);
 	const { thread, outcome, text, made = NONE } = entry.data;
-	const line = outcome === "failed" ? t("reportFailed") : outcome === "missed" ? t("reportMissed") : lineOf(text);
-	const href = links.href({ kind: "workspace", workspace: thread });
-	// A line may be cut by its two rows: then the whole of it is one press away too.
-	const more = text.trim() !== line || line.length > ROWS_HOLD;
+	const name = inputAuthor(committed)?.name ?? t("thread");
+	const line = outcome === "failed" ? t("failed") : outcome === "missed" ? t("reportMissed") : lineOf(text);
 	return (
-		<Collapsible.Root className={styles.report} data-coordinator-report={thread} onOpenChange={setOpen} open={open}>
-			<div className={styles.reportLine}>
-				{/* Unfolded, the whole report says it: the line would only repeat its start. */}
-				<a className={open ? undefined : styles.clamped} href={href}>
-					{open ? t("openThread") : line === "" ? t("reportEmpty") : line}
-				</a>
-				{more ? (
-					<Collapsible.Trigger aria-label={t(open ? "reportLess" : "reportMore")} className={styles.fold}>
-						{open ? <ExpandLessIcon /> : <ExpandMoreIcon />}
-					</Collapsible.Trigger>
-				) : null}
-			</div>
-			<Collapsible.Panel>
-				<Markdown text={text} />
-			</Collapsible.Panel>
-			{made.length === 0 ? null : (
-				<div className={styles.made}>
+		<Collapsible.Root
+			className={styles.report}
+			data-coordinator-report={thread}
+			onOpenChange={(next: boolean) => setOpen(next)}
+			open={open}
+		>
+			<Collapsible.Trigger className={styles.reportLine}>
+				<Face session={thread} size={16} status={outcome === "failed" ? "failed" : "idle"} />
+				<span className={styles.reported}>
+					<strong>{name}</strong>
+					{` · ${line === "" ? t("reportEmpty") : line}`}
+				</span>
+				<ExpandMoreIcon />
+			</Collapsible.Trigger>
+			<Collapsible.Panel className={styles.unfolded}>
+				{text.trim() === "" ? null : <Markdown text={text} />}
+				<div className={styles.ways}>
 					{made.map((thing) => (
 						<MadeLink key={thing.thing} made={thing} thread={thread} />
 					))}
+					<a href={links.href({ kind: "workspace", workspace: thread })}>{t("openThread")}</a>
 				</div>
-			)}
+			</Collapsible.Panel>
 		</Collapsible.Root>
 	);
 }

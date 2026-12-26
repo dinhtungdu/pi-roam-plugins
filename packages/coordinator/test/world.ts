@@ -113,14 +113,18 @@ export async function startOn(world: World, model: ModelChoice): Promise<void> {
 	});
 }
 
-/** A coordinated workspace named "Tea", made by the owner, its coordinator answering `answers`, once its session is there. */
+/** A coordinated workspace named "Tea" or `name`, made by the owner, its coordinator answering `answers`, once its session is there. */
 export async function coordinatorAnswering(
 	world: World,
 	answers: readonly string[],
-	{ in: parent, ...input }: { readonly in?: WorkspaceId; readonly goal?: string; readonly private?: boolean } = {},
+	{
+		in: parent,
+		name = "Tea",
+		...input
+	}: { readonly in?: WorkspaceId; readonly name?: string; readonly goal?: string; readonly private?: boolean } = {},
 ): Promise<Tea> {
 	await startOn(world, await modelAnswering(world, answers));
-	return teaAt(world, await makePlace(world, parent ?? world.pi, CoordinatedWorkspace.name, "Tea", input));
+	return teaAt(world, await makePlace(world, parent ?? world.pi, CoordinatedWorkspace.name, name, input));
 }
 
 /** A place of `kind` named `name` in `parent`, made by the owner over their page's link. */

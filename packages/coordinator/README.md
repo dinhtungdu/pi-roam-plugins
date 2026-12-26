@@ -1,18 +1,35 @@
 # Coordinator
 
-One conversation that never ends, with a coordinator: you write everything there. It answers quick things itself and
-starts a thread for each piece of work, several at once. Beside the chat you see which threads work, which are done and
-which wait for you, and you answer a thread's question right there. Experimental: it changes as we use it.
+An app for work of any kind, a café to open, a trip to plan, a text to write: one conversation that never ends for each, where you
+write everything. It answers quick things itself and starts a thread for each piece of work, several at once. You see which threads
+work, which are done and which wait for you, answer a thread's question in the chat or the list, and find what they made beside them.
 
 Mario Zechner's plugin (MIT, `LICENSE`), copied from https://github.com/badlogic/pi-roam-coordinator at 88d1c89 (0.2.0) and renamed
 `tung.coordinator`. To see what he changed since: `git diff 88d1c89 origin/main` in a clone of his. The commit that added this folder has
-his code as it was, but for names.
+his code as it was, but for names. Ours since then is what a person sees (`app.module.css` and the `.tsx` files), the folder a new one gets
+(`making` in `server.ts`), and a few sentences in `prompts.ts`; his server, store, reports and rights are as he wrote them.
 
-## Install
+What you made with his plugin stays with his: the two know nothing of each other's coordinators.
 
-It makes no coordinator by itself, only the **Coordinator tools** in the Global settings: the switch for the tool with
-which agents make one. Press its tile on Home, then **New coordinator**; or **+ New** in any place, then Coordinator. An
-agent makes one when asked to, where it may make places.
+## Begin
+
+Open **Coordinator** in the bar (without Studio its tile on Home), press **New**, and say its name and what it is for. Its threads work in a
+new folder of its own; its Settings change that. **+ New** in a project makes one that works in the project's folder. An agent makes
+one when asked to, where it may make places; **Coordinator tools** in the Global settings switch that off.
+
+## On screen
+
+- **The app's page** lists all you can open, what waits for you first, with one line: the question, what is at work, or the place it is in.
+- **A phone** has Chat, Threads and Context one press apart; the chat keeps its place and your draft meanwhile. A desktop has the chat beside
+  the other two.
+- **What waits for you** is an amber card with its answers: in the chat over the message box, the longest waiting first, and in the list
+  under its thread. Where a desktop shows both, it stands in the list alone.
+- **A report** is one line in the chat, which unfolds to all of it, with what it made and the way to the thread.
+- **Behind the name**, of a coordinator or a thread, is what can be done with it: a new thread, goal and limit, Settings; Resolve,
+  Open in Coding; Share, Rename, Archive.
+- Coding's sidebar doesn't list them a second time.
+- **With [Studio](../studio)** a thread is its session's creature, a coordinator is on Home among what is at work, and an answer that is only
+  "✓", the coordinator's way to say it has nothing to add to a report, takes no room. Without it all looks like Pi.
 
 ## How it works
 
@@ -23,17 +40,13 @@ agent makes one when asked to, where it may make places.
   new for you, idle, and resolved (marked so by you or the coordinator, or quiet for a week). A row says in a sentence
   where the thread stands.
 - **Context** lists the documents, widgets and boards made here and in the threads.
-- **Reports:** when a thread's run ends, the coordinator reads its answer and checks it against what was asked. The chat
-  shows a line with links to the thread and to what it made. A thread that only answered you in itself reports nothing,
+- **Reports:** when a thread's run ends, the coordinator reads its answer and checks it against what was asked. A thread that only answered you in itself reports nothing,
   but the next report says what people wrote and answered there.
   A report comes once per run and waits while it can't be told: the coordinator's session is archived or elsewhere, or
   the thread is Private.
 - **The limit:** how many threads work at once (4 at first) is kept by the server. Every working thread counts, one with
   a busy subagent too, but only what the coordinator starts or wakes is held back; what people start or write to always
-  runs. Refused for want of room, the coordinator is told once there is some. The line under the name opens the limit
-  and the goal, which every thread reads.
-- **Set up** opens the place's Settings: models, machines, instructions and the rest are Roam's own. With a plugin
-  installed that draws places and their settings, it may open there instead.
+  runs. Refused for want of room, the coordinator is told once there is some. The goal is what every thread reads.
 
 ## Who sees and does what
 
@@ -61,7 +74,8 @@ someone the chat's session alone was shared with. Their role in the place decide
 
 - Threads share the place's folder. A thread that changes code is told to work in a git worktree of its own; the plugin
   makes none and cleans none up.
-- It knows nothing of pull requests, and it sends no notifications.
+- It knows nothing of pull requests, and it sends no notifications. ([Notify](../notify) tells of a thread's question.)
+- A picture or another file a thread made is in its folder; Context lists it only as part of a document, a board or a widget.
 - Work beyond the limit waits in the coordinator's head, not in the list.
 - What the coordinator and the threads do well depends on the model: they are told how to work, not made to.
 - Only a run whose end the plugin saw is reported. What a thread did while the plugin was off, or in another place, isn't

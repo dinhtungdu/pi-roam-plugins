@@ -18,6 +18,7 @@ import {
 	ThingsList,
 	until,
 	Workspace,
+	type WorkspaceId,
 	withTicks,
 } from "@earendil-works/pi-roam/v1";
 import { Project } from "@earendil-works/pi-roam/v1/coding";
@@ -341,6 +342,34 @@ describe("a coordinated workspace", () => {
 			await pi.removeWorkspace({ workspace: tea.place }, ctx);
 		});
 		assert.deepEqual(await listedFor(world, world.owner), []);
+	});
+
+	it("has its threads work together in a new folder of its own, in a project in the project's", async () => {
+		const where = [callAnswer("bash", { command: "pwd" }), "There."];
+		const start = (title: string) => `${TOOLS}start({ title: '${title}', brief: 'Look' })`;
+		const folderOf = async (thread: SessionId) =>
+			/toolResult: ([^\n]+)/.exec(await saidIn(world, thread, (text) => text.includes("There."), "its folder"))?.[1];
+		const threads = async (place: WorkspaceId) => {
+			const found = await sessionsIn(world, world.owner, place, (names) => names.length === 3, "both");
+			return Promise.all(["One", "Two"].map((name) => folderOf(found.get(name)!)));
+		};
+		const model = await modelAnswering(world, where);
+		const both = script(
+			`return await Promise.all([${start("One")}, ${start("Two")}]);`.replaceAll(
+				"brief: 'Look'",
+				`brief: 'Look', model: ${JSON.stringify(model)}`,
+			),
+		);
+		const tea = await coordinatorAnswering(world, [both, "Started."]);
+		await say(world, tea.session, "Look where you are");
+		const [one, two] = await threads(tea.place);
+		assert.match(one ?? "", /\/scratch\/coordinator-/);
+		assert.equal(one, two);
+		const project = await makePlace(world, world.pi, Project.name, "Bakery", { folder: world.t.home });
+		const inside = await coordinatorAnswering(world, [both, "Started."], { in: project });
+		assert.notEqual(inside.place, tea.place);
+		await say(world, inside.session, "Look where you are");
+		assert.ok((await threads(inside.place)).every((folder) => folder !== undefined && !folder.includes("scratch")));
 	});
 
 	it("is found by whoever sees it, also in a project they can't open; a guest of one thread sees that alone", async () => {

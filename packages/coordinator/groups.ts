@@ -66,7 +66,9 @@ export function groupThreads<R>(
 		};
 		groups.get(groupOf(thread, facts.now))!.push(thread);
 	}
-	for (const threads of groups.values()) threads.sort((a, b) => b.touchedAt - a.touchedAt);
+	// What asks comes before what failed.
+	const asks = ({ requests }: Thread<R>) => (requests.length > 0 ? 1 : 0);
+	for (const threads of groups.values()) threads.sort((a, b) => asks(b) - asks(a) || b.touchedAt - a.touchedAt);
 	return groups;
 }
 

@@ -34,7 +34,7 @@ All of it, with how, stands under "For other plugins" in the owner's README. Not
 | Owner | Offers | Used by |
 | --- | --- | --- |
 | Replies | `SessionLines`, `SessionActions` with `PillAction`, `ArchiveHolds`, `OffAtFirst`, `AnswerOffers` to give to; `data-tung-next-steps`, `--replies-row` on the page | Worktrees, Tour, Tutor, Visuals; Studio |
-| Studio | `homeRows` to give to: rows for Home; `data-studio-ends`, `data-studio-rests` and `data-studio-chat` for the row at a chat's foot | Tutor gives rows; it, Worktrees and Tour use `data-studio-ends`; Dictation, Replies, Limits and Notify stand in the row |
+| Studio | `homeRows` to give to: rows for Home; `SessionFace`, a session's creature; `data-studio-asks` for a question outside a chat; `data-studio-ends`, `data-studio-rests` and `data-studio-chat` for the row at a chat's foot | Tutor and Coordinator give rows; Coordinator uses the next two; it, Tutor, Worktrees and Tour use `data-studio-ends`; Dictation, Replies, Limits, Notify and Coordinator stand in the row |
 | Dictation | `BeginDictation`: a button that begins one with a quote | Selection |
 | Next | `data-next-from`: where the arrow begins | Replies |
 | Drive | `find`, `start`, `use`, `record`, `stop`; its agent tools | Nobody yet; Prove's prompt names the tools |
@@ -43,7 +43,8 @@ All of it, with how, stands under "For other plugins" in the owner's README. Not
 doesn't stop the other: while the owner is off, what was given lies unread.
 
 **The same file in several packages**, as a plugin's build takes nothing from beside it: `cheap.ts` and `turns.ts` (Replies, Titles,
-Next), `where.ts` (Worktrees, Drive), `done.tsx` (Replies, Studio). Change all, a test
+Next), `where.ts` (Worktrees, Drive), `done.tsx` (Replies, Studio,
+Coordinator). Change all, a test
 compares them. A shared folder would need all plugins in one source, and so a change to every `package.json` and a restart.
 
 ## By package, worst first
@@ -87,8 +88,9 @@ Doubled or fought on purpose. Look here again when Pi changes.
 - **Web starts programs by `node:child_process`**, not through a machine's `ExecutionEnv`: they are parts of the plugin on Pi's own machine, need an
   empty environment and Node's permission flags, and are no command of a session.
 - **Web has the rule of whose session it is twice**, from Claude Agent's `whose.ts`: both use a sign-in that is one person's. A test compares them.
-- **Coordinator (Mario Zechner's) has a place and a list of its own.** Studio's Home shows a thread of it that asks, not one at work or
-  done, as a coordinator's place is another app's.
+- **Coordinator is an app with places and a list of its own.** Studio's Home shows each as one row, and a thread of it that asks, not one at
+  work or done. Its places are left out of Coding's sidebar by style, as Tutor's.
+- **What a thread asks stands over the coordinator's message box** in an element Coordinator puts there itself: Pi has no place for it.
 
 ## What was taken out
 

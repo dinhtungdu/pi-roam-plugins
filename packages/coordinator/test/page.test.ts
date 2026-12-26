@@ -1,0 +1,375 @@
+// The app in a browser on a real server with faux models, on a phone and a desktop: three coordinators with work of
+// different kinds (`kinds-of-work.ts`). What a person does there goes through the page. `COORDINATOR_SHOTS=<folder>` keeps
+// pictures, `COORDINATOR_BESIDE=studio,replies` has other plugins of this repository on beside it, and
+// `COORDINATOR_DARK=1` has it dark. Skipped without PI_ROAM_BROWSER_TESTS=1 and CHROMIUM_BIN.
+
+import assert from "node:assert/strict";
+import { mkdir, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
+import { BACKGROUND_CONTEXT as context, type SessionId } from "@earendil-works/pi-roam/v1";
+import { CodingApp } from "@earendil-works/pi-roam/v1/coding";
+import {
+	BROWSER_SKIP,
+	type Browser,
+	DESKTOP,
+	owner as machineOwner,
+	type OpenedPage,
+	openPage,
+	PHONE,
+	person,
+	TEST_MODEL_PROVIDER,
+	type Viewport,
+} from "@earendil-works/pi-roam/v1/testing";
+import { type Cafe, cafe, shop, trip } from "./kinds-of-work.ts";
+import {
+	coordinatorAnswering,
+	modelAnswering,
+	newSession,
+	pluginCopy,
+	saidIn,
+	startOn,
+	type Tea,
+	type World,
+	worldOf,
+} from "./world.ts";
+
+const SHOTS = process.env.COORDINATOR_SHOTS;
+const BESIDE = (process.env.COORDINATOR_BESIDE?.split(",") ?? []).filter((name) => name !== "");
+const STUDIO = BESIDE.includes("studio");
+const HOME = "/?app=tung.coordinator.app";
+
+const shown = (selector: string) =>
+	`[...document.querySelectorAll(${JSON.stringify(selector)})].some((each) => each.checkVisibility({ visibilityProperty: true, opacityProperty: true }))`;
+const row = (session: SessionId) => `[data-coordinator-thread-row="${session}"]`;
+const tab = (name: string) => `[data-coordinator-tab="${name}"]`;
+const act = (name: string) => `[data-coordinator-act="${name}"]`;
+const chatOf = (session: SessionId) => `[data-transcript-session="${session}"]`;
+const ASKS = "[data-coordinator-chat-asks]";
+const NARROW = "document.documentElement.scrollWidth <= document.documentElement.clientWidth";
+
+type Test = {
+	readonly page: OpenedPage;
+	readonly b: Browser;
+	readonly shot: (name: string) => Promise<void>;
+	readonly wide: string;
+};
+
+/** Runs `test` on a page of its own at `viewport`, as whom `who` makes. */
+async function on(
+	viewport: Viewport,
+	who: Parameters<typeof openPage>[0]["as"],
+	test: (at: Test) => Promise<void>,
+): Promise<void> {
+	const plugin = await pluginCopy();
+	const beside = BESIDE.map((name) => fileURLToPath(new URL(`../../${name}/`, import.meta.url)));
+	const page = await openPage(
+		{
+			plugins: [plugin, ...beside, TEST_MODEL_PROVIDER],
+			leaveOut: ["onboarding"],
+			as: who,
+			viewport,
+			colorScheme: process.env.COORDINATOR_DARK ? "dark" : "light",
+		},
+		context,
+	);
+	const b = page.browser;
+	const wide = viewport === PHONE ? "phone" : "desktop";
+	const shot = async (name: string) => {
+		if (SHOTS === undefined) return;
+		await mkdir(SHOTS, { recursive: true });
+		await new Promise((done) => setTimeout(done, 700));
+		const clip = await b.evaluate<object>("({ x: 0, y: 0, width: innerWidth, height: innerHeight, scale: 2 })");
+		const { data } = (await b.call("Page.captureScreenshot", { format: "png", clip })) as { readonly data: string };
+		await writeFile(join(SHOTS, `${wide}-${name}.png`), Buffer.from(data, "base64"));
+	};
+	// What it stands at when it hangs.
+	const stuck = setTimeout(() => void shot("stuck").catch(() => undefined), 55_000);
+	try {
+		await test({ page, b, shot, wide });
+		assert.deepEqual(b.errors, []);
+	} finally {
+		clearTimeout(stuck);
+		await page.close(context);
+		await rm(plugin, { recursive: true, force: true });
+	}
+}
+
+/** Answers the first question shown in `where` with its first choice. */
+async function answer(b: Browser, where: string): Promise<void> {
+	await b.evaluate(`document.querySelector('${where} :is([role=radio], input[type=radio])').click()`);
+	await b.click(`${where} button[type=submit]`);
+}
+
+const run = { timeout: 60_000, skip: BROWSER_SKIP };
+
+describe("the app", { concurrency: 2 }, () => {
+	it("goes on a phone from the list to a chat, its threads and what they made, and back", run, () =>
+		on(PHONE, machineOwner, async ({ page, b, shot }) => {
+			const world = await worldOf(page.server);
+			await trip(world);
+			await shop(world, "/tmp");
+			const at = await cafe(world);
+
+			// The list: what waits first, with what is asked, then what is at work.
+			await page.open(HOME);
+			await b.wait(shown(`[data-coordinator-place="${at.place}"] [data-coordinator-waits]`));
+			await b.wait(shown("[data-coordinator-works]"));
+			assert.match(await b.text("[data-coordinator-place]"), /^186 CoffeeShould the menu have food too/);
+			assert.equal(await b.evaluate(NARROW), true);
+			await shot("1-list");
+
+			// A press opens the chat, with the question over the message box.
+			await b.click(`[data-coordinator-place="${at.place}"]`);
+			await b.wait(shown(`${chatOf(at.session)} ${ASKS}`));
+			assert.equal(await b.evaluate(NARROW), true);
+			await shot("2-chat");
+			const lines = await b.evaluate<readonly number[]>(
+				`[...document.querySelectorAll("[data-coordinator-report]")].map((each) => each.getBoundingClientRect().height)`,
+			);
+			assert.equal(lines.length, 2);
+			for (const high of lines) assert.ok(high <= 30, `a report is one line, not ${high} high`);
+			// Its press unfolds all of it, with the way to what it made.
+			await b.evaluate(`document.querySelector('[data-coordinator-report="${at.prices}"] button').click()`);
+			await b.wait(shown(`[data-coordinator-report="${at.prices}"] [data-coordinator-made]`));
+			await shot("3-report");
+			await b.evaluate(`document.querySelector('[data-coordinator-report="${at.prices}"] button').click()`);
+
+			// The threads, one press away: the same question once, under its thread.
+			await b.click(tab("threads"));
+			await b.wait(shown(`${row(at.menu)} [data-coordinator-request]`));
+			assert.equal(await b.evaluate(shown(ASKS)), false, "once on the screen");
+			const groups = await b.evaluate<string[]>(
+				`[...document.querySelectorAll("[data-coordinator-group]")].map((group) => group.dataset.coordinatorGroup)`,
+			);
+			assert.deepEqual(groups, ["waiting", "working", "unread", "resolved"]);
+			assert.equal(await b.evaluate(NARROW), true);
+			await shot("4-threads");
+
+			// A thread opens in the app; Resolve is behind its name; its way back leads to the threads.
+			await b.click(`${row(at.prices)} a`);
+			await b.wait(shown(`[data-coordinator-thread="${at.prices}"] [data-composer-field]`));
+			await b.wait(shown("[data-coordinator-name]"));
+			await shot("5-thread");
+			await b.click("[data-coordinator-name]");
+			await b.wait(shown(act("resolve")));
+			await shot("6-thread-acts");
+			await b.click(act("resolve"));
+			await b.wait(`document.querySelector('[data-coordinator-resolved="yes"]') !== null`);
+			await b.wait(shown("[data-tung-done]"));
+			await shot("7-resolved");
+			await b.click("[data-coordinator-back]");
+			await b.wait(shown("[data-coordinator-overview]"));
+			assert.equal(await b.evaluate(shown(row(at.prices))), false, "folded away");
+			await b.click("[data-coordinator-fold]");
+			await b.wait(shown(`[data-coordinator-group="resolved"] ${row(at.prices)}`));
+
+			// What they made is as near.
+			await b.click(tab("context"));
+			await b.wait(`document.querySelectorAll("[data-coordinator-result]").length === 2`);
+			await shot("8-context");
+			await b.evaluate(
+				`[...document.querySelectorAll("[data-coordinator-result]")].find((each) => each.textContent.includes("Supplier prices")).click()`,
+			);
+			await b.wait(`document.body.textContent.includes("Dalat Farm is the cheapest")`);
+			await shot("9-document");
+			await b.back();
+			await b.wait(shown("[data-coordinator-result]"));
+
+			// Answered in the chat, the card is gone everywhere, and the thread goes on.
+			await b.click(tab("chat"));
+			await b.wait(shown(ASKS));
+			await answer(b, ASKS);
+			await saidIn(world, at.menu, (text) => text.includes("twelve drinks"), "the answer taken up");
+			await b.wait(`!${shown(ASKS)}`);
+			await b.wait(`document.querySelectorAll("[data-coordinator-report]").length === 3`);
+			// The coordinator has nothing to add to it, and with Studio on that takes no room.
+			await saidIn(world, at.session, (text) => text.includes("✓"), "nothing to add");
+			if (STUDIO) await b.wait(`document.querySelector("[data-studio-no-room] [data-transcript-answer]") !== null`);
+			await shot("10-answered");
+			await b.click("[data-coordinator-name]");
+			await b.wait(shown(act("goal")));
+			await shot("11-acts");
+			await b.click(act("goal"));
+			await b.wait(shown("[data-coordinator-settings]"));
+			await shot("12-goal");
+		}),
+	);
+
+	it("keeps the chat's place and what is written while a phone shows the threads", run, () =>
+		on(PHONE, machineOwner, async ({ page, b }) => {
+			const world = await worldOf(page.server);
+			const at = await cafe(world);
+			await page.open(`/at/w/${at.place}`);
+			const field = `${chatOf(at.session)} [data-composer-field] :is([contenteditable], textarea)`;
+			await b.wait(`document.querySelector('${field}') !== null`);
+			if (STUDIO) await b.click("[data-studio-write]");
+			await b.type(field, "Ask Dalat Farm");
+			await b.click(tab("threads"));
+			await b.wait(shown(row(at.menu)));
+			await b.click(`${row(at.menu)} a`);
+			await b.wait(shown(`[data-coordinator-thread="${at.menu}"]`));
+			await b.click("[data-coordinator-back]");
+			await b.wait(shown(tab("chat")));
+			await b.click(tab("chat"));
+			await b.wait(shown(`${chatOf(at.session)} [data-composer-field]`));
+			assert.match(await b.evaluate<string>(`document.querySelector('${field}').textContent`), /Ask Dalat Farm/);
+		}),
+	);
+
+	for (const viewport of [PHONE, DESKTOP])
+		it(
+			`makes one with a name and what it is for, in a folder of its own, on ${viewport === PHONE ? "a phone" : "a desktop"}`,
+			run,
+			() =>
+				on(viewport, machineOwner, async ({ page, b, shot }) => {
+					const world = await worldOf(page.server);
+					await startOn(world, await modelAnswering(world, ["Hi."]));
+					await page.open(HOME);
+					await b.wait(shown("[data-coordinator-make-new]"));
+					await shot("20-none");
+					await b.click("[data-coordinator-make-new]");
+					await b.wait(shown("[data-coordinator-make]"));
+					await b.type("[data-coordinator-make-name]", "186 Coffee");
+					await b.type("[data-coordinator-goal]", "Open the café on 3 March: suppliers, menu, permits, prices.");
+					await shot("21-make");
+					await b.click("[data-coordinator-make-go]");
+					await b.wait(shown("[data-coordinator-first]"));
+					await b.wait(`document.querySelector("[data-coordinator-screen] [data-composer]") !== null`);
+					await shot("22-new");
+				}),
+		);
+
+	it("has the chat beside the threads on a desktop, the question once", run, () =>
+		on(DESKTOP, machineOwner, async ({ page, b, shot }) => {
+			const world = await worldOf(page.server);
+			await trip(world);
+			await shop(world, "/tmp");
+			const at = await cafe(world);
+			await page.open(HOME);
+			await b.wait(shown(`[data-coordinator-place="${at.place}"] [data-coordinator-waits]`));
+			await b.wait(shown("[data-coordinator-works]"));
+			await shot("1-list");
+			await page.open(`/at/w/${at.place}`);
+			await b.wait(shown(`${row(at.menu)} [data-coordinator-request]`));
+			await b.wait(shown(chatOf(at.session)));
+			assert.equal(
+				await b.evaluate(`document.querySelector("${ASKS}") === null`),
+				true,
+				"it stands beside the chat",
+			);
+			await shot("2-chat");
+
+			await b.click(`${row(at.prices)} a`);
+			await b.wait(shown(`[data-coordinator-thread="${at.prices}"] [data-composer]`));
+			await b.wait(shown(ASKS));
+			await shot("3-thread");
+			await b.type(
+				`[data-coordinator-thread="${at.prices}"] :is([data-composer] [contenteditable], textarea)`,
+				"And with oat milk?",
+			);
+			await b.enter();
+			await saidIn(world, at.prices, (text) => text.includes("With oat milk"), "the thread's answer");
+			await b.click(`[data-coordinator-thread="${at.prices}"] [data-coordinator-name]`);
+			await b.wait(shown(act("resolve")));
+			await shot("4-thread-acts");
+			await b.click(act("resolve"));
+			await b.wait(`document.querySelector('[data-coordinator-resolved="yes"]') !== null`);
+			await b.click(`[data-coordinator-thread="${at.prices}"] [data-coordinator-back]`);
+			await b.wait(shown("[data-coordinator-overview]"));
+			await b.wait(shown(`${row(at.menu)} button[type=submit]`));
+			await answer(b, row(at.menu));
+			await saidIn(world, at.menu, (text) => text.includes("twelve drinks"), "the answer taken up");
+			await b.wait(`document.querySelector("[data-coordinator-request]") === null`);
+
+			await b.click(tab("context"));
+			await b.wait(shown("[data-coordinator-result]"));
+			await shot("5-context");
+			await b.click("[data-coordinator-title] [data-coordinator-name]");
+			await b.wait(shown(act("new")));
+			await shot("6-acts");
+			await b.click(act("new"));
+			await b.wait(shown(`[data-coordinator-screen] [data-coding-start-composer]`));
+			await shot("7-new-thread");
+			await b.back();
+			await b.wait(shown("[data-coordinator-result]"));
+
+			// Coding doesn't list them a second time.
+			await page.open(`/?app=${CodingApp}`);
+			await b.wait(shown("[data-coding-row]"));
+			assert.equal(await b.evaluate(shown(`[data-coding-row="${at.place}"]`)), false);
+			if (!STUDIO) return;
+			await page.open("/");
+			await b.wait(shown(`[data-studio-card$="/${at.place}"]`));
+			await shot("8-home");
+		}),
+	);
+
+	it("shows a coordinator that stands in another one its own chat", run, () =>
+		on(DESKTOP, machineOwner, async ({ page, b }) => {
+			const world = await worldOf(page.server);
+			const outer = await coordinatorAnswering(world, ["Hi."], { goal: "The outer goal" });
+			const inner = await coordinatorAnswering(world, ["Hi."], { in: outer.place, goal: "The inner goal" });
+			assert.notEqual(inner.coordinator, outer.coordinator);
+			await page.open(`/at/w/${inner.place}`);
+			await b.wait(shown(`[data-coordinator-screen] ${chatOf(inner.session)}`));
+		}),
+	);
+
+	for (const viewport of [PHONE, DESKTOP])
+		it(
+			`shows a Viewer how things stand, and nothing they can't do, on ${viewport === PHONE ? "a phone" : "a desktop"}`,
+			run,
+			() => {
+				let at: Cafe | undefined;
+				const viewer: Parameters<typeof on>[1] = async (server) => {
+					at = await cafe(await worldOf(server));
+					return person(server, { name: "Vic", in: [at.place], role: "viewer" }, context);
+				};
+				return on(viewport, viewer, async ({ page, b, shot }) => {
+					const { place, session, menu } = at!;
+					await page.open(`/at/w/${place}`);
+					await b.wait(shown(`${chatOf(session)} [data-transcript]`));
+					await shot("30-viewer");
+					if (viewport === PHONE) await b.click(tab("threads"));
+					await b.wait(shown(`${row(menu)} [data-coordinator-state="waitsForAnswer"]`));
+					await shot("31-viewer-threads");
+					await b.click("[data-coordinator-title] [data-coordinator-name], [data-coordinator-name]");
+					await b.wait(shown(act("share")));
+					for (const other of ["new", "goal", "rename", "archive"])
+						assert.equal(await b.evaluate(`document.querySelector('${act(other)}') === null`), true, other);
+					for (const mine of ["row-resolve", "request", "chat-asks"])
+						assert.equal(
+							await b.evaluate(`document.querySelector("[data-coordinator-${mine}]") === null`),
+							true,
+							mine,
+						);
+				});
+			},
+		);
+
+	it("gives a guest of one thread that thread alone, whatever address they come by", run, () => {
+		let at: { readonly tea: Tea; readonly thread: SessionId } | undefined;
+		// Everything is there before the page signs in as the guest.
+		const guest: Parameters<typeof on>[1] = async (server) => {
+			const world: World = await worldOf(server);
+			const tea = await coordinatorAnswering(world, ["Hi."], { goal: "A secret goal" });
+			const model = await modelAnswering(world, ["Hello."]);
+			const thread = await newSession(world, tea.place, "Green tea", { model });
+			await newSession(world, tea.place, "Black tea");
+			at = { tea, thread };
+			return person(server, { name: "Leo", in: [thread], role: "participant" }, context);
+		};
+		return on(DESKTOP, guest, async ({ page, b, shot }) => {
+			const { tea, thread } = at!;
+			await page.open(`/at/w/${thread}`);
+			await b.wait(shown(`[data-coordinator-guest="${thread}"] [data-composer]`));
+			await shot("32-guest");
+			assert.doesNotMatch(await b.text("body"), /Black tea|secret goal/);
+			// The rest of the workspace is Roam's to refuse.
+			await page.open(`/at/w/${tea.place}`);
+			await b.wait(shown("[data-things-not-available]"));
+		});
+	});
+});

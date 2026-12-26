@@ -36,7 +36,7 @@ function Loading() {
 		return () => clearTimeout(timer);
 	}, []);
 	return long ? (
-		<output className={styles.quiet} data-coordinator-loading="">
+		<output className={styles.words} data-coordinator-loading="">
 			{t("loadingLong")}
 		</output>
 	) : null;

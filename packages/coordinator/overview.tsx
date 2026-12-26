@@ -1,15 +1,13 @@
-// The overview: the threads by what they need from the reader, each group under its name and count, the resolved ones
-// folded. A row is a link to its thread: its status, its name, where it stands in a sentence, a lock for a Private one
-// and when it was last active. What a thread asks the reader shows under its row, answered there without opening it.
+// The threads, one list: what waits for the reader first, then what works, what is new, and the rest, those done with
+// folded away. A row is a link to its thread: its session's sign, its name, where it stands in a sentence, a lock for a
+// Private one, and when it was last active. What a thread asks the reader stands under its row, answered there.
 
-import { Collapsible, EmptyState, IconButton } from "@earendil-works/elanor-react";
+import { Collapsible, IconButton } from "@earendil-works/elanor-react";
 import type { RequestView, WorkspaceId } from "@earendil-works/pi-roam/v1";
 import {
 	type Access,
-	ExpandLessIcon,
 	ExpandMoreIcon,
 	LockIcon,
-	RequestCard,
 	RestartAltIcon,
 	TaskAltIcon,
 	useAction,
@@ -20,18 +18,19 @@ import {
 import { reasonOf, TimeAgo } from "@earendil-works/pi-roam/v1/web/sessions";
 import { useEffect, useRef } from "react";
 import styles from "./app.module.css";
+import { Card } from "./asked-in-chat.tsx";
 import type { CoordinatorKind } from "./contract.ts";
-import { GROUPS, type Group, type Thread } from "./groups.ts";
+import { Face } from "./face.tsx";
+import { GROUPS, type Thread } from "./groups.ts";
 import { HoldState } from "./hold-state.tsx";
 import { messages } from "./messages.ts";
 import { ClosedThread, ResolvedOpen } from "./slots.ts";
-import { StatusMark } from "./status-mark.tsx";
 import type { ThreadsHeld } from "./threads-held.ts";
 
 /** The Coordinator as someone who marks threads resolved holds it. */
 export type Resolve = Access<typeof CoordinatorKind.contract, "mark">;
 
-/** The overview of `workspace`'s `threads` (see the file's head). */
+/** The list of `workspace`'s `threads` (see the file's head). */
 export function Overview({
 	threads,
 	workspace,
@@ -43,83 +42,45 @@ export function Overview({
 	readonly resolve: Resolve | undefined;
 }) {
 	const { t } = useMessages(messages);
+	const [open, setOpen] = usePageSlot(ResolvedOpen, workspace);
 	if (threads.kind !== "ready") return <HoldState hold={threads} />;
 	if (threads.count === 0)
 		return (
-			<EmptyState.Root data-coordinator-no-threads="">
-				<EmptyState.Body>
-					<EmptyState.Copy>
-						<EmptyState.Title level={3}>{t("noThreads")}</EmptyState.Title>
-						<EmptyState.Description>{t("noThreadsText")}</EmptyState.Description>
-					</EmptyState.Copy>
-				</EmptyState.Body>
-			</EmptyState.Root>
+			<p className={styles.words} data-coordinator-no-threads="">
+				{t("noThreads")}
+			</p>
 		);
+	const resolved = threads.groups.get("resolved")!;
+	const row = (thread: Thread<RequestView>) => (
+		<Row key={thread.session} resolve={resolve} thread={thread} workspace={workspace} />
+	);
 	return (
-		<div className={styles.groups} data-coordinator-overview="">
+		<div className={styles.list} data-coordinator-overview="">
 			{GROUPS.map((group) => {
 				const rows = threads.groups.get(group)!;
-				if (rows.length === 0) return null;
-				const list = rows.map((thread) => (
-					<Row key={thread.session} resolve={resolve} thread={thread} workspace={workspace} />
-				));
-				return group === "resolved" ? (
-					<Folded
-						count={rows.length}
-						group={group}
-						key={group}
-						unread={rows.some(({ mark }) => mark === "unread")}
-						workspace={workspace}
-					>
-						{list}
-					</Folded>
-				) : (
-					<section className={styles.group} data-coordinator-group={group} key={group}>
-						<h3 className={styles.heading}>
-							{t(group)} <span className={styles.count}>{rows.length}</span>
-						</h3>
-						{list}
+				return group === "resolved" || rows.length === 0 ? null : (
+					<section data-coordinator-group={group} key={group}>
+						{rows.map(row)}
 					</section>
 				);
 			})}
+			{resolved.length === 0 ? null : (
+				<Collapsible.Root
+					data-coordinator-group="resolved"
+					onOpenChange={(next: boolean) => setOpen(next)}
+					open={open}
+					render={<section />}
+				>
+					<h3 className={styles.heading}>
+						<Collapsible.Trigger className={styles.fold} data-coordinator-fold="">
+							{t("resolved")}
+							<ExpandMoreIcon />
+						</Collapsible.Trigger>
+					</h3>
+					<Collapsible.Panel>{resolved.map(row)}</Collapsible.Panel>
+				</Collapsible.Root>
+			)}
 		</div>
-	);
-}
-
-/** A group folded until the reader opens it; how they left it stays, per workspace. */
-function Folded({
-	group,
-	count,
-	unread,
-	workspace,
-	children,
-}: {
-	readonly group: Group;
-	readonly count: number;
-	/** Whether one of them has an answer the reader hasn't seen: said on the fold. */
-	readonly unread: boolean;
-	readonly workspace: WorkspaceId;
-	readonly children: readonly React.ReactNode[];
-}) {
-	const { t } = useMessages(messages);
-	const [open, setOpen] = usePageSlot(ResolvedOpen, workspace);
-	return (
-		<Collapsible.Root
-			className={styles.group}
-			data-coordinator-group={group}
-			onOpenChange={(next: boolean) => setOpen(next)}
-			open={open}
-			render={<section />}
-		>
-			<h3 className={styles.heading}>
-				<Collapsible.Trigger className={styles.fold} data-coordinator-fold="">
-					{t(group)} <span className={styles.count}>{count}</span>
-					{unread && !open ? <StatusMark reason={undefined} status="unread" /> : null}
-					{open ? <ExpandLessIcon /> : <ExpandMoreIcon />}
-				</Collapsible.Trigger>
-			</h3>
-			<Collapsible.Panel>{children}</Collapsible.Panel>
-		</Collapsible.Root>
 	);
 }
 
@@ -136,31 +97,35 @@ function Row({
 	const { t } = useMessages(messages);
 	const links = useLinks();
 	const link = useRef<HTMLAnchorElement>(null);
-	// Back from this thread by its Close: the focus returns to where it was opened.
+	// Back from this thread by its own way: the focus returns to where it was opened.
 	const [closed, setClosed] = usePageSlot(ClosedThread, workspace);
 	useEffect(() => {
 		if (closed !== thread.session) return;
 		link.current?.focus();
 		setClosed(undefined);
 	}, [closed, thread.session, setClosed]);
-	// A person's Stop: its mark says nothing of it. The summary is an open map, so its run is compared as a value.
-	const stopped = thread.status.summary?.run === "stopped";
-	// A question someone else is to answer: the reader's own stands under the row.
-	const state = thread.asking && thread.requests.length === 0 ? "waitsForAnswer" : stopped ? "stopped" : undefined;
+	const asks = thread.requests.length > 0;
+	// Its card says it, or a question someone else is to answer, how its last run failed, or a person's Stop, of which its
+	// sign says nothing. The summary is an open map, so its run is compared as a value.
+	const state = asks
+		? undefined
+		: thread.asking
+			? "waitsForAnswer"
+			: thread.mark === "failed"
+				? "failed"
+				: thread.status.summary?.run === "stopped"
+					? "stopped"
+					: undefined;
+	// What a failed run says begins with what kind of error it is, for a program.
+	const line = thread.mark === "failed" ? thread.line.replace(/^\w+_error: /, "") : thread.line;
+	const words = [state === undefined ? "" : t(state), asks ? "" : line].filter((each) => each !== "");
 	return (
 		<div className={styles.thread} data-coordinator-thread-row={thread.session}>
-			<a
-				className={styles.row}
-				data-unread={thread.mark === "unread" ? "" : undefined}
-				href={links.href({ kind: "workspace", workspace: thread.session })}
-				ref={link}
-			>
-				<span className={styles.mark}>
-					<StatusMark reason={reasonOf(thread.status)} status={thread.mark} />
-				</span>
-				<span className={styles.words}>
+			<a className={styles.row} href={links.href({ kind: "workspace", workspace: thread.session })} ref={link}>
+				<Face asks={asks} reason={reasonOf(thread.status)} session={thread.session} status={thread.mark} />
+				<span className={styles.about}>
 					<span className={styles.nameLine}>
-						<span className={styles.name}>{thread.name}</span>
+						<span className={styles.called}>{thread.name}</span>
 						{thread.private ? (
 							<span
 								aria-label={t("privateThread")}
@@ -172,24 +137,23 @@ function Row({
 							</span>
 						) : null}
 					</span>
-					{state !== undefined || thread.line !== "" ? (
-						<span className={styles.line}>
-							{state === undefined ? null : <span data-coordinator-state={state}>{t(state)}</span>}
-							{thread.line === "" ? null : <span>{thread.line}</span>}
+					{words.length === 0 ? null : (
+						<span className={styles.line} data-coordinator-state={state}>
+							{words.join(" · ")}
 						</span>
-					) : null}
+					)}
 				</span>
 				<TimeAgo at={thread.touchedAt} className={styles.time} />
 			</a>
 			{resolve === undefined ? null : <ResolveInRow resolve={resolve} thread={thread} />}
 			{thread.requests.map((request) => (
-				<Asked key={request.request} request={request} />
+				<Card key={request.request} request={request} />
 			))}
 		</div>
 	);
 }
 
-/** Resolve or Reopen at a row's end, for a pointer or the keyboard; on a touch screen the thread itself has it. */
+/** Resolve or Reopen at a row's end, for a pointer or the keyboard; on a touch screen the thread's name has it. */
 function ResolveInRow({ thread, resolve }: { readonly thread: Thread; readonly resolve: Resolve }) {
 	const { t } = useMessages(messages);
 	const action = useAction(resolve);
@@ -200,26 +164,12 @@ function ResolveInRow({ thread, resolve }: { readonly thread: Thread; readonly r
 			className={styles.rowAct}
 			data-coordinator-row-resolve={session}
 			density="compact"
+			disabled={action.pending}
 			hierarchy="tertiary"
 			onClick={() => action.run((ctx) => resolve.setResolved({ thread: session, resolved: !resolved }, ctx))}
-			disabled={action.pending}
 			title={action.error ?? t(resolved ? "reopen" : "resolve")}
 		>
 			{resolved ? <RestartAltIcon /> : <TaskAltIcon />}
 		</IconButton>
-	);
-}
-
-/** One request, its form in the row; one with no place in the thread's transcript yet is answered in the thread. */
-function Asked({ request }: { readonly request: RequestView }) {
-	const from = request.conversation;
-	if (from?.entry === undefined) return <p className={styles.asked}>{request.description}</p>;
-	return (
-		<div className={styles.card} data-coordinator-request={request.request}>
-			<RequestCard
-				at={{ session: from.session, conversation: from.key, entry: from.entry }}
-				request={request.request}
-			/>
-		</div>
 	);
 }

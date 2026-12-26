@@ -2,7 +2,6 @@
 // its threads (`workspace-screen.tsx`). At home, or at Pi: the coordinators the reader sees anywhere (`home.tsx`).
 // Anywhere else it says that it can't show the place.
 
-import { Container } from "@earendil-works/elanor-react";
 import { type SessionId, sessionOf } from "@earendil-works/pi-roam/v1";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { AppCannotShow, type AppProps, type Target } from "@earendil-works/pi-roam/v1/web";
@@ -20,9 +19,9 @@ export function CoordinatorAppView({ path, focus, route }: AppProps<AppRoute>) {
 		return path.length <= 1 && (focus === null || focus.kind === "workspace") ? (
 			<CoordinatorsHome />
 		) : (
-			<Container className={styles.page}>
+			<div className={styles.page}>
 				{focus === null ? null : <AppCannotShow app={CoordinatorApp} target={focus} />}
-			</Container>
+			</div>
 		);
 	const last = path.at(-1);
 	const session = last?.kind === SessionWorkspace.name ? sessionOf(last.workspace) : undefined;

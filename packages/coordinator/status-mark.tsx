@@ -1,4 +1,4 @@
-// A thread's status mark, as Coding shows a session's: the comet while its agent works, else the sessions' own mark.
+// A thread's status mark while Studio is off, as Coding shows a session's: the comet while its agent works, else the sessions' own mark.
 
 import { messages as sessionsMessages } from "@earendil-works/pi-roam/v1/sessions";
 import { useMessages } from "@earendil-works/pi-roam/v1/web";

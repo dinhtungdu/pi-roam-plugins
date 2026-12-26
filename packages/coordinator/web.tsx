@@ -2,20 +2,24 @@
 // (its goal and limit), the app (a chat beside its threads, or at home the reader's coordinators), its tile on Home,
 // how reports and the agents' tools look in a transcript, and the plugin's texts.
 
-import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
+import { collect, defineFacet, Translations } from "@earendil-works/pi-roam/v1";
 import {
 	appView,
-	CallSplitIcon,
 	CheckRow,
+	Components,
 	PluginTexts,
+	pageHold,
 	thingPage,
 	workspacePage,
 } from "@earendil-works/pi-roam/v1/web";
+import { CodingRailRows } from "@earendil-works/pi-roam/v1/web/coding";
 import { switchesPage } from "@earendil-works/pi-roam/v1/web/harness";
 import { homePart } from "@earendil-works/pi-roam/v1/web/home";
-import { entryRenderer, SessionParts } from "@earendil-works/pi-roam/v1/web/transcript";
+import { composerPart, entryRenderer } from "@earendil-works/pi-roam/v1/web/transcript";
 import { CoordinatorAppView } from "./app.tsx";
+import { AskedInChat } from "./asked-in-chat.tsx";
 import { coordinatorCards } from "./cards.ts";
+import { COORDINATOR_RAIL_ROW } from "./coding-rail.tsx";
 import {
 	COORDINATOR_SWITCHES,
 	CoordinatedWorkspace,
@@ -24,14 +28,16 @@ import {
 	CoordinatorToolsKind,
 	ReportEntry,
 } from "./contract.ts";
+import { SaysDone } from "./done.tsx";
 import { CoordinatorTile } from "./home-tile.tsx";
 import { CoordinatorMake } from "./make.tsx";
 import { messages } from "./messages.ts";
+import { ON_HOME } from "./on-home.tsx";
 import { coordinatorPlugin } from "./plugin.ts";
 import { ReportBody } from "./report-entry.tsx";
 import { appRoute, SETTINGS } from "./route.ts";
 import { CoordinatorSettings, SETTINGS_READ } from "./settings.tsx";
-import { ThreadHeadItem } from "./thread-head.tsx";
+import { CoordinatorIcon } from "./sign.ts";
 
 export default defineFacet((_host, self) => {
 	self.contribute(Translations, messages.translations);
@@ -50,12 +56,12 @@ export default defineFacet((_host, self) => {
 	]);
 	workspacePage(self, CoordinatedWorkspace, {
 		title: messages.message("workspace"),
-		icon: CallSplitIcon,
+		icon: CoordinatorIcon,
 		make: { component: CoordinatorMake },
 	});
 	thingPage(self, CoordinatorKind, {
 		title: messages.message("coordinator"),
-		icon: CallSplitIcon,
+		icon: CoordinatorIcon,
 		views: [],
 		configuration: true,
 		settings: { component: CoordinatorSettings, read: SETTINGS_READ },
@@ -63,7 +69,7 @@ export default defineFacet((_host, self) => {
 	switchesPage(self, CoordinatorToolsKind, {
 		makeRow: CheckRow,
 		title: messages.message("toolsTitle"),
-		icon: CallSplitIcon,
+		icon: CoordinatorIcon,
 		switches: COORDINATOR_SWITCHES,
 		note: messages.message("toolsNote"),
 		hiddenLine: messages.message("toolsHidden"),
@@ -72,14 +78,15 @@ export default defineFacet((_host, self) => {
 	appView(self, {
 		id: CoordinatorApp,
 		title: messages.message("app"),
-		icon: CallSplitIcon,
+		icon: CoordinatorIcon,
 		component: CoordinatorAppView,
 		route: appRoute,
 		settingsPiece: SETTINGS,
 	});
-	self.contribute(SessionParts, [
-		{ slot: "header", part: coordinatorPlugin.id("thread-head"), component: ThreadHeadItem },
-	]);
+	composerPart(self, { slot: "below", part: coordinatorPlugin.id("asked"), component: AskedInChat });
+	collect(self, Components, [ON_HOME]);
+	self.contribute(CodingRailRows, [COORDINATOR_RAIL_ROW]);
+	pageHold(self, SaysDone);
 	entryRenderer(self, ReportEntry, ReportBody);
 	coordinatorCards(self);
 	homePart(self, { slot: "tile", part: coordinatorPlugin.id("tile"), component: CoordinatorTile });

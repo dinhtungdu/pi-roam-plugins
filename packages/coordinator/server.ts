@@ -2,7 +2,16 @@
 // Coordinator and session defaults), the Coordinator (its session made right after it) and the list of what a workspace
 // and its threads made.
 
-import { defineFacet, forbidden, type SessionId, Workspace } from "@earendil-works/pi-roam/v1";
+import {
+	type Ctx,
+	defineFacet,
+	forbidden,
+	type PiRoamPrincipal,
+	type SessionId,
+	uuidv7,
+	Workspace,
+	type WorkspaceId,
+} from "@earendil-works/pi-roam/v1";
 import { type MachineId, ThisDevice } from "@earendil-works/pi-roam/v1/environments";
 import { switchesValue } from "@earendil-works/pi-roam/v1/harness";
 import {
@@ -20,6 +29,8 @@ import {
 import {
 	checkMachine,
 	machineAnswer,
+	machineAvailable,
+	machineScratch,
 	machineTick,
 	placedLocation,
 } from "@earendil-works/pi-roam/v1/server/environments";
@@ -56,6 +67,16 @@ const CoordinatorSwitches = coordinatorPlugin.thingValue(
 	switchesValue(COORDINATOR_SWITCHES),
 );
 
+/** A new empty folder on `machine` for a coordinated workspace's threads together; none where the machine isn't there. */
+async function ownFolder(
+	parent: WorkspaceId,
+	machine: MachineId,
+	ctx: Ctx<PiRoamPrincipal>,
+): Promise<LocationChoiceOrNull> {
+	const folder = await machineScratch(parent, machine, `coordinator-${uuidv7()}`, ctx);
+	return folder === null ? null : { kind: "folder", location: { machine, folder } };
+}
+
 /** The most threads a list shows notes on: its live ones, the newest. */
 const NOTES_MAX = 5_000;
 
@@ -69,26 +90,38 @@ export default defineFacet((host, self) => {
 
 	workspaceServer(host, CoordinatedWorkspace, {
 		making: async ({ parent, input, by }, ctx) => {
+			const things = await ctx.get(Things, {});
 			const above = await nearestDefaults(parent, ctx);
 			const caller = callerOf(by);
 			const requires: Requirement[] = [];
+			const answerOn = (machine: MachineId) => machineAnswer(things, parent, machine, caller, ctx);
+			const needs = (machine: MachineId) => {
+				const tick = machineTick(caller);
+				if (tick !== undefined) requires.push({ kind: "answer", workspace: parent, thing: machine, caller, tick });
+			};
+			// Right below Pi a folder of its own, whatever new sessions start in there: the work may be of any kind. In a
+			// place with a folder, that one.
+			const inPi = parent === (await things.pi({}, ctx));
 			let location: LocationChoiceOrNull = above.location;
 			if (input.location !== undefined) {
 				const chosen = input.location;
 				const machine: MachineId = chosen.kind === "folder" ? chosen.location.machine : chosen.machine;
 				// A person or agent must pass the machine rule there, now and at the commit.
-				if (caller.kind !== "server")
-					checkMachine(
-						machine,
-						caller,
-						await machineAnswer(await ctx.get(Things, {}), parent, machine, caller, ctx),
-					);
-				const tick = machineTick(caller);
-				if (tick !== undefined) requires.push({ kind: "answer", workspace: parent, thing: machine, caller, tick });
+				if (caller.kind !== "server") checkMachine(machine, caller, await answerOn(machine));
+				needs(machine);
 				location =
 					chosen.kind === "scratch"
-						? chosen
+						? await ownFolder(parent, machine, ctx)
 						: { kind: "folder", location: await placedLocation(parent, chosen.location, ctx) };
+			} else if (location === null || location.kind === "scratch" || inPi) {
+				// The one thing of This device's kind (`""`: none now), so a machine.
+				const device = (await ctx.get(OneThing, { kind: ThisDevice.name })).thing.value as MachineId | "";
+				const machine =
+					location === null ? device : location.kind === "folder" ? location.location.machine : location.machine;
+				if (machine !== "" && machineAvailable(caller, await answerOn(machine))) {
+					needs(machine);
+					location = await ownFolder(parent, machine, ctx);
+				}
 			}
 			if (location === null && (await ctx.get(OneThing, { kind: ThisDevice.name })).thing.value === "")
 				throw forbidden("coordinator: no machine to work on", { message: messages.message("noMachine") });

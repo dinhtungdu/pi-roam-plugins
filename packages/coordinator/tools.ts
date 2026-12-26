@@ -162,7 +162,7 @@ export function noteTool(coordinator: CoordinatorId): HarnessTool {
 		name: toolName("note"),
 		description:
 			"Says in one short line where your work stands, for the people and the coordinator looking at the workspace's " +
-			'threads ("3 of 5 files converted, tests next"). For long work, at its milestones; your final answer sets the ' +
+			'threads ("4 of 7 suppliers compared, two prices missing"). For long work, at its milestones; your final answer sets the ' +
 			"line by itself. Answers `{}`.",
 		parameters: obj({ line: Line }),
 		structuredOutputSchema: obj({}),

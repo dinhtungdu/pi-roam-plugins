@@ -1,40 +1,41 @@
-// The panel beside the chat (on a phone the screen under its tabs): the threads (`overview.tsx`) and what was made
-// (`context.tsx`) as two tabs, and what they open in their place: a thread with its session's own header, and, each
-// under a bar with its way back, a new thread's start, a document, a widget or whatever else the address names.
+// What stands beside the chat, or on a phone in its place: the threads (`overview.tsx`) and what was made
+// (`context.tsx`), and what these open: a thread, a new one's start, a document or whatever else the address names, each
+// under a head with its way back.
 
-import { Button, IconButton, Tabs } from "@earendil-works/elanor-react";
+import { Tabs } from "@earendil-works/elanor-react";
 import type { SessionId, WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { CodingApp } from "@earendil-works/pi-roam/v1/coding";
-import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import {
-	AddIcon,
-	ArrowBackIcon,
-	ErrorLine,
+	CodeIcon,
 	type Held,
 	HostedView,
+	RestartAltIcon,
 	type Target,
-	useAction,
+	TaskAltIcon,
 	useLinks,
 	useLocate,
 	useMessages,
 	useNarrowViewport,
 	usePageSlot,
+	useWorkspace,
 } from "@earendil-works/pi-roam/v1/web";
 import { SessionFrame, StartComposer } from "@earendil-works/pi-roam/v1/web/coding";
-import { type ReactNode, useMemo } from "react";
+import { markOf, reasonOf } from "@earendil-works/pi-roam/v1/web/sessions";
 import styles from "./app.module.css";
 import { ContextTab } from "./context.tsx";
 import type { CoordinatorKind } from "./contract.ts";
-import { useMayMakeIn } from "./makes.ts";
+import { say } from "./done.tsx";
+import { Face } from "./face.tsx";
+import { type Act, Head } from "./head.tsx";
 import { messages } from "./messages.ts";
-import { Overview } from "./overview.tsx";
+import { Overview, type Resolve } from "./overview.tsx";
+import { usePlaceActs } from "./place-acts.tsx";
 import { type AppRoute, appRoute, CHAT, type Route, type Shown } from "./route.ts";
 import { ClosedThread } from "./slots.ts";
-import { type ThreadActs, ThreadHead } from "./thread-head.tsx";
 import type { ThreadsHeld } from "./threads-held.ts";
 
 /** What the app reads of the Coordinator. */
-export const COORDINATOR_READ = ["goal", "session", "threads"] as const;
+export const COORDINATOR_READ = ["session", "threads"] as const;
 
 /** The Coordinator as the app holds it. */
 export type CoordinatorHeld = Held<typeof CoordinatorKind.contract, typeof COORDINATOR_READ>;
@@ -70,10 +71,10 @@ export function Panel(props: PanelProps) {
 				</Opened>
 			);
 		case "thread":
-			return <OpenedThread {...props} session={shown.session} />;
+			return <OpenedThread {...props} key={shown.session} session={shown.session} />;
 		case "target":
 			return (
-				<Opened name={<TargetName target={shown.target} />} to={CONTEXT} workspace={workspace}>
+				<OpenedTarget target={shown.target} workspace={workspace}>
 					<div className={styles.hosted}>
 						<HostedView
 							onPiece={(piece, how) => (how === "push" ? route.go(CHAT, piece) : route.replace(CHAT, piece))}
@@ -81,7 +82,7 @@ export function Panel(props: PanelProps) {
 							target={shown.target}
 						/>
 					</div>
-				</Opened>
+				</OpenedTarget>
 			);
 	}
 }
@@ -98,81 +99,65 @@ function Lists({ workspace, held, threads, shown }: PanelProps) {
 	) : (
 		<Overview resolve={held.can.mark} threads={threads} workspace={workspace} />
 	);
-	if (narrow) return list;
-	const tab = context ? "context" : "threads";
-	const waiting = threads.kind === "ready" ? threads.groups.get("waiting")!.length : 0;
+	if (narrow) return <div className={styles.body}>{list}</div>;
 	return (
-		<Tabs.Root className={styles.panel} value={tab}>
-			<PanelTabs tabs={DESKTOP_TABS} waiting={waiting} workspace={workspace} />
-			<Tabs.Panel className={styles.body} value={tab}>
-				{list}
-			</Tabs.Panel>
-		</Tabs.Root>
+		<>
+			<Switch
+				now={context ? "context" : "threads"}
+				tabs={["threads", "context"]}
+				waits={false}
+				workspace={workspace}
+			/>
+			<div className={styles.body}>{list}</div>
+		</>
 	);
 }
 
-const DESKTOP_TABS = ["threads", "context"] as const;
-
-/** A tab: the chat (on a phone), the threads with how many wait for the reader, what was made. */
+/** One of the lists, or on a phone the chat. */
 export type TabName = "chat" | "threads" | "context";
 
-/** The tabs, each a step of its own, and New thread at their end for someone who may start one. */
-export function PanelTabs({
+/** One press from each to the others; `waits`: a thread waits for the reader, said on Threads. */
+export function Switch({
 	tabs,
-	waiting,
+	now,
+	waits,
 	workspace,
 }: {
 	readonly tabs: readonly TabName[];
-	readonly waiting: number;
+	readonly now: TabName;
+	readonly waits: boolean;
 	readonly workspace: WorkspaceId;
 }) {
 	const { t } = useMessages(messages);
 	const links = useLinks();
-	const narrow = useNarrowViewport();
-	const starts = useMayMakeIn(workspace, SessionWorkspace);
 	const open = (route: AppRoute) =>
 		links.open({ kind: "workspace", workspace }, { kind: "piece", piece: appRoute.format(route) });
 	return (
-		<div className={styles.tabs}>
+		<Tabs.Root className={styles.tabs} value={now}>
 			<Tabs.List>
 				{tabs.map((tab) => (
 					<Tabs.Tab data-coordinator-tab={tab} key={tab} onClick={() => open({ kind: tab })} value={tab}>
-						{t(tab)}
-						{tab === "threads" && waiting > 0 ? (
-							<span
-								aria-label={t("waitCount", waiting)}
-								className={styles.badge}
-								data-coordinator-waiting={waiting}
-								role="img"
-							>
-								{waiting}
-							</span>
-						) : null}
+						<span className={styles.said}>
+							{t(tab)}
+							{tab === "threads" && waits ? (
+								<span aria-label={t("waits")} className={styles.waits} data-coordinator-waiting="" role="img" />
+							) : null}
+						</span>
 					</Tabs.Tab>
 				))}
 				<Tabs.Indicator />
 			</Tabs.List>
-			{!starts ? null : narrow ? (
-				<IconButton
-					aria-label={t("newThread")}
-					data-coordinator-new=""
-					hierarchy="tertiary"
-					onClick={() => open(NEW)}
-				>
-					<AddIcon />
-				</IconButton>
-			) : (
-				<Button data-coordinator-new="" hierarchy="tertiary" iconStart={<AddIcon />} onClick={() => open(NEW)}>
-					{t("newThread")}
-				</Button>
-			)}
-		</div>
+		</Tabs.Root>
 	);
 }
 
-const NEW: AppRoute = { kind: "new" };
+/** Up to a list, in place: the entry below is the list where it was opened from there, so Back never returns here. */
+function useUpTo(workspace: WorkspaceId, to: AppRoute): () => void {
+	const links = useLinks();
+	return () => links.replace({ kind: "workspace", workspace }, { kind: "piece", piece: appRoute.format(to) });
+}
 
-/** What one of the lists opened, under its bar: back to the list `to`, and its name. */
+/** What one of the lists opened, under its name. */
 function Opened({
 	workspace,
 	to,
@@ -181,66 +166,104 @@ function Opened({
 }: {
 	readonly workspace: WorkspaceId;
 	readonly to: AppRoute;
-	readonly name: ReactNode;
-	readonly children: ReactNode;
+	readonly name: string;
+	readonly children: React.ReactNode;
 }) {
 	const { t } = useMessages(messages);
-	const links = useLinks();
-	// Up to its list, in place: the entry below is the list where it was opened from there, and the browser's Back never
-	// returns to what was left.
-	const back = () => links.replace({ kind: "workspace", workspace }, { kind: "piece", piece: appRoute.format(to) });
+	const go = useUpTo(workspace, to);
 	return (
 		<div className={styles.panel}>
-			<div className={styles.bar}>
-				<IconButton aria-label={t("back")} data-coordinator-back="" hierarchy="tertiary" onClick={back}>
-					<ArrowBackIcon />
-				</IconButton>
-				<span className={styles.barName}>{name}</span>
-			</div>
+			<Head back={{ label: t("back"), go }} name={name} />
 			{children}
 		</div>
 	);
 }
 
-/** The name of what is opened, once known. */
-function TargetName({ target }: { readonly target: Target }) {
+function OpenedTarget({
+	workspace,
+	target,
+	children,
+}: {
+	readonly workspace: WorkspaceId;
+	readonly target: Target;
+	readonly children: React.ReactNode;
+}) {
 	const located = useLocate(target);
-	if (located.kind !== "ready") return null;
-	return located.placement === "workspace" ? located.path.at(-1)?.name : located.row.name;
+	const name =
+		located.kind !== "ready"
+			? ""
+			: located.placement === "workspace"
+				? (located.path.at(-1)?.name ?? "")
+				: located.row.name;
+	return (
+		<Opened name={name} to={CONTEXT} workspace={workspace}>
+			{children}
+		</Opened>
+	);
 }
 
-/** A thread: its session as Coding shows it, its buttons in the session's own header (`thread-head.tsx`). */
+const ROW = ["info", "activity"] as const;
+
+/** A thread: its session as Coding shows it, under its name, behind which is what can be done with it. */
 function OpenedThread({ workspace, held, session }: PanelProps & { readonly session: SessionId }) {
+	const { t } = useMessages(messages);
 	const links = useLinks();
-	const mark = held.can.mark;
-	const action = useAction(held);
 	const [, setClosed] = usePageSlot(ClosedThread, workspace);
+	const go = useUpTo(workspace, THREADS);
+	const hold = useWorkspace(session, ROW);
+	const row = hold.kind === "ready" ? hold.held.data : undefined;
+	const status = row === undefined ? undefined : { ...row.activity, marks: NO_MARKS };
+	const back = () => {
+		setClosed(session);
+		go();
+	};
+	const { acts, dialog } = usePlaceActs(session, back);
+	const mark = held.can.mark;
 	const resolved = held.data.threads.rows.some((note) => note.session === session && note.resolved);
-	const { run, pending } = action;
-	const acts = useMemo<ThreadActs>(
-		() => ({
-			resolve:
-				mark === undefined
-					? undefined
-					: {
-							resolved,
-							pending,
-							toggle: () => void run((ctx) => mark.setResolved({ thread: session, resolved: !resolved }, ctx)),
-						},
-			openInCoding: () => links.open({ kind: "workspace", workspace: session }, { kind: "app", app: CodingApp }),
-			close: () => {
-				setClosed(session);
-				links.replace({ kind: "workspace", workspace }, { kind: "piece", piece: appRoute.format(THREADS) });
-			},
-		}),
-		[mark, resolved, pending, run, session, links, setClosed, workspace],
-	);
+	const inCoding: Act = {
+		id: "coding",
+		label: t("openInCoding"),
+		Icon: CodeIcon,
+		kind: "open",
+		open: () => links.open({ kind: "workspace", workspace: session }, { kind: "app", app: CodingApp }),
+	};
 	return (
-		<ThreadHead.Provider value={acts}>
-			<div className={styles.frame} data-coordinator-thread={session}>
-				<ErrorLine text={action.error} />
-				<SessionFrame session={session} />
-			</div>
-		</ThreadHead.Provider>
+		<div className={styles.frame} data-coordinator-thread={session}>
+			<Head
+				acts={[
+					mark === undefined ? [] : [resolving(mark, session, resolved, t(resolved ? "reopen" : "resolve"))],
+					[inCoding, ...acts],
+				]}
+				back={{ label: t("closeThread"), go: back }}
+				data={{ "data-coordinator-resolved": resolved ? "yes" : "no" }}
+				mark={
+					status === undefined ? null : (
+						<Face reason={reasonOf(status)} session={session} size={16} status={markOf(status)} />
+					)
+				}
+				name={row?.info.name ?? ""}
+			/>
+			<SessionFrame session={session} />
+			{dialog}
+		</div>
 	);
+}
+
+/** Shown, it is read. */
+const NO_MARKS = {};
+
+/** Resolve or Reopen, with the way back: the thread stays open, where nothing else would say it. */
+function resolving(mark: Resolve, thread: SessionId, resolved: boolean, label: string): Act {
+	const set = (to: boolean) => (ctx: Parameters<Resolve["setResolved"]>[1]) =>
+		mark.setResolved({ thread, resolved: to }, ctx);
+	return {
+		id: "resolve",
+		label,
+		Icon: resolved ? RestartAltIcon : TaskAltIcon,
+		kind: "run",
+		run: async (ctx) => {
+			await set(!resolved)(ctx);
+			say({ done: { said: messages.message(resolved ? "reopened" : "resolved"), useUndo: () => set(resolved) } });
+		},
+	};
 }

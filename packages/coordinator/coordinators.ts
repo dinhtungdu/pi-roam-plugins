@@ -1,9 +1,18 @@
-// The coordinated workspaces the reader sees anywhere in Pi, and whether they may make one: what the app at home lists
-// and what decides its tile. From the reader's own places (`RolePlaces`), which a person who has only one shared
+// The coordinated workspaces the reader sees anywhere in Pi, what their threads are at, and whether the reader may make
+// one: what the app at home and Studio's Home list, and what decides its tile. From the reader's own places (`RolePlaces`), which a person who has only one shared
 // workspace may hold too: a Selection over Pi takes only people who are in Pi itself.
 
-import { mayMake, PI_WORKSPACE, type RolePlaceRow, RolePlaces, type WorkspaceId } from "@earendil-works/pi-roam/v1";
-import { useHeld, useWatch, useWorkspace } from "@earendil-works/pi-roam/v1/web";
+import {
+	mayMake,
+	PI_WORKSPACE,
+	type RolePlaceRow,
+	RolePlaces,
+	sessionOf,
+	Workspace,
+	type WorkspaceId,
+} from "@earendil-works/pi-roam/v1";
+import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
+import { useHeld, useHeldEach, useWatch, useWorkspace } from "@earendil-works/pi-roam/v1/web";
 import { useMemo } from "react";
 import { CoordinatedWorkspace } from "./contract.ts";
 
@@ -40,6 +49,52 @@ export function useCoordinators(): Coordinators {
 				return { kind: "ready", rows: hold.held.data.list.rows };
 		}
 	}, [hold]);
+}
+
+/** How many of them, the last active ones, are asked what works there: work moves one up, so further down none does. */
+const ASKED = 20;
+
+const SESSIONS = ["children", "activity"] as const;
+
+/** What the threads of `rows` that work now are called, by workspace, joined to one line; none where nothing works. */
+export function useWorking(rows: readonly RolePlaceRow[]): {
+	readonly working: ReadonlyMap<WorkspaceId, string>;
+	readonly loading: boolean;
+} {
+	const asked = useMemo(
+		() =>
+			[...rows]
+				.sort(lastActive)
+				.slice(0, ASKED)
+				.map(({ workspace }) => ({ workspace })),
+		[rows],
+	);
+	const holds = useHeldEach(Workspace, asked, SESSIONS);
+	return useMemo(() => {
+		const working = new Map<WorkspaceId, string>();
+		for (const [at, hold] of holds.entries()) {
+			const place = asked[at];
+			if (hold.kind !== "ready" || place === undefined) continue;
+			const { children, activity } = hold.held.data;
+			// The coordinator's own session, which its summary names, is no thread.
+			const own = activity.summary?.session;
+			const names = children.rows.flatMap((row) =>
+				row.kind === SessionWorkspace.name &&
+				row.presence.kind === "present" &&
+				row.presence.attention === "working" &&
+				sessionOf(row.workspace) !== own
+					? [row.name]
+					: [],
+			);
+			if (names.length > 0) working.set(place.workspace, names.join(", "));
+		}
+		return { working, loading: holds.some(({ kind }) => kind === "loading") };
+	}, [holds, asked]);
+}
+
+/** The last active first. */
+export function lastActive(a: RolePlaceRow, b: RolePlaceRow): number {
+	return (b.activity?.touchedAt ?? 0) - (a.activity?.touchedAt ?? 0);
 }
 
 /**
