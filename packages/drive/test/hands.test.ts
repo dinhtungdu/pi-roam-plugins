@@ -243,6 +243,26 @@ describe("driving an app by hand", { skip: SKIP, concurrency: 2 }, () => {
 			}
 		}));
 
+	it("presses what a style makes larger by drawing over it, and not what another's lies over", async () =>
+		at(
+			{
+				"index.html": `<!doctype html><title>Tides</title><style>
+li{position:relative}li a::after{content:"";position:absolute;inset:0}
+#tall{position:relative;height:90px}#tall::before{content:"";position:absolute;inset:0;z-index:2}</style>
+<ul><li><a href="#high" onclick="this.textContent = 'Pressed'">High water</a> 12</li></ul>
+<div id="tall"><button>Low water</button></div>`,
+			},
+			async (p) => {
+				const run = await runs.begin(p.root, planned("web", { run: ["{static}"] }));
+				await ready(run);
+				fine((await run.use([{ press: "High water" }, { wait: "Pressed" }])).steps);
+				const [covered] = (await run.use([{ press: "Low water" }])).steps;
+				assert.match(covered?.why ?? "", /can't be pressed: .* lies over it/);
+				await run.stop();
+				await run.over;
+			},
+		));
+
 	it("lets a page hear a made-up microphone, without a question", async () =>
 		at(
 			{

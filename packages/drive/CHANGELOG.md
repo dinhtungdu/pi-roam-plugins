@@ -8,6 +8,7 @@
 
 ### Fixed
 
+- What a style makes larger by drawing over it (a link as large as its row, a small button's finger room) can be pressed.
 - A Python project runs the copy's files. One installed as a pointer to its folder ran the files beside the copy, so an earlier commit looked like the files as they are.
 - A command that names the project's own folder gets the copy's.
 - What Python projects install (`.venv/bin`) is found by its name.

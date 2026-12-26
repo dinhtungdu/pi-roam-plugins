@@ -506,7 +506,8 @@ export class Page {
 				const hit = await this.#send("DOM.getNodeForLocation", { x: Math.round(x), y: Math.round(y) }).catch(
 					() => undefined,
 				);
-				over = hit === undefined ? "the edge of the window" : await this.#over(node.dom, hit.backendNodeId);
+				over =
+					hit === undefined ? "the edge of the window" : await this.#over(node.dom, hit.backendNodeId, { x, y });
 				if (over === "") return { x, y };
 			}
 			last = now;
@@ -520,16 +521,25 @@ export class Page {
 	}
 
 	/** What lies over the node, `""`: nothing does. */
-	async #over(dom: number, hit: number): Promise<string> {
+	async #over(dom: number, hit: number, { x, y }: Point): Promise<string> {
 		if (dom === hit) return "";
 		const { object } = await this.#send("DOM.resolveNode", { backendNodeId: dom, objectGroup: "hands" });
 		const { object: other } = await this.#send("DOM.resolveNode", { backendNodeId: hit, objectGroup: "hands" });
 		const { result } = await this.#send("Runtime.callFunctionOn", {
 			objectId: object.objectId,
-			arguments: [{ objectId: other.objectId }],
+			arguments: [{ objectId: other.objectId }, { value: x }, { value: y }],
 			returnByValue: true,
-			functionDeclaration: `function (hit) {
+			functionDeclaration: `function (hit, x, y) {
 				const own = this.nodeType === 1 ? this : this.parentElement;
+				if (hit.nodeType === undefined || hit.parentNode === null) {
+					// What a style draws before or after an element is that element's: the page can say whose.
+					for (let view = own.ownerDocument.defaultView; view.frameElement; view = view.parent) {
+						const { left, top } = view.frameElement.getBoundingClientRect();
+						x -= left;
+						y -= top;
+					}
+					hit = own.getRootNode().elementFromPoint(x, y) ?? hit;
+				}
 				for (let at = hit; at; at = at.parentNode ?? at.host) if (at === own) return "";
 				if (hit.contains?.(own) && (this.nodeType !== 1 || hit.closest("label"))) return "";
 				if (own.labels && [...own.labels].some((label) => label.contains(hit))) return "";
