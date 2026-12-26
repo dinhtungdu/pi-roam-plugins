@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, it } from "node:test";
 import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
 import { NodeExecutionEnv } from "@earendil-works/pi-roam/v1/worker";
-import { judgedIn, listOf } from "../brief.ts";
+import { besides, judgedIn, listOf } from "../brief.ts";
 import { mayBeSeen } from "../change.ts";
 import { Checkouts } from "../tree.ts";
 import { shop } from "./shop.ts";
@@ -114,4 +114,29 @@ it("reads what the look at a change answered, and keeps what was said and what f
 	] as const;
 	assert.deepEqual(listOf(old, false, ["New", "Both"]), ["Broken", "Both", "New"]);
 	assert.deepEqual(listOf(old, true, ["New"]), ["Old", "Broken", "Both", "New"]);
+	const said = [
+		{
+			text: "A row with more or fewer values than there are headers raises ParseError in all three",
+			standing: "untried",
+		},
+		{ text: "A date can be set", standing: "untried" },
+	] as const;
+	assert.deepEqual(
+		listOf(said, true, [
+			"A row with more or fewer values than there are headers raises a ParseError in all three.",
+			"A date can't be set",
+			"A date can be set again",
+		]),
+		[...said.map(({ text }) => text), "A date can't be set", "A date can be set again"],
+		"the same in nearly the same words is said once, what turns it around is another",
+	);
+});
+
+it("hands on what was seen besides the points, and nothing where there is nothing", () => {
+	for (const nothing of ["DONE", " Done.\n", "**DONE**"]) assert.equal(besides(nothing), "");
+	assert.equal(
+		besides("A date typed by hand\nstays beside the new one.\n\nDONE"),
+		"A date typed by hand stays beside the new one.",
+	);
+	assert.equal(besides("word ".repeat(200)).length, 400);
 });

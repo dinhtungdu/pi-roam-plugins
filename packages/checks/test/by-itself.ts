@@ -55,6 +55,7 @@ const WAY = [
 	{ look: "rows", at: "data/beds.db", query: "SELECT name, plant FROM beds" },
 	{ wait: "Allotment" },
 ];
+const BESIDES = "The beds are gone at once: nobody is asked first, and there is no way back.";
 const tried = (works: boolean) => [
 	{
 		point: 1,
@@ -111,7 +112,7 @@ export function byItself(size: "desktop" | "phone"): void {
 					judges(POINTS),
 					proves(PLAN, WAY, tried(false)),
 					writes(clearing(true), "Clearing only emptied the list on the page. Now the beds are deleted too."),
-					proves(PLAN, WAY, tried(true)),
+					proves(PLAN, WAY, tried(true), { words: BESIDES }),
 				]);
 				const { thing } = await makeThing(
 					things,
@@ -159,6 +160,12 @@ export function byItself(size: "desktop" | "phone"): void {
 			await browser.wait(there(line("done")));
 			assert.equal(await browser.text(line("again")), "1 of 2 failed, sent back");
 			assert.equal(await browser.text(line("done")), "1 of 2 proven, 1 not checked");
+			assert.equal(await browser.text(`[data-tung-tried-besides]:has(${line("done")}) p`), BESIDES);
+			assert.equal(
+				await browser.evaluate("document.querySelectorAll('[data-tung-tried-besides]').length"),
+				1,
+				"nothing besides what was sent back",
+			);
 			await browser.wait(`!(${there(CHIP)})`);
 			await pause(600);
 			await shot("3-went");

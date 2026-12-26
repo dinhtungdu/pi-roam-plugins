@@ -24,14 +24,14 @@ import { ServerRuntime, Things } from "@earendil-works/pi-roam/v1/server";
 import { SessionRemoved } from "@earendil-works/pi-roam/v1/server/sessions";
 import { SessionControl } from "@earendil-works/pi-roam/v1/sessions";
 import { benchOf } from "./bench.ts";
-import { AGAIN, BUSY, failedBack, listOf, missing, proving } from "./brief.ts";
+import { AGAIN, BUSY, besides, failedBack, listOf, missing, proving } from "./brief.ts";
 import { mayBeSeen } from "./change.ts";
 import { type Tried, TriedEntry } from "./contract.ts";
 import { DRIVE_TOOLS, drives } from "./drive.ts";
 import { Keeper, refused as refusing, saidOf } from "./keeper.ts";
 import { messages } from "./messages.ts";
 import { checksPlugin } from "./plugin.ts";
-import { tallyOf } from "./points.ts";
+import { masked, tallyOf } from "./points.ts";
 import { Proving } from "./proofs.ts";
 import { freshRound, type Round, RoundStore } from "./rounds.ts";
 import { provesIn } from "./settings.server.ts";
@@ -170,7 +170,7 @@ export function serveProver(host: FacetHost<PiRoamPrincipal>): void {
 			next();
 		};
 		/** What the session's points come to, once they were tried. Cut off by a restart, all of it is done again. */
-		const settle = async (row: Round, ctx: Server) => {
+		const settle = async (row: Round, ctx: Server, words = "") => {
 			// Written first: the end of its agent's run is no news then.
 			await put({ state: "ends" }, ctx);
 			await dismiss(row, ctx);
@@ -179,7 +179,15 @@ export function serveProver(host: FacetHost<PiRoamPrincipal>): void {
 			const { all: count, proven, failed: wrong, unchecked } = tallyOf(all);
 			const failed = wrong > 0 ? row.failed + 1 : 0;
 			const then: Tried["then"] = failed === 0 ? "done" : failed < ROUNDS ? "again" : "over";
-			const data: Tried = { all: count, proven, failed: wrong, unchecked, then };
+			const more = then === "done" ? masked(besides(words)) : "";
+			const data: Tried = {
+				all: count,
+				proven,
+				failed: wrong,
+				unchecked,
+				then,
+				...(more === "" ? {} : { besides: more }),
+			};
 			const id = `tried:${row.conversation}`;
 			if (then === "done") await bench((held, server) => held.write({ id, data }, server), ctx);
 			else
@@ -382,7 +390,7 @@ export function serveProver(host: FacetHost<PiRoamPrincipal>): void {
 				const why = failed === null ? "It ended before this was tried." : `It couldn't be tried: ${failed}`;
 				await points.pass({ conversation, points: left, why: why.slice(0, 900) }, ctx);
 			}
-			await settle(row, ctx);
+			await settle(row, ctx, failed === null ? answers.at(-1)?.text : "");
 		};
 
 		/** Whoever hears of it sees why, in the pane. */

@@ -29,7 +29,7 @@ import {
 	testServer,
 	within,
 } from "@earendil-works/pi-roam/v1/testing";
-import { FILES, project } from "../../drive/test/projects.ts";
+import { FILES, project, projectAt } from "../../drive/test/projects.ts";
 import { Proof } from "../contract.server.ts";
 import { type Now, type Point, SessionChecks, type Tried, TriedEntry } from "../contract.ts";
 import { RoundStore } from "../rounds.ts";
@@ -133,7 +133,7 @@ export const proves = (
 	plan: object,
 	steps: readonly object[],
 	proofs: readonly object[],
-	{ before, words = "I tried it." }: { readonly before?: string; readonly words?: string } = {},
+	{ before, words = "DONE" }: { readonly before?: string; readonly words?: string } = {},
 ): Said => ({
 	...does(
 		`const read = await tools.tung__checks__points({});
@@ -167,13 +167,16 @@ export const COMMAND = {
 	shows: "",
 };
 
-export async function world(files: Readonly<Record<string, string>>, beside: readonly string[] = []) {
-	const folder = await project(files);
+/** `files`: a project made of them; or the folder of one that is there already, which stays. */
+export async function world(
+	files: Readonly<Record<string, string>> | string,
+	beside: readonly string[] = [],
+	/** Starts Pi, if by itself it isn't enough: with a browser, say. */
+	starts: (plugins: string[]) => Promise<TestServer> = (plugins) => testServer({ plugins }, context),
+) {
+	const folder = typeof files === "string" ? projectAt(files) : await project(files);
 	const provider = await voices();
-	let server: TestServer = await testServer(
-		{ plugins: [at("../"), at("../../drive/"), provider, ...beside] },
-		context,
-	);
+	let server = await starts([at("../"), at("../../drive/"), provider, ...beside]);
 	const owner = await machineOwner(server, context);
 	const onPage = <T>(session: SessionId, holds: (now: Now, points: readonly Point[]) => T | false, what: string) =>
 		server.client(owner, context).then((client) =>
@@ -276,8 +279,8 @@ export async function world(files: Readonly<Record<string, string>>, beside: rea
 		/** What someone's press asks for: prove it now. */
 		prove: (session: SessionId) =>
 			server.host.root(async (ctx) => void (await (await ctx.get(Proof, {})).prove({ session }, ctx)), context),
-		/** What each of its conversations cost, by the ledger Pi's figures are read from. */
-		spent: async (session: SessionId) => {
+		/** What each of its conversations cost, by the ledger Pi's figures are read from; a model by script has only words. */
+		spent: async (session: SessionId, words = true) => {
 			const agent = await server.host.root(async (ctx) => {
 				const all = await (await agentOf(session, ctx)).archivedSubagents.watch(ctx);
 				await all.stop();
@@ -296,7 +299,7 @@ export async function world(files: Readonly<Record<string, string>>, beside: rea
 						>;
 					};
 					return Object.values(view.docs["pi.usage"]?.models ?? {}).reduce(
-						(sum, { cost, output }) => sum + (cost.total || output),
+						(sum, { cost, output }) => sum + (cost.total || (words ? output : 0)),
 						0,
 					);
 				}, context);

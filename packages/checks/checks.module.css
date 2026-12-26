@@ -599,6 +599,15 @@ button.link {
 	inset: -8px;
 }
 
+/* What was seen besides stands under the line's words, not under its sign. */
+.besides {
+	margin: 2px 0 0;
+	padding-inline-start: 24px;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	overflow-wrap: anywhere;
+}
+
 .went > svg {
 	flex: none;
 	inline-size: 16px;

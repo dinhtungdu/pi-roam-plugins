@@ -2,6 +2,7 @@
 
 ### Added
 
+- What the agent that tried it saw besides the points stands under the line of how it went: something odd that no point speaks of.
 - Finished work is proven by itself, in every project: another agent of the same session uses the app, tries to make each point fail, and puts down what it saw by the app's own record. What failed goes back to the agent that did it, three times at most. One proof at a time on a machine; it goes on after a restart of Pi.
 - Points nobody said are drawn from what was asked for, by a cheap model that also says whether the work is done and anyone could notice the change.
 - "Prove it again", "Stop" and "Watch" in the panel, one line in the chat for how it went, and a switch in a place's Settings, on from the start.
@@ -25,6 +26,8 @@
 
 ### Fixed
 
+- A point the working agent said isn't there a second time in nearly the same words.
+- An input made up only to break something, that nobody would give, fails no point.
 - What was asked for in a long message is quoted by its beginning, where it says what is wanted, to whoever looks at the change and proves it.
 - The mark no longer has Pi warn of something read for nothing on a project's home.
 - More than 12 commands are refused in words, before they are sent.

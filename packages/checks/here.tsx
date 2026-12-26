@@ -86,7 +86,7 @@ export function TriedHere({ entry }: EntryRendererProps<Tried>) {
 	const { t } = useMessages(messages);
 	const rest = useRest();
 	const side = useSessionSide();
-	const { all, proven, failed, unchecked, then } = entry.data;
+	const { all, proven, failed, unchecked, then, besides } = entry.data;
 	const more = rest({ all, proven, failed, unchecked, stale: 0, untried: 0 });
 	const words =
 		then === "again"
@@ -95,7 +95,7 @@ export function TriedHere({ entry }: EntryRendererProps<Tried>) {
 				? t("wentOver", failed, all)
 				: [t("head", proven, all), more].filter((part) => part !== "").join(", ");
 	const sign = then !== "done" ? "failed" : proven === all ? "proven" : "unchecked";
-	return (
+	const line = (
 		<button
 			className={styles.went}
 			data-tung-tried-line={then}
@@ -107,5 +107,13 @@ export function TriedHere({ entry }: EntryRendererProps<Tried>) {
 			<span>{words}</span>
 			<ChevronRightIcon />
 		</button>
+	);
+	return besides === undefined ? (
+		line
+	) : (
+		<div data-tung-tried-besides="">
+			{line}
+			<p className={styles.besides}>{besides}</p>
+		</div>
 	);
 }

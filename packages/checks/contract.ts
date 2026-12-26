@@ -250,5 +250,7 @@ export const SaidEntry = checksPlugin.entry<Said>("said");
 export type Tried = Pick<Tally, "all" | "proven" | "failed" | "unchecked"> & {
 	/** What became of it: all is as it should be, or was sent back to be mended, or is left to the person. */
 	readonly then: "done" | "again" | "over";
+	/** What the one who tried it saw besides, in its words. */
+	readonly besides?: string;
 };
 export const TriedEntry = checksPlugin.entry<Tried>("tried");

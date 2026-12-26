@@ -5,7 +5,8 @@ agent than the one that built it, with pictures, films and what was read underne
 
 - **By itself, in every project.** When an agent says its work is done and the change is one somebody can see, press, run or call,
   another agent uses the app and tries it. Over the message box stands **Proof** while it does; then one line in the chat says how it went,
-  "3 of 3 proven", and a press shows the way there. Nothing for a question, for words and tests, or while the work goes on.
+  "3 of 3 proven", and a press shows the way there. Under it stands, in a sentence, what the other agent saw besides the points and you
+  should know. Nothing for a question, for words and tests, or while the work goes on.
 - **Points first.** What should be true, in a few plain sentences: said by the agent before it begins, or else drawn from what you asked
   for, never from what the agent says it did. They stand in the panel **Proof** (**+** in a session, or the mark beside Send), under one
   line that says how it stands: "2 of 5 proven, 1 failed, 1 not checked".
@@ -129,6 +130,7 @@ an agent names. `rules.ts` decides about commands (also what of an output shows 
 
 `prover.ts` has finished work proven, by what `rounds.ts` keeps: `change.ts` decides what of a change is the session's and could be seen,
 `brief.ts` is all that is said to models, `bench.worker.ts` asks them on the session's worker, `drive.ts` is Drive's contract. The agent that
-proves is one of Pi's subagents. `CHECKS_REAL=1` runs `test/real.test.ts` with Claude itself, on your plan. `shots.ts` (pictures and films made small), `gallery.tsx` and its styles are the same files as in `packages/tasks`. `CHECKS_SHOTS=<folder>` keeps the browser
+proves is one of Pi's subagents. `CHECKS_REAL=1` runs `test/real.test.ts` with Claude itself, on your plan; `test/on-projects.ts` does so on a real
+project's folder, and [`docs/proof.md`](../../docs/proof.md) says how that went. `shots.ts` (pictures and films made small), `gallery.tsx` and its styles are the same files as in `packages/tasks`. `CHECKS_SHOTS=<folder>` keeps the browser
 test's screenshots, `CHECKS_LOOKS=<folder>` a picture of every state in four sizes and themes (two minutes and more),
 `CHECKS_BESIDE=studio` runs both with other plugins on.
