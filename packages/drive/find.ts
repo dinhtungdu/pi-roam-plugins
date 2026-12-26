@@ -35,6 +35,7 @@ const inside = (folder: string, name: string) => (folder === "" ? name : `${fold
 const PAGES =
 	/^(react-dom|vue|svelte|@sveltejs\/kit|next|nuxt|astro|vite|preact|solid-js|lit|@angular\/core|gatsby|parcel|@remix-run\/.*|htmx\.org|ejs|pug|handlebars|@11ty\/eleventy)$/;
 const SERVICES = /^(express|fastify|koa|hono|@nestjs\/core|@hapi\/hapi|restify|polka|h3|@trpc\/server|graphql-yoga)$/;
+const PI = "@earendil-works/pi-roam";
 /** Surfaces nobody here can touch. */
 const NOT_HERE: Readonly<Record<string, string>> = {
 	"react-native": "It is an app for phones: that needs a phone or its simulator, and can't be tried here.",
@@ -195,6 +196,26 @@ function ofOthers({ names, texts }: Seen): Suggestion[] {
 	for (const path of names)
 		if (SCRIPT.test(path) && !CHORE.test(path) && shownBy(texts).includes(path))
 			add(path, "command", {}, folderOf(path));
+	const homes = new Set(
+		[...names]
+			.filter((path) => /(^|\/)plugin\.json$/.test(path) && !OUT.test(path))
+			.map((path) => folderOf(folderOf(path))),
+	);
+	if (
+		homes.size > 0 &&
+		names.has("node_modules") &&
+		[...texts].some(([path, code]) => path.endsWith("package.json") && code.includes(`"${PI}"`))
+	) {
+		const all = [...homes].map((home) =>
+			names.has("plugin.json") && home === "" ? "plugin.json" : inside(home, "*/plugin.json"),
+		);
+		add("plugin.json: plugins of Pi Roam, in a Pi of their own. To sign in, go to the link its log shows", "web", {
+			prepare: [
+				`for each in ${all.join(" ")}; do each=\${each%plugin.json}; printf ',"%s"' "$PWD/\${each%/}"; done | sed 's/^,//;s/.*/{"plugins":{"sources":[&]}}/' > {data}/pi.json`,
+			],
+			run: [`node node_modules/${PI}/dist/pi-roam.js server --dir {data} --port {port}`],
+		});
+	}
 	const [, target] = /^(dev|run|start|serve)\s*:(?!=)/m.exec(text("Makefile")) ?? [];
 	if (target !== undefined) add(`Makefile: ${target}`, "web", { run: [`make ${target}`] });
 	return all;

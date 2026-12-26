@@ -2,7 +2,7 @@
 
 ### Added
 
-- How it starts is read of Elixir projects (`mix.exs`), of a script at the top that the README shows, and of a justfile.
+- How it starts is read of Elixir projects (`mix.exs`), of a script at the top that the README shows, of a justfile, and of plugins of Pi Roam, which get a Pi of their own.
 - A page may ask for the microphone or the camera: it gets a made-up one, never the machine's own.
 - What was looked at underneath of a command line, a service or a library is in the step's picture, not the screen from before.
 

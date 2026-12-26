@@ -88,6 +88,22 @@ describe("how a project starts", () => {
 		assert.deepEqual(short({ Makefile: "test:\n\ttrue\nrun: build\n\t./x\n" }), ["web |  | make run | /"]);
 	});
 
+	it("is a Pi of their own for plugins of Pi Roam", () => {
+		const plugin = JSON.stringify({ devDependencies: { "@earendil-works/pi-roam": "1.11.0" } });
+		const files = {
+			"package.json": "{}",
+			node_modules: "",
+			"packages/tide/plugin.json": "{}",
+			"packages/tide/package.json": plugin,
+			"packages/tide/test/fixtures/plugin.json": "{}",
+		};
+		const [{ surface = "", prepare = [], run = [] } = {}] = plansOf(files).plans.map(({ plan }) => plan);
+		assert.equal(surface, "web");
+		assert.match(prepare[0] ?? "", /^for each in packages\/\*\/plugin\.json; .* > \{data\}\/pi\.json$/);
+		assert.match(run[0] ?? "", /pi-roam\.js server --dir \{data\} --port \{port\}$/);
+		assert.match(plansOf({ ...files, "plugin.json": "{}" }).plans[0]?.plan.prepare[0] ?? "", /in .*plugin\.json/);
+	});
+
 	it("says what isn't installed only where something needs it", () => {
 		const tools = JSON.stringify({ devDependencies: { prettier: "3" }, scripts: { fix: "prettier -w ." } });
 		const python = '[project]\nname = "tide"\n[project.scripts]\ntide = "tide:main"\n';
