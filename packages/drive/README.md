@@ -39,6 +39,10 @@ never fetched by itself. Without a browser a command line, a service and a libra
   fault before its fix and after.
 - Ready means it can be used: the page shows something and answers well, the service answers, the prompt waits. Not that a port is open.
 - One app at a time on a machine; another session hears that it is busy. An app nobody used for 10 minutes ends, and any after an hour.
+- What a project has installed comes along: `node_modules`, and Python's `.venv`, set right for the copy. An install that only points to the
+  project (`uv sync`, `pip install -e`) would run the files beside the copy otherwise, and show a fault as mended before its fix. A command that
+  names the project's folder gets the copy's for the same reason.
+- A page that asks for the microphone or the camera gets a made-up one, a beep each second, without a question. Never the machine's own.
 - What needs a real account, a payment, a message to someone or a real device can't be tried, and the agent is told to say so.
 - Runs are kept for two weeks, 30 at most, in Pi's scratch folder on that machine. What looks like a secret is left out of the words.
 - A repository with 80,000 files of dependencies takes about 20 seconds to copy, less on a quiet machine. On a Mac the copy takes no space.

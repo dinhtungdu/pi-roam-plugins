@@ -85,6 +85,9 @@ export class Browser {
 				"--password-store=basic",
 				"--use-mock-keychain",
 				"--mute-audio",
+				// A camera and a microphone made up, a beep each second, and let in without a question: never the machine's own.
+				"--use-fake-device-for-media-stream",
+				"--use-fake-ui-for-media-stream",
 				"--hide-scrollbars",
 				"--force-color-profile=srgb",
 				"--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost , EXCLUDE 127.0.0.1",

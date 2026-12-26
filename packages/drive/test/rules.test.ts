@@ -79,7 +79,23 @@ describe("how a project starts", () => {
 			"command |  | cargo build --offline | target/debug/tide --help",
 		]);
 		assert.deepEqual(short({ "index.html": "", "README.md": "# A page" }), ["web |  | {static} | /"]);
+		assert.deepEqual(short({ "mix.exs": "defp deps, do: []" }), ["library |  | mix compile | "]);
+		assert.deepEqual(short({ "mix.exs": '{:phoenix, "~> 1.8"}' }), ["web |  | mix phx.server | /"]);
+		assert.deepEqual(
+			short({ "todo.sh": "", "install.sh": "", "x.sh": "", "README.md": "```sh\n./install.sh\ntodo.sh ls\n```" }),
+			["command |  | "],
+		);
 		assert.deepEqual(short({ Makefile: "test:\n\ttrue\nrun: build\n\t./x\n" }), ["web |  | make run | /"]);
+	});
+
+	it("says what isn't installed only where something needs it", () => {
+		const tools = JSON.stringify({ devDependencies: { prettier: "3" }, scripts: { fix: "prettier -w ." } });
+		const python = '[project]\nname = "tide"\n[project.scripts]\ntide = "tide:main"\n';
+		assert.match(
+			plansOf({ "package.json": tools, "pyproject.toml": python }).first.join("|"),
+			/^There is no \.venv[^|]*$/,
+		);
+		assert.deepEqual(plansOf({ "package.json": tools, "pyproject.toml": python, ".venv/bin/python": "" }).first, []);
 	});
 
 	it("says what can't be tried here, and what its README says", () => {

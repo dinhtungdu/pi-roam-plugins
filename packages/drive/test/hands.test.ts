@@ -3,7 +3,7 @@
 // the pictures and films.
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { cp, stat, writeFile } from "node:fs/promises";
+import { chmod, cp, stat, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -214,6 +214,48 @@ describe("driving an app by hand", { skip: SKIP, concurrency: 2 }, () => {
 			}
 			assert.deepEqual(answers, ["It ended with 0.\ncre-me-bru-le-e-twice", "It ended with 0.\ncreme-brulee-twice"]);
 		}));
+
+	it("runs the copy's own files from an environment of Python's that points to the project", async () =>
+		at({ "tide.txt": "as it was\n", ".gitignore": ".venv\n" }, async (p) => {
+			// As `uv sync` and `pip install -e` leave it: whole paths to where the project is.
+			await p.write(".venv/bin/tide", `#!/bin/sh\nexec cat "${p.root}/tide.txt"\n`);
+			await chmod(join(p.root, ".venv/bin/tide"), 0o755);
+			await p.write(".venv/lib/python3.15/site-packages/__editable__.tide.pth", p.root);
+			await p.write("tide.txt", "as it is\n");
+			const plan = planned("command", { open: "tide" });
+			for (const [version, says] of [
+				["HEAD", "as it was"],
+				["", "as it is"],
+			] as const) {
+				const run = await runs.begin(p.root, plan, { at: version });
+				await ready(run);
+				const { steps } = await run.use([
+					{ run: "tide" },
+					{ run: `${p.root}/.venv/bin/tide` },
+					{ look: "file", at: ".venv/lib/python3.15/site-packages/__editable__.tide.pth" },
+				]);
+				fine(steps);
+				assert.equal(steps[0]?.answer, `It ended with 0.\n${says}`);
+				assert.equal(steps[1]?.answer, `It ended with 0.\n${says}`, "also called by where it is in the project");
+				assert.equal(steps[2]?.answer, ".", "the copy's folder, not the project's");
+				assert.equal((await run.stop()).over?.left, 0);
+				await run.over;
+			}
+		}));
+
+	it("lets a page hear a made-up microphone, without a question", async () =>
+		at(
+			{
+				"index.html": `<!doctype html><title>Ears</title><button onclick="navigator.mediaDevices.getUserMedia({ audio: true }).then((heard) => { this.textContent = heard.getAudioTracks()[0].label; }, (error) => { this.textContent = error.name; })">Listen</button>`,
+			},
+			async (p) => {
+				const run = await runs.begin(p.root, planned("web", { run: ["{static}"] }));
+				await ready(run);
+				fine((await run.use([{ press: "Listen" }, { wait: "Fake" }])).steps);
+				await run.stop();
+				await run.over;
+			},
+		));
 
 	it("says why an app can't be used, in the app's own words, and leaves nothing", async () => {
 		const broken = [

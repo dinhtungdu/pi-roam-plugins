@@ -20,7 +20,7 @@ type Package = {
 };
 
 const SAYS =
-	/(^|\/)(package\.json|README(\.\w+)?|Procfile(\.dev)?|Makefile|justfile|Dockerfile|(docker-)?compose\.ya?ml|pyproject\.toml|requirements\.txt|go\.mod|Cargo\.toml|main\.(py|go)|app\.py)$/i;
+	/(^|\/)(package\.json|README(\.\w+)?|Procfile(\.dev)?|Makefile|justfile|Dockerfile|(docker-)?compose\.ya?ml|pyproject\.toml|requirements\.txt|mix\.exs|go\.mod|Cargo\.toml|main\.(py|go)|app\.py)$/i;
 const OUT = /(^|\/)(node_modules|vendor|test|tests|__tests__|fixtures|examples?|docs?|dist|build|\.\w[^/]*)\//;
 /** The files worth reading, nearest to the top first. */
 export const worthReading = (names: readonly string[]): string[] =>
@@ -189,10 +189,26 @@ function ofOthers({ names, texts }: Seen): Suggestion[] {
 	const crate = /^name\s*=\s*"([^"]+)"/m.exec(text("Cargo.toml"))?.[1];
 	if (crate !== undefined && names.has("src/main.rs"))
 		add("Cargo.toml", "command", { prepare: ["cargo build --offline"], open: `target/debug/${crate} --help` });
+	const mix = text("mix.exs");
+	if (/:phoenix\b/.test(mix)) add("mix.exs: Phoenix", "web", { run: ["mix phx.server"] });
+	else if (mix !== "") add("mix.exs", "library", { prepare: ["mix compile"] });
+	for (const path of names)
+		if (SCRIPT.test(path) && !CHORE.test(path) && shownBy(texts).includes(path))
+			add(path, "command", {}, folderOf(path));
 	const [, target] = /^(dev|run|start|serve)\s*:(?!=)/m.exec(text("Makefile")) ?? [];
 	if (target !== undefined) add(`Makefile: ${target}`, "web", { run: [`make ${target}`] });
 	return all;
 }
+
+/** A script at the top that people run, by its README; and those only its makers do. */
+const SCRIPT = /^[\w.-]+\.(sh|bash|zsh|rb|pl)$/;
+const CHORE =
+	/^(install|uninstall|setup|build|test|run[-_]?tests?|deploy|release|publish|bootstrap|configure|update|clean|ci)\b/i;
+const shownBy = (texts: Seen["texts"]): string =>
+	[...texts]
+		.filter(([path]) => /^README/i.test(path))
+		.flatMap(([, text]) => [...text.matchAll(/```\w*\n([\s\S]*?)```/g)].map(([, code = ""]) => code))
+		.join("\n");
 
 /** The commands a README shows, and how a container is told to begin. */
 function saidIn({ texts }: Seen): string[] {
@@ -211,6 +227,10 @@ function saidIn({ texts }: Seen): string[] {
 				);
 			else says.push(`${path}: ${text.replace(/\s+/g, " ").slice(0, 400)}`);
 		}
+		if (/justfile$/i.test(path)) {
+			const recipe = /^@?((?:dev|run|start|serve)\b[^\n]*:[^\n]*(?:\n[ \t]+[^\n]+)+)/m.exec(text)?.[1];
+			if (recipe !== undefined) says.push(`${path}: ${recipe.replace(/\s*\n\s*/g, " ⏎ ").slice(0, 400)}`);
+		}
 		if (/Dockerfile$/.test(path)) {
 			const last = text.match(/^(CMD|ENTRYPOINT)\s+.+$/gm)?.at(-1);
 			if (last !== undefined) says.push(`${path}: ${last}`);
@@ -227,13 +247,22 @@ export function found(seen: Seen): { plans: Suggestion[]; first: string[]; says:
 	const packages = [...seen.texts.keys()].filter((path) => /(^|\/)package\.json$/.test(path));
 	const each = packages.map((path) => ofPackage(path, seen));
 	const first = new Set(each.flatMap((one) => one.first));
-	const wants = packages.some((path) => {
+	const wants = packages.some((path, nth) => {
 		const one = parsed(seen.texts.get(path) ?? "");
+		// One that only holds tools for the code around it starts nothing.
+		if (each[nth]?.all.length === 0) return false;
 		return one !== undefined && Object.keys({ ...one.dependencies, ...one.devDependencies }).length > 0;
 	});
 	if (wants && !seen.names.has("node_modules"))
 		first.add(
 			"Its dependencies aren't installed here. Install them in your own folder first: an app under way has no internet.",
+		);
+	const isPython =
+		/^\s*(\[project\]|\[tool\.poetry\])/m.test(seen.texts.get("pyproject.toml") ?? "") ||
+		seen.names.has("requirements.txt");
+	if (isPython && ![".venv/bin/python", "venv/bin/python"].some((name) => seen.names.has(name)))
+		first.add(
+			"There is no .venv with its Python packages here. If it needs any, make one in your own folder first (`uv sync`, or `python3 -m venv .venv` and pip): an app under way has no internet.",
 		);
 	if ([...seen.names].some((name) => /(^|\/)(docker-)?compose\.ya?ml$/.test(name)))
 		first.add(

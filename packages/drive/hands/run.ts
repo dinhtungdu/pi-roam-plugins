@@ -6,7 +6,7 @@ import { appendFile, mkdir, mkdtemp, readdir, readFile, realpath, rename, rm, st
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
-import { copyOf, offerCommands, settingsFor, Walls, without } from "./apart.ts";
+import { copyOf, literal, offerCommands, settingsFor, Walls, without } from "./apart.ts";
 import { Browser, browserOn, NO_BROWSER } from "./browser.ts";
 import { Film, ffmpegOn, NO_FILM } from "./film.ts";
 import { Page, quote, Unable } from "./page.ts";
@@ -62,6 +62,7 @@ export class Run {
 	#page: Page | undefined;
 	#terminal: Terminal | undefined;
 	#base = "";
+	#tops: readonly string[] = [];
 	#cwd = "";
 	#log: string[] = [];
 	#seenLog = 0;
@@ -123,8 +124,14 @@ export class Run {
 	/** Words as they are kept: no secrets, and no folder that is gone afterwards. */
 	#said = (text: string) => without(text.replaceAll(join(this.#work, "app"), ".").replaceAll(this.#work, "~"));
 
+	/** The project's own folder, wherever a command names it, is the copy's here: it must not run or read the files beside it. */
+	#here = (text: string) =>
+		this.#tops.reduce(
+			(words, top) => words.replace(new RegExp(`${literal(top)}(?![\\w.-])`, "g"), () => join(this.#work, "app")),
+			text,
+		);
 	#fill = (text: string, ports: readonly number[]) =>
-		text
+		this.#here(text)
 			.replace(/\{port(\d?)\}/g, (_, n: string) => String(ports[Number(n || 1) - 1] ?? ports[0]))
 			.replaceAll("{data}", join(this.#work, "data"))
 			.replaceAll("{bin}", join(this.#work, "bin"))
@@ -141,10 +148,17 @@ export class Run {
 		says("copying the files");
 		const top = (await printed("git", ["-C", spec.folder, "rev-parse", "--show-toplevel"])).trim() || spec.folder;
 		const app = join(work, "app");
+		const below = relative(await realpath(top), await realpath(spec.folder));
+		// The real one first: on a Mac /tmp is also /private/tmp, and the session may know it by either.
+		this.#tops = [
+			await realpath(top),
+			top,
+			spec.folder.slice(0, spec.folder.length - below.length).replace(/\/$/, ""),
+		].filter((one, nth, all) => all.indexOf(one) === nth && one !== "");
 		await Promise.all(["home", "tmp", "bin", "data", "downloads"].map((name) => mkdir(join(work, name))));
 		const { commit, changed, leftOut } = await copyOf(top, spec.at, app);
 		this.#alive();
-		this.#cwd = resolve(app, relative(await realpath(top), await realpath(spec.folder)), plan.folder);
+		this.#cwd = resolve(app, below, plan.folder);
 		if (!existsSync(this.#cwd))
 			throw new Unable(
 				`There is no folder ${quote(plan.folder)} in the project${spec.at === "" ? "" : ` at ${spec.at}`}.`,
@@ -154,7 +168,8 @@ export class Run {
 		const taken = [...new Set((await listening()).map(({ port }) => port))];
 		this.#walls = new Walls(work, this.#home, spec.hidden, taken);
 		const bins: string[] = [];
-		for (let at = this.#cwd; at.startsWith(app); at = dirname(at)) bins.push(join(at, "node_modules/.bin"));
+		for (let at = this.#cwd; at.startsWith(app); at = dirname(at))
+			bins.push(...["node_modules/.bin", ".venv/bin", "venv/bin"].map((name) => join(at, name)).filter(existsSync));
 		const path = [...bins, process.env.PATH ?? "", dirname(process.execPath)].join(":");
 		this.#env = { ...settingsFor(work, this.#home, path), ...this.#walls.settings, PORT: String(ports[0]) };
 		for (const [name, value] of Object.entries(plan.env)) this.#env[name] = this.#fill(value, ports);
@@ -444,15 +459,15 @@ export class Run {
 		return { status: answer.status, text: to === null ? text : `→ ${to}\n${text}` };
 	}
 
-	/** Draws the terminal or the last answer, for a picture of what has no page. */
-	async #drawn(): Promise<void> {
+	/** Draws the terminal or the last answer, for a picture of what has no page; or `paper`, what was looked at underneath. */
+	async #drawn(paper = ""): Promise<void> {
 		if (this.#page === undefined || this.#spec.plan.surface === "web") return;
-		const inside = this.#terminal?.html() ?? this.#paper;
+		const inside = paper || (this.#terminal?.html() ?? this.#paper);
 		await this.#page
 			.draw(
 				`<!doctype html><meta charset="utf-8"><title>${escaped(this.#record.plan.surface)}</title><style>
 				body{margin:0;background:#0d1117;color:#d8dee6}
-				pre{margin:0;padding:28px 34px;font:21px/1.31 ui-monospace,"SF Mono",Menlo,"DejaVu Sans Mono",monospace;white-space:${this.#terminal === undefined ? "pre-wrap" : "pre"};overflow-wrap:anywhere}
+				pre{margin:0;padding:28px 34px;font:21px/1.31 ui-monospace,"SF Mono",Menlo,"DejaVu Sans Mono",monospace;white-space:${this.#terminal === undefined || paper !== "" ? "pre-wrap" : "pre"};overflow-wrap:anywhere}
 				b{color:#fff}i{color:#7ee787;font-style:normal}</style><pre>${inside}</pre>`,
 			)
 			.catch(() => undefined);
@@ -486,7 +501,9 @@ export class Run {
 			let went: Went;
 			try {
 				const { did, answer = "" } = await this.#does(step);
-				went = await this.#wrote({ did, from, ok: true, answer });
+				const paper =
+					"look" in step || "write" in step ? `<b>${escaped(did)}</b>\n\n${escaped(cut(answer, 3_000))}` : "";
+				went = await this.#wrote({ did, from, ok: true, answer, paper });
 			} catch (error) {
 				if (this.#ending !== undefined) break;
 				const why = error instanceof Error ? error.message : String(error);
@@ -504,7 +521,7 @@ export class Run {
 		if ("write" in step) {
 			const file = await this.#inside(step.write, true);
 			await mkdir(dirname(file), { recursive: true });
-			await writeFile(file, step.text);
+			await writeFile(file, this.#here(step.text));
 			return { did: `wrote the file ${step.write}`, answer: cut(step.text, 2_000) };
 		}
 		if ("wait" in step) return { did: await this.#wait(step) };
@@ -517,7 +534,10 @@ export class Run {
 		const terminal = this.#terminal;
 		if (terminal !== undefined) {
 			if ("run" in step) {
-				const { code, output } = await terminal.run(step.run, Math.min(WAIT_MOST, step.seconds ?? COMMAND) * 1_000);
+				const { code, output } = await terminal.run(
+					this.#here(step.run),
+					Math.min(WAIT_MOST, step.seconds ?? COMMAND) * 1_000,
+				);
 				return {
 					did: `ran ${step.run}`,
 					answer: `${code === null ? "It goes on and waits: answer it with type and keys, or wait for its words." : `It ended with ${code}.`}\n${cut(this.#said(output), 6_000)}`,
@@ -653,17 +673,19 @@ export class Run {
 		ok,
 		why = "",
 		answer = "",
+		paper = "",
 	}: {
 		did: string;
 		from: number;
 		ok: boolean;
 		why?: string;
 		answer?: string;
+		paper?: string;
 	}): Promise<Went> {
 		const page = this.#page;
 		const isPage = this.#spec.plan.surface === "web";
 		await this.#drawing;
-		await this.#drawn();
+		await this.#drawn(paper);
 		const before = this.#lines;
 		const now = isPage
 			? ((await page?.lines().catch(() => [])) ?? [])

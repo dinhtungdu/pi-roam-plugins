@@ -137,14 +137,19 @@ const LIBRARY = {
 
 export const FILES = { web: WEB, command: COMMAND, service: SERVICE, library: LIBRARY };
 
-export async function project(files: Readonly<Record<string, string>>) {
-	const top = await realpath(await mkdtemp(join(tmpdir(), "try-")));
-	const root = join(top, "project");
+/** One that is there already; it stays. */
+export function projectAt(root: string) {
 	const git = async (...args: string[]) => (await promisify(execFile)("git", ["-C", root, ...args])).stdout.trim();
 	const write = async (name: string, text: string) => {
 		await mkdir(dirname(join(root, name)), { recursive: true });
 		await writeFile(join(root, name), text);
 	};
+	return { root, git, write, gone: async () => {} };
+}
+
+export async function project(files: Readonly<Record<string, string>>) {
+	const top = await realpath(await mkdtemp(join(tmpdir(), "try-")));
+	const { root, git, write } = projectAt(join(top, "project"));
 	for (const [name, text] of Object.entries(files)) await write(name, text);
 	await git("init", "-q", "-b", "main");
 	await git("config", "user.name", "Ann");

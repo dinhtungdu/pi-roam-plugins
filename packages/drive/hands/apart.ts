@@ -2,14 +2,14 @@
 // and walls: it reaches neither the internet nor any program that was there before it, and writes nowhere else but to the system's temporary folder.
 import { execFile, spawn } from "node:child_process";
 import { existsSync } from "node:fs";
-import { chmod, constants, copyFile, lstat, mkdir, readdir, readFile, symlink, writeFile } from "node:fs/promises";
+import { chmod, constants, copyFile, lstat, mkdir, readdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { basename, dirname, join, sep } from "node:path";
 import { printed } from "./processes.ts";
 
 /** Folders with what a project was built from or needs: ignored by git, and still taken along. */
 const NEEDED = new Set(["node_modules", "vendor", "target", ".bundle", "Pods", "deps", "_build", "bower_components"]);
-/** The same, but full of paths to where they are, so they are only pointed to. */
-const LINKED = new Set([".venv", "venv"]);
+/** The same, but full of whole paths to where they are and to the project beside them: the copy's stand in the copy. */
+const MOVED = new Set([".venv", "venv"]);
 /** What may hold secrets or a person's own data. An example of settings is meant to be read. */
 const SECRET = /^(\.env(?!.*(example|sample|template|dist$)).*|.*\.(pem|key|p12|pfx|keystore)|id_(rsa|ed25519|ecdsa))$/;
 const DATA = /\.(sqlite3?|db)(-\w+)?$/;
@@ -41,6 +41,34 @@ async function clone(from: string, to: string): Promise<void> {
 	await mkdir(dirname(to), { recursive: true });
 	const quick = process.platform === "darwin" ? ["-Rcp", from, to] : ["-a", "--reflink=auto", from, to];
 	if (!(await done("cp", quick))) await done("cp", ["-Rp", from, to]);
+}
+
+/** Words as they are, for a pattern. */
+export const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** Files a Python environment keeps whole paths in, and how large one is at most. */
+const PATHS = /\.(pth|egg-link|py|cfg|json|txt|csh|fish|nu|ps1|bat)$|^[^.]+$/;
+const PATHS_MOST = 1 << 20;
+
+/**
+ * An environment of Python in the copy, that runs the copy's own files: an install that is only a pointer to the project
+ * (`pip install -e`, `uv sync`) would otherwise run the files as they are now, whatever the copy has.
+ */
+async function moveIn(from: string, to: string, top: string, app: string): Promise<void> {
+	await clone(from, to);
+	const were = [...new Set([top, await realpath(top)])].map(literal);
+	const old = new RegExp(`(?:${were.join("|")})(?![\\w.-])`, "g");
+	const libraries = await readdir(join(to, "lib")).catch(() => []);
+	for (const folder of ["", "bin", ...libraries.map((name) => join("lib", name, "site-packages"))]) {
+		const all = await readdir(join(to, folder), { withFileTypes: true }).catch(() => []);
+		await inTurn(all, 24, async (one) => {
+			const file = join(to, folder, one.name);
+			if (!one.isFile() || !PATHS.test(one.name) || (await lstat(file)).size > PATHS_MOST) return;
+			const text = await readFile(file, "utf8");
+			const now = text.replace(old, () => app);
+			if (now !== text) await writeFile(file, now);
+		});
+	}
 }
 
 /** Copies the project at `top` to `to`: its files as they are, or as they were at the commit `at`. */
@@ -76,7 +104,7 @@ export async function copyOf(top: string, at: string, to: string): Promise<Copy>
 		.map((path) => path.replace(/\/$/, ""));
 	for (const path of ignored) {
 		if (NEEDED.has(basename(path))) await clone(join(top, path), join(to, path));
-		else if (LINKED.has(basename(path))) await symlink(join(top, path), join(to, path)).catch(() => undefined);
+		else if (MOVED.has(basename(path))) await moveIn(join(top, path), join(to, path), top, to);
 		else if (SECRET.test(basename(path))) leftOut.push(path);
 	}
 	return { commit, changed, leftOut };
@@ -109,7 +137,7 @@ async function copyPlain(top: string, to: string): Promise<string[]> {
 			if (each.name === ".git" || each.name === ".DS_Store") continue;
 			if (SECRET.test(each.name) || DATA.test(each.name)) leftOut.push(path);
 			else if (each.isDirectory() && NEEDED.has(each.name)) await clone(join(top, path), join(to, path));
-			else if (each.isDirectory() && LINKED.has(each.name)) await symlink(join(top, path), join(to, path));
+			else if (each.isDirectory() && MOVED.has(each.name)) await moveIn(join(top, path), join(to, path), top, to);
 			else if (each.isDirectory()) {
 				await mkdir(join(to, path), { recursive: true });
 				await walk(path);
@@ -128,12 +156,13 @@ const TOOLS: Readonly<Record<string, string>> = {
 	RBENV_ROOT: ".rbenv",
 	VOLTA_HOME: ".volta",
 	COREPACK_HOME: ".cache/node/corepack",
+	MIX_HOME: ".mix",
 };
 
 /** The settings a run begins with: none of the person's, and what keeps programs from asking, calling home or opening a window. */
 export function settingsFor(work: string, home: string, path: string): Record<string, string> {
 	const tools = Object.entries(TOOLS)
-		.map(([name, at]) => [name, join(home, at)] as const)
+		.map(([name, at]) => [name, process.env[name] || join(home, at)] as const)
 		.filter(([, at]) => existsSync(at));
 	return {
 		PATH: `${join(work, "bin")}:${path}`,
@@ -156,6 +185,7 @@ export function settingsFor(work: string, home: string, path: string): Record<st
 		PYTHONDONTWRITEBYTECODE: "1",
 		PYTHONUNBUFFERED: "1",
 		GOTOOLCHAIN: "local",
+		HEX_OFFLINE: "1",
 		...Object.fromEntries(tools),
 	};
 }

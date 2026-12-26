@@ -31,7 +31,7 @@ const DESCRIPTION =
 	"Use an app: start the project's own app apart from everything else and use it as a person does (pages, command lines, services, libraries), with a picture of each step and a film. For seeing for yourself that something works, or fails.";
 const INSTRUCTIONS = [
 	"Order: `find` once, `start`, `use` as often as needed, `stop`. An app ends with your turn, after 10 minutes without a step, and with `stop`; only one runs on a machine at a time.",
-	"It runs in a throwaway copy of your files as they are at `start` (or of a commit, with `at`): after a change, start again. No internet, none of the person's settings, keys or data, no other program of the machine. Make up what it needs, in `prepare` and `env`. What needs a real account, a payment, a message to someone or a real device can't be tried here: say so instead of trying another way.",
+	"It runs in a throwaway copy of your files as they are at `start` (or of a commit, with `at`): after a change, start again. What the project has installed (`.venv/bin`, `node_modules/.bin`) comes along and is called by its name. No internet, none of the person's settings, keys or data, no other program of the machine. Make up what it needs, in `prepare` and `env`. What needs a real account, a payment, a message to someone or a real device can't be tried here: say so instead of trying another way.",
 	"Say things as they stand on the screen: names, not selectors. `screen` lists what is there now.",
 	"To show a bug: `start` with `at` a commit that has it, do the steps, `stop`; then the same steps on the files as they are.",
 ].join("\n");
