@@ -92,6 +92,17 @@ Tung waits while tests run. A small change is checked in under 15 seconds, every
 - Take no lock before a test, and never wait for one inside a command.
 - Stop only what you started, by its process id. Never `pkill` by a browser's name: other sessions test at the same time.
 
+## A handed-out job has an end
+
+Tung, 27 Dec 2026, of a subagent at work for over three hours: "we don't know what it's doing."
+
+- **Who hands out a job** names its time in the task, 45 minutes unless it says why it needs more, and sets a one-off schedule
+  (`badlogic__automation__tools__schedule` with `first`) for 30 minutes later: look at what it did and does, tell Tung in a line, and stop
+  it if what is left isn't worth the wait. Once it has answered, remove the schedule.
+- **Who does the job** pushes each mend as soon as its own tests pass, not all at the end. When the time is up it hands over what it has and
+  says what is left. A test that fails on main too isn't its job: name it and go on.
+- No command over 3 minutes in the foreground, no `sleep` for a test in the background: a message to you waits until it is over.
+
 ## When a package.json changes
 
 Pi takes such a plugin as "needs install" until `npm install --ignore-scripts` ran in the project's own folder; then Apply, no restart (since
