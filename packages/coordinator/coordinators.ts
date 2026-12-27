@@ -7,6 +7,7 @@ import {
 	PI_WORKSPACE,
 	type RolePlaceRow,
 	RolePlaces,
+	type SessionId,
 	sessionOf,
 	Workspace,
 	type WorkspaceId,
@@ -56,9 +57,12 @@ const ASKED = 20;
 
 const SESSIONS = ["children", "activity"] as const;
 
-/** What the threads of `rows` that work now are called, by workspace, joined to one line; none where nothing works. */
+/** A thread that works now. */
+export type Working = { readonly session: SessionId; readonly name: string };
+
+/** The threads of `rows` that work now, by workspace; none where nothing works. */
 export function useWorking(rows: readonly RolePlaceRow[]): {
-	readonly working: ReadonlyMap<WorkspaceId, string>;
+	readonly working: ReadonlyMap<WorkspaceId, readonly Working[]>;
 	readonly loading: boolean;
 } {
 	const asked = useMemo(
@@ -71,26 +75,29 @@ export function useWorking(rows: readonly RolePlaceRow[]): {
 	);
 	const holds = useHeldEach(Workspace, asked, SESSIONS);
 	return useMemo(() => {
-		const working = new Map<WorkspaceId, string>();
+		const working = new Map<WorkspaceId, readonly Working[]>();
 		for (const [at, hold] of holds.entries()) {
 			const place = asked[at];
 			if (hold.kind !== "ready" || place === undefined) continue;
 			const { children, activity } = hold.held.data;
 			// The coordinator's own session, which its summary names, is no thread.
 			const own = activity.summary?.session;
-			const names = children.rows.flatMap((row) =>
+			const threads = children.rows.flatMap((row) =>
 				row.kind === SessionWorkspace.name &&
 				row.presence.kind === "present" &&
 				row.presence.attention === "working" &&
 				sessionOf(row.workspace) !== own
-					? [row.name]
+					? [{ session: sessionOf(row.workspace), name: row.name }]
 					: [],
 			);
-			if (names.length > 0) working.set(place.workspace, names.join(", "));
+			if (threads.length > 0) working.set(place.workspace, threads);
 		}
 		return { working, loading: holds.some(({ kind }) => kind === "loading") };
 	}, [holds, asked]);
 }
+
+/** What `threads` are called, in one line. */
+export const namesOf = (threads: readonly Working[]) => threads.map(({ name }) => name).join(", ");
 
 /** The last active first. */
 export function lastActive(a: RolePlaceRow, b: RolePlaceRow): number {

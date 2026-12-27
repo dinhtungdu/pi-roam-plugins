@@ -4,6 +4,7 @@ import { studioPlugin } from "./plugin.ts";
 
 export const messages = studioPlugin.messages({
 	en: {
+		plugins: "Plugins",
 		goHome: "Go home, and back",
 		apps: "Apps",
 		goTo: "Go to",

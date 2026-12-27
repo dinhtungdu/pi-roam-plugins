@@ -4,16 +4,18 @@
 //
 // What waits comes from the reader's Inbox, one read for all rows.
 
-import { Button, Heading } from "@earendil-works/elanor-react";
 import { type RolePlaceRow, Workspace, type WorkspaceId } from "@earendil-works/pi-roam/v1";
-import { AddIcon, useHeldEach, useLinks, useMessages, useSheet } from "@earendil-works/pi-roam/v1/web";
+import { useHeldEach, useLinks, useMessages, useSheet } from "@earendil-works/pi-roam/v1/web";
 import { TimeAgo } from "@earendil-works/pi-roam/v1/web/sessions";
 import { useMemo } from "react";
 import styles from "./app.module.css";
-import { lastActive, useCoordinators, usePiToMakeIn, useWorking } from "./coordinators.ts";
+import { lastActive, namesOf, useCoordinators, usePiToMakeIn, useWorking, type Working } from "./coordinators.ts";
+import { Face } from "./face.tsx";
 import { HoldState } from "./hold-state.tsx";
 import { NewCoordinator } from "./make.tsx";
 import { messages } from "./messages.ts";
+import { EmptyPage, PageHead } from "./page-head.tsx";
+import { coordinatorPlugin } from "./plugin.ts";
 import { CoordinatorIcon } from "./sign.ts";
 import { useWaiting } from "./waiting.ts";
 
@@ -26,26 +28,16 @@ export function CoordinatorsHome() {
 	const sheet = useSheet();
 	const rows = useMemo(() => (list.kind === "ready" ? sorted(list.rows, waiting) : NONE), [list, waiting]);
 	const { working } = useWorking(rows);
+	const begins =
+		pi === undefined
+			? undefined
+			: { id: coordinatorPlugin.id("page-act"), label: t("newCoordinator"), begin: () => sheet.open(NEW) };
 	if (list.kind !== "ready") return <HoldState hold={list} />;
 	return (
 		<div className={styles.page} data-coordinator-home="">
-			<header className={styles.pageHead}>
-				<Heading level={1} size={2}>
-					{t("app")}
-				</Heading>
-				{pi === undefined ? null : (
-					<Button
-						data-coordinator-make-new=""
-						hierarchy="primary"
-						iconStart={<AddIcon />}
-						onClick={() => sheet.open(NEW)}
-					>
-						{t("newCoordinator")}
-					</Button>
-				)}
-			</header>
+			<PageHead begins={begins} empty={rows.length === 0} name={t("app")} />
 			{rows.length === 0 ? (
-				<p className={styles.none}>{t(pi === undefined ? "noneShared" : "none")}</p>
+				<EmptyPage begins={begins} text={t(pi === undefined ? "noneShared" : "none")} />
 			) : (
 				<div className={styles.places}>
 					{rows.map((row) => (
@@ -97,6 +89,9 @@ function useWaitingByPlace(): ReadonlyMap<WorkspaceId, string> {
 
 const INFO = ["info"] as const;
 
+/** As many of its threads as a row shows at work; its line names them all. */
+const CREW = 3;
+
 /** One coordinated workspace. */
 function PlaceRow({
 	row,
@@ -106,13 +101,13 @@ function PlaceRow({
 	readonly row: RolePlaceRow;
 	/** What waits for the reader there. */
 	readonly asks: string | undefined;
-	/** What its threads work on. */
-	readonly at: string | undefined;
+	/** Its threads that work now. */
+	readonly at: readonly Working[] | undefined;
 }) {
 	const links = useLinks();
 	// The path from Pi down to it: Pi itself is no place worth naming.
 	const place = row.path.length > 2 ? row.path.at(-2)?.name : undefined;
-	const line = asks ?? at ?? place;
+	const line = asks ?? (at === undefined ? place : namesOf(at));
 	return (
 		<a
 			className={styles.row}
@@ -134,6 +129,13 @@ function PlaceRow({
 					</span>
 				)}
 			</span>
+			{at === undefined ? null : (
+				<span aria-hidden="true" className={styles.crew} data-coordinator-crew="">
+					{at.slice(0, CREW).map(({ session }) => (
+						<Face key={session} session={session} size={16} status="working" />
+					))}
+				</span>
+			)}
 			{row.activity === undefined ? null : <TimeAgo at={row.activity.touchedAt} className={styles.time} />}
 		</a>
 	);

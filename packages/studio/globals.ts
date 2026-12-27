@@ -16,9 +16,12 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import { useRoute } from "@earendil-works/pi-roam/v1/web/kit";
 import { type ComponentType, useEffect, useLayoutEffect, useState } from "react";
-import { INBOX, inboxPath, SETTINGS, settingsPath } from "./addresses.ts";
+import { INBOX, inboxPath, PLUGINS, SETTINGS, settingsPath } from "./addresses.ts";
+import { messages } from "./messages.ts";
 
 export type GlobalPlace = "inbox" | "settings";
+
+const INFO = ["info"] as const;
 
 /** Which of them the page shows. */
 export function useGlobalPlace(): GlobalPlace | undefined {
@@ -26,6 +29,22 @@ export function useGlobalPlace(): GlobalPlace | undefined {
 	const route = useRoute();
 	if (page.kind === "app" && page.app.id === CodingApp && page.piece[0] === INBOX) return "inbox";
 	return route.kind === "target" && route.face.kind === "settings" ? "settings" : undefined;
+}
+
+/** Pi's own page that is shown, if it is one with a name of its own and not a part of another: the Inbox, the plugins, Pi's Settings. */
+export function usePageName(): { readonly of: GlobalPlace | "plugins"; readonly title: string } | undefined {
+	const place = useGlobalPlace();
+	const route = useRoute();
+	const page = usePageView();
+	const { t } = useMessages(piMessages);
+	const own = useMessages(messages);
+	const pi = useWorkspace(PI_WORKSPACE, INFO);
+	const whose = pi.kind === "ready" ? pi.held.data.info.workspace : undefined;
+	if (place === "inbox") return { of: place, title: t("inbox") };
+	if (page.kind === "app" && page.app.id === PLUGINS && page.piece.length === 0)
+		return { of: "plugins", title: own.t("plugins") };
+	const mine = route.kind === "target" && route.target.kind === "workspace" && route.target.workspace === whose;
+	return place === "settings" && mine ? { of: place, title: t("settings") } : undefined;
 }
 
 export type Global = {
@@ -38,8 +57,6 @@ export type Global = {
 	readonly path: string;
 	readonly now: boolean;
 };
-
-const INFO = ["info"] as const;
 
 /** Those the reader has: a person's Inbox, and Pi's Settings for whoever is present there. */
 export function useGlobals(): readonly Global[] {

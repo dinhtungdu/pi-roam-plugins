@@ -5,7 +5,7 @@ import { useLinks } from "@earendil-works/pi-roam/v1/web";
 import { useEffect } from "react";
 import { type HomeRow, homeRows } from "./at-home.ts";
 import { CoordinatorApp } from "./contract.ts";
-import { useCoordinators, useWorking } from "./coordinators.ts";
+import { namesOf, useCoordinators, useWorking } from "./coordinators.ts";
 import { coordinatorPlugin } from "./plugin.ts";
 import { CoordinatorIcon } from "./sign.ts";
 
@@ -14,7 +14,7 @@ function OnHome({ onRows }: { readonly onRows: (rows: readonly HomeRow[]) => voi
 	const list = useCoordinators();
 	const { working, loading } = useWorking(list.kind === "ready" ? list.rows : NONE);
 	const rows = (list.kind === "ready" ? list.rows : NONE).map(({ workspace, name, activity }): HomeRow => {
-		const at = working.get(workspace) ?? "";
+		const at = namesOf(working.get(workspace) ?? NONE);
 		return {
 			id: workspace,
 			name,

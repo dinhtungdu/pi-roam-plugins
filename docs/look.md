@@ -70,10 +70,18 @@ The look is `packages/studio`, laid over Pi by Elanor's tokens. **Never copy its
   button where the whole row can be pressed: a chevron is enough.
 - Rows and headings line up: text on text, icon over icon. Without a box a row's words begin under the page's name and light up 12
   past them; in a box, 12 further in (**ours**).
-- **A page** is called by its name alone, at the top left. **Ours** for an app's: 22 on a phone and 20 on a desktop, 600, its
-  middle 38 and 54 under the pane's edge (`studio/test/pages.test.ts`), its one button at that line's end; the way back is grey
-  words behind a chevron.
-- **An app's list** (**ours**): 16 under the name's line, a sign of 33 as on Home, name, quiet line, time, the last active first. Tutor's and
+- **Tung**, of a page's name in a row of its own under an empty bar: "we don't use the title bar enough. It's just a waste of space."
+  "Not too dense, but not too loose either." So on a phone **the bar has the name** of what is shown, 16 and 600, a chevron before it that
+  leads back, and at its end the one thing begun there, a "+" in ink. The page begins right under it, 8 to a row and 16 to words, and has no second
+  row for either. An empty page has the button in words, and the bar none.
+- **On a desktop** an app's own page is called over its list, 20 and 600, its one button at that line's end, as the bar has the apps
+  there. What is opened in it, a topic or a coordinator, has its name in the bar, behind a chevron (`tutor/page-head.tsx`, `tutor/tutor-bar.tsx`).
+- **A chat** begins 8 under its pane's edge, and with a message's own room (`studio/places.module.css`).
+- **Tung:** "I don't need every app to look the same. The app should be designed the way its functionality is behaving. But something should
+  be consistent." So the **frame** is one everywhere: the bar, edges, heights, type, colours, the way back, where time and actions stand. What is
+  **in** it comes from what the app does: Tutor's row has the ring of its skills, Coordinator's its threads at work, walking. Before a new
+  screen, ask what a person comes there to see, and give that the room; a plain row with an icon is only for what has nothing more to say.
+- **An app's list** (**ours**): 16 under the name's line on a desktop, a sign of 33, name, quiet line, time, the last active first. Tutor's and
   Coordinator's are measured against each other (`studio/test/pages.test.ts`): a new app with a list goes in there, as Coordinator, left
   out, stood 14 too low.
 - **Tung:** two buttons side by side are a pair, 8 between them, on a phone too: "Why is there so big space between the stop and
@@ -93,7 +101,7 @@ From `packages/studio/tokens.module.css` unless said. **Settled**, all of it.
 | A row with two lines (Home, a project) | 52 high, padding 9 by 12, gap 12 | 60 high, padding 9 by 8 |
 | A sidebar row | 30 high, 4 to the next | 38 high |
 | Corners | 8 a control or row, 14 a card, pane or picture, 20 the message field | the same |
-| Gaps | 8 between panes, 6–8 between buttons, 24 before a new group (20 and 28 still stand in places) | the same, 16 at both sides of every view |
+| Gaps | 8 between panes, 6–8 between buttons, 24 before a new group (20 and 28 still stand in places) | the same, 12 at both sides of every view, as the person's sign in the bar |
 
 - **Spacing:** every padding, gap and margin is 2, 4, 6, 8, 12, 16, 24 or 32, by Elanor's `--semantic-dimension-space-…` where it
   has one. Any other number has its reason in a comment beside or right over it, or `test/apart.ts` fails; 1 is a hairline's. Tung sent [the

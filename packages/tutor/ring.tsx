@@ -34,9 +34,33 @@ export function Ring({ topic }: { readonly topic: Topic }) {
 	);
 }
 
-/** The outline of one band of sector `index` of `count`, from radius `inner` outward. */
-function segment(index: number, count: number, inner: number): string {
-	const outer = inner + BAND - GAP;
+/** The same in a list's row, as large as its sign: each skill filled as far as it is known, without what is too fine to see there. */
+export function SmallRing({ topic }: { readonly topic: Topic }) {
+	const { t } = useMessages(messages);
+	const whole = LEVELS.length * BAND;
+	return (
+		<svg
+			aria-label={t("ring", progressOf(topic))}
+			className={styles.smallRing}
+			data-tutor-ring=""
+			role="img"
+			viewBox="-50 -50 100 100"
+		>
+			{topic.skills.map(({ name, level }, sector) => (
+				<g key={name}>
+					<path className={styles.empty} d={segment(sector, topic.skills.length, INNER, whole)} />
+					{level === 0 ? null : (
+						<path className={styles.filled} d={segment(sector, topic.skills.length, INNER, level * BAND)} />
+					)}
+				</g>
+			))}
+		</svg>
+	);
+}
+
+/** The outline of one band of sector `index` of `count`, from radius `inner` outward, `deep` with its gap. */
+function segment(index: number, count: number, inner: number, deep = BAND): string {
+	const outer = inner + deep - GAP;
 	// A single sector still leaves a gap: an arc from a point to itself draws nothing.
 	const pad = 0.03;
 	const from = (index / count) * 2 * Math.PI + pad;

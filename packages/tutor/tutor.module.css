@@ -15,12 +15,9 @@
 	gap: 16px;
 }
 
-.head {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: var(--semantic-dimension-space-gap-medium);
-	min-block-size: 44px;
+/* A new topic: what comes, and Begin. */
+.about:only-child {
+	gap: 16px;
 }
 
 /* A topic is a row like any other list's: no box, its sign under the page's name, and it lights up past its words. */
@@ -101,6 +98,13 @@
 	border-radius: 10px;
 	background: var(--semantic-color-background-fill-ghost-neutral-hover);
 	color: var(--semantic-color-icon-secondary);
+}
+
+/* A topic with skills is known by how far each has come. */
+.smallRing {
+	flex: none;
+	inline-size: 33px;
+	block-size: 33px;
 }
 
 .sign svg {
@@ -276,32 +280,39 @@
 	min-inline-size: 0;
 }
 
+/* In the page's own bar, as a session's name is in Coding. */
 .bar {
 	display: flex;
-	flex: none;
 	align-items: center;
-	gap: var(--semantic-dimension-space-gap-small);
-	padding: var(--semantic-dimension-space-padding-x-small) var(--semantic-dimension-space-padding-small);
-}
-
-/* The way back is quiet, as in Settings. */
-.back[class] {
-	color: var(--semantic-color-text-secondary);
+	gap: 8px;
+	max-inline-size: 24rem;
+	min-inline-size: 0;
 }
 
 .barTitle {
-	flex: 1;
 	min-inline-size: 0;
 	overflow: hidden;
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-secondary);
+	font-weight: 600;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
-/* What the screen is about, by name; that it leads to the topic is not what it is there for. */
 .barTitle > a {
-	color: var(--semantic-color-text-primary);
-	font-weight: 500;
+	color: inherit;
+	font-weight: inherit;
 	text-decoration: none;
+}
+
+/* The bar has the topic's name. */
+.app .topicName {
+	display: none;
+}
+
+.barAct[class] {
+	padding-inline: 8px;
+	color: var(--semantic-color-text-primary);
 }
 
 .lesson {
@@ -329,6 +340,11 @@
 	inline-size: 100%;
 }
 
+/* Nothing beside the chat before there are skills. */
+aside.map:empty {
+	display: none;
+}
+
 aside.map {
 	flex: none;
 	inline-size: 20rem;
@@ -342,10 +358,19 @@ aside.map {
 	margin: 0;
 }
 
-/* A phone's pages begin nearer to the bar; the name of each stands at the same height and edge. */
+/* A phone's page has its name in the bar: its list begins right under it, on the edge a chat has. */
 @media (width < 48rem) {
 	.page {
-		padding-block-start: 16px;
+		padding: 16px 12px 32px;
+	}
+
+	.page:has(> .rows) {
+		padding-block-start: 8px;
+	}
+
+	.barTitle {
+		font: var(--semantic-typography-ui-primary);
+		font-weight: 600;
 	}
 
 	.rows {

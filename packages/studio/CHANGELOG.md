@@ -9,6 +9,8 @@
 
 - In another app's page a conversation alone has no row of tabs, as in Coding.
 - A phone's own bar over the page has the ground's colour, so no white strip lies over it.
+- On a phone the Inbox, Settings and Plugins have their name in the page's bar, and what is on them begins right under it.
+- A chat's first message stands near the top of its pane.
 - A long chat opens and is left much sooner in Safari.
 
 ## [0.1.0]

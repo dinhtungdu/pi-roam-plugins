@@ -18,14 +18,6 @@
 	box-sizing: border-box;
 }
 
-.pageHead {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 16px;
-	min-block-size: 44px;
-}
-
 /* Without a box a row's sign stands under the page's name, and it lights up past its words. */
 .places {
 	display: flex;
@@ -405,6 +397,13 @@
 	font: var(--semantic-typography-ui-secondary);
 }
 
+/* Who works there now, walking. */
+.crew {
+	display: flex;
+	flex: none;
+	gap: 4px;
+}
+
 .time {
 	flex: none;
 	font-variant-numeric: tabular-nums;
@@ -602,10 +601,14 @@
 	}
 }
 
-/* A phone's page begins nearer to the bar, its name where every app's stands. */
+/* A phone's page has its name in the bar: its list begins right under it, on the edge a chat has. */
 @media (width < 48rem) {
 	.page {
-		padding-block-start: 16px;
+		padding: 16px 12px 32px;
+	}
+
+	.page:has(> .places) {
+		padding-block-start: 8px;
 	}
 
 	.places {

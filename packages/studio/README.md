@@ -130,6 +130,9 @@ like Coding's, and what stands over one in its column, its name or its tabs, is 
 **A question outside a chat.** Pi's own request card (`RequestCard`) in an element with `data-studio-asks=""` is the same amber card
 as in a chat.
 
+**A page's one action.** What is begun on an app's page is a `TitleBarItem` of Pi's whose `id` ends in `.page-act`: on a phone Studio puts it at
+the bar's end, beside the person. The page's name is Pi's `TitleBarTitle`. `packages/tutor/page-head.tsx` does both.
+
 **Something for Home.** Home is one list of what is there for a person, and a plugin gives it its rows: its web facet collects
 `homeRows("<its name>", source)` (`home-rows.ts`) into Pi's `Components`. `source` is a component that draws nothing and tells `onRows` what
 it has, `[]` for nothing, again at each change. A row says its name, one quiet line, `when` it counts, `at` what moment, its icon and where it opens:

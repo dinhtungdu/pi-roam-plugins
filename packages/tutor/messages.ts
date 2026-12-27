@@ -36,7 +36,7 @@ export const messages = tutorPlugin.messages({
 		dueOn: (date: string) => `Review ${date}`,
 		level: (level: number, target: number) => `Level ${level}, target ${target}`,
 		ring: (percent: number) => `${percent}% of the way to the target`,
-		noSkills: "Skills show here after the first questions.",
+		firstOnes: "A few questions first, to see what you know.",
 		answers: "Latest answers",
 		kept: (note: string) => `In your notes: ${note}`,
 		noteFailed: "Your note couldn't be updated.",

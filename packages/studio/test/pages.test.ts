@@ -80,7 +80,7 @@ async function edges(page: OpenedPage, rows: number) {
 		const words = ${WORDS};
 		const list = document.querySelector("[data-coding-inbox-list] > ul");
 		return {
-			title: words(document.querySelector("[data-coding-inbox] h2")).left,
+			title: words([...document.querySelectorAll("[data-title-bar-title] h1 > span, [data-coding-inbox] h2")].find((each) => each.checkVisibility())).left,
 			tab: document.querySelector('[data-coding-inbox] [role="tab"]') === null ? null
 				: words(document.querySelector('[data-coding-inbox] [role="tab"]')).left,
 			icons: [...list.querySelectorAll("[data-coding-inbox-icon] svg")].map((each) => each.getBoundingClientRect().left),
@@ -117,7 +117,9 @@ for (const viewport of [PHONE, DESKTOP])
 				const titles = [];
 				for (const [name, address] of PAGES) {
 					await page.open(address);
-					const title = `[...document.querySelectorAll("main :is(h1, h2)")].find((each) => each.textContent === "${name}")`;
+					// A phone has it in the page's own bar, and nowhere else.
+					const within = viewport === PHONE ? "[data-title-bar-title]" : "main";
+					const title = `[...document.querySelectorAll("${within} :is(h1, h2)")].find((each) => each.textContent === "${name}")`;
 					await browser.wait(
 						`${title} !== undefined && document.getAnimations().every((each) => each.playState !== "running" || each.effect.getTiming().iterations === Infinity)`,
 					);
@@ -131,6 +133,14 @@ for (const viewport of [PHONE, DESKTOP])
 					);
 					await shoot(page, `${name}-${sized(viewport).slice(2)}`);
 				}
+				if (viewport === PHONE)
+					assert.equal(
+						await browser.evaluate(
+							`[...document.querySelectorAll("main :is(h1, h2)")].some((each) => each.checkVisibility() && each.textContent === "Plugins")`,
+						),
+						false,
+						"its name once",
+					);
 				for (const [at, title] of titles.entries()) assert.deepEqual(title, titles[0], PAGES[at]?.[0]);
 
 				// Home has whoever asks among those that need the person, by what it asks.
@@ -208,7 +218,7 @@ for (const viewport of [PHONE, DESKTOP])
 					await browser.evaluate(`(() => {
 						const words = ${WORDS};
 						const row = document.querySelector('${row}');
-						const title = document.querySelector("main h1");
+						const title = document.querySelector("[data-title-bar-title] h1, main h1");
 						const box = (element) => {
 							const { left, right, top, width, height } = element.getBoundingClientRect();
 							return { left, right, top, width, height };
@@ -216,7 +226,7 @@ for (const viewport of [PHONE, DESKTOP])
 						const names = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
 						return {
 							title: { left: words(title).left, middle: words(title).middle },
-							button: { ...box(document.querySelector("main button")), left: 0, width: 0 },
+							button: { ...box(document.querySelector("[data-page-act]")), left: 0, width: 0 },
 							row: box(row),
 							sign: box(row.querySelector("svg").parentElement),
 							name: words(names.nextNode()).left,

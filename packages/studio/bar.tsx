@@ -1,17 +1,23 @@
 // The title bar's end, the same on every page: who needs the person, the apps by name, what is no app's (`globals.ts`)
 // and the account. Pi's own bar draws the rest. A phone has the apps at its foot (`dock.tsx`).
 import { useCommand, useLinkHref, useLinks, useMessages, useNarrowViewport } from "@earendil-works/pi-roam/v1/web";
-import { type TitleBarViewProps, useSharedPhoneBar } from "@earendil-works/pi-roam/v1/web/chrome";
-import { useRef, useSyncExternalStore } from "react";
+import {
+	type TitleBarEntry,
+	TitleBarTitle,
+	type TitleBarViewProps,
+	useSharedPhoneBar,
+} from "@earendil-works/pi-roam/v1/web/chrome";
+import { Fragment, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { moodOf, useAwake } from "./awake.ts";
 import styles from "./bar.module.css";
 import { GoHome, NextWaiting } from "./commands.ts";
 import { CreatureTile } from "./creature.tsx";
 import { Dock } from "./dock.tsx";
 import { BeforePage, usePageKey } from "./flight.tsx";
-import { useGlobals } from "./globals.ts";
+import { useGlobals, usePageName } from "./globals.ts";
 import { useLifted } from "./lifted.ts";
 import { messages } from "./messages.ts";
+import "./page-name.module.css";
 import { PersonMenu } from "./person.tsx";
 import { useApps } from "./places.ts";
 import { StudioHome } from "./plugin.ts";
@@ -36,11 +42,16 @@ export function StudioBar(model: TitleBarViewProps) {
 						<>
 							<BeforePage page={page} />
 							<NeedsYou narrow />
+							{model.items.filter(isPageAct).map(({ id, node }) => (
+								<Fragment key={id}>{node}</Fragment>
+							))}
 							<PersonMenu />
 						</>
 					}
 					home={null}
+					items={model.items.filter((item) => !isPageAct(item))}
 				/>
+				<PageName />
 				<Dock />
 			</>
 		);
@@ -59,6 +70,23 @@ export function StudioBar(model: TitleBarViewProps) {
 			home={<SessionTitle />}
 		/>
 	);
+}
+
+/** What is begun on a page stands at the bar's end (README, "For other plugins"); what leads away stays at its start. */
+const isPageAct = ({ id }: TitleBarEntry) => id?.endsWith(".page-act") === true;
+
+/** Pi's own pages by their name in a phone's bar, as every app's: the page then leaves it out (`page-name.module.css`). */
+function PageName() {
+	const name = usePageName();
+	const of = name?.of;
+	useLayoutEffect(() => {
+		if (of === undefined) return;
+		document.documentElement.dataset.studioPage = of;
+		return () => {
+			delete document.documentElement.dataset.studioPage;
+		};
+	}, [of]);
+	return name === undefined ? null : <TitleBarTitle title={<span className={styles.page}>{name.title}</span>} />;
 }
 
 /** More than these by name would crowd the tabs beside them: then only the one in use says its name. */

@@ -104,11 +104,6 @@
 	color: var(--studio-ink);
 }
 
-/* The tabs are the pane's own top: they take the room it keeps above a conversation. */
-[data-coding-session]:has(.views) {
-	padding-block-start: 0;
-}
-
 .view[data-active] > .press:not(:last-child) {
 	padding-inline-end: 4px;
 }

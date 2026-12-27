@@ -11,6 +11,7 @@ export const SETTINGS = "~settings";
 export const NEW = "~new";
 
 export const PI_HOME = "pi.home.app";
+export const PLUGINS = "pi.chrome.plugins";
 
 export const inboxPath = () => homePath([INBOX], CodingApp);
 export const startPath = (place: WorkspaceId) => homePath([NEW, place], CodingApp);

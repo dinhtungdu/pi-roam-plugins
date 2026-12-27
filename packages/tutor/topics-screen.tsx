@@ -1,8 +1,7 @@
 // A tutor workspace's topics, a row each, the last studied first, and the sheet that adds one.
-import { Button, Heading, Input, Text, TextArea } from "@earendil-works/elanor-react";
+import { Button, Input, Text, TextArea } from "@earendil-works/elanor-react";
 import { mayMake, type SelectionRow, type ThingId, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import {
-	AddIcon,
 	ErrorLine,
 	NeurologyIcon,
 	RowList,
@@ -22,8 +21,10 @@ import { TimeAgo } from "@earendil-works/pi-roam/v1/web/sessions";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AllTopics, type TopicId, TopicKind } from "./contract.ts";
 import { messages } from "./messages.ts";
+import { EmptyPage, PageHead } from "./page-head.tsx";
 import { tutorPlugin } from "./plugin.ts";
-import { dueSkills, progressOf, stageOf } from "./rules.ts";
+import { SmallRing } from "./ring.tsx";
+import { dueSkills, stageOf } from "./rules.ts";
 import styles from "./tutor.module.css";
 
 const MAKES = ["makes"] as const;
@@ -37,26 +38,31 @@ export function TopicsScreen({ workspace }: Pick<WorkspaceViewProps, "workspace"
 		useMemo(() => ({ workspace, screen: SCREEN }), [workspace]),
 	);
 	const place = useWorkspace(workspace, MAKES);
+	const sheet = useSheet();
+	const begins =
+		place.kind === "ready" && mayMake(place.held.data.makes, TopicKind)
+			? { id: tutorPlugin.id("page-act"), label: t("newTopic"), begin: () => sheet.open("new-topic") }
+			: undefined;
 	return (
 		<div className={styles.page}>
-			<header className={styles.head}>
-				<Heading level={1} size={2}>
-					{t("app")}
-				</Heading>
-				{place.kind === "ready" && mayMake(place.held.data.makes, TopicKind) && <NewTopic workspace={workspace} />}
-			</header>
+			<PageHead begins={begins} empty={topics.kind === "ready" && topics.rows.length === 0} name={t("app")} />
 			{topics.kind === "loading" ? null : topics.kind === "failed" ? (
 				<ErrorLine text={topics.error} />
 			) : topics.kind === "unavailable" ? (
 				<Text>{t("unavailable")}</Text>
 			) : topics.rows.length === 0 ? (
-				<Text>{t("noTopics")}</Text>
+				<EmptyPage begins={begins} text={t("noTopics")} />
 			) : (
 				<ul className={styles.rows}>
 					{topics.rows.map((row) => (
 						<TopicRow key={row.row} row={row} workspace={workspace} />
 					))}
 				</ul>
+			)}
+			{begins !== undefined && sheet.isOpen("new-topic") && (
+				<SheetFrame onClose={() => sheet.close()} title={begins.label}>
+					<NewTopicForm close={sheet.close} workspace={workspace} />
+				</SheetFrame>
 			)}
 		</div>
 	);
@@ -79,12 +85,15 @@ function TopicRow({ row, workspace }: { readonly row: SelectionRow<ThingId>; rea
 	const { topic } = hold.held.data;
 	const due = dueSkills(topic, Date.now()).length;
 	const stage = stageOf(topic);
-	const progress = progressOf(topic);
 	return (
 		<li className={styles.row} data-tutor-topic={row.row}>
-			<span aria-hidden="true" className={styles.sign}>
-				<NeurologyIcon />
-			</span>
+			{topic.skills.length > 0 ? (
+				<SmallRing topic={topic} />
+			) : (
+				<span aria-hidden="true" className={styles.sign}>
+					<NeurologyIcon />
+				</span>
+			)}
 			<div className={styles.words}>
 				<a className={styles.name} href={href}>
 					{row.name}
@@ -92,31 +101,12 @@ function TopicRow({ row, workspace }: { readonly row: SelectionRow<ThingId>; rea
 				{stage === "new" ? null : (
 					<span className={styles.quiet}>
 						{t(`stage_${stage}`)}
-						{progress > 0 && ` · ${progress}%`}
 						{due > 0 && ` · ${t("due", due)}`}
 					</span>
 				)}
 			</div>
 			<TimeAgo at={row.touchedAt} className={styles.time} />
 		</li>
-	);
-}
-
-function NewTopic({ workspace }: { readonly workspace: WorkspaceId }) {
-	const { t } = useMessages(messages);
-	const sheet = useSheet();
-	return (
-		<>
-			<Button hierarchy="primary" onClick={() => sheet.open("new-topic")}>
-				<AddIcon />
-				{t("newTopic")}
-			</Button>
-			{sheet.isOpen("new-topic") && (
-				<SheetFrame onClose={() => sheet.close()} title={t("newTopic")}>
-					<NewTopicForm close={sheet.close} workspace={workspace} />
-				</SheetFrame>
-			)}
-		</>
 	);
 }
 

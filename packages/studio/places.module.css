@@ -3,10 +3,19 @@
 /* A narrow pane keeps its words clear of its corners. (Its nearest container is the conversation.) */
 @media (width >= 48rem) {
 	@container (inline-size <= 42rem) {
-		:root [data-pane-body] [class*="_column_column"] {
+		:root :is([data-pane-body], [data-studio-pane]) [class*="_column_column"] {
 			--transcript-column-padding: 22px;
 		}
 	}
+}
+
+/* A conversation begins near the top of its pane: with a message's own room, just clear of what fades out there. */
+:root [data-transcript] [class*="_plain_list_content"] {
+	padding-block-start: 8px;
+}
+
+[data-coding-session] {
+	padding-block-start: 0;
 }
 
 /* That a conversation begins where nothing is over it is plain. */

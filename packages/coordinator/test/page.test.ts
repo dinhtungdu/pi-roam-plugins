@@ -235,9 +235,9 @@ describe("the app", { concurrency: 2 }, () => {
 					const world = await worldOf(page.server);
 					await startOn(world, await modelAnswering(world, ["Hi."]));
 					await page.open(HOME);
-					await b.wait(shown("[data-coordinator-make-new]"));
+					await b.wait(shown("[data-page-act]"));
 					await shot("20-none");
-					await b.click("[data-coordinator-make-new]");
+					await b.click("[data-page-act]");
 					await b.wait(shown("[data-coordinator-make]"));
 					await b.type("[data-coordinator-make-name]", "186 Coffee");
 					await b.type("[data-coordinator-goal]", "Open the café on 3 March: suppliers, menu, permits, prices.");

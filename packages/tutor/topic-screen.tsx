@@ -27,10 +27,10 @@ export function TopicScreen({ held, thing, workspace }: ThingViewProps<typeof To
 			<div className={styles.top}>
 				{topic.skills.length === 0 ? null : <Ring topic={topic} />}
 				<div className={styles.about}>
-					<Heading level={1} size={2}>
+					<Heading className={styles.topicName} level={1} size={2}>
 						{name}
 					</Heading>
-					{stage === "new" ? null : <span className={styles.quiet}>{t(`stage_${stage}`)}</span>}
+					<span className={styles.quiet}>{stage === "new" ? t("firstOnes") : t(`stage_${stage}`)}</span>
 					{topic.goal !== "" && <Text>{topic.goal}</Text>}
 					{learn !== undefined && (
 						<StudyButton fresh={stage === "new"} learn={learn} topic={thing} workspace={workspace} />

@@ -1,6 +1,6 @@
 // A lesson: the study session's chat (Pi's own session view) with the topic's skill map beside it, or behind a button
 // on a phone.
-import { Button, Text } from "@earendil-works/elanor-react";
+import { Button } from "@earendil-works/elanor-react";
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { SessionView } from "@earendil-works/pi-roam/v1/transcript";
 import {
@@ -13,15 +13,16 @@ import {
 	useSheet,
 	useThing,
 } from "@earendil-works/pi-roam/v1/web";
+import { TitleBarItem } from "@earendil-works/pi-roam/v1/web/chrome";
 import type { EntryRendererProps } from "@earendil-works/pi-roam/v1/web/transcript";
 import { type FromNote, type StudyStart, type TopicId, TopicKind } from "./contract.ts";
 import { messages } from "./messages.ts";
+import { tutorPlugin } from "./plugin.ts";
 import { Ring } from "./ring.tsx";
 import { SkillList } from "./skill-list.tsx";
 import styles from "./tutor.module.css";
 import { TutorBar } from "./tutor-bar.tsx";
 
-const NAME = ["name"] as const;
 const TOPIC = ["topic"] as const;
 
 /** Session `session`'s chat, filling its place. */
@@ -62,18 +63,10 @@ export function Lesson({
 	const { t } = useMessages(messages);
 	const narrow = useNarrowViewport();
 	const sheet = useSheet();
-	const hold = useThing(TopicKind, workspace, thing, NAME);
-	const name = hold.kind === "ready" ? hold.held.data.name : undefined;
 	return (
 		<div className={styles.app}>
-			<TutorBar title={name} to={{ kind: "thing", workspace, thing }}>
-				{narrow && (
-					<Button hierarchy="secondary" onClick={() => sheet.open("skills")}>
-						{t("showSkills")}
-					</Button>
-				)}
-			</TutorBar>
-			{hold.kind === "failed" && <ErrorLine text={hold.error} />}
+			<TutorBar leads thing={thing} workspace={workspace} />
+			{narrow && <ShowSkills onShow={() => sheet.open("skills")} thing={thing} workspace={workspace} />}
 			<div className={styles.lesson}>
 				<LessonChat onPiece={onPiece} piece={piece} session={session} />
 				{!narrow && (
@@ -93,16 +86,35 @@ export function Lesson({
 	);
 }
 
-/** The topic's ring and skills, live: held here, so an answer recorded redraws this alone, not the chat's frame. */
-function SkillMap({ workspace, thing }: { readonly workspace: WorkspaceId; readonly thing: TopicId }) {
+/** The way to the skills on a phone, at the end of its bar, once there are any. */
+function ShowSkills({
+	workspace,
+	thing,
+	onShow,
+}: {
+	readonly workspace: WorkspaceId;
+	readonly thing: TopicId;
+	readonly onShow: () => void;
+}) {
 	const { t } = useMessages(messages);
+	const hold = useThing(TopicKind, workspace, thing, TOPIC);
+	if (hold.kind !== "ready" || hold.held.data.topic.skills.length === 0) return null;
+	return (
+		<TitleBarItem id={tutorPlugin.id("page-act")}>
+			<Button className={styles.barAct} hierarchy="tertiary" onClick={onShow}>
+				{t("showSkills")}
+			</Button>
+		</TitleBarItem>
+	);
+}
+
+/** The topic's ring and skills, live, nothing before there are any: held here, so an answer recorded redraws this alone, not the chat's frame. */
+function SkillMap({ workspace, thing }: { readonly workspace: WorkspaceId; readonly thing: TopicId }) {
 	const hold = useThing(TopicKind, workspace, thing, TOPIC);
 	if (hold.kind === "failed") return <ErrorLine text={hold.error} />;
 	if (hold.kind !== "ready") return null;
 	const { topic } = hold.held.data;
-	return topic.skills.length === 0 ? (
-		<Text>{t("noSkills")}</Text>
-	) : (
+	return topic.skills.length === 0 ? null : (
 		<>
 			<Ring topic={topic} />
 			<SkillList topic={topic} />

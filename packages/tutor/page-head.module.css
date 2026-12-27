@@ -1,0 +1,30 @@
+/* The same file in packages/tutor, packages/coordinator. */
+.head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	min-block-size: 44px;
+}
+
+/* With the bar's own 4, its words begin where the list's signs do. */
+.inBar {
+	padding-inline-start: 8px;
+}
+
+/* The one thing begun here is ink, among grey signs. */
+.act.act[data-icon-button][data-page-act][data-hierarchy] {
+	color: var(--semantic-color-text-primary);
+}
+
+.empty {
+	display: grid;
+	justify-items: start;
+	gap: 16px;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-primary);
+}
+
+.empty > p {
+	margin: 0;
+}

@@ -135,6 +135,11 @@
 	font-weight: 600;
 }
 
+/* With the bar's own 4, its words begin where the page's do. */
+.page {
+	padding-inline-start: 8px;
+}
+
 .needs {
 	display: inline-flex;
 	flex: none;

@@ -1,6 +1,6 @@
 // The Tutor app, for a tab or a launcher to open: the person's tutor workspace with its topics, or the button that makes one. A topic
 // opened in it shows its page, or its lesson; anything else its own view.
-import { Button, Heading, Text } from "@earendil-works/elanor-react";
+import { Button, Text } from "@earendil-works/elanor-react";
 import { compareNames, PI_WORKSPACE } from "@earendil-works/pi-roam/v1";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import {
@@ -15,6 +15,7 @@ import {
 import { type TopicId, TutorSpace } from "./contract.ts";
 import { Lesson, LessonChat } from "./lesson.tsx";
 import { messages } from "./messages.ts";
+import { PageHead } from "./page-head.tsx";
 import { TopicsScreen } from "./topics-screen.tsx";
 import styles from "./tutor.module.css";
 import { TutorBar } from "./tutor-bar.tsx";
@@ -49,7 +50,11 @@ export function TutorAppView({ focus, path, route }: AppProps<TutorPiece>) {
 	const session = target.kind === "workspace" && place?.kind === SessionWorkspace.name ? target.workspace : undefined;
 	return (
 		<div className={styles.app}>
-			<TutorBar />
+			{target.kind === "thing" ? (
+				<TutorBar thing={target.thing as TopicId} workspace={target.workspace} />
+			) : (
+				<TutorBar />
+			)}
 			{session === undefined ? (
 				<HostedView onPiece={onPiece} piece={route.inner} target={target} />
 			) : (
@@ -73,9 +78,7 @@ function TutorHome() {
 	const { make } = pi.held.can;
 	return (
 		<div className={styles.page}>
-			<Heading level={1} size={2}>
-				{t("app")}
-			</Heading>
+			<PageHead name={t("app")} />
 			<Text>{t("setUpWhy")}</Text>
 			{make !== undefined && (
 				<div>

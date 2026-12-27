@@ -140,7 +140,7 @@ it(
 			await browser.wait(press("Begin"));
 			await browser.wait(says("What is a queue for?"));
 			const lesson = await browser.evaluate<string>("location.pathname + location.search");
-			await browser.click("[data-tutor-bar] span a");
+			await browser.click("[data-tutor-name] a");
 			await browser.wait(`document.querySelector('[data-tutor-note="kept"]') !== null`);
 			await browser.wait(says("In your notes: System design"));
 			await shot("note-topic");
@@ -151,7 +151,7 @@ it(
 			await shot("note-lesson");
 			const chat = await browser.evaluate<string>("document.body.innerText");
 			assert.ok(!/note/i.test(chat), `the chat is only the lesson: ${chat}`);
-			await browser.click("[data-tutor-bar] span a");
+			await browser.click("[data-tutor-name] a");
 
 			// Away from Pi: the learner writes under the question, in two goes.
 			await writeFile(file, `${made.trimEnd()}\n\nThe API waits for the email`);

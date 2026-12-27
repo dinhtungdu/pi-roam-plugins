@@ -29,7 +29,7 @@ const TILE = ':is([data-app-tile="tile"], [data-app-tile="tung.tutor.home-tile"]
 
 /** A page expression: the button reading `text`, clicked. */
 const press = (text: string) =>
-	`(() => { const b = [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === ${JSON.stringify(text)} && !b.disabled); b?.click(); return b !== undefined; })()`;
+	`(() => { const b = [...document.querySelectorAll("button")].find((b) => (b.textContent.trim() || b.ariaLabel) === ${JSON.stringify(text)} && !b.disabled); b?.click(); return b !== undefined; })()`;
 
 /** Lets the transcript's words finish fading in, for the screenshots. */
 const pause = () => new Promise((resolve) => setTimeout(resolve, 1_200));
@@ -150,9 +150,9 @@ it("is opened from Home, set up, and holds a lesson", { skip: BROWSER_SKIP }, as
 		await browser.wait(asked);
 
 		// Back to the topics, the topic's page, Continue.
-		await browser.click("[data-tutor-bar] a");
+		await browser.click("[data-tutor-back]");
 		await browser.wait(`document.querySelector("[data-tutor-topic] svg") !== null`);
-		await browser.wait(`document.body.textContent.includes("Learning · 21%")`);
+		await browser.wait(`document.querySelector("[data-tutor-ring]")?.ariaLabel === "21% of the way to the target"`);
 		await shot("topics");
 		// Anywhere on the row is the press, its end too.
 		const row = await browser.box("[data-tutor-topic]");
@@ -275,7 +275,7 @@ it("is reached and used among our other plugins", { skip: BROWSER_SKIP }, async 
 		await browser.click(item);
 		// Back where it was left, the lesson; from its bar to the topics, and into it again (no skills were planned: Begin).
 		await browser.wait(asked);
-		await browser.click("[data-tutor-bar] a");
+		await browser.click("[data-tutor-back]");
 		await browser.click("[data-tutor-topic]");
 		await browser.wait(press("Begin"));
 		await browser.wait(asked);
