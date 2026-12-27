@@ -120,6 +120,19 @@
 	scale: 1;
 }
 
+/* As wide as a place. */
+.stands {
+	display: grid;
+	flex: 0 0 var(--place);
+	place-items: center;
+	block-size: 46px;
+}
+
+.stands button[class] {
+	inline-size: 48px;
+	block-size: 46px;
+}
+
 /* Between the ends: at this width the last one in sight is cut where there are more. */
 .apps > .tab {
 	flex: 1 0 64px;

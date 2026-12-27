@@ -96,12 +96,12 @@
 		position: absolute;
 		z-index: -1;
 		inset: -8px calc(-1 * var(--transcript-column-padding, 0px)) 0;
-		background: linear-gradient(to top, var(--studio-pane) calc(100% - 16px), transparent);
+		background: linear-gradient(to top, var(--semantic-color-background-canvas) calc(100% - 16px), transparent);
 	}
 
 	& [data-main-foot][data-studio-more-below]::before {
 		inset-block-start: -32px;
-		background: linear-gradient(to top, var(--studio-pane) calc(100% - 48px), transparent);
+		background: linear-gradient(to top, var(--semantic-color-background-canvas) calc(100% - 48px), transparent);
 	}
 }
 

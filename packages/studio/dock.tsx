@@ -11,6 +11,7 @@ import {
 	useMessages,
 	useRegistry,
 } from "@earendil-works/pi-roam/v1/web";
+import type { TitleBarEntry } from "@earendil-works/pi-roam/v1/web/chrome";
 import {
 	type ComponentType,
 	type CSSProperties,
@@ -42,7 +43,8 @@ type Place = {
 	readonly again: () => void;
 };
 
-export function Dock() {
+/** `stands`: what other plugins have on every page (README, "For other plugins"), after all places: a press on one leads nowhere. */
+export function Dock({ stands }: { readonly stands: readonly TitleBarEntry[] }) {
 	const { t } = useMessages(messages);
 	const { apps, toggle } = useSwitch();
 	const href = useLinkHref();
@@ -76,7 +78,7 @@ export function Dock() {
 	const hrefs = [home?.href, ...between.map((place) => place.href), inbox && href(inbox.path)];
 	const seen = hrefs.indexOf(lit.on ?? (inbox?.now ? href(inbox.path) : places.find((place) => place.now)?.href));
 	const look = (at: string) => (seen < 0 ? 0 : Math.sign(seen - hrefs.indexOf(at)));
-	const cells: CSSProperties & Record<`--${string}`, number> = { "--places": between.length + 2 };
+	const cells: CSSProperties & Record<`--${string}`, number> = { "--places": between.length + 2 + stands.length };
 	return (
 		<nav aria-label={t("goTo")} className={styles.dock} data-studio-dock="" style={cells}>
 			{home === undefined ? null : <Tab lit={lit} look={look(home.href)} place={home} />}
@@ -92,6 +94,11 @@ export function Dock() {
 					place={{ ...inbox, href: href(inbox.path), mark: { "data-studio-global": inbox.id }, again: toTop }}
 				/>
 			)}
+			{stands.map(({ id, node }) => (
+				<div className={styles.stands} key={id}>
+					{node}
+				</div>
+			))}
 		</nav>
 	);
 }

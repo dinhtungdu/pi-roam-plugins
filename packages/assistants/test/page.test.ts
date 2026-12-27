@@ -108,6 +108,49 @@ describe("Alfred", { concurrency: 3 }, () => {
 					`document.querySelector("[data-assistant-panel]").textContent.includes("as of this morning")`,
 				);
 				await shot("3-answered");
+				if (name === "phone") {
+					// Out of him, and clear of the bar he stands in, which is still in use.
+					const box_ = (of: string) =>
+						browser.evaluate<{ top: number; bottom: number; left: number; right: number }>(
+							`document.querySelector("${of}").getBoundingClientRect().toJSON()`,
+						);
+					const [panel, him, dock] = [
+						await box_("[data-assistant-panel]"),
+						await box_("[data-assistant]"),
+						await box_("[data-studio-dock]"),
+					];
+					assert.ok(panel.bottom <= dock.top && dock.top - panel.bottom < 16, "over the bar");
+					assert.ok(him.top >= dock.top - 1 && him.right <= 390, "in the bar");
+					assert.ok(panel.top > 100, "the page is still seen");
+					const under = await browser.evaluate(
+						`document.elementFromPoint(${dock.left + 100}, ${dock.top + 23}).closest("[data-studio-dock]") !== null`,
+					);
+					assert.ok(under, "the bar can be pressed");
+					// A keyboard over the page leaves 400 of it, and the page is pushed up by 60.
+					await browser.evaluate(
+						`(() => { const v = visualViewport; window.tall = v.height; Object.defineProperties(v, { height: { configurable: true, get: () => window.typing ? 400 : window.tall }, offsetTop: { configurable: true, get: () => window.typing ? 60 : 0 } }); window.typing = true; v.dispatchEvent(new Event("resize")); })()`,
+					);
+					await pause(400);
+					const typing = await box_("[data-assistant-panel]");
+					assert.deepEqual([typing.top, typing.bottom], [68, 452], "between the edges of what is seen");
+					await browser.evaluate(`window.typing = false; visualViewport.dispatchEvent(new Event("resize"))`);
+					await pause(700);
+					assert.ok(
+						Math.abs((await box_("[data-assistant-panel]")).bottom - panel.bottom) < 1,
+						"back where it was",
+					);
+					// Beside it, and by him.
+					const gone = `document.querySelector("[data-assistant-panel]") === null`;
+					await browser.evaluate(`document.querySelector("[data-assistant-veil]").click()`);
+					await browser.wait(gone);
+					await browser.click("[data-assistant]");
+					await browser.wait(`document.querySelector("${box}") !== null`);
+					await browser.click("[data-assistant]");
+					await browser.wait(gone);
+					await browser.click("[data-assistant]");
+					await browser.wait(`document.querySelector("${box}") !== null`);
+					await pause(500);
+				}
 				if (name === "phone") await browser.evaluate(`document.querySelector("${box}").focus()`);
 				await browser.type(box, "Have the sign match.");
 				await browser.click("[data-assistant-panel] [data-composer-send]");
@@ -136,8 +179,13 @@ describe("Alfred", { concurrency: 3 }, () => {
 					await browser.wait(
 						`document.querySelector("[data-assistant-calls]")?.textContent.includes("The shop knows") === true`,
 					);
+					const seen = await browser.evaluate(
+						`(() => { const b = document.querySelector("[data-assistant-calls]").getBoundingClientRect(); return document.elementFromPoint((b.left + b.right) / 2, (b.top + b.bottom) / 2)?.closest("[data-assistant-calls]") !== null; })()`,
+					);
+					assert.ok(seen, "his bubble is over the page");
 					await shot("4b-has-it");
-					await browser.evaluate(`document.querySelector("[data-coding-rail-open]").click()`);
+					await browser.click("[data-coding-rail-open]");
+					await browser.wait(`document.querySelector("[data-assistant-calls]") === null`);
 					await browser.wait(`${room} !== undefined`);
 					await shot("4c-list");
 					await browser.evaluate("history.back()");
@@ -153,6 +201,7 @@ describe("Alfred", { concurrency: 3 }, () => {
 				assert.deepEqual(await browser.evaluate(`document.documentElement.scrollWidth > innerWidth`), false);
 				await browser.click("[data-assistant]");
 				await browser.wait(`document.querySelector("[data-assistant-memory]") !== null`);
+				await pause(500);
 				await browser.click("[data-assistant-memory]");
 				await browser.wait(
 					`document.querySelector("[data-assistant-panel]") === null && [...document.querySelectorAll("textarea, [contenteditable], main")].some((each) => (each.value ?? each.textContent).includes("Nothing yet."))`,

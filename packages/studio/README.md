@@ -154,7 +154,8 @@ as in a chat.
 **A page's one action.** What is begun on an app's page is a `TitleBarItem` of Pi's whose `id` ends in `.page-act`: on a phone Studio puts it at
 the bar's end, beside the person. The page's name is Pi's `TitleBarTitle`. `packages/tutor/page-head.tsx` does both.
 
-**Something on every page.** A `TitleBarItem` that a page hold draws, whose `id` ends in `.every-page`, stands beside the person on a desktop and a phone.
+**Something on every page.** A `TitleBarItem` that a page hold draws, whose `id` ends in `.every-page`, stands beside the person on a desktop, and on a phone
+at the end of the bar at its foot, as wide as a place there: a button of 48 by 46.
 
 **Something for Home.** Home is one list of what is there for a person, and a plugin gives it its rows: its web facet collects
 `homeRows("<its name>", source)` (`home-rows.ts`) into Pi's `Components`. `source` is a component that draws nothing and tells `onRows` what

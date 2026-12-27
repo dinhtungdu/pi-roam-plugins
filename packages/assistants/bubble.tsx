@@ -7,7 +7,7 @@ const LETTER_MS = 14;
 const ALL_MS = 900;
 
 /** `from`: the side of the bubble he is on. */
-export function Bubble({ words, from }: { readonly words: string; readonly from: "start" | "top" }) {
+export function Bubble({ words, from }: { readonly words: string; readonly from: "start" | "top" | "bottom" }) {
 	const said = useSpoken(words);
 	return (
 		<span className={styles.bubble} data-assistant-bubble={words === "" ? "thinks" : "says"} data-from={from}>

@@ -1,5 +1,5 @@
 // The assistants on every page: each one's face in the bar, and his conversation over what the person is doing. On a desktop it
-// stands at the side and stays while they go on; on a phone it is the whole screen, and Back closes it. One is open at a time.
+// stands at the side and stays while they go on; on a phone it is a popup out of his face, with the bar at the foot still in use, and Back closes it. One is open at a time.
 import { IconButton } from "@earendil-works/elanor-react";
 import { sessionOf, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { CodingApp } from "@earendil-works/pi-roam/v1/coding";
@@ -23,7 +23,7 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import { TitleBarItem } from "@earendil-works/pi-roam/v1/web/chrome";
 import { SessionFrame } from "@earendil-works/pi-roam/v1/web/coding";
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, type RefObject, useEffect, useRef, useState } from "react";
 import { Bubble } from "./bubble.tsx";
 import { CAST } from "./cast.ts";
 import type { Character } from "./character.ts";
@@ -34,6 +34,7 @@ import { lookingNow, selectedNow } from "./looking.ts";
 import { messages } from "./messages.ts";
 import { useHouse, useMine, useMood, useWords } from "./mine.ts";
 import type { OwnFaceProps } from "./own-face.ts";
+import { EDGE, usePlace, useSide, useThere } from "./place.ts";
 import { assistantsPlugin } from "./plugin.ts";
 import { useShown } from "./shown.ts";
 import styles from "./window.module.css";
@@ -65,6 +66,7 @@ export function Assistants() {
 				if (narrow) sheet.open(him.id);
 				else setBeside(him.id);
 			}}
+			narrow={narrow}
 			open={open === him.id}
 		/>
 	));
@@ -73,6 +75,7 @@ export function Assistants() {
 function Assistant({
 	him,
 	isFirst,
+	narrow,
 	open,
 	onOpen,
 	close,
@@ -80,6 +83,7 @@ function Assistant({
 	readonly him: Character;
 	/** A key calls him. */
 	readonly isFirst: boolean;
+	readonly narrow: boolean;
 	readonly open: boolean;
 	readonly onOpen: () => void;
 	readonly close: () => void;
@@ -94,7 +98,13 @@ function Assistant({
 	const call = useAction(mine);
 	// On his own page he is there already.
 	const atHis = session !== "" && shown === session;
+	const stand = useRef<HTMLSpanElement>(null);
+	const side = useSide(stand);
+	const shows = open && !atHis;
+	const there = useThere(shows);
+	const place = usePlace(stand, side, narrow && there);
 	const toggle = () => {
+		if (atHis) return;
 		if (open) return close();
 		setSelected(selectedNow());
 		onOpen();
@@ -105,10 +115,12 @@ function Assistant({
 	return (
 		<>
 			{house === undefined ? null : <Looks atHis={atHis} him={him} open={open} selected={selected} shown={shown} />}
-			{atHis ? null : (
+			{/* A phone's bar keeps him: its places stay where they are. */}
+			{atHis && side === "under" ? null : (
 				<TitleBarItem id={`${assistantsPlugin.id(him.id)}.every-page`}>
-					<span className={styles.stand}>
+					<span className={styles.stand} data-side={side} ref={stand}>
 						<IconButton
+							aria-current={atHis ? "page" : undefined}
 							aria-expanded={open}
 							aria-label={t("open", him.name)}
 							className={styles.button}
@@ -119,16 +131,46 @@ function Assistant({
 							onPointerDown={(event) => event.preventDefault()}
 							title={t("open", him.name)}
 						>
-							<Face look={him.look} mood={mood} size={24} />
+							<Face look={him.look} mood={mood} size={side === "over" ? 32 : 24} />
 							{mood === "wants" ? <span aria-hidden="true" className={styles.dot} /> : null}
 						</IconButton>
-						{open ? null : <Calls him={him} mood={mood} onPress={toggle} session={session} />}
+						{open || atHis ? null : (
+							<Calls
+								at={stand}
+								from={side === "over" ? "bottom" : "top"}
+								him={him}
+								mood={mood}
+								onPress={toggle}
+								session={session}
+							/>
+						)}
 					</span>
 				</TitleBarItem>
 			)}
-			{open && !atHis
+			{there
 				? createPortal(
-						<Panel close={close} error={call.error} him={him} mood={mood} session={session} />,
+						<div className={styles.popup} data-goes={shows ? undefined : ""}>
+							<button
+								aria-label={t("close")}
+								className={styles.veil}
+								data-assistant-veil=""
+								onClick={close}
+								style={place?.veil}
+								tabIndex={-1}
+								type="button"
+							/>
+							{place?.tail === undefined ? null : (
+								<span aria-hidden="true" className={styles.tail} data-side={side} style={place.tail} />
+							)}
+							<Panel
+								close={close}
+								error={call.error}
+								him={him}
+								mood={mood}
+								place={place?.popup}
+								session={session}
+							/>
+						</div>,
 						document.body,
 					)
 				: null}
@@ -137,15 +179,19 @@ function Assistant({
 }
 
 /** How long he stands there with it. */
-const CALLS_MS = 9_000;
+const CALLS_MS = 7_000;
 
 /** What he came back with, under his face in the bar for a moment: where his room in the sidebar isn't there to say it. */
 function Calls({
+	at,
+	from,
 	him,
 	session,
 	mood,
 	onPress,
 }: {
+	readonly at: RefObject<HTMLElement | null>;
+	readonly from: "top" | "bottom";
 	readonly him: Character;
 	readonly session: string;
 	readonly mood: Mood;
@@ -163,11 +209,26 @@ function Calls({
 		const timer = setTimeout(() => setCalls(false), CALLS_MS);
 		return () => clearTimeout(timer);
 	}, [mood]);
-	if (!calls || !words) return null;
-	return (
-		<button className={styles.calls} data-assistant-calls="" onClick={onPress} type="button">
-			<Bubble from="top" words={words} />
-		</button>
+	// He steps back as soon as the person does something else.
+	useEffect(() => {
+		if (!calls) return;
+		const other = ({ target }: PointerEvent) => {
+			if (!(target instanceof Element) || target.closest("[data-assistant-calls]") === null) setCalls(false);
+		};
+		addEventListener("pointerdown", other, true);
+		return () => removeEventListener("pointerdown", other, true);
+	}, [calls]);
+	const box = calls ? at.current?.getBoundingClientRect() : undefined;
+	if (!words || box === undefined) return null;
+	// Over all of the page: a bar has the page's pane over it.
+	const right = Math.max(EDGE, innerWidth - box.right - 4);
+	const style =
+		from === "bottom" ? { right, bottom: innerHeight - box.top + EDGE } : { right, top: box.bottom + EDGE };
+	return createPortal(
+		<button className={styles.calls} data-assistant-calls="" onClick={onPress} style={style} type="button">
+			<Bubble from={from} words={words} />
+		</button>,
+		document.body,
 	);
 }
 
@@ -208,12 +269,15 @@ const INFO = ["info"] as const;
 
 function Panel({
 	him,
+	place,
 	session,
 	mood,
 	error,
 	close,
 }: {
 	readonly him: Character;
+	/** On a phone. */
+	readonly place: CSSProperties | undefined;
 	readonly session: string;
 	readonly mood: Mood;
 	readonly error: Parameters<typeof ErrorLine>[0]["text"];
@@ -248,6 +312,7 @@ function Panel({
 				if (event.key === "Escape" && !event.defaultPrevented) close();
 			}}
 			ref={panel}
+			style={place}
 		>
 			<header className={styles.head}>
 				<Figure look={him.look} mood={mood} night={false} scale={2} />

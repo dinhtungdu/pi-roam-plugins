@@ -2,8 +2,8 @@
 
 Your assistants, a press away on every page. Alfred, a butler, is the first and for now the only one.
 
-- **Press his face**, beside your name, or Cmd+I (Ctrl+I). He opens over what you are doing, on a phone as the whole screen, and Back or Escape
-  closes him. The first press makes his session; it is one conversation that goes on for good.
+- **Press his face**, beside your name, on a phone at the end of the bar at its foot, or Cmd+I (Ctrl+I). He opens over what you are doing; on a phone as a popup that grows out
+  of him, with the bar still in use. A press beside it, on him, Back or Escape closes him, and so does going to another app. The first press makes his session; it is one conversation that goes on for good.
 - **He knows what you look at:** the page, the session on it, and the words you had selected when you called him.
 - **You say what he may do**, under **Permissions** in his menu: give sessions work, write in other sessions, change settings, delete, write to other people. Each is Free, Ask me
   or Never; at first the last two are Ask me. A call that needs your yes stops and waits for it, by Pi's own card, which only an Admin answers. It is judged by Pi's own tools and the usual commands
@@ -36,7 +36,7 @@ tools, his model (that of new sessions; change it under his message box) and his
 | `worker.ts`, `persona.ts` | What his agent is told, what you look at, and the calls that wait for a yes; each session's word of how a run ended |
 | `abilities.ts`, `permissions.tsx` | What a call is, by the kinds you have a say in, and the sheet you say it on |
 | `caring.ts`, `caring-tools.ts` | The sessions he looks after: what he gives them, and what he hears. What ended while Pi was off he hears as it starts |
-| `assistants.tsx`, `looking.ts` | The faces in the bar, the window, what he is told of the page |
+| `assistants.tsx`, `place.ts`, `looking.ts` | The faces in the bar, the window, what he is told of the page |
 | `room.tsx`, `figure.tsx`, `face.tsx`, `props.ts`, `bubble.tsx`, `mine.ts` | The rooms, the drawings, what he says |
 | `its-acts.tsx` | What can be done with him |
 | `own-face.ts`, `own-acts.ts`, `speaks-to.ts`, `archive-holds.ts` | Copies of what Studio, Notify and Replies offer |

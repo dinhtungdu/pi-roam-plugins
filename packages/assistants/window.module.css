@@ -13,10 +13,8 @@
 }
 
 .calls {
-	position: absolute;
-	z-index: 40;
-	inset-block-start: calc(100% + 8px);
-	inset-inline-end: 0;
+	position: fixed;
+	z-index: 1;
 	inline-size: max-content;
 	max-inline-size: min(280px, calc(100vw - 32px));
 	padding: 0;
@@ -73,13 +71,67 @@
 	display: none;
 }
 
+/* On a desktop there is nothing between it and the page. */
+.veil,
+.tail {
+	display: none;
+}
+
 @media (width < 48rem) {
+	/* Lighter than the page it lies on, and what is on it lighter again. */
+	.popup {
+		--semantic-color-background-canvas: light-dark(#ffffff, #222226);
+		--semantic-color-background-fill-secondary: light-dark(#f1f1ef, #323238);
+	}
+
+	/* Where it stands is worked out (`place.ts`). */
 	.panel {
-		inset: 0;
+		inset: auto 8px;
 		inline-size: auto;
-		padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
-		border-radius: 0;
-		box-shadow: none;
+		block-size: 66dvh;
+		border-radius: 20px;
+	}
+
+	/* The keyboard is up: all there is between its two edges. */
+	.panel[style*="top"][style*="bottom"] {
+		block-size: auto;
+	}
+
+	.veil {
+		position: fixed;
+		z-index: 39;
+		display: block;
+		padding: 0;
+		border: 0;
+		background: rgb(0 0 0 / 0.32);
+	}
+
+	/* In dots, as he is. */
+	.tail {
+		position: fixed;
+		z-index: 41;
+		display: block;
+		inline-size: 18px;
+		block-size: 9px;
+		background: var(--semantic-color-background-canvas);
+		clip-path: polygon(
+			0 100%,
+			0 67%,
+			17% 67%,
+			17% 33%,
+			33% 33%,
+			33% 0,
+			67% 0,
+			67% 33%,
+			83% 33%,
+			83% 67%,
+			100% 67%,
+			100% 100%
+		);
+	}
+
+	.tail[data-side="over"] {
+		scale: 1 -1;
 	}
 }
 
@@ -87,11 +139,49 @@
 	.panel {
 		animation: come 200ms cubic-bezier(0.22, 1, 0.36, 1);
 	}
+
+	.popup[data-goes] .panel {
+		animation: come 180ms ease-in reverse forwards;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) and (width < 48rem) {
+	.panel {
+		animation: grow 360ms cubic-bezier(0.25, 1.15, 0.4, 1);
+	}
+
+	.veil,
+	.tail {
+		animation: dim 240ms ease-out;
+	}
+
+	.popup[data-goes] .panel {
+		animation: grow 180ms cubic-bezier(0.5, 0, 0.8, 0.4) reverse forwards;
+	}
+
+	.popup[data-goes] :is(.veil, .tail) {
+		animation: dim 160ms ease-in reverse forwards;
+	}
+}
+
+.popup[data-goes] {
+	pointer-events: none;
 }
 
 @keyframes come {
 	from {
 		opacity: 0;
 		transform: translateY(8px);
+	}
+}
+@keyframes grow {
+	from {
+		opacity: 0;
+		transform: scale(0.12);
+	}
+}
+@keyframes dim {
+	from {
+		opacity: 0;
 	}
 }

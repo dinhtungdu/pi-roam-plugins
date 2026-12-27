@@ -44,7 +44,6 @@ export function StudioBar(model: TitleBarViewProps) {
 							<BeforePage page={page} />
 							<NeedsYou narrow />
 							<Items of={model.items.filter(isPageAct)} />
-							<Items of={model.items.filter(isEveryPage)} />
 							<PersonMenu />
 						</>
 					}
@@ -52,7 +51,7 @@ export function StudioBar(model: TitleBarViewProps) {
 					items={model.items.filter((item) => !isPageAct(item) && !isEveryPage(item))}
 				/>
 				<PageName />
-				<Dock />
+				<Dock stands={model.items.filter(isEveryPage)} />
 			</>
 		);
 	return (
@@ -77,7 +76,7 @@ export function StudioBar(model: TitleBarViewProps) {
 /** What is begun on a page stands at the bar's end (README, "For other plugins"); what leads away stays at its start. */
 const isPageAct = ({ id }: TitleBarEntry) => id?.endsWith(".page-act") === true;
 
-/** What is the same on every page stands beside the person, so that it is always found in one place. */
+/** What is the same on every page stands in one place on all of them: beside the person, on a phone at the end of its foot, under the thumb. */
 const isEveryPage = ({ id }: TitleBarEntry) => id?.endsWith(".every-page") === true;
 
 const Items = ({ of }: { readonly of: readonly TitleBarEntry[] }) =>
