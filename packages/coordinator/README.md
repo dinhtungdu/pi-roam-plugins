@@ -13,8 +13,8 @@ What you made with his plugin stays with his: the two know nothing of each other
 
 ## Begin
 
-Open **Coordinator** in the bar (without Studio its tile on Home), press **New**, and say its name and what it is for. Its threads work in a
-new folder of its own; its Settings change that. **+ New** in a project makes one that works in the project's folder. An agent makes
+Open **Coordinator** in the bar (without Studio its tile on Home), press **New**, and say its name, what it is for and the folder its threads work
+in: a new one of its own unless you pick another. Its Settings change that later. **+ New** in a project makes one that works in the project's folder. An agent makes
 one when asked to, where it may make places; **Coordinator tools** in the Global settings switch that off.
 
 ## On screen
@@ -27,6 +27,8 @@ one when asked to, where it may make places; **Coordinator tools** in the Global
 - **What waits for you** is an amber card with its answers: in the chat over the message box, the longest waiting first, and in the list
   under its thread. Where a desktop shows both, it stands in the list alone.
 - **A report** is one line in the chat, which unfolds to all of it, with what it made and the way to the thread.
+- **Work it came upon** and nobody asked for is offered, not started: with [Visuals](../visuals) as a list with **Start** at each and one
+  button for all.
 - **Behind the name**, of a coordinator or a thread, is what can be done with it: a new thread, goal and limit, Settings; Resolve,
   Open in Coding; Share, Rename, Archive.
 - Coding's sidebar doesn't list them a second time.

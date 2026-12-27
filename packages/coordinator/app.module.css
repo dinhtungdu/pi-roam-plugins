@@ -584,6 +584,13 @@
 	gap: 16px;
 }
 
+/* A finger has no use for the corner that makes it larger. */
+@media (hover: none) {
+	.make textarea {
+		resize: none;
+	}
+}
+
 .goalField {
 	gap: 8px;
 }

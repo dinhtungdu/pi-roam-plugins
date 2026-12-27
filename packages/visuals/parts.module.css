@@ -498,6 +498,11 @@
 	background: var(--semantic-color-background-fill-secondary-negative);
 }
 
+/* The button for all of a list isn't one more of its rows. */
+:root [class~="openui-list-block"] + [class~="openui-buttons"] {
+	margin-block-start: 8px;
+}
+
 /* A list and its steps: a small number, the name, and a quiet line under it. */
 :root:root [class~="openui-list-item-indicator"],
 :root:root [class~="openui-step-number-inner"] {

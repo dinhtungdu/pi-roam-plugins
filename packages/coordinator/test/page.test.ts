@@ -8,7 +8,7 @@ import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { BACKGROUND_CONTEXT as context, type SessionId } from "@earendil-works/pi-roam/v1";
+import { BACKGROUND_CONTEXT as context, type SessionId, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { CodingApp } from "@earendil-works/pi-roam/v1/coding";
 import {
 	BROWSER_SKIP,
@@ -25,6 +25,7 @@ import {
 import { type Cafe, cafe, shop, trip } from "./kinds-of-work.ts";
 import {
 	coordinatorAnswering,
+	folderOf,
 	modelAnswering,
 	newSession,
 	pluginCopy,
@@ -239,6 +240,22 @@ describe("the app", { concurrency: 2 }, () => {
 					await shot("20-none");
 					await b.click("[data-page-act]");
 					await b.wait(shown("[data-coordinator-make]"));
+					await b.wait(shown("[data-coordinator-where] [data-sessions-location]"));
+					// The field's ring is whole, not cut by the sheet's edge.
+					const room = await b.evaluate<number>(`(() => {
+						const field = document.querySelector("[data-coordinator-make-name]").getBoundingClientRect();
+						return field.top - document.querySelector("[data-coordinator-make]").parentElement.getBoundingClientRect().top;
+					})()`);
+					assert.ok(room >= 4, `${room} over the name's field`);
+					await shot("20-make-empty");
+					await b.click("[data-coordinator-where] [data-sessions-location]");
+					await b.wait(shown("[role=option]"));
+					await shot("20-make-folder");
+					await b.evaluate(
+						`[...document.querySelectorAll("[role=option]")].find((each) => each.textContent.includes("Home")).click()`,
+					);
+					await b.wait(`!${shown("[role=option]")}`);
+					await b.wait(`!document.querySelector("[data-coordinator-where]").textContent.includes("Scratch")`);
 					await b.type("[data-coordinator-make-name]", "186 Coffee");
 					await b.type("[data-coordinator-goal]", "Open the café on 3 March: suppliers, menu, permits, prices.");
 					await shot("21-make");
@@ -246,6 +263,9 @@ describe("the app", { concurrency: 2 }, () => {
 					await b.wait(shown("[data-coordinator-first]"));
 					await b.wait(`document.querySelector("[data-coordinator-screen] [data-composer]") !== null`);
 					await shot("22-new");
+					// It works in the folder that was picked.
+					const place = await b.evaluate<WorkspaceId>(`location.pathname.split("/").at(-1)`);
+					assert.deepEqual(await folderOf(world, place), await realpath(page.server.home));
 					// Something to begin with can be put there before a word is said.
 					await b.click(tab("context"));
 					await b.wait(shown("[data-coordinator-add]"));

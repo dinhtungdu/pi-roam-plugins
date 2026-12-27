@@ -1,10 +1,10 @@
-// Making a coordinator. `NewCoordinator`, the app's own sheet, asks for a name and what it is for: its threads work in a new
-// folder of its own, which its Settings change. `CoordinatorMake` is what Pi's "New" anywhere else asks beside the name, with
-// the folder, as that may be a project's.
+// Making a coordinator. `NewCoordinator`, the app's own sheet, asks for a name, what it is for and the folder its threads work
+// in: a new one of its own unless another is picked. `CoordinatorMake` is what Pi's "New" anywhere else asks beside the name,
+// where the folder begins as the place's.
 
-import { Button, Input, TextArea } from "@earendil-works/elanor-react";
+import { Button, Field, Input, TextArea } from "@earendil-works/elanor-react";
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
-import type { LocationChoice, LocationChoiceInput } from "@earendil-works/pi-roam/v1/sessions";
+import type { LocationChoice, LocationChoiceInput, LocationChoiceOrNull } from "@earendil-works/pi-roam/v1/sessions";
 import {
 	ErrorLine,
 	type MakeProps,
@@ -30,50 +30,58 @@ export type CoordinatorInput = { goal?: string; location?: LocationChoiceInput; 
 function Goal({ goal, onWrite }: { readonly goal: string; readonly onWrite: (goal: string) => void }) {
 	const { t } = useMessages(messages);
 	return (
-		<TextArea
-			aria-label={t("goal")}
-			data-coordinator-goal=""
-			maxLength={GOAL_MAX}
-			onValueChange={onWrite}
-			placeholder={t("goal")}
-			rows={3}
-			value={goal}
-		/>
+		<Field.Root>
+			<Field.Label>{t("goal")}</Field.Label>
+			<TextArea
+				data-coordinator-goal=""
+				maxLength={GOAL_MAX}
+				onValueChange={onWrite}
+				placeholder={t("goalExample")}
+				rows={3}
+				value={goal}
+			/>
+		</Field.Root>
 	);
 }
 
-const goalOf = (goal: string): CoordinatorInput => (goal.trim() === "" ? {} : { goal: goal.trim() });
+/** The folder its threads work in; `null` a new one. */
+function Where({
+	workspace,
+	value,
+	onPick,
+}: {
+	readonly workspace: WorkspaceId;
+	readonly value: LocationChoiceOrNull;
+	readonly onPick: (location: LocationChoice) => void;
+}) {
+	const { t } = useMessages(messages);
+	return (
+		<RowList>
+			<ValueRow
+				control={<LocationPicker look="row" onChange={onPick} takes="choice" value={value} workspace={workspace} />}
+				data={{ "data-coordinator-where": "" }}
+				label={t("where")}
+			/>
+		</RowList>
+	);
+}
+
+const inputOf = (goal: string, location: LocationChoice | undefined): CoordinatorInput => ({
+	...(goal.trim() === "" ? {} : { goal: goal.trim() }),
+	...(location === undefined ? {} : { location }),
+});
 
 /** The fields in Pi's own form. In a project they start with its folder. */
 export function CoordinatorMake({ workspace, onState }: MakeProps<CoordinatorInput>) {
-	const { t } = useMessages(messages);
 	const nearest = useNearestDefaults(workspace);
 	const [goal, setGoal] = useState("");
 	const [location, setLocation] = useState<LocationChoice>();
-	useMakeState(
-		onState,
-		() => ({ kind: "ready", input: { ...goalOf(goal), ...(location === undefined ? {} : { location }) } }),
-		[goal, location],
-	);
+	useMakeState(onState, () => ({ kind: "ready", input: inputOf(goal, location) }), [goal, location]);
 	const preset = nearest.kind === "ready" ? (nearest.defaults?.location ?? null) : null;
 	return (
 		<div className={styles.make} data-coordinator-make="">
 			<Goal goal={goal} onWrite={setGoal} />
-			<RowList>
-				<ValueRow
-					control={
-						<LocationPicker
-							look="row"
-							onChange={setLocation}
-							takes="choice"
-							value={location ?? preset}
-							workspace={workspace}
-						/>
-					}
-					data={{ "data-coordinator-where": "" }}
-					label={t("where")}
-				/>
-			</RowList>
+			<Where onPick={setLocation} value={location ?? preset} workspace={workspace} />
 		</div>
 	);
 }
@@ -89,6 +97,7 @@ export function NewCoordinator({ pi, onClose }: { readonly pi: WorkspaceId; read
 	const action = useAction(make);
 	const [name, setName] = useState("");
 	const [goal, setGoal] = useState("");
+	const [location, setLocation] = useState<LocationChoice>();
 	// One that is made after the sheet was closed is made, and moves nothing.
 	const open = useRef(true);
 	useEffect(() => {
@@ -100,7 +109,7 @@ export function NewCoordinator({ pi, onClose }: { readonly pi: WorkspaceId; read
 	const create = async (event: FormEvent) => {
 		event.preventDefault();
 		if (make === undefined || name.trim() === "") return;
-		const args = { kind: CoordinatedWorkspace.name, name: name.trim(), input: goalOf(goal) };
+		const args = { kind: CoordinatedWorkspace.name, name: name.trim(), input: inputOf(goal, location) };
 		const made = await action.run((ctx) => make.makeWorkspace(args, ctx));
 		if (made.kind !== "done" || !open.current) return;
 		links.open({ kind: "workspace", workspace: made.value.workspace });
@@ -109,16 +118,19 @@ export function NewCoordinator({ pi, onClose }: { readonly pi: WorkspaceId; read
 	return (
 		<SheetFrame onClose={onClose} title={t("newCoordinator")}>
 			<form className={styles.make} data-coordinator-make="" onSubmit={create}>
-				<Input
-					aria-label={t("name")}
-					autoFocus
-					data-coordinator-make-name=""
-					maxLength={200}
-					onChange={(event) => setName(event.currentTarget.value)}
-					placeholder={t("name")}
-					value={name}
-				/>
+				<Field.Root>
+					<Field.Label>{t("name")}</Field.Label>
+					<Input
+						autoFocus
+						data-coordinator-make-name=""
+						maxLength={200}
+						onChange={(event) => setName(event.currentTarget.value)}
+						placeholder={t("nameExample")}
+						value={name}
+					/>
+				</Field.Root>
 				<Goal goal={goal} onWrite={setGoal} />
+				<Where onPick={setLocation} value={location ?? null} workspace={pi} />
 				<ErrorLine text={action.error} />
 				<Button
 					data-coordinator-make-go=""

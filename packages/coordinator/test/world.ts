@@ -141,6 +141,18 @@ export function makePlace(
 	});
 }
 
+/** The folder new sessions of `place` work in. */
+export function folderOf(world: World, place: WorkspaceId): Promise<string | undefined> {
+	return as(world, world.owner, async (ctx) => {
+		const { list } = await ctx.get(ThingsList, { workspace: place, kind: SessionDefaultsKind.name, from: "here" });
+		const [row] = (await until(list, ({ rows }) => rows.length > 0, within("the defaults", ctx))).rows;
+		const at = { workspace: place, thing: idOf(SessionDefaultsKind, row!)! };
+		const ref = withTicks(await ctx.get(SessionDefaultsKind.contract, at), "read")!;
+		const { location } = (await until(ref.defaults, (value) => value !== null, within("their folder", ctx)))!;
+		return location?.kind === "folder" ? location.location.folder : undefined;
+	});
+}
+
 /** The coordinated workspace at `place`, read as the owner once its coordinator's session is made. */
 function teaAt(world: World, place: WorkspaceId): Promise<Tea> {
 	return as(world, world.owner, async (ctx) => {
