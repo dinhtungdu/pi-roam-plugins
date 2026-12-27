@@ -178,10 +178,14 @@ From `packages/studio/tokens.module.css` unless said. **Settled**, all of it.
 - **Tung:** "Tap for default behavior, hold for the secondary one." A hold is 450ms, with a small sign while it is held, and
   nothing is done when the finger leaves it. "Hold the project line to go straight into the convo. Tap
   goes to project home".
-- **The bar at the foot, Tung chose it** (27 December): each app is a pixel character "in the style of Pi Roam and Alfred", that looks
-  over the bar's lower edge, dim and still, and gets up in its colours when it is the one shown. They first hung from the page above, moving each in its own
-  way: "It looks kinda distracting? Feel like raise maybe better", as they crowded the buttons at the chat's foot. So right under what is read nothing
-  moves by itself. Home keeps Pi's mark. An idea for the bar changes the bar alone, and he sees it, moving, before it is built.
+- **The bar at the foot, Tung chose it** (27 December): each app is a pixel character "in the style of Pi Roam and Alfred", that hangs half
+  hidden "under the part above, then the active one show in full". What hangs there is what would hang, its face at its foot: "rise and peek can't use the
+  exact same characters". Home keeps Pi's mark. An idea for the bar changes the bar alone, and he sees it, moving, before it is built.
+- **Tung**, 27 December, of all of it: "My attention is limited. I want to protect my attention, so I want calmer. Everything calmer." So nothing moves by
+  itself where one reads, colour is for what is on and what needs him, and a row that can go, goes.
+- **Tung**, of the bar in a chat: "it's get crowded because we are on the chat conversation where we also have many icon". So a chat has one row at its
+  foot, and the bar comes up by the app's character in it. He tried it with a strip in front of the bar, for them to look over: "right now we have a divider … it's
+  just weird". The bar is one colour from edge to edge. Of trying things: "don't be too careful … try multiple versions and … choose the best one".
 - The bar at the foot (46px) is Pi's: put nothing there. The row under the field is one line, however long a name in it (**Tung**
   sent a picture of it in two): what a plugin has there is its icon alone, its words only where the row has room
   (`worktrees/button.module.css`).

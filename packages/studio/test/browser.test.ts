@@ -475,13 +475,13 @@ it("goes round on a phone with nothing but the page", { skip: BROWSER_SKIP }, as
 		// The session's name is the title; with the conversation alone there are no tabs.
 		await named(page, "Add Apple Pay");
 		assert.equal(await browser.evaluate(`document.querySelector("[data-coding-strip]") === null`), true);
-		// The pane's four corners are round alike: a point in each is the ground's, not the pane's or what is in it.
+		// The pane's corners at the bar are round: a point in each is the ground's. A chat goes on to the screen's end, square there.
 		const corners = `[[1, "top"], [innerWidth - 2, "top"], [1, "bottom"], [innerWidth - 2, "bottom"]].map(([x, end]) => {
 			const main = document.querySelector("[data-frame] > main");
 			const box = main.getBoundingClientRect();
 			return main.contains(document.elementFromPoint(x, end === "top" ? box.top + 1 : box.bottom - 2));
 		})`;
-		assert.deepEqual(await browser.evaluate(corners), [false, false, false, false]);
+		assert.deepEqual(await browser.evaluate(corners), [false, false, true, true]);
 		assert.ok(await inside());
 
 		await browser.click(app(StudioHome));
@@ -513,23 +513,26 @@ it("goes anywhere from a phone's foot, in one press", { skip: BROWSER_SKIP }, as
 		await browser.wait(
 			`(document.querySelector("[data-studio-dock] [aria-current]")?.getAttribute("aria-label") ?? null) === ${JSON.stringify(name)}`,
 		);
-		const [ends, top, bottom, window] = await browser.evaluate<number[]>(
-			`(() => { const d = document.querySelector("[data-studio-dock]").getBoundingClientRect(); return [document.querySelector("[data-frame] > main").getBoundingClientRect().bottom, d.top, d.bottom, innerHeight]; })()`,
-		);
-		assert.deepEqual([ends, bottom], [top, window], `${name}`);
+		// In a chat it is away, below the screen, and the chat goes on to its end.
+		await browser.wait(`(() => {
+			const dock = document.querySelector("[data-studio-dock]").getBoundingClientRect();
+			const end = document.querySelector("[data-frame] > main").getBoundingClientRect().bottom;
+			const away = document.documentElement.dataset.studioBar === "away";
+			return end === dock.top && (away ? dock.top : dock.bottom) === innerHeight;
+		})()`);
 	};
 	const list = `(document.querySelector("[data-studio-rail]")?.getBoundingClientRect().width ?? 0) > 0`;
 	const count = `document.querySelector('[data-studio-dock] [data-studio-global="inbox"] [data-studio-waiting]')?.textContent ?? null`;
-	/** Who stands in it: whether one is up, whole and in the middle, and the others down to their eyes. */
-	const peeks = `[...document.querySelectorAll("[data-studio-dock] a[data-studio-peeks]")].map((each) => {
+	/** Who hangs in it: whether one is down, whole and in the middle, and the others half behind the page. */
+	const hangs = `[...document.querySelectorAll("[data-studio-dock] a[data-studio-hangs]")].map((each) => {
 		const [link, figure] = [each, each.querySelector("svg")].map((one) => one.getBoundingClientRect());
-		const up = each.hasAttribute("data-lit");
-		return figure.height === 32 && figure.top - link.top === (up ? 7 : 29) && Math.abs(figure.left + 16 - link.left - link.width / 2) < 1;
+		const down = each.hasAttribute("data-lit");
+		return figure.height === 32 && figure.top - link.top === (down ? 7 : -13) && Math.abs(figure.left + 16 - link.left - link.width / 2) < 1;
 	})`;
 	try {
 		await browser.wait(`document.querySelector("[data-transcript]").textContent.includes("merchant id")`);
 		await stands("Coding");
-		await browser.wait(`${peeks}.length >= 3 && ${peeks}.every(Boolean)`);
+		await browser.wait(`${hangs}.length >= 3 && ${hangs}.every(Boolean)`);
 		// Home first, the apps, the Inbox last, by their icons alone; none of an app's own: Coding's sessions are in its list.
 		assert.deepEqual(
 			await browser.evaluate(
@@ -557,10 +560,13 @@ it("goes anywhere from a phone's foot, in one press", { skip: BROWSER_SKIP }, as
 			// The person is at the head of each.
 			assert.equal(await browser.evaluate(`document.querySelector("[data-studio-person]") !== null`), true, name);
 		}
-		// Coding is where it was left; pressed again, it opens its list, from which another session is a press away.
+		// Coding is where it was left. Its list is a press away at the head, and one on Coding itself puts the bar away.
 		await shows(page, made.asks);
-		assert.equal(await browser.evaluate(list), false);
 		await browser.click(`[data-studio-dock] ${app(CodingApp)}`);
+		await browser.wait(`document.documentElement.dataset.studioBar === "away"`);
+		assert.equal(await browser.evaluate(list), false);
+		await new Promise((done) => setTimeout(done, 400));
+		await browser.click("[data-coding-rail-open]");
 		await browser.wait(list);
 
 		// An agent's question waits in the Inbox, and the dock says how many do, wherever the person is.
@@ -948,7 +954,14 @@ for (const viewport of [DESKTOP, PHONE])
 				assert.ok(copies.length > 1, `it goes on from ${from}`);
 				assert.ok(far(copies[0], start) < 40, `it leaves from where it stood: ${copies[0]} by ${start}`);
 				const goal = await browser.evaluate<Box>("window.goal");
-				assert.ok(far(goal, end) < 1.5, `it comes to where the next one stands: ${goal} by ${end}`);
+				// A phone's pill is wider by Stop, 48, while the agent works, which may be over by now or have begun since.
+				const stood = (viewport === PHONE ? [0, -48, 48] : [0]).map(
+					(by): Box => [end[0] + by, end[1], end[2], end[3]],
+				);
+				assert.ok(
+					stood.some((each) => far(goal, each) < 1.5),
+					`it comes to where the next one stands: ${goal} by ${end}`,
+				);
 				assert.ok(
 					seen.every(({ creatures }) => creatures === 0),
 					"nothing else moves",

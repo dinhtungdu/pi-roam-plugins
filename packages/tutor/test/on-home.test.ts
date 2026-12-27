@@ -47,7 +47,7 @@ it("is else the topic studied last, unless that is long ago, not begun or done",
 	assert.deepEqual(names([topic("old", NOW - 8 * DAY, skill(null))]), []);
 });
 
-it("has its character in a phone's bar by the contract Studio declares, 16 by 16", async () => {
+it("hangs its character in a phone's bar by the contract Studio declares, 16 by 16", async () => {
 	const [mine, theirs] = await Promise.all(
 		["../dock-character.ts", "../../studio/dock-character.ts"].map(async (path) =>
 			(await readFile(new URL(path, import.meta.url), "utf8")).replace(/^\/\/.*\n/gm, ""),

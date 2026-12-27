@@ -13,6 +13,7 @@ import { useUnread } from "./awake.ts";
 import styles from "./chat-foot.module.css";
 import { LineShown } from "./line-shown.ts";
 import { messages } from "./messages.ts";
+import { WayOut } from "./way-out.tsx";
 
 /** Under a thumb: a narrow window with a mouse has room for a keyboard of its own, and stays Pi's. */
 const PHONE = "(width < 48rem) and (pointer: coarse)";
@@ -195,9 +196,14 @@ function Foot({ foot }: { readonly foot: HTMLElement }) {
 	}, [foot, chat]);
 	const left = useEffectEvent(() => empty && leave());
 
-	return keys === undefined
-		? null
-		: createPortal(
+	// A chat laid over the page, as an assistant's, has a way back of its own.
+	const way = foot.closest("[data-frame] > main") === null ? null : <WayOut foot={foot} rests={!open} />;
+	return keys === undefined ? (
+		way
+	) : (
+		<>
+			{way}
+			{createPortal(
 				<IconButton
 					aria-label={t("write")}
 					className={styles.keyboard}
@@ -208,7 +214,9 @@ function Foot({ foot }: { readonly foot: HTMLElement }) {
 					<KeyboardIcon />
 				</IconButton>,
 				keys,
-			);
+			)}
+		</>
+	);
 }
 
 const textOf = (foot: HTMLElement) => foot.querySelector<HTMLElement>("[data-message]");

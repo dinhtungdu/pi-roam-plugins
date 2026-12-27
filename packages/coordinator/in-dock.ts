@@ -2,23 +2,31 @@
 import { CoordinatorApp } from "./contract.ts";
 import { dockCharacter } from "./dock-character.ts";
 
-/** A conductor with a baton. */
+/** A spider, who has all the threads. */
 export const IN_DOCK = dockCharacter(CoordinatorApp, {
 	dots: `
-....tttttttt....
-..tttttttttttt..
-..tttttttttttt..
-.ttttsssssstttt.
-.tttsssssssstttw
-.ttssssssssssttw
-..tssessssesst.w
-...ssssssssss.w.
-....sssrrsss..w.
-....vvwwwwvv.s..
-...vvvvrrvvvvv..
-..vvvvvwwvvv....
-..svvvvwwvvv....
-....vvvvvvvv....
-....kk....kk....
-....kk....kk....`,
+................
+.v..v......v..v.
+v..v........v..v
+v..v..vvvv..v..v
+v...vvvvvvvv...v
+.v.vvvvvvvvvv.v.
+..vvvvvvvvvvvv..
+vvvvvvvvvvvvvvvv
+...vvvvvvvvvv...
+.vvvwwwvvwwwvvv.
+v..vwwwvvwwwv..v
+v..vvvvvvvvvv..v
+v...vvvwwvvv...v
+v....vvvvvv....v
+.v............v.
+................`,
+	eyes: [
+		[5, 9],
+		[5, 10],
+		[10, 9],
+		[10, 10],
+	],
+	cord: 3,
+	comes: "darting",
 });

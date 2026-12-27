@@ -30,7 +30,7 @@
 		align-items: center;
 		justify-content: flex-end;
 		gap: 8px;
-		padding-block: 8px;
+		padding-block: 8px max(8px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
 	}
 
 	/* The box's parts stand in that row themselves: what is said over it (a plugin's own line, Pi's notices) has a line of
@@ -65,7 +65,7 @@
 	/* Under the pill the line is as high as a finger wants it, and what is in it gets shorter by its
 	 * width: the box, by whose width it does else, has no room of its own here. */
 	&[data-studio-line] [data-main-foot] {
-		padding-block-end: 2px;
+		padding-block-end: max(4px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
 	}
 
 	&[data-studio-line] [data-composer-footer] {
@@ -79,7 +79,7 @@
 	/* Beside the pill, as much as is left. */
 	& [data-main-foot] [data-studio-rests=""]:not([data-composer-field] *) {
 		order: 2;
-		flex: 1 1 5rem;
+		flex: 1 1 4rem;
 		min-inline-size: 0;
 		pointer-events: auto;
 	}
@@ -235,7 +235,8 @@
 	max-inline-size: 30%;
 
 	&:has([data-subagents-bar]) {
-		max-inline-size: 38%;
+		/* On the smallest phone the app's character needs its room too. */
+		max-inline-size: calc(38% - 30px);
 	}
 
 	& [data-subagents-bar] {

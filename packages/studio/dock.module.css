@@ -43,19 +43,18 @@
 	pointer-events: none;
 }
 
-/* The phone's own edge is a step in front of the bar, and who stands in the bar looks over it. Without one the screen's end is that. */
-.dock::after {
-	content: "";
-	position: absolute;
-	inset: 46px 0 0;
-	background:
-		linear-gradient(var(--studio-hair) 0 0) top / 100% 1px no-repeat,
-		var(--studio-pane);
-	pointer-events: none;
+/* And has no edge of its own for them to hang from. */
+:root [data-frame]:has([data-studio-home]) > .dock {
+	box-shadow: inset 0 1px var(--semantic-color-border-secondary);
+}
+
+:root[data-studio-bar] [data-frame] > main {
+	border-end-start-radius: 0;
+	border-end-end-radius: 0;
 }
 
 /* The dock keeps the phone's own edge clear, so the page over it needn't; the keyboard does it for all of the page. */
-:root [data-frame]:has(> .dock) > main,
+:root:not([data-studio-bar]) [data-frame]:has(> .dock) > main,
 :root:is([data-studio-keyboard="over"], [data-studio-keyboard="beside"]) body {
 	--safe-area-inset-bottom: 0px;
 }
@@ -126,19 +125,65 @@
 	scale: 1;
 }
 
+/* In a chat it is away, and the page goes on to the screen's end; called up it stands over the chat's own row (`bar-away.ts`). */
+:root[data-studio-bar] {
+	& [data-frame] {
+		position: relative;
+		overflow: clip;
+	}
+
+	& .dock {
+		position: absolute;
+		z-index: 4;
+		inset: auto 0 0;
+		background: var(--studio-ground);
+		transition:
+			transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+			visibility 240ms;
+	}
+}
+
+:root[data-studio-bar="away"] .dock {
+	/* On its way out it takes no press meant for the row. */
+	pointer-events: none;
+	visibility: hidden;
+	transform: translateY(100%);
+}
+
 /* As wide as a place. */
 .stands {
 	display: grid;
 	flex: 0 0 var(--place);
 	place-items: center;
 	block-size: 46px;
-	/* Not what is laid over the page from there. */
-	overflow: clip;
 }
 
 .stands button[class] {
 	inline-size: 48px;
 	block-size: 46px;
+}
+
+/* Who stands last looks in from behind the screen's edge, half of him and grey, until he is called or has something. */
+.stands:last-child {
+	/* Not what is laid over the page from there. */
+	overflow: clip;
+
+	& button svg {
+		transform: translateX(calc(var(--place) / 2)) rotate(-8deg);
+		filter: grayscale(1);
+		opacity: 0.6;
+		transition:
+			transform var(--studio-quick),
+			filter var(--studio-quick),
+			opacity var(--studio-quick);
+	}
+
+	& :is([data-studio-up], button:is([aria-expanded="true"], [aria-current])) svg {
+		transform: none;
+		filter: none;
+		opacity: 1;
+		transition: transform 300ms cubic-bezier(0.34, 1.4, 0.64, 1);
+	}
 }
 
 /* Between the ends: at this width the last one in sight is cut where there are more. */
@@ -152,7 +197,7 @@
 }
 
 /* Pi's mark fills its box, as no icon does. */
-.dock > .tab:first-child:not([data-studio-peeks]) > svg {
+.dock > .tab:first-child > svg {
 	inline-size: 22px;
 	block-size: 22px;
 }
@@ -184,62 +229,24 @@
 	text-align: center;
 }
 
-/* Who stands there needs no ground behind them, and their count is beside their head. */
-.tab[data-studio-peeks] {
-	overflow: clip;
-
+/* Who hangs there needs no ground behind them, and their count stands clear of their face. */
+.tab[data-studio-hangs] {
 	&::before {
 		content: none;
 	}
 
 	& > .count {
-		inset-block-start: 20px;
-		inset-inline-start: calc(50% + 12px);
-	}
-
-	&[data-lit] > .count {
 		inset-block-start: 4px;
-	}
-}
-
-/* Dim and down to the eyes, until their app is the one shown, or what stands there is open or has something for the person. */
-.tab[data-studio-peeks] > svg,
-.stands button svg {
-	inline-size: 32px;
-	block-size: 32px;
-	transform: translateY(22px);
-	filter: grayscale(1) contrast(0.15) brightness(var(--dim));
-	/* Up with a small jump, down without one. */
-	transition: transform var(--studio-quick);
-}
-
-.tab[data-studio-peeks][data-lit] > svg,
-.stands :is([data-studio-up], button:is([aria-expanded="true"], [aria-current])) svg {
-	transform: none;
-	filter: none;
-	transition: transform 300ms cubic-bezier(0.34, 1.4, 0.64, 1);
-}
-
-.dock {
-	--dim: 1.5;
-}
-
-:root[data-color-scheme="dark"] .dock {
-	--dim: 0.45;
-}
-
-@media (prefers-color-scheme: dark) {
-	:root:not([data-color-scheme]) .dock {
-		--dim: 0.45;
+		inset-inline-start: calc(50% + 12px);
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
 	:root[data-studio-keyboard] .dock,
+	:root[data-studio-bar] .dock,
+	.stands:last-child button[class] svg,
 	.tab,
-	.tab::before,
-	.tab[class] > svg,
-	.stands button[class] svg {
+	.tab::before {
 		transition: none;
 	}
 }

@@ -26,6 +26,7 @@ import {
 	type Viewport,
 } from "@earendil-works/pi-roam/v1/testing";
 import { type TopicId, TopicKind, TutorSpace } from "../../tutor/contract.ts";
+import { throughCharacter } from "./pi.ts";
 
 const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 export const MINUTE = 60_000;
@@ -55,6 +56,7 @@ export async function homeWorld({
 		context,
 	);
 	const { browser, server } = page;
+	throughCharacter(browser);
 	const asServer = <T>(fn: (ctx: Server) => Promise<T>): Promise<T> => server.host.root(fn, context);
 	const by = { kind: "person", person: page.as.person } as const;
 	const pi = await asServer(async (ctx) => (await ctx.get(Things, {})).pi({}, ctx));

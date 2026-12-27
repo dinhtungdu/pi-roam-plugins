@@ -49,7 +49,7 @@ wide and at 1304, scrolled to its end, with Studio and once without.
 
 - [ ] **Home:** the message box; Needs you, Working, Next, Earlier, with much, little and nothing (`packages/studio/test/home.test.ts` makes them); the project, model and folder menus under the box
 - [ ] **Desktop bar:** Home, Coding, Tutor, Inbox, Settings, his name; "Needs you" while something waits; "1 plugin changed"
-- [ ] **Phone's foot:** Pi mark, apps (scrolls sideways), Inbox with its count. Top right: his initial, with Profile and Settings
+- [ ] **Phone's foot:** Pi mark, apps (scrolls sideways), Inbox with its count, an assistant at the edge; in a chat away, and up by the character in the chat's row. Top right: his initial, with Profile and Settings
 - [ ] **Sidebar:** New session and its "+", Search, Pinned, projects folded and open, the "…" of a session and of a project, Archive,
       the layers switch in its three states, hidden (the slim column); on a phone the drawer
 - [ ] **A project's page:** Pi's own start, with nothing in the project yet and with sessions

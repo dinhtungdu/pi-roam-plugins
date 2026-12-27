@@ -34,7 +34,7 @@ All of it, with how, stands under "For other plugins" in the owner's README. Not
 | Owner | Offers | Used by |
 | --- | --- | --- |
 | Replies | `SessionLines`, `SessionActions` with `PillAction`, `ArchiveHolds` (Assistants, Coordinator and Worktrees say what stays out of the Archive), `OffAtFirst`, `AnswerOffers` to give to; `data-tung-next-steps`, `--replies-row` on the page | Worktrees, Tutor, Visuals; Studio |
-| Studio | `homeRows` to give to: rows for Home; `SessionFace`, a session's creature; `sessionSign`, a sign after its name (Worktrees); `data-studio-asks` for a question outside a chat; `data-studio-ends`, `data-studio-rests` and `data-studio-chat` for the row at a chat's foot | Tutor and Coordinator give rows; Coordinator uses the next two; it, Tutor and Worktrees use `data-studio-ends`; Dictation, Replies, Limits, Notify and Coordinator stand in the row |
+| Studio | `homeRows` to give to: rows for Home; `SessionFace`, a session's creature; `sessionSign`, a sign after its name (Worktrees); `data-studio-asks` for a question outside a chat; `data-studio-ends`, `data-studio-rests` and `data-studio-chat` for the row at a chat's foot | Tutor and Coordinator give rows; Coordinator uses the next two; it, Tutor and Worktrees use `data-studio-ends`; Dictation, Replies, Notify and Coordinator stand in the row |
 | Studio | `ownFace`: a face for a session a plugin keeps for one thing; an `id` that ends in `.every-page` for what stands beside the person; `ownActs`: which acts of a session's menu fit | Assistants |
 | Studio | `dockCharacter`: an app's character in a phone's bar | Tutor, Coordinator |
 | Notify | `SpeaksTo`: sessions whose agent speaks to a person by itself | Assistants |

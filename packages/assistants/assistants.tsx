@@ -122,7 +122,7 @@ function Assistant({
 					<span
 						className={styles.stand}
 						data-side={side}
-						// In a phone's bar of Studio's he is down until he is called or has something.
+						// In a phone's bar of Studio's he is behind the screen's edge until he is called or has something.
 						data-studio-up={mood === "wants" || mood === "failed" ? "" : undefined}
 						data-takes={there && !shows ? "" : undefined}
 						ref={stand}

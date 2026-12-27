@@ -35,7 +35,6 @@ it("leaves only the field over an iPhone's keyboard, and comes back with it", { 
 		await write(page);
 		await browser.type(FIELD, "The shop's");
 		await browser.wait(`${BAR} === 80`);
-		const under = await browser.evaluate<number>(UNDER);
 		const shot = async (name: string) => {
 			if (process.env.STUDIO_SHOTS !== undefined)
 				await browser.screenshot(`${process.env.STUDIO_SHOTS}/keyboard-${name}.png`);
@@ -65,9 +64,9 @@ it("leaves only the field over an iPhone's keyboard, and comes back with it", { 
 		assert.equal(await browser.evaluate(SHARE), "hidden");
 		await shot("up");
 
-		// Put down by its own button, which leaves the focus in the field, the bar is there again and the box as it was.
+		// Put down by its own button, which leaves the focus in the field, the box is as it was, and with words in it the bar is there.
 		await browser.evaluate(seen(0));
-		await browser.wait(`${BAR} === 80 && ${UNDER} === ${under}`);
+		await browser.wait(`document.documentElement.dataset.studioBar === undefined && ${BAR} === 80 && ${UNDER} > 80`);
 		assert.equal(await browser.evaluate(SHARE), "visible");
 		assert.equal(await browser.evaluate(`document.querySelector('[data-studio-chat="open"]') !== null`), true);
 		await shot("down");
