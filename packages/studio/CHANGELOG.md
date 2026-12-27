@@ -78,3 +78,4 @@
 - On a phone a chat ends in one row, replies beside a keyboard and a microphone, and goes on under it. The message box opens at a press and a draft stays in sight; the line of model, branch and cost shows for whoever turns it on, in Preferences.
 - On a phone the box stays whole while there are words in it, and opens and closes with the keyboard as the phone tells of it, not before.
 - On a phone the agents at work stand on a ground of their own at the chat's foot, named whole, and their list is as wide as the message box and no higher than what is in it.
+- In Safari a chat read far up stays where it is while older messages load, where it was thrown towards its start again and again.

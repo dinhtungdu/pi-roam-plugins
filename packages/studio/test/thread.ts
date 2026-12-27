@@ -157,11 +157,14 @@ export async function openThread({
 	viewport,
 	signal,
 	steps = THREAD,
+	script: later = [],
 	beside = ["worktrees", "visuals"],
 }: {
 	readonly viewport: Viewport;
 	readonly signal?: AbortSignal;
 	readonly steps?: readonly Step[];
+	/** What the agent answers after them. */
+	readonly script?: readonly string[] | undefined;
 	readonly beside?: readonly string[];
 }) {
 	const page = await openPage(
@@ -205,6 +208,7 @@ export async function openThread({
 		const code = `await tools.pi__things__workspace__ask_elevation({ workspace: ${JSON.stringify(pi)}, why: "To keep the plugins up to date." });`;
 		const script = steps
 			.flatMap(({ answers }) => answers ?? ["Good."])
+			.concat(later)
 			.map((answer) => (answer === ASK ? callAnswer("codemode", { code }) : answer));
 		return {
 			shop,

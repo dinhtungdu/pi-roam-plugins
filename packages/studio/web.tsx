@@ -22,6 +22,7 @@ import "./ground.module.css";
 import { GlobalsStandAlone } from "./globals.ts";
 import { HomeView } from "./home.tsx";
 import "./inbox.module.css";
+import { KeptRow } from "./kept-row.ts";
 import { KeyboardMark } from "./keyboard.ts";
 import { LineShown } from "./line-shown.ts";
 import { LineSwitch } from "./line-switch.tsx";
@@ -85,5 +86,6 @@ export default defineFacet((_host, self) => {
 	pageHold(self, Pictures);
 	pageHold(self, QuietRuns);
 	pageHold(self, AnswerFootAsked);
+	pageHold(self, KeptRow);
 	self.contribute(Translations, messages.translations);
 });
