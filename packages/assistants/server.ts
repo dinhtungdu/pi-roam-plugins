@@ -26,10 +26,12 @@ import {
 	serveSelections,
 	Things,
 } from "@earendil-works/pi-roam/v1/server";
-import { nearestDefaults } from "@earendil-works/pi-roam/v1/server/sessions";
+import { nearestDefaults, SessionRemoved } from "@earendil-works/pi-roam/v1/server/sessions";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
+import { AT_FIRST } from "./abilities.ts";
 import { ArchiveHolds } from "./archive-holds.ts";
 import { Awake } from "./awake.ts";
+import { caresOf, catchUp, handOver, heard } from "./caring.ts";
 import { CAST, characterOf } from "./cast.ts";
 import { type Character, memoryOf } from "./character.ts";
 import { MayI, MyAssistants, Whose } from "./contract.ts";
@@ -37,7 +39,7 @@ import { messages } from "./messages.ts";
 import { memoryFirst } from "./persona.ts";
 import { assistantsPlugin } from "./plugin.ts";
 import { SpeaksTo } from "./speaks-to.ts";
-import { type HouseRow, Houses, serveHouses } from "./store.ts";
+import { type HouseRow, Houses, mayOf, serveHouses } from "./store.ts";
 
 type Server = Ctx<PiRoamPrincipal>;
 type Person = Extract<PiRoamPrincipal, { readonly kind: "person" }>;
@@ -50,12 +52,36 @@ export default defineFacet((host, self) => {
 		Whose,
 		({ session }, _principal, _admitted, self) => {
 			const houses = self.get(Houses, {});
+			const runtime = self.registry(ServerRuntime);
 			return {
 				now: async (_args, ctx) => {
 					const [house] = (await houses.rows.at.page({ session }, 1, ctx)).items;
-					if (house === undefined) return { character: "", looking: null };
+					if (house === undefined) return { character: "", looking: null, may: AT_FIRST, memory: "", cares: [] };
 					const [looking] = (await houses.lookings.at.page({ session }, 1, ctx)).items;
-					return { character: house.character, looking: looking ?? null };
+					const him = characterOf(house.character);
+					const said = (await houses.says.at.page({ session }, 20, ctx)).items;
+					return runtime.value.host.root(async (server) => {
+						const [memory] =
+							him === undefined ? [] : await memoriesIn(session as unknown as WorkspaceId, him, server);
+						return {
+							character: house.character,
+							looking: looking ?? null,
+							may: mayOf(session, said),
+							memory: memory?.thing ?? "",
+							cares: await caresOf(session, server),
+						};
+					}, ctx);
+				},
+				handOver: (given, ctx) => runtime.value.host.root((server) => handOver(session, given, server), ctx),
+				letGo: async ({ session: other }, ctx) => {
+					const [care] = (await houses.cares.one.page({ session: other }, 1, ctx)).items;
+					if (care?.by !== session) return false;
+					await houses.letGo({ session: other }, ctx);
+					return true;
+				},
+				ended: async (how, ctx) => {
+					await runtime.value.host.root((server) => heard(session, how, server), ctx);
+					return null;
 				},
 			};
 		},
@@ -65,7 +91,8 @@ export default defineFacet((host, self) => {
 		},
 	);
 	contribute(host, assistantsPlugin.id("speaks"), (self) => {
-		const all = self.liveQuery(self.get(Houses, {}).rows.all, {}, { first: 100 });
+		const houses = self.get(Houses, {});
+		const all = self.liveQuery(houses.rows.all, {}, { first: 100 });
 		// Those who live here already, though nothing here says so yet, are at home before anyone calls them.
 		const runtime = self.registry(ServerRuntime);
 		self.onLive(async (ctx) => {
@@ -80,7 +107,9 @@ export default defineFacet((host, self) => {
 						ctx,
 						{ principal: { kind: "person", person: owner, name: "" } },
 					);
+			await catchUp(ctx);
 		});
+		self.contribute(SessionRemoved, async (session, ctx) => void (await houses.letGo({ session }, ctx)));
 		self.contribute(ArchiveHolds, {
 			holds: async (session) => all.value.rows.some((house) => house.session === session),
 		});
@@ -99,9 +128,18 @@ export default defineFacet((host, self) => {
 			const houses = self.get(Houses, {});
 			const runtime = self.registry(ServerRuntime);
 			const mine = self.liveQuery(houses.rows.of, { person }, { first: 100 });
+			const says = self.liveQuery(houses.says.all, {}, { first: 500 });
+			const cares = self.liveQuery(houses.cares.all, {}, { first: 500 });
 			return {
-				houses: self.derive([mine], ([{ rows }]) =>
-					rows.filter(({ ready }) => ready).map(({ character, session }) => ({ character, session })),
+				houses: self.derive([mine, says, cares], ([{ rows }, said, cared]) =>
+					rows
+						.filter(({ ready }) => ready)
+						.map(({ character, session }) => ({
+							character,
+							session,
+							may: mayOf(session, said.rows),
+							cares: cared.rows.filter(({ by }) => by === session).map((care) => care.session),
+						})),
 				),
 				call: async ({ character }, ctx) => {
 					const him = characterOf(character);
@@ -124,6 +162,11 @@ export default defineFacet((host, self) => {
 							.finally(() => calls.delete(key));
 					calls.set(key, begun);
 					return { session: (await begun).session };
+				},
+				allow: async ({ character, ability, say }, ctx) => {
+					const house = mine.value.rows.find((one) => one.character === character);
+					if (house !== undefined) await houses.allow({ at: house.session, ability, say }, ctx);
+					return null;
 				},
 				look: async ({ character, looking }, ctx) => {
 					const house = mine.value.rows.find((one) => one.character === character);

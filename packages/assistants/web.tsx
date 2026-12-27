@@ -8,6 +8,7 @@ import { ItsActs, Memory } from "./its-acts.tsx";
 import { messages } from "./messages.ts";
 import { ownActs } from "./own-acts.ts";
 import { ownFace } from "./own-face.ts";
+import { PermissionSheets, Permissions } from "./permissions.tsx";
 import { assistantsPlugin } from "./plugin.ts";
 import { Rooms } from "./room.tsx";
 
@@ -17,8 +18,9 @@ export default defineFacet((_host, self) => {
 	self.contribute(CodingRailSections, [
 		{ slot: "body", part: assistantsPlugin.id("rooms"), order: 5, component: Rooms },
 	]);
-	self.contribute(CodingRailActions, [Memory]);
+	self.contribute(CodingRailActions, [Memory, Permissions]);
 	command(self, Ask);
 	pageHold(self, Assistants);
+	pageHold(self, PermissionSheets);
 	requestForm(self, MayI);
 });

@@ -1,4 +1,4 @@
-// What can be done with an assistant's session: his memory, and his settings. He isn't finished with, renamed, moved or handed on,
+// What can be done with an assistant's session: his memory, what he may do, and his settings. He isn't finished with, renamed, moved or handed on,
 // so Pi's acts for that aren't in his menu (`own-acts.ts`).
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { InstructionsKind } from "@earendil-works/pi-roam/v1/prompt";
@@ -10,6 +10,7 @@ import { type Character, memoryOf } from "./character.ts";
 import { messages } from "./messages.ts";
 import { useMine } from "./mine.ts";
 import type { ActsSource } from "./own-acts.ts";
+import { Permissions, theirs } from "./permissions.tsx";
 import { assistantsPlugin } from "./plugin.ts";
 
 /** The address of the page `him` keeps on the person, once it is known. */
@@ -37,10 +38,11 @@ export const Memory: RailAction = {
 	},
 };
 
-const ACTS = [Memory.id, "pi.coding.settings"];
+const ACTS = [Memory.id, Permissions.id, "pi.coding.settings"];
 
 export const ItsActs: ActsSource = ({ onSessions }) => {
 	const houses = useMine()?.data.houses;
+	for (const { session } of houses ?? []) theirs.add(session);
 	useEffect(() => onSessions((houses ?? []).map(({ session }) => ({ session, acts: ACTS }))), [houses, onSessions]);
 	return CAST.map((him) => {
 		const session = houses?.find(({ character }) => character === him.id)?.session;

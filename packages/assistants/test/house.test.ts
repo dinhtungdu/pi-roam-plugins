@@ -189,6 +189,8 @@ it("comes back from the Archive when he is called", async () => {
 	await as(async (ctx) =>
 		assert.equal((await ctx.get(Workspace, { workspace: at(session) })).info.value.name, ALFRED.name),
 	);
+	await say(session, "Are you there?");
+	assert.match(await heard(session, "Are you there?"), /Gone\./);
 });
 
 it("moves back into the session that is his, where nothing here says so any more", async () => {

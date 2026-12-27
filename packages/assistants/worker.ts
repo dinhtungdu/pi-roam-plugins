@@ -1,36 +1,45 @@
 // An assistant in his own session: who he is, what the person looks at now, and the calls that wait for a yes.
 import {
+	agentTool,
+	BACKGROUND_CONTEXT,
 	type Context,
 	contribute,
 	defineFacet,
 	type JsonValue,
 	type RequestId,
 	reportError,
+	Workspace,
+	withAbortSignal,
 } from "@earendil-works/pi-roam/v1";
 import { conversationKey } from "@earendil-works/pi-roam/v1/harness";
 import {
 	chord,
 	defineExtension,
+	type Extension,
+	GenerationTask,
 	hook,
 	RequestSettled,
 	type RequestSettledValue,
 	raiseAsAgents,
 	section,
 	ToolTask,
+	WorkerBusy,
 	WorkerRuntime,
 	withRequestInvocation,
 } from "@earendil-works/pi-roam/v1/worker";
-import { HarnessPlugins, SessionSettings, shownText } from "@earendil-works/pi-roam/v1/worker/harness";
-import { asksFirst } from "./asks-first.ts";
+import { HarnessPlugins, SessionHarness, SessionSettings, shownText } from "@earendil-works/pi-roam/v1/worker/harness";
+import { type Ability, type May, needOf } from "./abilities.ts";
+import { caringTools } from "./caring-tools.ts";
 import { characterOf } from "./cast.ts";
-import { MayI, Whose } from "./contract.ts";
-import { lookingAt, persona } from "./persona.ts";
+import { type Ended, MayI, Whose } from "./contract.ts";
+import { lookedAfter, lookingAt, persona } from "./persona.ts";
 import { assistantsPlugin } from "./plugin.ts";
 
 export default defineFacet((host) => {
 	contribute(host, assistantsPlugin.id("himself"), (self) => {
 		const settings = self.registry(SessionSettings);
 		const runtime = self.registry(WorkerRuntime);
+		const harness = self.registry(SessionHarness);
 		const whose = (context: Context) =>
 			chord(async (ctx) => (await ctx.get(Whose, { session: runtime.value.session })).now({}, ctx), context);
 		/** `text` of whose it is, for the main conversation: a subagent of his is not him. */
@@ -47,34 +56,127 @@ export default defineFacet((host) => {
 					return shownText(shown, key);
 				}
 			});
-		self.contribute(HarnessPlugins, [
-			defineExtension({
-				name: assistantsPlugin.id("himself"),
-				sections: [
-					told("assistant", ({ character }) => {
-						const him = characterOf(character);
-						return him === undefined ? undefined : persona(him);
-					}),
-					told("looking_at", ({ looking }) => (looking === null ? undefined : lookingAt(looking))),
-				],
-				hooks: [asksIn(async (context) => (await whose(context)).character !== "")],
-			}),
-		]);
+		const busy = self.writable(0);
+		const closing = new AbortController();
+		self.contribute(WorkerBusy, busy);
+		/** The questions this run put up as cards. */
+		const asks: string[] = [];
+		/** Tells the server, which knows whether anyone looks after this session. */
+		const ended = (how: Ended) => {
+			const { session, host: worker } = runtime.value;
+			busy.set(busy.value + 1);
+			void worker
+				.root(
+					async (ctx) => (await ctx.get(Whose, { session })).ended(how, ctx),
+					withAbortSignal(closing.signal, BACKGROUND_CONTEXT),
+				)
+				.catch((error: unknown) => {
+					// What was missed is told as Pi starts (`catchUp`).
+					if (!closing.signal.aborted) reportError("assistants: how a session went", error);
+				})
+				.finally(() => busy.set(busy.value - 1));
+		};
+		const himself = defineExtension({
+			name: assistantsPlugin.id("himself"),
+			sections: [
+				told("assistant", ({ character, may }) => {
+					equip(character);
+					const him = characterOf(character);
+					return him === undefined ? undefined : persona(him, may);
+				}),
+				told("looking_after", ({ character, cares }) => (character === "" ? undefined : lookedAfter(cares))),
+				told("looking_at", ({ looking }) => (looking === null ? undefined : lookingAt(looking))),
+			],
+			hooks: [
+				asksIn(whose),
+				hook(ToolTask, {
+					beforeTool: (call) => {
+						if (call.name === ASK) asks.push(askedIn(call.arguments as Record<string, unknown>));
+						return undefined;
+					},
+				}),
+				hook(GenerationTask, {
+					onRunEnd: (end, api) => {
+						const now = settings.value;
+						if (!now?.known || now.ended || now.main !== conversationKey(api.conversationId)) return;
+						const asked = asks.splice(0);
+						// A Stop is somebody's own doing.
+						if (end.kind !== "answered" && STOPPED.has(end.reason)) return;
+						ended({
+							failed: end.kind === "answered" ? null : `${end.reason}${end.detail ? `: ${end.detail}` : ""}`,
+							asks: asked,
+						});
+					},
+				}),
+			],
+		});
+		/** Only his own session has the tools to look after others. */
+		const extensions = self.writable<readonly Extension[]>([himself]);
+		const equip = (character: string) => {
+			if (character !== "" && extensions.value.length === 1)
+				extensions.set([
+					himself,
+					caringTools(
+						() => runtime.value.session,
+						() => harness.value,
+					),
+				]);
+		};
+		self.open(
+			async (context) => {
+				const { session, host: worker } = runtime.value;
+				await worker
+					.root(async (ctx) => equip((await (await ctx.get(Whose, { session })).now({}, ctx)).character), context)
+					// Then as he is told who he is.
+					.catch((error: unknown) => reportError("assistants: whose session it is", error));
+			},
+			() => closing.abort(),
+		);
+		self.contribute(HarnessPlugins, extensions);
 	});
 });
+
+const ASK = agentTool(Workspace.name, "ask");
+/** Ends that are nobody's news: a Stop, a fresh context, nothing to answer. */
+const STOPPED: ReadonlySet<string> = new Set(["aborted", "reset", "nothing_to_answer"]);
+
+function askedIn({ question, choices }: Record<string, unknown>): string {
+	const offered = Array.isArray(choices) && choices.length > 0 ? ` (${choices.join(" / ")})` : "";
+	return `${typeof question === "string" ? question : "A question"}${offered}`;
+}
+
+const WHY: Readonly<Record<Ability, string>> = {
+	work: "It starts a session or gives one work.",
+	write: "It writes in another session.",
+	settings: "It changes how something is set here.",
+	delete: "It deletes something.",
+	people: "It reaches other people, or lets them in.",
+};
+const NEVER = Object.fromEntries(
+	Object.entries(WHY).map(([ability, why]) => [
+		ability,
+		`The person doesn't let you do this: ${why} Don't try it another way; tell them if it is needed.`,
+	]),
+) as Readonly<Record<Ability, string>>;
 
 type Asked = { readonly request: RequestId; readonly what: string };
 const ASKED = assistantsPlugin.id("asked");
 const WHAT_MAX = 20_000;
 
 /** Holds a call until the person said yes to exactly that (Pi's recipe "I want a person to approve an agent's tool call"). */
-const asksIn = (isHis: (context: Context) => Promise<boolean>) =>
+const asksIn = (whose: (context: Context) => Promise<{ character: string; may: May; memory: string }>) =>
 	hook(ToolTask, {
 		beforeTool: async (call, api, context) => {
-			const what = asksFirst(call.name, call.arguments as Record<string, unknown>);
+			const args = call.arguments as Record<string, unknown>;
 			const asked = await api.memo<Asked>(ASKED, context);
-			if (what === undefined && asked === undefined) return undefined;
-			if (asked === undefined && !(await isHis(context))) return undefined;
+			// Most calls need nobody's say: then nobody is asked whose session it is.
+			if (needOf(call.name, args) === undefined && asked === undefined) return undefined;
+			const { character, may, memory } = await whose(context);
+			if (character === "") return undefined;
+			const need = needOf(call.name, args, memory);
+			if (need !== undefined && may[need.ability] === "never") return { block: NEVER[need.ability] };
+			if (asked === undefined && (need === undefined || may[need.ability] === "free")) return undefined;
+			const what = need?.what;
 			if (what === undefined || (asked !== undefined && asked.what !== what))
 				return { block: "The call changed after the person was asked about it." };
 			if (what.length > WHAT_MAX)
@@ -87,7 +189,7 @@ const asksIn = (isHis: (context: Context) => Promise<boolean>) =>
 			try {
 				receipt = await raiseAsAgents(
 					MayI,
-					{ input: { what }, why: "It deletes something or reaches other people." },
+					{ input: { what }, why: WHY[need?.ability ?? "delete"] },
 					withRequestInvocation(gated, context),
 				);
 			} catch (error) {

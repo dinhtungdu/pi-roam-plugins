@@ -2,12 +2,13 @@
 // does, so that nothing under it moves. A press goes to his page, as any row's does.
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { CodingApp } from "@earendil-works/pi-roam/v1/coding";
-import { ErrorLine, useAction, useLinks } from "@earendil-works/pi-roam/v1/web";
+import { ErrorLine, useAction, useLinks, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useState } from "react";
 import { Bubble } from "./bubble.tsx";
 import { CAST } from "./cast.ts";
 import type { Character } from "./character.ts";
 import { Figure } from "./figure.tsx";
+import { messages } from "./messages.ts";
 import { useHouse, useMine, useMood, useWords } from "./mine.ts";
 import styles from "./room.module.css";
 import { useShown } from "./shown.ts";
@@ -19,7 +20,10 @@ export const Rooms = () => CAST.map((him) => <Room him={him} key={him.id} />);
 function Room({ him }: { readonly him: Character }) {
 	const mine = useMine();
 	const links = useLinks();
-	const session = useHouse(him)?.session ?? "";
+	const { t } = useMessages(messages);
+	const house = useHouse(him);
+	const session = house?.session ?? "";
+	const cares = house?.cares.length ?? 0;
 	const mood = useMood(session);
 	const words = useWords(him, session);
 	const hour = useHour();
@@ -47,7 +51,7 @@ function Room({ him }: { readonly him: Character }) {
 				{words === undefined ? (
 					<span className={styles.rest}>
 						<span className={styles.name}>{him.name}</span>
-						<span className={styles.line}>{him.lines[idle]}</span>
+						<span className={styles.line}>{cares > 0 ? t("caring", cares) : him.lines[idle]}</span>
 					</span>
 				) : (
 					<span className={styles.says}>

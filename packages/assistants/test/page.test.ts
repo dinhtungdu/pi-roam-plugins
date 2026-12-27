@@ -64,7 +64,7 @@ describe("Alfred", { concurrency: 3 }, () => {
 					const input = { workspace: pi, name: "The shop", input: { model: shops }, by };
 					return (await makeWorkspace(await ctx.get(Things, {}), SessionWorkspace, input, ctx)).workspace;
 				}, context);
-				const tell = `return await tools.pi__agent_to_agent__messages__send({ session: "${shop}", message: "Tung would like the sign in the same blue as the door." });`;
+				const tell = `return await tools.tung__assistants__sessions__hand_over({ session: "${shop}", message: "Tung would like the sign in the same blue as the door." });`;
 				const his = await model("His", [
 					"Deep blue, as of this morning. The sign is back up too.",
 					callAnswer("codemode", { code: tell }),
@@ -184,8 +184,30 @@ describe("Alfred", { concurrency: 3 }, () => {
 					assert.ok((await acts(shop)).includes("pi.coding.archive"));
 					assert.deepEqual(
 						(await acts(session.session)).filter((act) => act !== "more"),
-						["tung.assistants.memory", "pi.coding.settings"],
+						["tung.assistants.memory", "tung.assistants.permissions", "pi.coding.settings"],
 					);
+					await browser.click("[data-studio-act='tung.assistants.permissions']");
+					const never = `document.querySelector("[data-assistant-may='write'] [data-assistant-say='never']")`;
+					await browser.wait(`${never} !== null`);
+					await shot("8-permissions");
+					await browser.evaluate(`${never}.click()`);
+					const may = () =>
+						server.host.root(
+							async (ctx) =>
+								(
+									await until(
+										(
+											await ctx.get(MyAssistants, {})
+										).houses,
+										(all) => all[0]?.may.write === "never",
+										ctx,
+									)
+								)[0],
+							context,
+							{ principal: page.as },
+						);
+					assert.equal((await may())?.may.write, "never");
+					await shot("9-never");
 				}
 			} catch (error) {
 				await shot("failed");

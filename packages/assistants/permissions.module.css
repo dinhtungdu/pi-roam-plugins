@@ -1,0 +1,42 @@
+.list {
+	display: grid;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 16px;
+	padding-block: 12px;
+}
+
+.row + .row {
+	border-block-start: 1px solid var(--semantic-color-border-edge);
+}
+
+.what {
+	font: 500 15px / 20px var(--semantic-font-family-ui);
+}
+
+.beyond {
+	margin: 0;
+	padding-block-start: 8px;
+	color: var(--semantic-color-text-secondary);
+	font: 400 13px / 18px var(--semantic-font-family-ui);
+}
+
+@media (width < 48rem) {
+	.says {
+		inline-size: 100%;
+	}
+
+	.says [data-assistant-say] {
+		flex: 1;
+		justify-content: center;
+		min-block-size: 36px;
+	}
+}

@@ -3,6 +3,7 @@ import {
 	bool,
 	eq,
 	type FacetHost,
+	int,
 	method,
 	nullable,
 	obj,
@@ -14,6 +15,7 @@ import {
 	type Static,
 	str,
 } from "@earendil-works/pi-roam/v1";
+import { Ability, AT_FIRST, type May, Say } from "./abilities.ts";
 import { Looking } from "./contract.ts";
 import { assistantsPlugin } from "./plugin.ts";
 
@@ -37,6 +39,28 @@ const Lookings = assistantsPlugin.table("lookings", {
 	key: ["at"],
 });
 
+/** The person's say where it isn't as at first. */
+const Says = assistantsPlugin.table("says", {
+	version: 1,
+	columns: { at: SessionId, ability: str(), say: str() },
+	key: ["at", "ability"],
+});
+const SayRow = obj({ at: SessionId, ability: Ability, say: Say });
+
+/**
+ * The sessions someone looks after: `by`, whose session; `seen`, when the last answer of it he was told of came (epoch ms), so that
+ * none is told twice, or missed while Pi was off; `asking`: it had put up a card when he last heard of it.
+ */
+const CARE = { session: SessionId, by: SessionId, task: str(), rounds: int(), seen: int() };
+export const CareRow = obj({ ...CARE, asking: bool() });
+export type CareRow = Static<typeof CareRow>;
+const Cares = assistantsPlugin.table("cares", {
+	version: 1,
+	columns: { ...CARE, asking: bool() },
+	key: ["session"],
+	indexes: { by_by: ["by"] },
+});
+
 export const Houses = assistantsPlugin.local("houses", {
 	version: 1,
 	params: {},
@@ -45,6 +69,11 @@ export const Houses = assistantsPlugin.local("houses", {
 		put: method(HouseRow),
 		lookings: queries(Looking, { at: obj({ session: SessionId }) }),
 		look: method(obj({ session: SessionId, looking: nullable(Looking) })),
+		says: queries(SayRow, { all: obj({}), at: obj({ session: SessionId }) }),
+		allow: method(SayRow),
+		cares: queries(CareRow, { all: obj({}), of: obj({ by: SessionId }), one: obj({ session: SessionId }) }),
+		care: method(CareRow),
+		letGo: method(obj({ session: SessionId })),
 	},
 });
 
@@ -52,6 +81,8 @@ export function serveHouses(host: FacetHost<PiRoamPrincipal>): void {
 	host.serve(Houses, (_params, self) => {
 		const rows = self.table(Rows);
 		const lookings = self.table(Lookings);
+		const says = self.table(Says);
+		const cares = self.table(Cares);
 		return {
 			rows: self.queries(
 				rows,
@@ -78,6 +109,47 @@ export function serveHouses(host: FacetHost<PiRoamPrincipal>): void {
 					else tx.put(lookings, { at: session, ...looking });
 					return null;
 				}, ctx),
+			says: self.queries(
+				says,
+				{ map: (row) => ({ ...row }) as Static<typeof SayRow> },
+				{
+					all: (_params: Record<string, never>) => query(Says).orderBy((row) => row.at, "asc"),
+					at: ({ session }: { session: SessionId }) => query(Says).where((row) => eq(row.at, session)),
+				},
+			),
+			allow: (row, ctx) =>
+				self.tx(async (tx) => {
+					tx.put(says, row);
+					return null;
+				}, ctx),
+			cares: self.queries(
+				cares,
+				{ map: (row) => ({ ...row }) },
+				{
+					all: (_params: Record<string, never>) => query(Cares).orderBy((row) => row.session, "asc"),
+					of: ({ by }: { by: SessionId }) => query(Cares).where((row) => eq(row.by, by)),
+					one: ({ session }: { session: SessionId }) => query(Cares).where((row) => eq(row.session, session)),
+				},
+			),
+			care: (row, ctx) =>
+				self.tx(async (tx) => {
+					tx.put(cares, row);
+					return null;
+				}, ctx),
+			letGo: ({ session }, ctx) =>
+				self.tx(async (tx) => {
+					tx.delete(cares, { session });
+					return null;
+				}, ctx),
 		};
 	});
 }
+
+/** What he may do whose session is `at`, by what the person said. */
+export const mayOf = (
+	at: SessionId,
+	said: readonly { readonly at: SessionId; readonly ability: Ability; readonly say: Say }[],
+): May => ({
+	...AT_FIRST,
+	...Object.fromEntries(said.filter((one) => one.at === at).map(({ ability, say }) => [ability, say])),
+});
