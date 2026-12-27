@@ -7,7 +7,7 @@ import { type HomeRow, homeRows } from "./at-home.ts";
 import { CoordinatorApp } from "./contract.ts";
 import { namesOf, useCoordinators, useWorking } from "./coordinators.ts";
 import { coordinatorPlugin } from "./plugin.ts";
-import { CoordinatorIcon } from "./sign.ts";
+import { CoordinatorIcon } from "./sign.tsx";
 
 function OnHome({ onRows }: { readonly onRows: (rows: readonly HomeRow[]) => void }) {
 	const links = useLinks();

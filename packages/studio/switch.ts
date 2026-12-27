@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { PI_HOME } from "./addresses.ts";
 import { useApps } from "./places.ts";
 import { StudioHome } from "./plugin.ts";
+import { THIN } from "./thin-icons.tsx";
 
 /** The apps in the order they are offered, Home first, each with where it was left. */
 export function useSwitch() {
@@ -21,7 +22,7 @@ export function useSwitch() {
 		apps: apps.map(({ id, title, icon }) => ({
 			id,
 			title: text(title),
-			Icon: icon,
+			Icon: THIN[id] ?? icon,
 			now: id === now,
 			path: id === StudioHome ? homePath([], StudioHome) : at(id),
 			href: href(id === StudioHome ? homePath([], StudioHome) : at(id)),

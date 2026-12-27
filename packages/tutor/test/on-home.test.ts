@@ -1,6 +1,5 @@
 // What Home hears of the topics: what comes up today, by the contract Studio declares.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import { it } from "node:test";
 import {
 	type HomeRow as TheirRow,
@@ -45,13 +44,4 @@ it("is else the topic studied last, unless that is long ago, not begun or done",
 	const all = [topic("before", NOW - 2 * DAY, skill(null)), topic("last", NOW - DAY, skill(null))];
 	assert.deepEqual(names([...all, topic("new", NOW), topic("done", NOW, skill(NOW + DAY, 4))]), ["last"]);
 	assert.deepEqual(names([topic("old", NOW - 8 * DAY, skill(null))]), []);
-});
-
-it("gives its icon to a phone's bar by the contract Studio declares", async () => {
-	const [mine, theirs] = await Promise.all(
-		["../dock-icon.ts", "../../studio/dock-icon.ts"].map(async (path) =>
-			(await readFile(new URL(path, import.meta.url), "utf8")).replace(/^\/\/.*\n/gm, ""),
-		),
-	);
-	assert.equal(mine, theirs);
 });

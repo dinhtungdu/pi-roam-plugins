@@ -20,7 +20,7 @@ import { type ComponentType, Fragment, type ReactNode, useRef, useState } from "
 import styles from "./app.module.css";
 import { say } from "./done.tsx";
 import { coordinatorPlugin } from "./plugin.ts";
-import { CoordinatorIcon } from "./sign.ts";
+import { CoordinatorIcon } from "./sign.tsx";
 
 /** Something to do with what a head names: it opens something, does it at once, or takes a new name. */
 export type Act = { readonly id: string; readonly label: string; readonly Icon: ComponentType } & (

@@ -2,25 +2,15 @@
 // how many wait in it. Each by a thin icon alone and low, as it is under every page. The ends stay; between them the apps go
 // along under the finger once there are more than fit. What is seldom needed is the person's menu at the head (`bar.tsx`).
 import { CodingApp } from "@earendil-works/pi-roam/v1/coding";
-import {
-	Components,
-	homePath,
-	navigate,
-	useCommand,
-	useLinkHref,
-	useMessages,
-	useRegistry,
-} from "@earendil-works/pi-roam/v1/web";
+import { homePath, navigate, useCommand, useLinkHref, useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { TitleBarEntry } from "@earendil-works/pi-roam/v1/web/chrome";
 import { type ComponentType, type CSSProperties, type MouseEvent, useEffect, useRef, useState } from "react";
 import { GoHome } from "./commands.ts";
 import styles from "./dock.module.css";
-import { DOCK_ICONS } from "./dock-icon.ts";
 import { useGlobals } from "./globals.ts";
 import { messages } from "./messages.ts";
 import { StudioHome } from "./plugin.ts";
 import { useSwitch } from "./switch.ts";
-import { THIN } from "./thin-icons.tsx";
 
 type Place = {
 	readonly id: string;
@@ -137,10 +127,7 @@ function useLit(): Lit {
 const MANY = 99;
 
 function Tab({ lit, place }: { readonly lit: Lit; readonly place: Place }) {
-	// The one its app brings, ours, or the app's own.
-	const given = useRegistry(Components)?.get(`${DOCK_ICONS}${place.id}`)?.value.component as ComponentType | undefined;
-	const Icon = given ?? THIN[place.id] ?? place.Icon;
-	const { label, waiting = 0, href, now, mark, again } = place;
+	const { label, waiting = 0, Icon, href, now, mark, again } = place;
 	const press = (event: MouseEvent) => {
 		lit.click();
 		if (!now) return;

@@ -1,7 +1,7 @@
 /* The line's own colour, not the words': whoever places the sign has its icons grey. */
 .sign {
 	fill: none;
-	stroke-width: 1.5;
+	stroke-width: 1.1;
 	stroke-linecap: round;
 	stroke-linejoin: round;
 }

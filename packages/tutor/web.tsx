@@ -1,13 +1,13 @@
 // The tutor on the page: the Tutor app, the tutor workspace's topics, a topic's view, and the texts.
 import { collect, defineFacet, Translations } from "@earendil-works/pi-roam/v1";
-import { appView, Components, NeurologyIcon, thingPage, workspacePage } from "@earendil-works/pi-roam/v1/web";
+import { appView, Components, thingPage, workspacePage } from "@earendil-works/pi-roam/v1/web";
 import { CodingRailRows } from "@earendil-works/pi-roam/v1/web/coding";
 import { homePart } from "@earendil-works/pi-roam/v1/web/home";
 import { entryRenderer } from "@earendil-works/pi-roam/v1/web/transcript";
 import { TUTOR_RAIL_ROW } from "./coding-rail.tsx";
 import { NoteEntry, StudyEntry, TopicKind, TopicsView, TopicView, TutorApp, TutorSpace } from "./contract.ts";
 import { TUTOR_HOME_TILE } from "./home-tile.tsx";
-import { IN_DOCK } from "./in-dock.tsx";
+import { TutorIcon } from "./icon.tsx";
 import { SaidFromNote, StudyStarted } from "./lesson.tsx";
 import { messages } from "./messages.ts";
 import { ON_HOME } from "./on-home.tsx";
@@ -20,18 +20,18 @@ export default defineFacet((_host, self) => {
 	appView(self, {
 		id: TutorApp,
 		title: messages.message("app"),
-		icon: NeurologyIcon,
+		icon: TutorIcon,
 		component: TutorAppView,
 		route: TutorRoute,
 	});
 	workspacePage(self, TutorSpace, {
 		title: messages.message("space"),
-		icon: NeurologyIcon,
+		icon: TutorIcon,
 		views: [{ id: TopicsView, title: messages.message("topics"), component: TopicsScreen }],
 	});
 	thingPage(self, TopicKind, {
 		title: messages.message("topic"),
-		icon: NeurologyIcon,
+		icon: TutorIcon,
 		views: [
 			{
 				id: TopicView,
@@ -45,7 +45,7 @@ export default defineFacet((_host, self) => {
 	entryRenderer(self, StudyEntry, StudyStarted);
 	entryRenderer(self, NoteEntry, SaidFromNote);
 	homePart(self, TUTOR_HOME_TILE);
-	collect(self, Components, [ON_HOME, IN_DOCK]);
+	collect(self, Components, [ON_HOME]);
 	self.contribute(CodingRailRows, [TUTOR_RAIL_ROW]);
 	self.contribute(Translations, messages.translations);
 });

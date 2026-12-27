@@ -1,10 +1,11 @@
 // What Home shows of the topics (`at-home.ts`): the ones with reviews due and, where none is, the one to go on with, as
 // what comes up today; the others by when they were last studied.
 import { PI_WORKSPACE } from "@earendil-works/pi-roam/v1";
-import { NeurologyIcon, useHeldEach, useLinks, useMessages, useSelection } from "@earendil-works/pi-roam/v1/web";
+import { useHeldEach, useLinks, useMessages, useSelection } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useMemo, useState } from "react";
 import { type HomeRow, homeRows } from "./at-home.ts";
 import { AllTopics, type TopicId, TopicKind, TutorApp } from "./contract.ts";
+import { TutorIcon } from "./icon.tsx";
 import { messages } from "./messages.ts";
 import { tutorPlugin } from "./plugin.ts";
 import { dueSkills, today } from "./rules.ts";
@@ -38,7 +39,7 @@ function OnHome({ onRows }: { readonly onRows: (rows: readonly HomeRow[]) => voi
 		return {
 			id: row,
 			name,
-			Icon: NeurologyIcon,
+			Icon: TutorIcon,
 			href: links.href({ kind: "thing", workspace: parent, thing: row }, { kind: "app", app: TutorApp }),
 			when: comes ? "next" : "last",
 			at: comes ? (due[0]?.dueAt ?? at) : at,

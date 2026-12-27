@@ -30,7 +30,6 @@ import {
 } from "./contract.ts";
 import { SaysDone } from "./done.tsx";
 import { CoordinatorTile } from "./home-tile.tsx";
-import { IN_DOCK } from "./in-dock.tsx";
 import { CoordinatorMake } from "./make.tsx";
 import { messages } from "./messages.ts";
 import { ON_HOME } from "./on-home.tsx";
@@ -38,7 +37,7 @@ import { coordinatorPlugin } from "./plugin.ts";
 import { ReportBody } from "./report-entry.tsx";
 import { appRoute, SETTINGS } from "./route.ts";
 import { CoordinatorSettings, SETTINGS_READ } from "./settings.tsx";
-import { CoordinatorIcon } from "./sign.ts";
+import { CoordinatorIcon } from "./sign.tsx";
 
 export default defineFacet((_host, self) => {
 	self.contribute(Translations, messages.translations);
@@ -85,7 +84,7 @@ export default defineFacet((_host, self) => {
 		settingsPiece: SETTINGS,
 	});
 	composerPart(self, { slot: "below", part: coordinatorPlugin.id("asked"), component: AskedInChat });
-	collect(self, Components, [ON_HOME, IN_DOCK]);
+	collect(self, Components, [ON_HOME]);
 	self.contribute(CodingRailRows, [COORDINATOR_RAIL_ROW]);
 	pageHold(self, SaysDone);
 	entryRenderer(self, ReportEntry, ReportBody);

@@ -16,7 +16,7 @@ import { NewCoordinator } from "./make.tsx";
 import { messages } from "./messages.ts";
 import { EmptyPage, PageHead } from "./page-head.tsx";
 import { coordinatorPlugin } from "./plugin.ts";
-import { CoordinatorIcon } from "./sign.ts";
+import { CoordinatorIcon } from "./sign.tsx";
 import { useWaiting } from "./waiting.ts";
 
 /** The list (see the file's head). */

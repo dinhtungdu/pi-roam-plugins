@@ -3,7 +3,6 @@ import { Button, Input, Text, TextArea } from "@earendil-works/elanor-react";
 import { mayMake, type SelectionRow, type ThingId, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import {
 	ErrorLine,
-	NeurologyIcon,
 	RowList,
 	SheetFrame,
 	SwitchRow,
@@ -20,6 +19,7 @@ import {
 import { TimeAgo } from "@earendil-works/pi-roam/v1/web/sessions";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AllTopics, type TopicId, TopicKind } from "./contract.ts";
+import { TutorIcon } from "./icon.tsx";
 import { messages } from "./messages.ts";
 import { EmptyPage, PageHead } from "./page-head.tsx";
 import { tutorPlugin } from "./plugin.ts";
@@ -91,7 +91,7 @@ function TopicRow({ row, workspace }: { readonly row: SelectionRow<ThingId>; rea
 				<Ring topic={topic} />
 			) : (
 				<span aria-hidden="true" className={styles.sign}>
-					<NeurologyIcon />
+					<TutorIcon />
 				</span>
 			)}
 			<div className={styles.words}>

@@ -8,6 +8,7 @@
 
 ### Changed
 
+- Every icon is thin with round ends, Pi's and every plugin's.
 - On a phone the chat stands at once when you come back to Coding, at the line you left it.
 - A phone's bar has thin icons of one hand, quiet but for the one shown.
 - On a phone a session in the list shows the arrow that opens it before its creature, while everything is shown.

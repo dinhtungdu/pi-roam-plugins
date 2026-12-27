@@ -35,12 +35,3 @@ it("heads its page by the same file as Tutor", async () => {
 		assert.equal(mine, theirs, name);
 	}
 });
-
-it("gives its icon to a phone's bar by the contract Studio declares", async () => {
-	const [mine, theirs] = await Promise.all(
-		["../dock-icon.ts", "../../studio/dock-icon.ts"].map(async (path) =>
-			(await readFile(new URL(path, import.meta.url), "utf8")).replace(/^\/\/.*\n/gm, ""),
-		),
-	);
-	assert.equal(mine, theirs);
-});

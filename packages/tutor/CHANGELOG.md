@@ -2,7 +2,7 @@
 
 ### Added
 
-- A thin icon of its own in a phone's bar, with Studio on.
+- An open book is the app's sign everywhere.
 - A new topic's page is its name and Begin: its ring and skills come with the first questions. How many skills there are and when the note is written are said no more.
 - Topics with skills, levels worked out from graded answers, spaced review, study sessions and the Tutor app.
 - Lessons are held in the Tutor app, with the skill map beside the chat.

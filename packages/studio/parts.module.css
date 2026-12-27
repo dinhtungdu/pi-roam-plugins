@@ -760,3 +760,12 @@
 		font-size: 1rem;
 	}
 }
+
+/* Pi's one icon in lines, and those of a drawn answer, as thin as all others (`thin.mjs`). */
+:root [data-coding-here-glyph="share"] > svg {
+	stroke-width: 60px; /* Of its own 897: 1.15 as it stands there. */
+}
+
+:root svg.lucide {
+	stroke-width: 1.5px;
+}

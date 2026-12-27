@@ -30,12 +30,12 @@ export function Creature({ id, mood }: { readonly id: string; readonly mood: Moo
 	);
 }
 
-/** Where a session's creature will be: its tile, and a plus of its own pixels. */
+/** Where a session's creature will be: its tile, and a plus as thin as the other icons. */
 export function EmptyTile() {
 	return (
 		<span aria-hidden="true" className={`${styles.tile} ${styles.empty}`} data-studio-empty="">
-			<svg aria-hidden="true" shapeRendering="crispEdges" viewBox="0 0 5 5">
-				<path d="M2 0h1v2h2v1H3v2H2V3H0V2h2z" />
+			<svg aria-hidden="true" viewBox="0 0 10 10">
+				<path d="M5 .7v8.6M.7 5h8.6" stroke="currentColor" strokeLinecap="round" strokeWidth="1.35" />
 			</svg>
 		</span>
 	);

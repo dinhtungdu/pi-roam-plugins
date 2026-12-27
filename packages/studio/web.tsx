@@ -44,6 +44,7 @@ import { SheetsMove } from "./sheets.ts";
 import { StudioScreenTitle, StudioStrip } from "./strip.tsx";
 import { StudioTab, StudioTabBar } from "./tabs.tsx";
 import "./terminals.module.css";
+import "./thin.module.css";
 import "./tokens.module.css";
 import { StudioWorking } from "./working.tsx";
 

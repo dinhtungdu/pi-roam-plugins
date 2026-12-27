@@ -6,7 +6,7 @@
 - **New coordinator** asks for the folder too, and each field has its name over it and an example in it.
 - The coordinator draws what it changed, started or offers, each with a line on what matters and a press that opens or starts it, where
   answers can be drawn.
-- A thin icon of its own in a phone's bar, with Studio on.
+- One dot over two is the app's sign everywhere.
 - A file or a folder can be put in Context: the coordinator and its threads read it as it is now, and the coordinator keeps its notes up
   to date.
 - **More…** under Context's Add: everything Pi can add to a place, listed in Context once it is there.

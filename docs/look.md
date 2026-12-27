@@ -61,6 +61,8 @@ The look is `packages/studio`, laid over Pi by Elanor's tokens. **Never copy its
   begin something. No row of disabled buttons.
 - Icons are Pi's own from `/v1/web`, `--semantic-color-icon-secondary`. No emoji. They stand alone in the phone's bar (**Tung:**
   "remove the text … compact"); elsewhere an action has its word.
+- **Tung**, 27 December: "Make all icon thin follow the new icons of the bar." Studio draws Pi's thin by itself (`studio/thin.mjs`); one of your own is 24 by 24 in
+  lines of 1.35 with round ends, nothing filled. **Ours:** an app has one sign, the same in the bar, on Home and in its list.
 
 ## Where things stand
 
