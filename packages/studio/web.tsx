@@ -8,6 +8,7 @@ import { CodingScreenTitle, RailFootView, RailView, SessionStripView } from "@ea
 import { PaneTab, PaneTabBar } from "@earendil-works/pi-roam/v1/web/layout";
 import { preferenceView } from "@earendil-works/pi-roam/v1/web/preferences";
 import { composerPart, SenderLine, WorkingMark } from "@earendil-works/pi-roam/v1/web/transcript";
+import "./idle.ts";
 import { AnswerFootAsked } from "./answer-foot.ts";
 import { StudioBar } from "./bar.tsx";
 import { BarColour } from "./bar-colour.ts";
