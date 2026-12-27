@@ -135,6 +135,27 @@ describe("Alfred", { concurrency: 3 }, () => {
 					`document.querySelector("[data-assistant-panel]").textContent.includes("as of this morning")`,
 				);
 				await shot("3-answered");
+				if (name !== "phone") {
+					// Called again and again, from the page's own box too, he is ready to be written to, and is no taller than a quick question needs.
+					for (let time = 0; time < 3; time++) {
+						await into("[data-assistant-close]");
+						await browser.click(shopBox);
+						await browser.click("[data-assistant]");
+						await browser.wait(`document.querySelector("${box}") !== null`);
+						await browser.wait(`document.activeElement === document.querySelector("${box}")`);
+						// Something on the page takes it, as a page that comes in late does.
+						await browser.evaluate(`document.querySelector("${shopBox}").focus()`);
+						await pause(700);
+						assert.ok(
+							await browser.evaluate(`document.activeElement === document.querySelector("${box}")`),
+							"still",
+						);
+					}
+					const { top, bottom } = await browser.evaluate<{ top: number; bottom: number }>(
+						`document.querySelector("[data-assistant-panel]").getBoundingClientRect().toJSON()`,
+					);
+					assert.ok(bottom - top <= 440, `short: ${bottom - top}`);
+				}
 				if (name === "phone") {
 					// Out of him, and clear of the bar he stands in, which is still in use.
 					const box_ = (of: string) =>

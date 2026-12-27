@@ -33,8 +33,9 @@
 	z-index: 40;
 	display: flex;
 	flex-direction: column;
-	/* Its upper edge is worked out (`place.ts`). */
-	inset-block: 48px 16px;
+	/* Where it stands is worked out (`place.ts`). As high as a quick question needs, so that his box is near his face. */
+	inset-block-start: 48px;
+	block-size: min(440px, calc(100dvh - 72px));
 	inset-inline-end: 16px;
 	inline-size: min(420px, calc(100vw - 32px));
 	overflow: hidden;
@@ -112,7 +113,6 @@
 		--semantic-color-background-fill-secondary: light-dark(#f1f1ef, #323238);
 	}
 
-	/* Where it stands is worked out (`place.ts`). */
 	.panel {
 		inset: auto 8px;
 		inline-size: auto;

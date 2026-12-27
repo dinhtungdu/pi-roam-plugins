@@ -37,6 +37,7 @@ import type { OwnFaceProps } from "./own-face.ts";
 import { EDGE, usePlace, useSide, useThere } from "./place.ts";
 import { assistantsPlugin } from "./plugin.ts";
 import { useShown } from "./shown.ts";
+import { useReadyToWrite } from "./to-write.ts";
 import styles from "./window.module.css";
 
 export const Ask: Command = {
@@ -300,19 +301,7 @@ function Panel({
 		close();
 		links.open({ kind: "workspace", workspace: session as unknown as WorkspaceId }, { kind: "app", app: CodingApp });
 	};
-	// He is called to be asked: the cursor is in his box as soon as there is one.
-	useEffect(() => {
-		const find = () => panel.current?.querySelector<HTMLElement>("[data-message]");
-		const seen = new MutationObserver(() => {
-			const box = find();
-			if (!box) return;
-			seen.disconnect();
-			box.focus({ preventScroll: true });
-		});
-		if (session !== "" && panel.current !== null && matchMedia("(pointer: fine)").matches)
-			seen.observe(panel.current, { childList: true, subtree: true });
-		return () => seen.disconnect();
-	}, [session]);
+	useReadyToWrite(panel, session !== "");
 	return (
 		<section
 			aria-label={him.name}

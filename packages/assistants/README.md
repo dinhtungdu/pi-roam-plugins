@@ -36,7 +36,7 @@ tools, his model (that of new sessions; change it under his message box) and his
 | `worker.ts`, `persona.ts` | What his agent is told, what you look at, and the calls that wait for a yes; each session's word of how a run ended |
 | `abilities.ts`, `permissions.tsx` | What a call is, by the kinds you have a say in, and the sheet you say it on |
 | `caring.ts`, `caring-tools.ts` | The sessions he looks after: what he gives them, and what he hears. What ended while Pi was off he hears as it starts |
-| `assistants.tsx`, `place.ts`, `looking.ts` | The faces in the bar, the window, what he is told of the page |
+| `assistants.tsx`, `place.ts`, `to-write.ts`, `looking.ts` | The faces in the bar, the window, what he is told of the page |
 | `room.tsx`, `figure.tsx`, `face.tsx`, `props.ts`, `bubble.tsx`, `mine.ts` | The rooms, the drawings, what he says |
 | `its-acts.tsx` | What can be done with him |
 | `own-face.ts`, `own-acts.ts`, `speaks-to.ts`, `archive-holds.ts` | Copies of what Studio, Notify and Replies offer |
