@@ -118,6 +118,13 @@ describe("a topic's page", { concurrency: 2 }, () => {
 				for (const name of ["Processes", "Pipes"])
 					assert.ok(await browser.evaluate(`${step(name)}.textContent.includes("Review due")`), name);
 				await shot("page");
+				if (viewport === PHONE)
+					assert.equal(
+						await browser.evaluate(
+							`[...document.querySelectorAll("main button")].find((each) => each.textContent === "Continue").getBoundingClientRect().height`,
+						),
+						44,
+					);
 
 				// The dots stand in the middle of their names' lines, one under the other.
 				const off = await browser.evaluate<

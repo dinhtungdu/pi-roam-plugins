@@ -274,7 +274,8 @@ aside.map {
 		padding-block-start: 8px;
 	}
 
-	.study > button[class] {
+	/* As high as a finger, over the height Studio gives a button in a card. */
+	.study.study.study > button[class][class] {
 		inline-size: 100%;
 		min-block-size: 44px;
 	}
