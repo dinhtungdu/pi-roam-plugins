@@ -1,0 +1,194 @@
+/* The way through a topic: a dot for each skill, a line to the next, its words beside it. */
+.path {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.step {
+	position: relative;
+	display: grid;
+	grid-template-columns: 24px minmax(0, 1fr);
+	gap: 12px;
+	padding-block-end: 8px;
+}
+
+/* From this dot to the next, 2 clear of both. */
+.step:not(:last-child)::before {
+	content: "";
+	position: absolute;
+	inset-block: 38px -8px;
+	inset-inline-start: 11px;
+	inline-size: 2px;
+	border-radius: 1px;
+	background: var(--semantic-color-border-secondary);
+}
+
+.step[data-state="done"]::before {
+	background: var(--semantic-color-text-link);
+}
+
+/* In the middle of the name's own line. */
+.dot {
+	inline-size: 24px;
+	block-size: 24px;
+	margin-block-start: 10px; /* A name's line is 44 high. */
+	overflow: visible;
+}
+
+.dot > * {
+	fill: none;
+	stroke-width: 3;
+}
+
+.dot > .track {
+	stroke: var(--semantic-color-border-secondary);
+}
+
+.dot > .arc {
+	stroke: var(--semantic-color-text-link);
+}
+
+.dot > .whole {
+	fill: var(--semantic-color-text-link);
+	stroke: var(--semantic-color-text-link);
+	stroke-width: 2;
+}
+
+.dot > .here {
+	fill: var(--semantic-color-text-link);
+}
+
+.dot > .tick {
+	stroke: var(--semantic-color-background-canvas);
+	stroke-width: 2.2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+/* What waits on the person is amber. */
+.dot[data-due] > .arc {
+	stroke: var(--primitive-color-cream-yellow-300);
+}
+
+.dot[data-due] > .whole {
+	fill: var(--primitive-color-cream-yellow-300);
+	stroke: var(--primitive-color-cream-yellow-300);
+}
+
+.body {
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+}
+
+.head {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-block-size: 44px;
+}
+
+.words {
+	display: flex;
+	flex: 1;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0 12px;
+	min-inline-size: 0;
+}
+
+.name {
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-primary);
+	font-weight: 500;
+}
+
+.step[data-state="ahead"]:not([aria-current]) .name {
+	color: var(--semantic-color-text-secondary);
+}
+
+.quiet,
+.due {
+	margin: 0;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+.due {
+	color: var(--semantic-color-text-on-secondary-fill-warning);
+}
+
+.answers > summary {
+	list-style: none;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.answers > summary::-webkit-details-marker {
+	display: none;
+}
+
+.answers > summary:focus-visible {
+	border-radius: var(--semantic-dimension-radius-medium);
+	outline: 2px solid var(--semantic-color-focus-ring);
+	outline-offset: -2px;
+}
+
+.turn[class] {
+	flex: none;
+	inline-size: 16px;
+	block-size: 16px;
+	color: var(--semantic-color-icon-secondary);
+	transition: rotate 160ms ease;
+}
+
+.answers[open] > summary > .turn {
+	rotate: 90deg;
+}
+
+.given {
+	display: grid;
+	gap: 4px;
+	padding-block: 4px 16px;
+	user-select: text;
+}
+
+.question,
+.said,
+.last {
+	margin: 0;
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-primary);
+	white-space: pre-wrap;
+}
+
+.said {
+	justify-self: end;
+	max-inline-size: 85%;
+	margin-block: 4px;
+	padding: 8px 12px;
+	border-radius: 14px;
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+}
+
+/* All of it is among the answers. */
+.last {
+	display: -webkit-box;
+	margin-block-end: 12px;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 4;
+}
+
+.answers[open] + .last {
+	display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.turn[class] {
+		transition: none;
+	}
+}

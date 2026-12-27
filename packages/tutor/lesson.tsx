@@ -18,12 +18,12 @@ import type { EntryRendererProps } from "@earendil-works/pi-roam/v1/web/transcri
 import { type FromNote, type StudyStart, type TopicId, TopicKind } from "./contract.ts";
 import { messages } from "./messages.ts";
 import { tutorPlugin } from "./plugin.ts";
-import { Ring } from "./ring.tsx";
-import { SkillList } from "./skill-list.tsx";
+import { SkillPath } from "./skill-path.tsx";
 import styles from "./tutor.module.css";
 import { TutorBar } from "./tutor-bar.tsx";
 
 const TOPIC = ["topic"] as const;
+const PATH = ["topic", "log"] as const;
 
 /** Session `session`'s chat, filling its place. */
 export function LessonChat({
@@ -108,18 +108,13 @@ function ShowSkills({
 	);
 }
 
-/** The topic's ring and skills, live, nothing before there are any: held here, so an answer recorded redraws this alone, not the chat's frame. */
+/** The way through the topic's skills, live, nothing before there are any: held here, so an answer recorded redraws this alone, not the chat's frame. */
 function SkillMap({ workspace, thing }: { readonly workspace: WorkspaceId; readonly thing: TopicId }) {
-	const hold = useThing(TopicKind, workspace, thing, TOPIC);
+	const hold = useThing(TopicKind, workspace, thing, PATH);
 	if (hold.kind === "failed") return <ErrorLine text={hold.error} />;
 	if (hold.kind !== "ready") return null;
-	const { topic } = hold.held.data;
-	return topic.skills.length === 0 ? null : (
-		<>
-			<Ring topic={topic} />
-			<SkillList topic={topic} />
-		</>
-	);
+	const { topic, log } = hold.held.data;
+	return topic.skills.length === 0 ? null : <SkillPath log={log} topic={topic} />;
 }
 
 /** The learner's first message, in the transcript's bubble. */

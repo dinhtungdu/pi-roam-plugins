@@ -15,5 +15,7 @@
 - The list of topics is laid out as Coordinator's: when you last studied it at the end, the last studied first. Its sign is the ring of its skills, once it has some.
 - On a phone the page's bar has the app's name and a "+" for a new topic. A topic's and a lesson's name stand in the bar too, with the way back.
 - Skills stand beside a lesson once there are any.
+- A topic's page is the way through its skills: how far each is, which are due, and where you are, with Continue there. A skill unfolds to what was asked of it. The same way stands beside a lesson.
+- The tutor begins with what is due and goes on with the skill the page points at.
 - Studio's Home says which topics have reviews due, and else which one to go on with. Pi's lists know when a topic was last studied.
 - Notes are kept for the owner of this Pi alone, whose notes app it is, and only a note's keeper can say where it is.

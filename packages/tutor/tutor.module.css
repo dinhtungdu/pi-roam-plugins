@@ -16,8 +16,24 @@
 }
 
 /* A new topic: what comes, and Begin. */
-.about:only-child {
+.fresh {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
 	gap: 16px;
+}
+
+.goal {
+	color: var(--semantic-color-text-secondary);
+}
+
+/* Where the learner is: the one thing to press, and what it begins with. */
+.study {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	padding-block-end: 16px;
 }
 
 /* A topic is a row like any other list's: no box, its sign under the page's name, and it lights up past its words. */
@@ -101,7 +117,7 @@
 }
 
 /* A topic with skills is known by how far each has come. */
-.smallRing {
+.ring {
 	flex: none;
 	inline-size: 33px;
 	block-size: 33px;
@@ -119,47 +135,12 @@
 	font-variant-numeric: tabular-nums;
 }
 
-.top {
-	display: flex;
-	align-items: center;
-	gap: var(--semantic-dimension-space-gap-large);
-}
-
-.about {
-	display: flex;
-	flex: 1;
-	flex-direction: column;
-	align-items: flex-start;
-	gap: var(--semantic-dimension-space-gap-small);
-	min-inline-size: 0;
-	overflow-wrap: anywhere;
-}
-
-.ring {
-	flex: none;
-	inline-size: 8rem;
-	block-size: 8rem;
-}
-
 .filled {
 	fill: var(--semantic-color-text-link);
 }
 
 .empty {
 	fill: var(--semantic-color-border-secondary);
-}
-
-.target {
-	fill: none;
-	stroke: var(--semantic-color-text-primary);
-	stroke-dasharray: 1.5 1.5;
-	stroke-width: 0.6;
-}
-
-.percent {
-	fill: var(--semantic-color-text-primary);
-	font-family: var(--semantic-font-family-ui);
-	font-size: 10px;
 }
 
 .quiet {
@@ -176,92 +157,17 @@
 	font-weight: 500;
 }
 
-.form,
-.section {
+.form {
 	display: flex;
 	flex-direction: column;
 	gap: var(--semantic-dimension-space-gap-medium);
-}
-
-/* Room for the ring of the field at its top: what scrolls around it would cut it. */
-.form {
+	/* Room for the ring of the field at its top: what scrolls around it would cut it. */
 	padding-block-start: var(--semantic-dimension-border-width-focus-halo);
 }
 
-.list {
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-
-.list > li {
-	padding-block: var(--semantic-dimension-space-padding-small);
-}
-
-.skill {
-	display: grid;
-	grid-template-columns: 1fr auto auto;
-	align-items: center;
-	gap: var(--semantic-dimension-space-gap-medium);
-}
-
-.level {
-	display: flex;
-	gap: var(--semantic-dimension-space-gap-xx-small);
-}
-
-.on,
-.off {
-	inline-size: 1rem;
-	block-size: 0.5rem;
-	border-radius: var(--semantic-dimension-radius-small);
-}
-
-.on {
-	background: var(--semantic-color-text-link);
-}
-
-.off {
-	background: var(--semantic-color-border-secondary);
-}
-
-.level > [data-target="true"] {
-	outline: var(--semantic-dimension-border-width-default) solid var(--semantic-color-text-secondary);
-	outline-offset: 1px;
-}
-
-.answer > summary {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) 16px;
-	gap: var(--semantic-dimension-space-gap-xx-small) 12px;
-	cursor: pointer;
-}
-
-.answer > summary > span {
-	grid-column: 1;
-}
-
-/* It unfolds: a chevron at the end that turns down. */
-.turn[class] {
-	grid-area: 1 / 2 / 3 / 3;
-	align-self: center;
-	inline-size: 16px;
-	block-size: 16px;
-	color: var(--semantic-color-icon-secondary);
-	transition: rotate 160ms ease;
-}
-
-.answer[open] > summary > .turn {
-	rotate: 90deg;
-}
-
-.question,
 .said {
 	white-space: pre-wrap;
 	overflow-wrap: anywhere;
-}
-
-.said {
 	margin-block: var(--semantic-dimension-space-gap-small) 0;
 	user-select: text;
 }
@@ -336,7 +242,7 @@
 	gap: var(--semantic-dimension-space-gap-medium);
 }
 
-.map > ul {
+.map > ol {
 	inline-size: 100%;
 }
 
@@ -366,6 +272,11 @@ aside.map {
 
 	.page:has(> .rows) {
 		padding-block-start: 8px;
+	}
+
+	.study > button[class] {
+		inline-size: 100%;
+		min-block-size: 44px;
 	}
 
 	.barTitle {

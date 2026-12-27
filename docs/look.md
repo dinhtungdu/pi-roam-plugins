@@ -81,6 +81,8 @@ The look is `packages/studio`, laid over Pi by Elanor's tokens. **Never copy its
   be consistent." So the **frame** is one everywhere: the bar, edges, heights, type, colours, the way back, where time and actions stand. What is
   **in** it comes from what the app does: Tutor's row has the ring of its skills, Coordinator's its threads at work, walking. Before a new
   screen, ask what a person comes there to see, and give that the room; a plain row with an icon is only for what has nothing more to say.
+- **Tutor's topic** is a path (**Tung** chose it of three drafts): skills in learning order, a dot filled as far as each is, amber where a review is due, the one
+  main button at the skill he is on, and the page opens there.
 - **An app's list** (**ours**): 16 under the name's line on a desktop, a sign of 33, name, quiet line, time, the last active first. Tutor's and
   Coordinator's are measured against each other (`studio/test/pages.test.ts`): a new app with a list goes in there, as Coordinator, left
   out, stood 14 too low.

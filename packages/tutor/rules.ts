@@ -43,6 +43,23 @@ export function progressOf(topic: Topic): number {
 	return Math.round((100 * reached) / (topic.skills.length * topic.target));
 }
 
+/** Learned as far as one day takes it: from here on its reviews, on later days, bring it to the target. */
+export const keptByReviews = (skill: Skill): boolean => skill.level >= REVIEWED_FROM;
+
+/**
+ * The skill to go on with, once what is due is reviewed: the one asked about last while it is still being learned, else the
+ * first that is, else the first short of the target. None once all are there.
+ */
+export function nextSkill(topic: Topic, log: readonly Answer[]): Skill | undefined {
+	const learning = topic.skills.filter((skill) => !keptByReviews(skill));
+	const last = log.at(-1)?.skill;
+	return (
+		learning.find(({ name }) => name === last) ??
+		learning[0] ??
+		topic.skills.find(({ level }) => level < topic.target)
+	);
+}
+
 export function dueSkills(topic: Topic, now: number): Skill[] {
 	return topic.skills
 		.filter((skill) => skill.dueAt !== null && skill.dueAt <= now)

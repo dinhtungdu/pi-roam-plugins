@@ -23,7 +23,7 @@ import { AllTopics, type TopicId, TopicKind } from "./contract.ts";
 import { messages } from "./messages.ts";
 import { EmptyPage, PageHead } from "./page-head.tsx";
 import { tutorPlugin } from "./plugin.ts";
-import { SmallRing } from "./ring.tsx";
+import { Ring } from "./ring.tsx";
 import { dueSkills, stageOf } from "./rules.ts";
 import styles from "./tutor.module.css";
 
@@ -88,7 +88,7 @@ function TopicRow({ row, workspace }: { readonly row: SelectionRow<ThingId>; rea
 	return (
 		<li className={styles.row} data-tutor-topic={row.row}>
 			{topic.skills.length > 0 ? (
-				<SmallRing topic={topic} />
+				<Ring topic={topic} />
 			) : (
 				<span aria-hidden="true" className={styles.sign}>
 					<NeurologyIcon />

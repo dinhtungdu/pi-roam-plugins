@@ -65,6 +65,6 @@ Based on Jane Street's [socratic-tutor skill](https://github.com/janestreet/agen
 
 ## Develop
 
-A topic is a row like any other, all of it the press, with when it was last studied at its end, the last one first; Begin and Continue are on its page. The page's one ink button makes a new topic (`topics-screen.tsx`).
+A topic is a row like any other, all of it the press, with when it was last studied at its end, the last one first; Begin and Continue are on its page. That is the way through its skills (`skill-path.tsx`); where the learner is on it, `nextSkill` in `rules.ts` alone decides, and the tutor is told the same. The page's one ink button makes a new topic (`topics-screen.tsx`).
 
 From the repository's top: `npm install --ignore-scripts`, then `npm run format`, `npm run check` and `npm test`.

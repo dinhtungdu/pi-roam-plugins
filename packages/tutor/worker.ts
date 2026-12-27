@@ -26,7 +26,7 @@ import {
 	WORKSPACE_FROM,
 } from "@earendil-works/pi-roam/v1/worker/harness";
 import { Answer, Outcome, Recorded, type Topic, TopicId, TopicKind } from "./contract.ts";
-import { dueSkills, progressOf, stageOf } from "./rules.ts";
+import { dueSkills, nextSkill, progressOf, stageOf } from "./rules.ts";
 import { TEACHING } from "./teaching.ts";
 
 const TOPIC_FROM = `\`topic\` from the learner's message, ${agentTool(Workspace.name, "things")} or a make's answer`;
@@ -43,9 +43,11 @@ const Standing = obj({
 	target: int(),
 	skills: arr(obj({ name: str(), level: int(), due: bool(), assessed: bool(), answers: int() })),
 	due: arr(str()),
+	/** The skill to go on with, which the learner's page shows; `""` once all are at the target. */
+	next: str(),
 });
 
-function standing(topic: Topic): Static<typeof Standing> {
+function standing(topic: Topic, log: readonly Answer[]): Static<typeof Standing> {
 	const due = dueSkills(topic, Date.now()).map((skill) => skill.name);
 	return {
 		stage: stageOf(topic),
@@ -59,6 +61,7 @@ function standing(topic: Topic): Static<typeof Standing> {
 			answers,
 		})),
 		due,
+		next: nextSkill(topic, log)?.name ?? "",
 	};
 }
 
@@ -109,7 +112,7 @@ function read() {
 					const now = held.topic.value;
 					return {
 						howToTeach: TEACHING,
-						standing: standing(now),
+						standing: standing(now, held.log.value),
 						goal: now.goal,
 						notes: now.notes,
 						recent: held.log.value.slice(-RECENT),

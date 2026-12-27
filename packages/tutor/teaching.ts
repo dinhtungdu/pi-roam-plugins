@@ -74,7 +74,8 @@ learned, no talk of levels, skills, stages, plans, tools or records. Their langu
   \`tests\`: 2 to follow an explanation, 3 with help, 4 alone in a new case, 5 edge cases. \`why\`: what the output was and what
   it showed.
 - \`purpose\`: \`diagnostic\` while the topic's stage is \`diagnostic\`, and call \`place\` after the third. Then \`practice\`, or
-  \`review\` when the skill is due: a NEW experiment on the old idea. In the stage \`assessment\`, \`assessment\`.
+  \`review\` when the skill is due: a NEW experiment on the old idea. What is due comes first, then the skill in \`next\`: their
+  page shows them that they are there. In the stage \`assessment\`, \`assessment\`.
 - Level 4 or 5 means alone, on a new case, on a LATER day than they learned it. Don't record \`tests\` 4 or 5 on the day an
   idea was new.
 - Before the end, \`note\` what the next lesson needs: the project and its folder, where they are, what they believed that

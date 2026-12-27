@@ -2,7 +2,17 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { Recorded, Skill, Topic } from "../contract.ts";
-import { answered, dueSkills, emptyTopic, placed, planned, progressOf, RuleError, stageOf } from "../rules.ts";
+import {
+	answered,
+	dueSkills,
+	emptyTopic,
+	nextSkill,
+	placed,
+	planned,
+	progressOf,
+	RuleError,
+	stageOf,
+} from "../rules.ts";
 
 const DAY = 86_400_000;
 
@@ -111,5 +121,24 @@ describe("the plan", () => {
 		assert.equal(progressOf(emptyTopic()), 0);
 		assert.equal(progressOf(at({ level: 2 })), 50);
 		assert.equal(progressOf(at({ level: 5 })), 100);
+	});
+});
+
+describe("the skill to go on with", () => {
+	const names = ["Processes", "Pipes", "Signals"];
+	const topic = (...levels: number[]): Topic => {
+		const made = planned(emptyTopic(), names);
+		return { ...made, placed: true, skills: made.skills.map((skill, at) => ({ ...skill, level: levels[at] ?? 0 })) };
+	};
+	const asked = (skill: string) => [answered(topic(0, 0, 0), given({ skill }), 0).answer];
+	const next = (at: Topic, last?: string) => nextSkill(at, last === undefined ? [] : asked(last))?.name;
+	it("is the one asked about last, while it is being learned", () => {
+		assert.equal(next(topic(1, 0, 1), "Signals"), "Signals");
+		assert.equal(next(topic(1, 0, 3), "Signals"), "Processes");
+	});
+	it("is else the first that is, and only then one its reviews bring on", () => {
+		assert.equal(next(topic(3, 0, 1)), "Pipes");
+		assert.equal(next(topic(4, 3, 3)), "Pipes");
+		assert.equal(next(topic(4, 4, 4)), undefined);
 	});
 });
