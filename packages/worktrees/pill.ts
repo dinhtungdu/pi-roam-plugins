@@ -1,35 +1,118 @@
 // What a pill over the message box can do of this plugin's, for `tung.replies`: the page's half. The server's says when it
 // fits (`replies.ts`).
-import { BACKGROUND_CONTEXT, invalid, type MessageData, withAbortSignal } from "@earendil-works/pi-roam/v1";
-import { CallSplitIcon, PublishedWithChangesIcon, useHeld } from "@earendil-works/pi-roam/v1/web";
+import {
+	BACKGROUND_CONTEXT,
+	type Context,
+	invalid,
+	type MessageData,
+	type SessionId,
+	withAbortSignal,
+} from "@earendil-works/pi-roam/v1";
+import { CallSplitIcon, CheckIcon, PublishedWithChangesIcon, useHeld } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useState } from "react";
-import { Worktree } from "./contract.ts";
+import { type Ending, Worktree } from "./contract.ts";
 import { messages } from "./messages.ts";
 import type { PillAction } from "./pills.web.ts";
 import { LAND, LAND_AWAY, PULL } from "./plugin.ts";
 
 const NOW = ["now"] as const;
 
-/** Puts the session's commits on the branch they came from; it says so by `said`, and fails where both sides changed. */
-const landing =
-	(said: (base: string) => MessageData): PillAction["use"] =>
-	({ session }) => {
-		const hold = useHeld(Worktree, { session }, NOW);
-		if (hold.kind === "loading") return "wait";
-		const base = hold.kind === "ready" ? hold.held.data.now?.base : undefined;
-		if (hold.kind !== "ready" || base === undefined) return undefined;
-		const { land } = hold.held.plain;
-		return {
-			run: async (context) => {
-				const done = await land({}, context);
-				if (done.kind === "conflict")
-					throw invalid("args", "worktrees: conflict", {
-						message: messages.message("conflict", done.files.join(", ")),
-					});
-				return { said: said(base) };
-			},
-		};
+/** Who shows how a session's work ends, to look again once a press changed that. */
+const lookers = new Set<() => void>();
+export const stirred = () => {
+	for (const look of lookers) look();
+};
+
+/** The session's worktree and the branch it came from. */
+function useTree(session: SessionId) {
+	const hold = useHeld(Worktree, { session }, NOW);
+	if (hold.kind === "loading") return "wait";
+	const base = hold.kind === "ready" ? hold.held.data.now?.base : undefined;
+	return hold.kind !== "ready" || base === undefined ? undefined : { base, tree: hold.held.plain };
+}
+
+type Land = NonNullable<Exclude<ReturnType<typeof useTree>, "wait">>["tree"]["land"];
+/** Puts the commits on the branch they came from; fails where both sides changed. */
+const landing = async (land: Land, context: Context) => {
+	const done = await land({}, context);
+	if (done.kind === "conflict")
+		throw invalid("args", "worktrees: conflict", { message: messages.message("conflict", done.files.join(", ")) });
+	stirred();
+};
+
+const useLand: PillAction["use"] = ({ session }) => {
+	const own = useTree(session);
+	if (own === "wait" || own === undefined) return own;
+	return {
+		run: async (context) => {
+			await landing(own.tree.land, context);
+			return { said: messages.message("pillLanded", own.base) };
+		},
 	};
+};
+
+/** How the session's work ends: the step still to do, or where it is, with a check mark, and the Archive. */
+const useEnding: PillAction["use"] = ({ session }) => {
+	const own = useTree(session);
+	const ending = own === "wait" ? undefined : own?.tree.ending;
+	const [found, setFound] = useState<Ending | null>();
+	useEffect(() => {
+		if (ending === undefined) return;
+		const gone = new AbortController();
+		let asked = 0;
+		const look = () => {
+			const mine = ++asked;
+			const tell = (now: Ending | null) => {
+				if (!gone.signal.aborted && mine === asked) setFound(now);
+			};
+			ending({}, withAbortSignal(gone.signal, BACKGROUND_CONTEXT)).then(tell, () => tell(null));
+		};
+		const back = () => {
+			if (document.visibilityState === "visible") look();
+		};
+		look();
+		lookers.add(look);
+		document.addEventListener("visibilitychange", back);
+		return () => {
+			gone.abort();
+			lookers.delete(look);
+			document.removeEventListener("visibilitychange", back);
+		};
+	}, [ending]);
+	if (own === "wait" || (own !== undefined && found === undefined)) return "wait";
+	if (own === undefined || !found) return undefined;
+	const { base, tree } = own;
+	const { number } = found;
+	const done = (title: MessageData, said: MessageData) => ({ title, icon: CheckIcon, run: async () => ({ said }) });
+	switch (found.at) {
+		case "none":
+			return undefined;
+		case "land":
+			return {
+				run: async (context) => {
+					await landing(tree.land, context);
+					return { said: messages.message("pillLandedAway", base) };
+				},
+			};
+		case "open":
+			return {
+				title: messages.message("pillOpen", number),
+				icon: CallSplitIcon,
+				// Not away yet: its checks and comments are to come, and the pill says where it is from then on.
+				run: async (context) => {
+					await tree.publish({}, context);
+					stirred();
+					return undefined;
+				},
+			};
+		case "landed":
+			return done(messages.message("pillDone", base), messages.message("pillLandedAway", base));
+		case "sent":
+			return done(messages.message("pillSent", number), messages.message("pillSentAway", number));
+		case "merged":
+			return done(messages.message("pillMerged", number), messages.message("pillMergedAway", number));
+	}
+};
 
 /** Its pull request's page, once GitHub said which: looked up as the pill comes, as a link has to be there at the press. */
 const usePull: PillAction["use"] = ({ session }) => {
@@ -55,13 +138,13 @@ export const PILLS: readonly PillAction[] = [
 		title: messages.message("pillLandAway"),
 		icon: PublishedWithChangesIcon,
 		archives: true,
-		use: landing((base) => messages.message("pillLandedAway", base)),
+		use: useEnding,
 	},
 	{
 		id: LAND,
 		title: messages.message("pillLand"),
 		icon: PublishedWithChangesIcon,
-		use: landing((base) => messages.message("pillLanded", base)),
+		use: useLand,
 	},
 	{ id: PULL, title: messages.message("pillPull", 0), icon: CallSplitIcon, use: usePull },
 ];

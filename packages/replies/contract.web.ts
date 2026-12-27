@@ -24,6 +24,8 @@ export type Done = {
 export type Press = {
 	/** In place of the action's own title, such as with a name in it. */
 	readonly title?: MessageData;
+	/** In place of the action's own sign, such as a check mark for what is done already. */
+	readonly icon?: ComponentType;
 } & (
 	| {
 			/** Answers what to say of it, or nothing where the result shows by itself. What it throws shows in its place. */

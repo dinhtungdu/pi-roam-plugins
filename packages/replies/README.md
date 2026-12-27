@@ -26,6 +26,8 @@ do here**, so a pill can do in one press what you would otherwise do by hand:
   | Open Report.md | opens the page, picture or document the answer names | Pi |
   | Next: Export | goes to your session that has waited longest: a question or a failure, else an answer you haven't seen | Pi |
   | Push and archive, Push to main | puts the session's commits on the main branch, and the first the session away | [Worktrees](../worktrees) |
+  | Open pull request | opens it, in a project whose work goes out that way | [Worktrees](../worktrees) |
+  | ✓ On main · Archive, ✓ In #12 · Archive | says that the session's work is out, and puts it away. In place of Archive, which says nothing of work | [Worktrees](../worktrees) |
   | Open #12 | opens its pull request on GitHub | [Worktrees](../worktrees) |
 - What no plugin does by itself stays words for the agent.
 
@@ -90,7 +92,7 @@ plugin is off that waits unread.
 | | Where | What to contribute |
 | --- | --- | --- |
 | `SessionLines` | `contract.server.ts`, server | `{ lines(session, ctx) }`: a plain sentence for each thing you know of where a session stands, for the model that suggests |
-| `SessionActions` | `contract.server.ts`, server | a list of `{ id, says, ends?, idle?, fits(session, ctx) }`: what a press can do in a session, when it is the next step (for the model), and whether it could be done now. `ends`: it ends the session; `idle`: only while nothing works there |
+| `SessionActions` | `contract.server.ts`, server | a list of `{ id, says, ends?, idle?, fits(session, ctx) }`: what a press can do in a session, when it is the next step (for the model), and whether it could be done now. `ends`: it ends the session, and takes Archive's place while it fits; `idle`: only while nothing works there |
 | `PillAction` | `contract.web.ts`, the page | the other half, by the same `id`, handed to Pi's `Components` with `offered`, so a page without this plugin misses nothing: `{ id, title, icon, use(where) }`, a hook that answers what the press does as the person (`run`, or an `href` outside Pi), `undefined` where it can't, "wait" until that is known. `run` may answer words to show, and an Undo. `archives`: the session goes to the Archive after it |
 | `ArchiveHolds` | `contract.server.ts`, server | `{ holds(session, ctx) }`: whether something keeps the session out of the Archive |
 | `OffAtFirst` | `contract.server.ts`, server | a live list of `{ session }`: sessions where the replies are off until a person turns them on |

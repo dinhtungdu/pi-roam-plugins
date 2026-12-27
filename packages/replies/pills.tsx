@@ -26,6 +26,7 @@ import { useArchive } from "./archive.tsx";
 import { Fitting, MyChoice, Replies, type Step, type Suggested } from "./contract.ts";
 import type { Asks, PillAction, Where } from "./contract.web.ts";
 import { say } from "./done.tsx";
+import { ARCHIVE } from "./ids.ts";
 import { KeyMark } from "./mark.tsx";
 import { messages } from "./messages.ts";
 import { useTakesNextSteps } from "./next-steps.ts";
@@ -107,7 +108,9 @@ function Pills({
 	const mark = words === null ? null : <KeyMark conversation={conversation} words={words} />;
 	const shown = steps.flatMap((step): Step[] => {
 		if (step.kind === "say") return [step];
-		return fitting.ids?.includes(step.action) && actions?.has(step.action) ? [step] : [];
+		// Suggested as Archive, and by now a plugin knows better how the session ends.
+		const action = step.action === ARCHIVE ? (fitting.ending ?? ARCHIVE) : step.action;
+		return fitting.ids?.includes(action) && actions?.has(action) ? [{ ...step, action }] : [];
 	});
 	const { settled, tell } = useSettled(shown.filter(({ kind }) => kind === "do").length);
 	if (sent) return null;
@@ -159,16 +162,20 @@ function Pills({
 
 /**
  * The actions that may be done in `session` now, looked at as the row comes, as the person comes back to the page, and
- * by `look`, at a press. `ids` is `undefined` until it is known, `wanted: false`: there is none to know of.
+ * by `look`, at a press. `ids` is `undefined` until it is known, `wanted: false`: there is none to know of; `ending`:
+ * the one that ends the session.
  */
 function useFitting(session: SessionId, wanted: boolean) {
 	const hold = useHeld(Fitting, wanted ? { session } : undefined, NO_READ);
 	const now = hold.kind === "ready" ? hold.held.plain.now : undefined;
 	const [ids, setIds] = useState<readonly string[] | undefined>(wanted ? undefined : []);
+	const [ending, setEnding] = useState<string>();
 	const look = useCallback(
 		async (context: Context = BACKGROUND_CONTEXT): Promise<readonly string[]> => {
-			const fit = now === undefined ? [] : (await now({}, context)).map(({ id }) => id);
+			const found = now === undefined ? [] : await now({}, context);
+			const fit = found.map(({ id }) => id);
 			setIds(fit);
+			setEnding(found.find(({ ends }) => ends)?.id);
 			return fit;
 		},
 		[now],
@@ -182,7 +189,7 @@ function useFitting(session: SessionId, wanted: boolean) {
 		document.addEventListener("visibilitychange", again);
 		return () => document.removeEventListener("visibilitychange", again);
 	}, [now, look]);
-	return { ids, look };
+	return { ids, ending, look };
 }
 
 /** The action `id`, from whichever plugin offers it. */
@@ -259,10 +266,11 @@ function Doing({
 		};
 	}, []);
 	if (press === undefined || press === "wait" || spent) return null;
+	const Sign = press.icon ?? Icon;
 	const look = (
 		<>
 			<span className={styles.sign}>
-				<Icon />
+				<Sign />
 			</span>
 			<Chip.Label>{text(press.title ?? title)}</Chip.Label>
 		</>

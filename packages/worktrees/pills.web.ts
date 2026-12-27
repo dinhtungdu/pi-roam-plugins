@@ -13,7 +13,7 @@ type Where = {
 };
 type Run = (context: Context) => Promise<unknown>;
 type Done = { readonly said: MessageData; readonly useUndo?: () => Run | undefined };
-type Press = { readonly title?: MessageData } & (
+type Press = { readonly title?: MessageData; readonly icon?: ComponentType } & (
 	| { readonly run: (context: Context) => Promise<Done | undefined> }
 	| { readonly href: string }
 );

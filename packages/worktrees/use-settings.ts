@@ -32,11 +32,12 @@ export function useSettings(place: WorkspaceId): Chosen | undefined {
 	const changing = useAction(held);
 	const making = useAction(here);
 	const makeIn = useMakeIn();
+	// Read before anything is left out: Pi warns of what is asked for and not read.
+	const may = here?.data.makes.includes(SettingsKind.name) === true;
 	if (things.kind !== "ready" || (nearest !== undefined && held === undefined)) return undefined;
 	const settings = held?.data.settings ?? FIRST;
 	// From here (`null`) it is the place's own.
 	const own = nearest?.from === null ? held?.can.edit : undefined;
-	const may = here?.data.makes.includes(SettingsKind.name) === true;
 	const change =
 		own !== undefined
 			? async (given: Change) => (await changing.run((ctx) => own.change(given, ctx))).kind === "done"

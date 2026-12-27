@@ -27,7 +27,7 @@ export type SessionAction = {
 	readonly id: string;
 	/** What it does and when it is the next step, a sentence for the model that suggests: it picks by that. */
 	readonly says: string;
-	/** It ends the session: left out while anything is open there, and there whenever nothing is. */
+	/** It ends the session: left out while anything is open there, and there whenever nothing is, in place of Archive. */
 	readonly ends?: true;
 	/** It is done only while nothing works in the session. */
 	readonly idle?: true;

@@ -63,7 +63,10 @@ export async function fittingIn(
 					: Promise.race([(async () => one.fits(session, server))().catch(() => false), late.promise]),
 			),
 		);
-		return actions.filter((_one, at) => fit[at]);
+		const fitting = actions.filter((_one, at) => fit[at]);
+		// A plugin that knows how this session ends says more than Archive does: its action takes that one's place.
+		const known = fitting.some(({ id, ends }) => ends && id !== ARCHIVE);
+		return known ? fitting.filter(({ id }) => id !== ARCHIVE) : fitting;
 	} finally {
 		clearTimeout(timer);
 	}

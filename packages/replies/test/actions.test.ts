@@ -5,17 +5,19 @@ import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { mkdir, mkdtemp, realpath, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import {
 	BACKGROUND_CONTEXT as context,
 	type FolderPath,
+	idOf,
 	type SessionId,
 	sessionOf,
 	ThingsList,
 	until,
+	withTicks,
 } from "@earendil-works/pi-roam/v1";
 import { CodingApp } from "@earendil-works/pi-roam/v1/coding";
 import { type MachineId, ThisDevice } from "@earendil-works/pi-roam/v1/environments";
@@ -33,7 +35,9 @@ import {
 	within,
 } from "@earendil-works/pi-roam/v1/testing";
 import { Keeper } from "../../worktrees/keeper.ts";
+import { SettingsKind } from "../../worktrees/settings.ts";
 import { TreeStore } from "../../worktrees/store.ts";
+import { Hub } from "../../worktrees/test/hub.ts";
 
 const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -247,10 +251,67 @@ describe("a press on a pill", { concurrency: 2, skip: BROWSER_SKIP }, () => {
 				await browser.click("[data-tung-done-undo]");
 				await browser.wait(there(`[data-coding-session="${own}"]`));
 				assert.equal(await w.answersOf(own), before);
+				// Back, it says that its work is out, as no session does that had none.
+				await w.shows("On main · Archive");
+				await w.shot("done");
 				w.well();
 			} finally {
 				await w.close();
 			}
 		});
 	}
+
+	it(
+		"opens the pull request where work goes out by one, then says so and puts the session away",
+		{ timeout },
+		async ({ signal }) => {
+			const w = await world(true, signal);
+			const { browser, server } = w;
+			const { PATH } = process.env;
+			try {
+				process.env.PATH = new Hub(dirname(w.root), w.root).path;
+				const own = await w.session("Menu", [
+					JSON.stringify({ open: [], close: null, replies: [], key: null }),
+					"The menu is there and committed.",
+				]);
+				const copy = await server.host.root(async (ctx) => {
+					const things = await ctx.get(Things, {});
+					const pi = await things.pi({}, ctx);
+					const settings = await ctx.get(ThingsList, { workspace: pi, kind: SettingsKind.name, from: "here" });
+					const { rows } = await until(settings.list, (now) => now.rows.length > 0, within("the settings", ctx));
+					const thing = rows[0] === undefined ? undefined : idOf(SettingsKind, rows[0]);
+					assert.ok(thing);
+					await withTicks(await ctx.get(SettingsKind.contract, { workspace: pi, thing }), "edit")?.change(
+						{ pulls: true },
+						ctx,
+					);
+					await (await ctx.get(Keeper, {})).begin({ session: own }, ctx);
+					const { items } = await (await ctx.get(TreeStore, {})).trees.one.page({ session: own }, 1, ctx);
+					return items[0]?.path ?? "";
+				}, context);
+				await w.tell(own, 1);
+				await w.open(own);
+				await w.shows("Archive");
+				await writeFile(join(copy, "menu.ts"), "menu\n");
+				await w.git(copy, "add", ".");
+				await w.git(copy, "commit", "-qm", "Add a menu");
+				await w.open(own);
+				// Suggested as Archive while there was nothing to ship.
+				await w.shows("Open pull request");
+				await w.press(LAND);
+				await w.shows("In #12 · Archive");
+				await w.shot("sent");
+				await w.press(LAND);
+				await browser.wait(there("[data-tung-done-undo]"));
+				assert.match(
+					await browser.evaluate(`document.querySelector("[data-tung-done]").textContent`),
+					/^In #12 and archived\s*Undo$/,
+				);
+				w.well();
+			} finally {
+				await w.close();
+				process.env.PATH = PATH;
+			}
+		},
+	);
 });

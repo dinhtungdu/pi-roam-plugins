@@ -289,6 +289,12 @@ export class Repositories {
 		return true;
 	}
 
+	/** Whether anything was committed on `branch` since it was made, wherever that is now: the branch's own history says it. */
+	async worked(path: string, branch: string, context: Context): Promise<boolean> {
+		const log = await this.#git(path, ["reflog", "show", "--format=%gs", `refs/heads/${branch}`], context);
+		return log.code === 0 && /^(commit|cherry-pick|merge)\b/m.test(log.out);
+	}
+
 	/** Whether the worktree's commit has `commit` in it. */
 	async holds(path: string, commit: string, context: Context): Promise<boolean> {
 		return (await this.#git(path, ["merge-base", "--is-ancestor", commit, "HEAD"], context)).code === 0;

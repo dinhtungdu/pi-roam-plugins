@@ -110,7 +110,15 @@ none.
 `contract.server.ts`, for server code: `Worktrees.standing({ session })` says what a session's copy has that the branch it came from
 doesn't. It checks no caller. Nothing else in here is for others: no attribute, no table, no file.
 
-With [`tung.replies`](../replies) on, a finished session has **Push and archive** over its message box, and one with a pull request **Open #12**.
+With [`tung.replies`](../replies) on, a finished session's last pill says how its work ends, by where finished work goes in its project:
+
+| Its commits | The pill |
+| --- | --- |
+| Not out yet | **Push and archive**, or **Open pull request**, which leaves the session where it is |
+| Out | A check mark and **On main · Archive**, **In #12 · Archive** or **#12 merged · Archive** |
+
+The check mark is there only for a session that committed something in its copy, has nothing uncommitted, and has all of it out, whoever
+pushed it: git's history of the copy's branch and GitHub say so, no model. A session that only talked has the plain **Archive**.
 
 ## Develop
 

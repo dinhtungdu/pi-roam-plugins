@@ -107,15 +107,28 @@ export type Published = Static<typeof Published>;
 export const Merged = obj({ merged: bool(), local: bool() });
 export type Merged = Static<typeof Merged>;
 
+/**
+ * How a session's work ends, by where finished work goes in its project. `none`: nothing was made in its worktree, or some of it
+ * isn't committed. Still to do: `land` on the base, `open` a pull request (or push to `number`). Done, with nothing left:
+ * `landed` on the base, `sent` in pull request `number`, `merged` by it.
+ */
+export const Ending = obj({
+	at: union([lit("none"), lit("land"), lit("open"), lit("landed"), lit("sent"), lit("merged")]),
+	/** The pull request's; 0 without one. */
+	number: int(),
+});
+export type Ending = Static<typeof Ending>;
+
 /** A session's worktree, for whoever may choose where the session works. */
 export const Worktree = worktreesPlugin.remote("worktree", {
-	version: 3,
+	version: 4,
 	params: { session: SessionId },
 	hostAddress: () => Server(),
 	admission: obj({}),
 	state: { now: nullable(Now) },
 	methods: {
 		look: method(obj({}), Look),
+		ending: method(obj({}), Ending),
 		/** Moves the session into a worktree of its own. */
 		begin: method(obj({})),
 		/** Puts its commits on top of the newest base. */

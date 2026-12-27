@@ -29,7 +29,7 @@ import { ServerRuntime, Things, type WorkerRunner, WorkerRunnerWraps } from "@ea
 import { MachineConnections } from "@earendil-works/pi-roam/v1/server/environments";
 import { nearestDefaults, SessionRemoved } from "@earendil-works/pi-roam/v1/server/sessions";
 import { Worktrees } from "./contract.server.ts";
-import { LandAnswer, Look, Merged, Moved, Published, PullLook, UpdateAnswer } from "./contract.ts";
+import { Ending, LandAnswer, Look, Merged, Moved, Published, PullLook, UpdateAnswer } from "./contract.ts";
 import { type Repo, Repositories, type Taken } from "./git.ts";
 import { GitHub, HubError } from "./github.ts";
 import { placeOf } from "./layout.ts";
@@ -56,6 +56,10 @@ export const Keeper = worktreesPlugin.local("keeper", {
 	params: {},
 	members: {
 		look: method(ofSession, Look),
+		/** Whether something was made in the session's worktree and all of it is committed: then there is an `ending`. */
+		worked: method(ofSession, bool()),
+		/** How the session's work ends, or that it did, wherever it was pushed from. */
+		ending: method(ofSession, Ending),
 		begin: method(ofSession),
 		/** The agent's own move, with what isn't committed of the files `take`; one that has a worktree only takes them. */
 		enter: method(obj({ session: SessionId, take: arr(str()) }), Moved),
@@ -224,6 +228,16 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 			return standing;
 		};
 
+		/** The session's worktree with how many commits the base lacks; `undefined` where nothing was made, or not all is committed. */
+		const workOf = async (session: SessionId, ctx: Ctx<PiRoamPrincipal>) => {
+			const tree = await treeOf(session, ctx);
+			if (tree === undefined || tree.path === "") return undefined;
+			const git = await repositoriesAt(session, tree.machine, ctx);
+			const { dirty, ahead } = await git.standing(tree.path, tree.base, ctx);
+			if (dirty > 0 || (ahead === 0 && !(await git.worked(tree.path, tree.branch, ctx)))) return undefined;
+			return { tree, ahead };
+		};
+
 		/** Takes the worktree of a session nobody has open any more away, if its work is on the base. */
 		const clear = async (tree: Tree, workspace: WorkspaceId, context: Ctx<PiRoamPrincipal>): Promise<void> => {
 			if (tree.path === "") return;
@@ -339,6 +353,25 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 				}
 				const found = await find(session, await placeNow(session, ctx), ctx);
 				return { ...NOTHING, repository: found !== undefined && !found.repo.linked };
+			},
+			worked: async ({ session }, ctx) => (await workOf(session, ctx)) !== undefined,
+			ending: async ({ session }, ctx) => {
+				const work = await inWords(workOf(session, ctx));
+				if (work === undefined) return { at: "none", number: 0 };
+				const { tree, ahead } = work;
+				const { pulls } = await goes(session, ctx);
+				const asked = pulls || (await store.requests.one.page({ session }, 1, ctx)).items.length > 0;
+				// Without GitHub's word it is the press that says what is missing.
+				const { pull, unsent } = asked
+					? await (await pullsOf(tree, session, ctx)).read(ctx).catch((error: unknown) => {
+							if (error instanceof HubError || error instanceof ProgramError) return NO_PULL;
+							throw error;
+						})
+					: NO_PULL;
+				if (pull !== undefined && pull.state !== "closed" && unsent === 0)
+					return { at: pull.state === "merged" ? "merged" : "sent", number: pull.number };
+				if (ahead === 0) return { at: "landed", number: 0 };
+				return pulls ? { at: "open", number: pull?.state === "open" ? pull.number : 0 } : { at: "land", number: 0 };
 			},
 			begin: async ({ session }, ctx) => {
 				await idle(session, ctx);
@@ -530,6 +563,8 @@ export function serveHooks(host: FacetHost<PiRoamPrincipal>): void {
 }
 
 const NOTHING: Look = { repository: false, shared: false, dirty: 0, ahead: 0, behind: 0, place: null, pulls: false };
+
+const NO_PULL = { pull: undefined, unsent: 0 } as const;
 
 const refused = (message: ReturnType<typeof messages.message>) =>
 	invalid("args", `worktrees: ${inEnglish(message)}`, { message });

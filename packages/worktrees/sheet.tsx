@@ -32,6 +32,7 @@ import { type ComponentType, type ReactNode, useRef, useState } from "react";
 import type { LandAnswer, Look, Now, Worktree } from "./contract.ts";
 import { type Goes, GoesRow, GoesSheet } from "./goes.tsx";
 import { messages } from "./messages.ts";
+import { stirred } from "./pill.ts";
 import { failedOf, PullRow, type Step, stepsOf, usePull, useStepName, waits, writtenOf } from "./pull.tsx";
 import styles from "./sheet.module.css";
 import { useSettings } from "./use-settings.ts";
@@ -211,6 +212,7 @@ export function TreeSheet({
 			} finally {
 				// Also when it was refused: it may be because it isn't as it was seen.
 				await Promise.all([again(), pulls ? hub.refresh() : undefined]);
+				stirred();
 			}
 		});
 	};

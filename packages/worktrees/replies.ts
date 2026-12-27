@@ -34,10 +34,15 @@ export const SessionActions = replies.registry<readonly SessionAction[], readonl
 });
 
 /** What is left in a session's copy, as a sentence. */
-export const leftBehind = ({ dirty, ahead }: { readonly dirty: number; readonly ahead: number }): string =>
+export const leftBehind = (
+	{ dirty, ahead }: { readonly dirty: number; readonly ahead: number },
+	pulls = false,
+): string =>
 	dirty === 0 && ahead === 0
 		? "Nothing of its work is left uncommitted or off the main branch in a copy of its own."
-		: `In its own copy ${dirty} changed files are not committed and ${ahead} commits are not on the main branch: ending the session now would leave them behind.`;
+		: `In its own copy ${dirty} changed files are not committed and ${ahead} commits are not on the main branch: ending the session now would leave them behind.${
+				pulls ? " In this project finished work goes out in a pull request, never straight to the main branch." : ""
+			}`;
 
 export function tellReplies(host: FacetHost<PiRoamPrincipal>): void {
 	contribute(host, worktreesPlugin.id("replies"), (self) => {
@@ -52,10 +57,10 @@ export function tellReplies(host: FacetHost<PiRoamPrincipal>): void {
 		self.contribute(SessionActions, [
 			{
 				id: LAND_AWAY,
-				says: "Puts this session's commits on the main branch, then puts the session in the Archive. For work that is finished.",
+				says: "Ends this session: its commits go where finished work goes in this project, unless they are there already, and the session into the Archive. For work that is finished.",
 				ends: true,
 				idle: true,
-				fits: lands,
+				fits: (session, ctx) => keeper.worked({ session }, ctx),
 			},
 			{
 				id: LAND,
@@ -70,7 +75,11 @@ export function tellReplies(host: FacetHost<PiRoamPrincipal>): void {
 			},
 		]);
 		self.contribute(SessionLines, {
-			lines: async (session, ctx) => [leftBehind(await worktrees.standing({ session }, ctx))],
+			lines: async (session, ctx) => {
+				const standing = await worktrees.standing({ session }, ctx);
+				const left = standing.dirty > 0 || standing.ahead > 0;
+				return [leftBehind(standing, left && (await keeper.look({ session }, ctx)).pulls)];
+			},
 		});
 		self.contribute(ArchiveHolds, {
 			holds: async (session, ctx) => {
