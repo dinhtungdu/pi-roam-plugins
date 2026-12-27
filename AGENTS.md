@@ -25,9 +25,10 @@ gray taken out. Whoever adds a plugin, takes one out or changes what it is for c
 
 ## A worktree for each session
 
-Work in a git worktree of your own under `/Users/tung/workspace/.worktrees/pi-roam-plugins`, never in the project's own folder: his
-running Pi loads from it, so nothing uncommitted stays there. In a new one run `npm install --ignore-scripts`; remove it once its work is
-on main.
+Work in a copy of your own, never in the project's own folder: his running Pi loads from it, so nothing uncommitted stays there. If you
+began there, move the session with `tung__worktrees__worktree__begin` (in a script) before you change files; `take` brings what you changed already.
+Your next call works in the copy, its dependencies are installed, and it is cleared away by itself. Put finished commits on main with
+`tung__worktrees__worktree__land`.
 
 ## One concern each
 
@@ -63,7 +64,8 @@ Don't say a change works, is fixed or can be found somewhere until you have seen
 When a change is finished and its checks and tests pass, commit it and push it to `origin` without asking.
 
 - One commit per change, its message a plain sentence saying what it does, as in `git log`.
-- Other sessions push at the same time: rebase on `origin/main`, and at a conflict keep what both wanted. Never force-push.
+- `tung__worktrees__worktree__land` rebases on `origin/main` and pushes. At a conflict rebase yourself and keep what both wanted. Never
+  force-push.
 
 ## Browser tests
 
