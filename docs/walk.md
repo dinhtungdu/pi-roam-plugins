@@ -106,6 +106,24 @@ A picture hid each of these; the number found it.
 | Moves well | `film` on the rig; frames a second over 3 s |
 | Off the scale | `READ` in `crawl.cjs`: text sizes, weights, corners and icon sizes that `look.md` doesn't have (spacing is held by `test/apart.ts`) |
 
+## How quick it is
+
+```sh
+cd packages/studio                                   # as above; much.ts is a Pi of its own, as full as his
+node --import @earendil-works/pi-roam/v1/testing/register test/walk/much.ts /tmp/pi-much.json >/tmp/pi-much.log 2>&1 &
+ENGINE=webkit node test/walk/switches.cjs /tmp/pi-much.json 5         # Safari's engine: what his iPhone has
+node test/walk/switches.cjs /tmp/pi-much.json 5                       # Chrome's, 4 times slower
+ENGINE=webkit FAR=80 node test/walk/switches.cjs /tmp/pi-much.json 2  # with Pi 80 ms away
+```
+
+From the finger's press: the first sign, the new screen there, and all of it still. Look at `uptime` first; it is no test, as a busy Mac makes all
+of it slower. Safari's engine first: what is slow in one is often quick in the other.
+
+- **A `:has()` that looks for a bare element** (`:not(:has(button))`) in a rule with others nested in it cost Safari 0.3 s at each long chat opened and
+  left (3771e4a). Take rules away one by one to find such a one.
+- **Pi's own:** loading its code colouring holds the page for 1.1 s and then 0.75 s in Safari on a Mac, once after each start (`idle.ts` has it
+  come after the first chat). In Chrome any one of four `:has()` rules of Pi's has the whole page's style worked out anew at each change.
+
 ## What took several rounds
 
 - **Safari only:** after Back, the session's title lay over New session; "1 plugin changed" lay over the creature that needs you. Chrome
