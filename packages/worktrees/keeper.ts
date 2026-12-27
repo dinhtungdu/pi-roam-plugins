@@ -1,6 +1,7 @@
 // What makes, lands and clears away the worktrees, one thing at a time in each repository. Server code of this plugin
 // only: it checks no caller, and acts as the server.
 import {
+	arr,
 	BACKGROUND_CONTEXT,
 	bool,
 	type Context,
@@ -12,6 +13,7 @@ import {
 	invalid,
 	method,
 	obj,
+	opt,
 	type PiRoamPrincipal,
 	type Reference,
 	reportError,
@@ -27,11 +29,11 @@ import { ServerRuntime, Things, type WorkerRunner, WorkerRunnerWraps } from "@ea
 import { MachineConnections } from "@earendil-works/pi-roam/v1/server/environments";
 import { nearestDefaults, SessionRemoved } from "@earendil-works/pi-roam/v1/server/sessions";
 import { Worktrees } from "./contract.server.ts";
-import { LandAnswer, Look, Merged, Published, PullLook, UpdateAnswer } from "./contract.ts";
-import { type Repo, Repositories } from "./git.ts";
+import { LandAnswer, Look, Merged, Moved, Published, PullLook, UpdateAnswer } from "./contract.ts";
+import { type Repo, Repositories, type Taken } from "./git.ts";
 import { GitHub, HubError } from "./github.ts";
 import { placeOf } from "./layout.ts";
-import { messages } from "./messages.ts";
+import { inEnglish, messages } from "./messages.ts";
 import { newName } from "./names.ts";
 import { worktreesPlugin } from "./plugin.ts";
 import { PullError, Pulls } from "./pulls.ts";
@@ -46,6 +48,8 @@ const TIDY = HOUR;
 const SPARE_KEPT = 7 * 24 * HOUR;
 
 const ofSession = obj({ session: SessionId });
+/** `agent`: the session's own agent asks, in the middle of its work. A person waits until it is done. */
+const asked = obj({ session: SessionId, agent: opt(bool()) });
 
 export const Keeper = worktreesPlugin.local("keeper", {
 	version: 1,
@@ -53,12 +57,14 @@ export const Keeper = worktreesPlugin.local("keeper", {
 	members: {
 		look: method(ofSession, Look),
 		begin: method(ofSession),
-		update: method(ofSession, UpdateAnswer),
-		land: method(ofSession, LandAnswer),
+		/** The agent's own move, with what isn't committed of the files `take`; one that has a worktree only takes them. */
+		enter: method(obj({ session: SessionId, take: arr(str()) }), Moved),
+		update: method(asked, UpdateAnswer),
+		land: method(asked, LandAnswer),
 		leave: method(ofSession),
 		/** The session's pull request on GitHub, through `gh` on its machine. */
 		pull: method(ofSession, PullLook),
-		publish: method(ofSession, Published),
+		publish: method(asked, Published),
 		merge: method(obj({ session: SessionId, number: int(), head: str() }), Merged),
 		/** Whether the place's folder is in a repository; where its sessions start in one, gets the next ready behind the answer. */
 		place: method(obj({ workspace: WorkspaceId }), obj({ repository: bool() })),
@@ -341,9 +347,33 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 				await inWords(begin(session, found, ctx));
 				return null;
 			},
-			update: async ({ session }, ctx) => {
+			enter: async ({ session, take }, ctx) => {
+				const before = await treeOf(session, ctx);
+				const fresh = before === undefined || before.path === "";
+				if (fresh) {
+					const found = await find(session, await placeNow(session, ctx), ctx);
+					if (found === undefined) throw refused(messages.message("noRepository"));
+					await inWords(begin(session, found, ctx));
+				}
+				const { tree, git } = await own(session, ctx);
+				const { root, path, branch, base } = tree;
+				let taken: Taken = { files: [], away: true };
+				let problem = "";
+				if (take.length > 0)
+					try {
+						taken = await inLine(tree.machine, root, () => git.take(root, tree.home, path, take, ctx));
+					} catch (error) {
+						// The session has moved all the same: what to do about the files is the agent's to see.
+						if (!(error instanceof ProgramError)) throw error;
+						problem = error.message;
+					}
+				const { folder = path } = (await placeNow(session, ctx)) ?? {};
+				const left = await inWords(git.changed(root, ctx));
+				return { folder, root, branch, base, fresh, took: [...taken.files], away: taken.away, problem, left };
+			},
+			update: async ({ session, agent = false }, ctx) => {
 				const mine = await own(session, ctx);
-				await idle(session, ctx);
+				if (!agent) await idle(session, ctx);
 				await inWords(committed(mine, ctx));
 				const { tree, git } = mine;
 				const way = (await goes(session, ctx)).pulls ? await pullsOf(tree, session, ctx) : undefined;
@@ -354,8 +384,8 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 				);
 				return done.kind === "conflict" ? { ...done, files: [...done.files] } : done;
 			},
-			land: async ({ session }, ctx) => {
-				await idle(session, ctx);
+			land: async ({ session, agent = false }, ctx) => {
+				if (!agent) await idle(session, ctx);
 				const mine = await own(session, ctx);
 				const { ahead } = await inWords(committed(mine, ctx));
 				if (ahead === 0) throw refused(messages.message("nothing"));
@@ -377,8 +407,8 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 				const comments = pull.comments.filter(({ id }) => !old.has(id));
 				return { pull: { ...pull, comments }, unsent, ...LACKS_NOTHING };
 			},
-			publish: async ({ session }, ctx) => {
-				await idle(session, ctx);
+			publish: async ({ session, agent = false }, ctx) => {
+				if (!agent) await idle(session, ctx);
 				const mine = await own(session, ctx);
 				const { ahead } = await inWords(committed(mine, ctx));
 				if (ahead === 0) throw refused(messages.message("nothing"));
@@ -502,7 +532,7 @@ export function serveHooks(host: FacetHost<PiRoamPrincipal>): void {
 const NOTHING: Look = { repository: false, shared: false, dirty: 0, ahead: 0, behind: 0, place: null, pulls: false };
 
 const refused = (message: ReturnType<typeof messages.message>) =>
-	invalid("args", `worktrees: ${JSON.stringify(message)}`, { message });
+	invalid("args", `worktrees: ${inEnglish(message)}`, { message });
 
 const LACKS_NOTHING = { lacks: "", host: "" } as const;
 /** What has to be put in place first is an answer, not a failure: the person can do something about it. */

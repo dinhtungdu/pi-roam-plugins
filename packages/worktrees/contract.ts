@@ -135,6 +135,44 @@ export const Worktree = worktreesPlugin.remote("worktree", {
 	},
 });
 
+/** What came of an agent's move into a worktree. */
+export const Moved = obj({
+	/** The folder the session works in now, and the project's own. */
+	folder: str(),
+	root: str(),
+	branch: str(),
+	base: str(),
+	/** It was made for this; else the session worked in it already. */
+	fresh: bool(),
+	/** The files taken along, and whether they are gone from the project's folder. */
+	took: arr(str()),
+	away: bool(),
+	/** Why none could be taken; `""`: they were, or none were asked for. */
+	problem: str(),
+	/** What is not committed in the project's folder still. */
+	left: arr(str()),
+});
+export type Moved = Static<typeof Moved>;
+
+export const AgentLandAnswer = union([LandAnswer, obj({ kind: lit("published"), number: int(), opened: bool() })]);
+export type AgentLandAnswer = Static<typeof AgentLandAnswer>;
+
+/** The same for the session's own agent, in the middle of its work. */
+export const AgentWorktree = worktreesPlugin.remote("agent", {
+	version: 1,
+	params: { session: SessionId },
+	hostAddress: () => Server(),
+	admission: obj({}),
+	state: {},
+	methods: {
+		/** Moves the session into a worktree of its own, with what isn't committed of the files `take`. */
+		begin: method(obj({ take: arr(str()) }), Moved),
+		update: method(obj({}), UpdateAnswer),
+		/** Puts its commits where finished work goes in this project: on the base, or in a pull request. */
+		land: method(obj({}), AgentLandAnswer),
+	},
+});
+
 /** A place where sessions are begun, for whoever may start one there. */
 export const Start = worktreesPlugin.remote("start", {
 	version: 3,

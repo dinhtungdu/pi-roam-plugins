@@ -53,8 +53,17 @@ export async function openServer(script: Script = [], plugin = ROOT) {
 	const provider = await testModelProvider(t, { workspace: pi, by: owner, script }, context);
 	const model = { provider, model: ids.model("faux-1"), thinking: "off" } as const;
 	const by = { kind: "person", person: owner.person } as const;
+	/** The project's folder on this device. */
+	const place = () =>
+		asServer(async (ctx) => {
+			const machines = await ctx.get(ThingsList, { workspace: pi, kind: ThisDevice.name, from: "" });
+			const { rows } = await until(machines.list, (now) => now.rows.length > 0, within("this device", ctx));
+			return { machine: rows[0]?.thing as string as MachineId, folder: root as FolderPath };
+		});
 	return {
 		t,
+		git,
+		place,
 		pi,
 		root,
 		owner,
@@ -68,10 +77,7 @@ export async function openServer(script: Script = [], plugin = ROOT) {
 			}),
 		session: (workspace: WorkspaceId): Promise<SessionId> =>
 			asServer(async (ctx) => {
-				const machines = await ctx.get(ThingsList, { workspace: pi, kind: ThisDevice.name, from: "" });
-				const { rows } = await until(machines.list, (now) => now.rows.length > 0, within("this device", ctx));
-				const at = { machine: rows[0]?.thing as string as MachineId, folder: root as FolderPath };
-				const input = { location: { kind: "folder", location: at } as const, model };
+				const input = { location: { kind: "folder", location: await place() } as const, model };
 				const made = await makeWorkspace(
 					await ctx.get(Things, {}),
 					SessionWorkspace,

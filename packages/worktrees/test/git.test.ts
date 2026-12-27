@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
@@ -203,18 +203,67 @@ describe("clearing away", () => {
 	});
 });
 
+describe("taking along what isn't committed", () => {
+	const status = () => git(root, "status", "--porcelain");
+	beforeEach(() => repos.make(root, at("a"), "pi/a", context));
+
+	it("moves the files named, changed, new, deleted, staged and binary, and no others", async () => {
+		await commit(root, "old.ts", "old\n");
+		await commit(root, "theirs.ts", "1\n");
+		await repos.make(root, at("b"), "pi/b", context);
+		await writeFile(join(root, "src/cart.ts"), "1\n2\nmine\n");
+		await git(root, "add", "src/cart.ts");
+		await mkdir(join(root, "new dir"));
+		await writeFile(join(root, "new dir/é.bin"), Buffer.from([0, 255, 13, 10, 0]));
+		await rm(join(root, "old.ts"));
+		await writeFile(join(root, "theirs.ts"), "2\n");
+		const { files, away } = await repos.take(
+			root,
+			join(root, "src"),
+			at("b"),
+			["cart.ts", join(root, "new dir"), "../old.ts"],
+			context,
+		);
+		assert.deepEqual([[...files].sort(), away], [["new dir/é.bin", "old.ts", "src/cart.ts"], true]);
+		assert.equal(await status(), "M theirs.ts");
+		assert.equal(existsSync(join(root, "new dir")), false);
+		assert.equal(await readFile(join(at("b"), "src/cart.ts"), "utf8"), "1\n2\nmine\n");
+		assert.deepEqual([...(await readFile(join(at("b"), "new dir/é.bin")))], [0, 255, 13, 10, 0]);
+		assert.equal(existsSync(join(at("b"), "old.ts")), false);
+		assert.deepEqual(await repos.changed(root, context), ["theirs.ts"]);
+		assert.equal(
+			(await readdir(homeOf(root))).some((name) => name.startsWith(".taking")),
+			false,
+		);
+	});
+
+	it("changes nothing on either side when a file doesn't fit, isn't there or isn't changed", async () => {
+		await writeFile(join(root, "src/cart.ts"), "main\n");
+		await writeFile(join(root, "note.ts"), "note\n");
+		await commit(at("a"), "src/cart.ts", "copy\n");
+		const before = await status();
+		const take = (...files: string[]) => repos.take(root, root, at("a"), files, context);
+		await assert.rejects(take("note.ts", "src/cart.ts"), /cart/);
+		await assert.rejects(take("note.ts", "nowhere.ts"), /nowhere/);
+		await assert.rejects(take(".gitignore"), /Nothing is changed/);
+		assert.equal(await status(), before);
+		assert.equal(await git(at("a"), "status", "--porcelain"), "");
+		assert.equal(await readFile(join(root, "src/cart.ts"), "utf8"), "main\n");
+	});
+});
+
 it("names a worktree by two words not taken, and tells the agent where it is", () => {
 	const name = newName(new Set());
 	assert.match(name, /^[a-z]+-[a-z]+$/);
 	assert.notEqual(newName(new Set([name])), name);
 	assert.match(
-		told(`/w/.worktrees/shop/${name}/src`) ?? "",
+		told(`/w/.worktrees/shop/${name}/src`, true) ?? "",
 		new RegExp(`worktree of /w/shop, on the branch pi/${name}`),
 	);
 	for (const root of ["/w/shop", "/shop"]) {
 		const { path, branch } = placeOf(root, name);
 		assert.deepEqual(placeIn(`${path}/src`), { root, branch });
 	}
-	assert.equal(told("/w/shop"), undefined);
-	assert.equal(told("/w/.worktrees/shop/.spare"), undefined);
+	assert.equal(told("/w/shop", true), undefined);
+	assert.equal(told("/w/.worktrees/shop/.spare", true), undefined);
 });

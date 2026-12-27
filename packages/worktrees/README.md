@@ -8,7 +8,22 @@ Gives a session its own copy of the project (a git worktree), so sessions never 
 - **In a session**, the same place shows the copy's name, such as *swift-otter*; on a phone its sign alone. Press it to see
   what isn't on the main branch yet, and for the next step: ask the agent to commit, **Push to main**, bring in what's new,
   or delete the copy.
-- A session that works in the project's folder can move to a copy of its own there too.
+- A session that works in the project's folder can move to a copy of its own there too, by your press or by itself.
+
+## The agent does it too
+
+In the project's own folder a session's main agent is told, in a line, to move into a copy before it changes files, unless you want the
+change right there. It has three tools (`tools.ts`), so nothing is left to do by hand:
+
+- `tung__worktrees__worktree__begin` moves the session in the middle of its run, in the same conversation: its next call works
+  in the copy, and the button shows it as if you had pressed it. With `take` it brings what it had changed already and
+  not committed. Those files leave the project's folder only once they are in the copy: all of them or none. What else isn't committed there
+  stays, and the answer names it.
+- `…__update` brings in what's new, and `…__land` does what the sheet's button does: to the main branch, or in a pull
+  request where the project works that way. By the button's rules, but for one: the agent needn't have stopped working. It is told to push only when you
+  or the project's instructions want it.
+
+Subagents have none of these: the copy is the main conversation's. Deleting a copy is a person's alone.
 
 ## The settings
 
@@ -35,7 +50,8 @@ dependencies, against 1.5 s without one ready and 14 s for `cp -Rc`. The next on
 
 - The copies are in `.worktrees/<project>/` beside the project's folder, not in it, so no tool reads them twice and no
   AGENTS.md is found twice. Their branches are `pi/<name>`.
-- A copy starts from what the project's folder has **committed**. What isn't committed there stays there.
+- A copy starts from what the project's folder has **committed**. What isn't committed there stays there, but for the
+  files an agent takes along as its own.
 - Everything git ignores comes along, but logs and other tools' worktrees. Each copy has its own from then on, also a local
   database. A Python `.venv` keeps paths of the first folder in it: make a new one in the copy if you change what is installed.
 
@@ -83,8 +99,8 @@ Tried against a stand-in for `gh`, not against GitHub itself.
 An archived session's copy is deleted within the hour if everything in it is on the main branch or in a merged pull request, and made again when you
 restore the session. One with work left in it stays. A copy made ahead goes after a week in which nobody used it.
 
-The agent is told that it works in a copy, on which branch, and to leave the project's own folder alone. That is a request,
-not a wall.
+The agent is told that it works in a copy, on which branch, and to leave the project's own folder alone. That and the line before it has
+one are requests, not a wall.
 
 Tried on this device, a Mac. It is written for Linux and for machines over SSH too, but not tried there. Windows machines get
 none.

@@ -3,6 +3,7 @@ import {
 	type Admission,
 	type AdmitSelf,
 	allow,
+	constant,
 	defineFacet,
 	deny,
 	type PiRoamPrincipal,
@@ -11,7 +12,7 @@ import {
 } from "@earendil-works/pi-roam/v1";
 import { callerOfPrincipal, givesTo, ServerRuntime } from "@earendil-works/pi-roam/v1/server";
 import { AgentKind } from "@earendil-works/pi-roam/v1/sessions";
-import { Start, Worktree } from "./contract.ts";
+import { AgentWorktree, Start, Worktree } from "./contract.ts";
 import { Keeper, serveHooks, serveKeeper, serveWorktrees, toTheEnd } from "./keeper.ts";
 import { tellReplies } from "./replies.ts";
 import { serveSettings } from "./settings.server.ts";
@@ -55,6 +56,26 @@ export default defineFacet((host) => {
 				admitted(self, session, principal, (answers) =>
 					Object.values(answers).some(({ kind, ticks }) => kind === AgentKind.name && ticks.includes("configure")),
 				),
+		},
+	);
+	host.serve(
+		AgentWorktree,
+		({ session }, _principal, _admitted, self) => {
+			const runtime = self.registry(ServerRuntime);
+			return {
+				begin: ({ take }) => toTheEnd(runtime.value, (held, ctx) => held.enter({ session, take }, ctx)),
+				update: () => toTheEnd(runtime.value, (held, ctx) => held.update({ session, agent: true }, ctx)),
+				land: () =>
+					toTheEnd(runtime.value, async (held, ctx) =>
+						(await held.look({ session }, ctx)).pulls
+							? { kind: "published" as const, ...(await held.publish({ session, agent: true }, ctx)) }
+							: held.land({ session, agent: true }, ctx),
+					),
+			};
+		},
+		{
+			admit: ({ session }, principal) =>
+				constant(principal.kind === "worker" && principal.session === session ? IN : OUT),
 		},
 	);
 	host.serve(

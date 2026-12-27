@@ -41,6 +41,9 @@ export type Landed =
 			readonly local: boolean;
 	  };
 
+/** What was taken along: the files, and whether the folder they came from is rid of them. */
+export type Taken = { readonly files: readonly string[]; readonly away: boolean };
+
 /** A commit's subject and the rest of its message. */
 export type Said = { readonly subject: string; readonly body: string };
 
@@ -69,6 +72,8 @@ done`;
 const TELLING = [".package-lock.json", ".modules.yaml", ".yarn-integrity", ".yarn-state.yml", "pyvenv.cfg"];
 
 const last = (path: string) => path.slice(path.lastIndexOf("/") + 1);
+/** What git lists with \0 between. */
+const names = (listed: string) => listed.split("\0").filter((name) => name !== "");
 const above = (path: string) => path.slice(0, path.lastIndexOf("/")) || "/";
 
 const spareOf = (root: string) => `${homeOf(root)}/.spare`;
@@ -167,17 +172,55 @@ export class Repositories {
 		await this.#clone(root, path, Object.keys(await this.#ignored(root, context)), context);
 	}
 
+	/** The files in the checkout at `path` that are changed and not committed. */
+	async changed(path: string, context: Context): Promise<string[]> {
+		return names(
+			await this.#must(path, ["--no-optional-locks", "status", "--porcelain", "-z", "--no-renames"], context),
+		).map((line) => line.slice(3));
+	}
+
+	/**
+	 * Moves what isn't committed of `files`, named from `folder` in the main folder, into the worktree at `path`. All of it
+	 * or none: it is taken out of the main folder only once it is in the worktree, and only if it is still the same there.
+	 */
+	async take(root: string, folder: string, path: string, files: readonly string[], context: Context): Promise<Taken> {
+		const kept = `${homeOf(root)}/.taking-${crypto.randomUUID()}`;
+		const patch = `${kept}.patch`;
+		// An index of its own: the main folder's stays as whoever works there left it.
+		const env = { GIT_INDEX_FILE: `${kept}.index`, GIT_LITERAL_PATHSPECS: "1" };
+		const must = (...args: string[]) => this.#must(folder, args, context, SLOW, env);
+		try {
+			await must("read-tree", "HEAD");
+			await must("add", "--all", "--", ...files);
+			const taken = names(await must("diff-index", "--cached", "--name-only", "--no-renames", "-z", "HEAD"));
+			if (taken.length === 0) throw new ProgramError(`Nothing is changed in ${files.join(", ")}.`);
+			await must(
+				...["diff-index", "--cached", "--patch", "--binary", "--full-index", "--no-renames", "--no-ext-diff"],
+				...["--no-textconv", "--no-color", "--src-prefix=a/", "--dst-prefix=b/", `--output=${patch}`, "HEAD"],
+			);
+			const apply = ["apply", "--whitespace=nowarn"];
+			await this.#must(path, [...apply, patch], context, SLOW);
+			const away = (await this.#git(root, [...apply, "--reverse", patch], context, SLOW)).code === 0;
+			// What was staged of them there too.
+			if (away)
+				await this.#git(root, ["reset", "--quiet", "--", ...taken], context, QUICK, { GIT_LITERAL_PATHSPECS: "1" });
+			return { files: taken, away };
+		} finally {
+			await this.#run(["rm", "-f", patch, env.GIT_INDEX_FILE], root, context, QUICK);
+		}
+	}
+
 	/** How the worktree at `path` stands against `base`. */
 	async standing(path: string, base: string, context: Context): Promise<Standing> {
 		const bases = await this.#bases(path, base, context);
 		const count = async (...range: string[]) =>
 			Number((await this.#must(path, ["rev-list", "--count", ...range], context)).trim());
-		const [status, ahead, behind] = await Promise.all([
-			this.#must(path, ["--no-optional-locks", "status", "--porcelain", "-z", "--no-renames"], context),
+		const [changed, ahead, behind] = await Promise.all([
+			this.changed(path, context),
 			count("HEAD", "--not", ...bases),
 			count(...bases, "--not", "HEAD"),
 		]);
-		return { dirty: status.split("\0").filter((line) => line !== "").length, ahead, behind };
+		return { dirty: changed.length, ahead, behind };
 	}
 
 	/**
@@ -195,9 +238,7 @@ export class Repositories {
 			SLOW,
 		);
 		if (done.code === 0) return { kind: "updated" };
-		const files = (await this.#git(path, ["diff", "--name-only", "--diff-filter=U", "-z"], context)).out
-			.split("\0")
-			.filter((file) => file !== "");
+		const files = names((await this.#git(path, ["diff", "--name-only", "--diff-filter=U", "-z"], context)).out);
 		await this.#git(path, ["rebase", "--abort"], context);
 		if (files.length === 0) throw said(done);
 		return { kind: "conflict", files };
@@ -420,18 +461,37 @@ export class Repositories {
 		if (!done.ok) throw new ProgramError(done.error.message);
 	}
 
-	async #must(cwd: string, args: readonly string[], context: Context, timeout = QUICK): Promise<string> {
-		const done = await this.#git(cwd, args, context, timeout);
+	async #must(
+		cwd: string,
+		args: readonly string[],
+		context: Context,
+		timeout = QUICK,
+		more: Readonly<Record<string, string>> = {},
+	): Promise<string> {
+		const done = await this.#git(cwd, args, context, timeout, more);
 		if (done.code !== 0) throw said(done);
 		return done.out;
 	}
 
-	#git(cwd: string, args: readonly string[], context: Context, timeout = QUICK): Promise<Out> {
-		return this.#run(["git", "-c", "core.quotepath=off", ...args], cwd, context, timeout);
+	/** `more`: settings of its own for this one. */
+	#git(
+		cwd: string,
+		args: readonly string[],
+		context: Context,
+		timeout = QUICK,
+		more: Readonly<Record<string, string>> = {},
+	): Promise<Out> {
+		return this.#run(["git", "-c", "core.quotepath=off", ...args], cwd, context, timeout, more);
 	}
 
-	#run(argv: readonly string[], cwd: string, context: Context, timeout: number): Promise<Out> {
-		return run(this.#env, argv, { cwd, timeout, env: ENV }, context);
+	#run(
+		argv: readonly string[],
+		cwd: string,
+		context: Context,
+		timeout: number,
+		more: Readonly<Record<string, string>> = {},
+	): Promise<Out> {
+		return run(this.#env, argv, { cwd, timeout, env: { ...ENV, ...more } }, context);
 	}
 }
 
