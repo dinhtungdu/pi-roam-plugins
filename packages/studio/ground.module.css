@@ -44,6 +44,37 @@
 	}
 }
 
+/* An app with panes of its own (README): what is over them stands on the ground, as the tabs over Coding's do. */
+@media (width >= 48rem) {
+	:root [data-frame] > main:not(:has([data-coding-app])):has([data-studio-panes]) {
+		margin: 0;
+		border-radius: 0;
+		background: transparent;
+		box-shadow: none;
+	}
+
+	:root [data-studio-panes] {
+		gap: var(--studio-gap);
+		/* Its panes' edges are a hairline outside of them. */
+		padding: 0 calc(var(--studio-gap) + 1px) calc(var(--studio-gap) + 1px);
+	}
+
+	:root [data-studio-panes] > * {
+		border: 0;
+	}
+
+	:root [data-studio-pane] {
+		border-radius: var(--studio-pane-radius);
+		background: var(--studio-pane);
+		box-shadow: var(--studio-edge);
+		overflow: clip;
+	}
+
+	:root [data-studio-pane][data-studio-pane="scrolls"] {
+		overflow: auto;
+	}
+}
+
 /* The sidebar. It starts at the window's top from its first moment: what stands in the title bar keeps off it (`title.tsx`),
  * which Pi sees only once that is laid out, and until then all sessions stood a row lower. A host's own height counts. */
 :root [data-coding-sidebar] {

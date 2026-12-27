@@ -2,21 +2,26 @@
 // link opening it in the panel, and Add for someone who may make one.
 
 import { Button } from "@earendil-works/elanor-react";
-import type { SelectionRow, ThingId, WorkspaceId } from "@earendil-works/pi-roam/v1";
+import type { KindName, SelectionRow, ThingId, WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { BoardKind } from "@earendil-works/pi-roam/v1/canvas";
 import { DocumentKind } from "@earendil-works/pi-roam/v1/markdown-documents";
 import {
+	ActionRow,
 	AddIcon,
 	AddThing,
 	ErrorLine,
+	RowList,
+	RowSheet,
 	useAction,
 	useKindIcon,
 	useLinks,
 	useMessages,
+	useNames,
 	useSelection,
-	useSheet,
 	useTargetNames,
 } from "@earendil-works/pi-roam/v1/web";
 import { TimeAgo } from "@earendil-works/pi-roam/v1/web/sessions";
+import { useRef, useState } from "react";
 import styles from "./app.module.css";
 import { Results } from "./contract.ts";
 import { HoldState } from "./hold-state.tsx";
@@ -32,9 +37,10 @@ export function ContextTab({ workspace }: { readonly workspace: WorkspaceId }) {
 	});
 	const action = useAction();
 	if (results.kind !== "ready") return <HoldState hold={results} />;
+	const none = results.rows.length === 0;
 	return (
-		<div className={styles.list} data-coordinator-context="">
-			{results.rows.length === 0 ? <p className={styles.none}>{t("noResults")}</p> : null}
+		<div className={none ? styles.empty : styles.list} data-coordinator-context="">
+			{none ? t("noResults") : null}
 			{results.rows.map((row) => (
 				<ResultRow
 					from={row.parent === workspace ? undefined : names.workspaces.get(row.parent)?.name}
@@ -52,7 +58,7 @@ export function ContextTab({ workspace }: { readonly workspace: WorkspaceId }) {
 				</Button>
 			) : null}
 			<ErrorLine text={action.error} />
-			<Add workspace={workspace} />
+			<Add main={none} workspace={workspace} />
 		</div>
 	);
 }
@@ -79,21 +85,61 @@ function ResultRow({ row, from }: { readonly row: SelectionRow<ThingId>; readonl
 	);
 }
 
-/** Add, for someone who may put something here. */
-function Add({ workspace }: { readonly workspace: WorkspaceId }) {
+/** What people put here themselves; widgets are the agents' to make. */
+const ADDS = [DocumentKind, BoardKind];
+
+/** Add, for someone who may put something here: what kind first, then Pi's own form for it. */
+function Add({ workspace, main }: { readonly workspace: WorkspaceId; readonly main: boolean }) {
 	const { t } = useMessages(messages);
-	const sheet = useSheet();
+	const names = useNames();
+	const Icon = useKindIcon();
+	const [step, setStep] = useState<"kinds" | KindName>();
+	const chosen = useRef<KindName>(undefined);
 	if (!useMayMakeIn(workspace, DocumentKind)) return null;
+	const end = () => setStep(undefined);
 	return (
-		<div className={styles.add}>
-			<Button data-coordinator-add="" hierarchy="tertiary" iconStart={<AddIcon />} onClick={() => sheet.open(ADD)}>
+		<div className={main ? undefined : styles.add}>
+			<Button
+				data-coordinator-add=""
+				hierarchy={main ? "secondary" : "tertiary"}
+				iconStart={<AddIcon />}
+				onClick={() => setStep("kinds")}
+			>
 				{t("add")}
 			</Button>
-			{sheet.isOpen(ADD) ? (
-				<AddThing onAdded={sheet.close} onClose={sheet.close} opens workspace={workspace} />
-			) : null}
+			{step === "kinds" ? (
+				<RowSheet
+					data={{ "data-coordinator-adds": "" }}
+					Icon={AddIcon}
+					line={null}
+					// The form opens once this has gone.
+					onClose={() => {
+						setStep(chosen.current);
+						chosen.current = undefined;
+					}}
+					title={t("add")}
+				>
+					{({ close }) => (
+						<RowList>
+							{ADDS.map(({ name }) => (
+								<ActionRow
+									data={{ "data-coordinator-add-kind": name }}
+									Icon={Icon(name)}
+									key={name}
+									label={names.kind(name)}
+									onChoose={() => {
+										chosen.current = name;
+										close();
+									}}
+									plain
+								/>
+							))}
+						</RowList>
+					)}
+				</RowSheet>
+			) : step === undefined ? null : (
+				<AddThing onAdded={end} onClose={end} opens start={{ kind: step }} workspace={workspace} />
+			)}
 		</div>
 	);
 }
-
-const ADD = "add";

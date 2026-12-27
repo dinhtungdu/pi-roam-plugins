@@ -120,6 +120,12 @@ Colours, type and corners come by Elanor's tokens, without asking. A plugin that
 creature: `SessionFace` (`session-face.ts`), `{ session, mood, size? }`. Name it by a copy of its one line and ask `useComponent`
 for it: while Studio is off it is `undefined`.
 
+**Tabs.** Elanor's `Tabs` in an element with `data-studio-tabs=""` look like the tabs of a session's views, not like the lists of a page.
+
+**Panes.** An app that has several things side by side marks what holds them, a row of columns, with `data-studio-panes=""`, and in each
+column what is worked in with `data-studio-pane=""` (`"scrolls"` where it scrolls itself). On a desktop these are panes on the ground
+like Coding's, and what stands over one in its column, its name or its tabs, is on the ground.
+
 **A question outside a chat.** Pi's own request card (`RequestCard`) in an element with `data-studio-asks=""` is the same amber card
 as in a chat.
 

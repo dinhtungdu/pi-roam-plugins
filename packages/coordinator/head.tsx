@@ -1,6 +1,6 @@
 // The head of what is open, a coordinator or a thread: the way back, its sign, and its name, behind which stands what can
-// be done with it. On a phone it is the page's own bar, and a press on the name opens a sheet; on a desktop a line over
-// what it names, and a menu.
+// be done with it. A coordinator's is in the page's own bar, where Coding has a session's name, and on a phone
+// a thread's too; beside a chat a thread's stands over it. A press on the name opens a sheet on a phone, a menu on a desktop.
 
 import { IconButton } from "@earendil-works/elanor-react";
 import type { Context } from "@earendil-works/pi-roam/v1";
@@ -35,11 +35,13 @@ export type HeadProps = {
 	readonly back: { readonly label: string; readonly go: () => void };
 	/** What its name opens, in groups; none: the name alone. */
 	readonly acts?: readonly (readonly Act[])[];
+	/** Beside the chat: on a desktop it stands over what it names. */
+	readonly beside?: boolean;
 	readonly data?: Readonly<Record<`data-${string}`, string>>;
 };
 
 /** The head (see the file's head). */
-export function Head({ name, mark, back, acts = [], data }: HeadProps) {
+export function Head({ name, mark, back, acts = [], beside = false, data }: HeadProps) {
 	const narrow = useNarrowViewport();
 	const way = (
 		<IconButton aria-label={back.label} data-coordinator-back="" hierarchy="tertiary" onClick={back.go}>
@@ -59,16 +61,24 @@ export function Head({ name, mark, back, acts = [], data }: HeadProps) {
 		return (
 			<>
 				<TitleBarItem id={coordinatorPlugin.id("back")}>{way}</TitleBarItem>
-				<TitleBarTitle icon={mark} title={<span {...data}>{title}</span>} />
+				<TitleBarTitle
+					icon={mark}
+					title={
+						<span className={styles.barTitle} {...data}>
+							{title}
+						</span>
+					}
+				/>
 			</>
 		);
-	return (
-		<div className={styles.head} {...data}>
+	const line = (
+		<div className={beside ? styles.head : styles.inBar} {...data}>
 			{way}
 			{mark}
 			{title}
 		</div>
 	);
+	return beside ? line : <TitleBarItem id={coordinatorPlugin.id("name")}>{line}</TitleBarItem>;
 }
 
 type NameProps = {

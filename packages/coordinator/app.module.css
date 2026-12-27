@@ -47,12 +47,17 @@
 .chat,
 .panel,
 .frame,
+.framed,
 .guest {
 	flex: 1;
 	min-block-size: 0;
 	min-inline-size: 0;
 	display: flex;
 	flex-direction: column;
+}
+
+.chat {
+	position: relative;
 }
 
 .chat[hidden] {
@@ -66,6 +71,34 @@
 	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 
+/* In the middle of the empty chat, over its message box. */
+.first {
+	position: absolute;
+	z-index: 1;
+	inset-inline: 16px;
+	inset-block-start: 38%;
+	translate: 0 -50%;
+	display: grid;
+	gap: 6px;
+	text-align: center;
+	pointer-events: none;
+}
+
+/* As high in its list as the empty chat's words beside it. */
+.empty {
+	position: absolute;
+	inset-inline: 16px;
+	inset-block-start: 38%;
+	translate: 0 -50%;
+	display: grid;
+	justify-items: center;
+	gap: 12px;
+	margin: 0;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-primary);
+	text-align: center;
+}
+
 .side {
 	border-inline-start: 1px solid var(--semantic-color-border-secondary);
 }
@@ -75,7 +108,7 @@
 	position: relative;
 	z-index: 1;
 	flex: none;
-	padding: 0 16px 8px;
+	padding: 8px 12px 6px;
 	background: var(--semantic-color-background-canvas);
 }
 
@@ -90,14 +123,28 @@
 
 /* The head of both columns, on one line. */
 .head,
-.side > .tabs {
+.columns > * > .tabs {
 	flex: none;
 	display: flex;
 	align-items: center;
 	gap: 8px;
 	box-sizing: border-box;
-	block-size: 48px;
-	padding-inline: 12px 16px;
+	block-size: 40px;
+	padding: 0 8px 4px 4px;
+}
+
+.barTitle {
+	display: flex;
+	min-inline-size: 0;
+	max-inline-size: 100%;
+}
+
+.inBar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	max-inline-size: 24rem;
+	min-inline-size: 0;
 }
 
 .title,
@@ -146,8 +193,9 @@
 	color: var(--semantic-color-icon-secondary);
 }
 
-.side > .tabs {
-	padding: 0 16px;
+.columns > * > .tabs {
+	padding: 0 8px 4px 2px;
+	background: none;
 }
 
 /* Beside its word and out of the line: nothing moves as it comes and goes. */
@@ -167,8 +215,8 @@
 	padding: 16px;
 }
 
-.chat > :not(.words),
-.frame > :not(.head),
+.chat > :not(.words, .first),
+.framed > *,
 .guest > * {
 	flex: 1;
 	min-block-size: 0;
@@ -177,6 +225,10 @@
 /* The name stands over it already. */
 .frame :has(> [data-coding-session-header]) {
 	display: none;
+}
+
+.body {
+	position: relative;
 }
 
 .body,
@@ -192,6 +244,11 @@
 	display: flex;
 	flex-direction: column;
 	padding: 16px;
+}
+
+.start.start > * {
+	flex-direction: column;
+	justify-content: center;
 }
 
 .start {
@@ -534,6 +591,15 @@
 
 .goalField > button {
 	align-self: flex-end;
+}
+
+/* A desktop's names over a pane are of the size of what is around the work. */
+@media (width >= 48rem) {
+	.title,
+	.name {
+		font: var(--semantic-typography-ui-secondary);
+		font-weight: 600;
+	}
 }
 
 @media (width < 48rem) {

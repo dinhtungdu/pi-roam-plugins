@@ -3,6 +3,7 @@
 // one opens has the screen; the chat stays as it was meanwhile. The Settings face of the place or of a thing in it shows
 // in the app too, under its way back.
 
+import { Heading } from "@earendil-works/elanor-react";
 import { idOf, type RequestView, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { SessionView } from "@earendil-works/pi-roam/v1/transcript";
@@ -68,6 +69,7 @@ export function WorkspaceScreen(props: WorkspaceScreenProps) {
 /** Its own: a coordinated workspace may stand in another, whose Coordinator comes down to it. */
 const OWN = { kind: CoordinatorKind, from: "here" } as const;
 
+const ONLY_CHAT = ["chat"] as const;
 const PHONE_TABS = ["chat", "threads", "context"] as const;
 
 /** The screen once its Coordinator is held. */
@@ -99,21 +101,20 @@ function Ready({
 	const ask = askOf(threads, shown, narrow);
 	const chat = (
 		<ChatAsks.Provider value={ask}>
-			{fresh ? (
-				<p className={styles.words} data-coordinator-first="">
-					{t("firstWords")}
-				</p>
-			) : null}
+			{fresh ? <FirstWords /> : null}
 			<Chat held={held} route={route} />
 		</ChatAsks.Provider>
 	);
 	if (!narrow)
 		return (
 			<div className={styles.screen} data-coordinator-screen={workspace}>
-				<div className={styles.columns}>
+				{head}
+				<div className={styles.columns} data-studio-panes="">
 					<div className={styles.main}>
-						{head}
-						<div className={styles.chat}>{chat}</div>
+						<Switch now="chat" tabs={ONLY_CHAT} waits={false} workspace={workspace} />
+						<div className={styles.chat} data-studio-pane="">
+							{chat}
+						</div>
 					</div>
 					<div className={styles.side}>{panel}</div>
 				</div>
@@ -126,10 +127,7 @@ function Ready({
 			{tab === undefined ? null : (
 				<>
 					{head}
-					{/* With nothing in the other two there is nothing to go between. */}
-					{fresh && tab === "chat" ? null : (
-						<Switch now={tab} tabs={PHONE_TABS} waits={waitsAt(threads)} workspace={workspace} />
-					)}
+					<Switch now={tab} tabs={PHONE_TABS} waits={waitsAt(threads)} workspace={workspace} />
 				</>
 			)}
 			{/* It keeps its place and what is written in it. */}
@@ -138,6 +136,19 @@ function Ready({
 			</div>
 			{tab === "chat" ? null : panel}
 			{dialog}
+		</div>
+	);
+}
+
+/** What an empty chat says. */
+function FirstWords() {
+	const { t } = useMessages(messages);
+	return (
+		<div className={styles.first} data-coordinator-first="">
+			<Heading level={2} size={2}>
+				{t("firstWords")}
+			</Heading>
+			<p className={styles.none}>{t("firstHint")}</p>
 		</div>
 	);
 }

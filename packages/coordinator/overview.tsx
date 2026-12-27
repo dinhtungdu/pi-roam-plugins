@@ -46,7 +46,7 @@ export function Overview({
 	if (threads.kind !== "ready") return <HoldState hold={threads} />;
 	if (threads.count === 0)
 		return (
-			<p className={styles.words} data-coordinator-no-threads="">
+			<p className={styles.empty} data-coordinator-no-threads="">
 				{t("noThreads")}
 			</p>
 		);

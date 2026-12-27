@@ -131,7 +131,7 @@ describe("the app", { concurrency: 2 }, () => {
 				const over = document.elementFromPoint(list.left + 10, list.bottom - 1).closest("[data-transcript]") !== null;
 				return over ? -1 : document.querySelector("[data-transcript]").getBoundingClientRect().top - list.bottom;
 			})()`);
-			assert.ok(gap >= 8, `${gap} under the tabs`);
+			assert.ok(gap >= 6, `${gap} under the tabs`);
 			const lines = await b.evaluate<readonly number[]>(
 				`[...document.querySelectorAll("[data-coordinator-report]")].map((each) => each.getBoundingClientRect().height)`,
 			);
@@ -246,6 +246,18 @@ describe("the app", { concurrency: 2 }, () => {
 					await b.wait(shown("[data-coordinator-first]"));
 					await b.wait(`document.querySelector("[data-coordinator-screen] [data-composer]") !== null`);
 					await shot("22-new");
+					// Something to begin with can be put there before a word is said.
+					await b.click(tab("context"));
+					await b.wait(shown("[data-coordinator-add]"));
+					await b.click("[data-coordinator-add]");
+					await b.wait(shown("[data-coordinator-adds]"));
+					await shot("23-add");
+					await b.click('[data-coordinator-add-kind$="document"]');
+					await b.wait(`document.querySelector("[data-coordinator-context]") === null`);
+					await shot("25-document");
+					await b.back();
+					await b.wait(shown("[data-coordinator-result]"));
+					await shot("26-context");
 				}),
 		);
 

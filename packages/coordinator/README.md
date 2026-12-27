@@ -20,6 +20,7 @@ one when asked to, where it may make places; **Coordinator tools** in the Global
 ## On screen
 
 - **The app's page** lists all you can open, what waits for you first, with one line: the question, what is at work, or the place it is in.
+- **Context** can be added to before a word is said: a document or a board.
 - **A phone** has Chat, Threads and Context one press apart; the chat keeps its place and your draft meanwhile. A desktop has the chat beside
   the other two.
 - **What waits for you** is an amber card with its answers: in the chat over the message box, the longest waiting first, and in the list

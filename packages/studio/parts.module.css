@@ -431,6 +431,51 @@
 	background: var(--studio-ink);
 }
 
+/* What a plugin goes between with tabs of its own (README): the tabs of a session's views (`strip.module.css`), and over
+ * panes those of Coding's (`tabs.module.css`). */
+:root [data-studio-tabs] {
+	& [class*="tabs-module_list__"] {
+		gap: 4px;
+		border: 0;
+	}
+
+	& [class*="tabs-module_indicator__"],
+	& [class*="tabs-module_tab__"]::after {
+		display: none;
+	}
+
+	& [class*="tabs-module_tab__"] {
+		min-block-size: 38px;
+		margin: 0;
+		padding: 0 12px;
+		border-radius: var(--studio-corner);
+		font: 500 14px / 20px var(--semantic-font-family-ui);
+		letter-spacing: -0.006em;
+	}
+
+	& [class*="tabs-module_tab__"][data-active] {
+		background: var(--semantic-color-background-fill-secondary);
+	}
+
+	@media (width >= 48rem) {
+		& [class*="tabs-module_list__"] {
+			gap: 2px;
+		}
+
+		& [class*="tabs-module_tab__"] {
+			min-block-size: 28px;
+			font-size: var(--studio-text);
+		}
+	}
+}
+
+@media (width >= 48rem) {
+	:root [data-studio-panes] [data-studio-tabs] [class*="tabs-module_tab__"][data-active] {
+		background: var(--studio-raised);
+		box-shadow: var(--studio-lift);
+	}
+}
+
 /*
  * A page of its own is called as every app calls its own: its name in a title's type at the list's edge, without the
  * picture that brought the person here. What is one of several, a place or a thing, keeps the picture that says which

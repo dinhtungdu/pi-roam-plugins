@@ -108,7 +108,9 @@ function Lists({ workspace, held, threads, shown }: PanelProps) {
 				waits={false}
 				workspace={workspace}
 			/>
-			<div className={styles.body}>{list}</div>
+			<div className={styles.body} data-studio-pane="scrolls">
+				{list}
+			</div>
 		</>
 	);
 }
@@ -133,13 +135,18 @@ export function Switch({
 	const open = (route: AppRoute) =>
 		links.open({ kind: "workspace", workspace }, { kind: "piece", piece: appRoute.format(route) });
 	return (
-		<Tabs.Root className={styles.tabs} value={now}>
+		<Tabs.Root className={styles.tabs} data-studio-tabs="" value={now}>
 			<Tabs.List>
 				{tabs.map((tab) => (
-					<Tabs.Tab data-coordinator-tab={tab} key={tab} onClick={() => open({ kind: tab })} value={tab}>
+					<Tabs.Tab
+						data-coordinator-tab={tab}
+						key={tab}
+						onClick={() => (tab === now ? undefined : open({ kind: tab }))}
+						value={tab}
+					>
 						<span className={styles.said}>
 							{t(tab)}
-							{tab === "threads" && waits ? (
+							{tab === "threads" && tab !== now && waits ? (
 								<span aria-label={t("waits")} className={styles.waits} data-coordinator-waiting="" role="img" />
 							) : null}
 						</span>
@@ -173,8 +180,10 @@ function Opened({
 	const go = useUpTo(workspace, to);
 	return (
 		<div className={styles.panel}>
-			<Head back={{ label: t("back"), go }} name={name} />
-			{children}
+			<Head back={{ label: t("back"), go }} beside name={name} />
+			<div className={styles.panel} data-studio-pane="">
+				{children}
+			</div>
 		</div>
 	);
 }
@@ -235,6 +244,7 @@ function OpenedThread({ workspace, held, session }: PanelProps & { readonly sess
 					[inCoding, ...acts],
 				]}
 				back={{ label: t("closeThread"), go: back }}
+				beside
 				data={{ "data-coordinator-resolved": resolved ? "yes" : "no" }}
 				mark={
 					status === undefined ? null : (
@@ -243,7 +253,9 @@ function OpenedThread({ workspace, held, session }: PanelProps & { readonly sess
 				}
 				name={row?.info.name ?? ""}
 			/>
-			<SessionFrame session={session} />
+			<div className={styles.framed} data-studio-pane="">
+				<SessionFrame session={session} />
+			</div>
 			{dialog}
 		</div>
 	);
