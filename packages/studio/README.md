@@ -8,8 +8,8 @@ A simpler Pi to go around in, and a calmer one to look at.
   in it at the other, the apps between, which go along under the finger once there are many. Without words and low, as it
   is for going quickly between what matters; what is seldom needed (the profile, Settings) is under the person at the head.
   Each is a character that hangs half hidden from the page above, dim and still, and comes down in its colours once its app is the one shown:
-  Pi's mark on a cord, a robot, a letter under a parachute, Coordinator's spider, Tutor's bat. An app without one has its icon. An assistant looks
-  in from behind the screen's edge until he is called or has something.
+  Pi's mark on a cord, a robot, a letter under a parachute, Coordinator's spider, Tutor's bat. An app without one has its icon. An assistant
+  stands there whole, as dim, until he is called or has something.
   An app's own stays in it: a press on Coding when it is shown already opens its list. It makes room for a keyboard.
 - **On a phone a chat ends in one row**: suggested replies, then a small pill with the keyboard and the microphone, and Stop while
   the agent works, and left of it the way to the chat's end while there is more below. The chat fades out under it. The keyboard opens the message box, which goes again once you leave it empty, by a press
@@ -160,7 +160,7 @@ the bar's end, beside the person. The page's name is Pi's `TitleBarTitle`. `pack
 
 **Something on every page.** A `TitleBarItem` that a page hold draws, whose `id` ends in `.every-page`, stands beside the person on a desktop, and on a phone
 at the end of the bar at its foot, as wide as a place there: a button of 48 by 46. There the
-last one's picture is half behind the screen's edge until its button is `aria-expanded` or `aria-current`, or what it is in has `data-studio-up=""`.
+picture in its button is dim until its button is `aria-expanded` or `aria-current`, or what it is in has `data-studio-up=""`.
 
 **Something for Home.** Home is one list of what is there for a person, and a plugin gives it its rows: its web facet collects
 `homeRows("<its name>", source)` (`home-rows.ts`) into Pi's `Components`. `source` is a component that draws nothing and tells `onRows` what

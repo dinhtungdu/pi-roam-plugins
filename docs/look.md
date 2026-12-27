@@ -186,6 +186,8 @@ From `packages/studio/tokens.module.css` unless said. **Settled**, all of it.
 - **The bar at the foot stays where it is, in a chat too.** It was taken out of the chat for a day's try, as "it's get crowded", with a sign in the chat's
   row to call it up: "No it's bad. Content shifting. Remove that idea." What comes and goes at an edge moves what is read. Nor does it get a strip in front of
   it, for them to look over: "right now we have a divider … it's just weird". One colour from edge to edge, and they hang from the page.
+  What isn't shown there is at 0.3, Alfred whole and as dim: "dim the grayscale even further … to make the inactive stuff quieter". Half of him behind the
+  screen's edge "doesn't look right".
 - The bar at the foot (46px) is Pi's: put nothing there. The row under the field is one line, however long a name in it (**Tung**
   sent a picture of it in two): what a plugin has there is its icon alone, its words only where the row has room
   (`worktrees/button.module.css`).

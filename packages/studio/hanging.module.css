@@ -18,8 +18,7 @@
 	transform: translateY(var(--away));
 	transform-origin: 50% -7px;
 	filter: grayscale(1);
-	/* Dimmer than this a spider's legs are lost in the light. */
-	opacity: 0.6;
+	opacity: var(--studio-dim);
 	transition:
 		filter var(--studio-quick),
 		opacity var(--studio-quick);

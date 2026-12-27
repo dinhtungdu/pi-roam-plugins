@@ -64,6 +64,8 @@
 /* Few places share the width evenly; once there are many each keeps a thumb's, and the apps go along. */
 .dock {
 	--place: max(64px, 100vw / var(--places));
+	/* Who isn't shown: there to be found, and no more. */
+	--studio-dim: 0.3;
 }
 
 .apps {
@@ -133,29 +135,6 @@
 	block-size: 46px;
 }
 
-/* Who stands last looks in from behind the screen's edge, half of him and grey, until he is called or has something. */
-.stands:last-child {
-	/* Not what is laid over the page from there. */
-	overflow: clip;
-
-	& button svg {
-		transform: translateX(calc(var(--place) / 2)) rotate(-8deg);
-		filter: grayscale(1);
-		opacity: 0.6;
-		transition:
-			transform var(--studio-quick),
-			filter var(--studio-quick),
-			opacity var(--studio-quick);
-	}
-
-	& :is([data-studio-up], button:is([aria-expanded="true"], [aria-current])) svg {
-		transform: none;
-		filter: none;
-		opacity: 1;
-		transition: transform 300ms cubic-bezier(0.34, 1.4, 0.64, 1);
-	}
-}
-
 /* Between the ends: at this width the last one in sight is cut where there are more. */
 .apps > .tab {
 	flex: 1 0 64px;
@@ -199,6 +178,20 @@
 	text-align: center;
 }
 
+/* As dim as the others, until he is called or has something. */
+.stands button svg {
+	filter: grayscale(1);
+	opacity: var(--studio-dim);
+	transition:
+		filter var(--studio-quick),
+		opacity var(--studio-quick);
+}
+
+.stands :is([data-studio-up], button:is([aria-expanded="true"], [aria-current])) svg {
+	filter: none;
+	opacity: 1;
+}
+
 /* Who hangs there needs no ground behind them, and their count stands clear of their face. */
 .tab[data-studio-hangs] {
 	&::before {
@@ -213,7 +206,7 @@
 
 @media (prefers-reduced-motion: reduce) {
 	:root[data-studio-keyboard] .dock,
-	.stands:last-child button[class] svg,
+	.stands button[class] svg,
 	.tab,
 	.tab::before {
 		transition: none;
