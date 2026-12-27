@@ -4,6 +4,7 @@
 
 import {
 	type Ctx,
+	contribute,
 	defineFacet,
 	forbidden,
 	type PiRoamPrincipal,
@@ -41,6 +42,7 @@ import {
 	type SessionDefaults,
 	SessionDefaultsKind,
 } from "@earendil-works/pi-roam/v1/sessions";
+import { ArchiveHolds } from "./archive-holds.ts";
 import {
 	COORDINATOR_SWITCHES,
 	CoordinatedWorkspace,
@@ -85,6 +87,14 @@ export default defineFacet((host, self) => {
 	serveStore(host);
 	serveSelections(host, [Results]);
 	self.contribute(SessionRemoved, ownSessionRemoved(turns));
+	// The coordinator's own conversation goes with its workspace, never by itself.
+	contribute(host, coordinatorPlugin.id("stays"), (own) => {
+		own.contribute(ArchiveHolds, {
+			holds: async (session, ctx) =>
+				(await (await ctx.get(CoordinatorStore, {})).coordinators.ofSession.page({ session }, 1, ctx)).items
+					.length > 0,
+		});
+	});
 	serveReports(host, turns);
 	serveToolSwitches(host, CoordinatorToolsKind, COORDINATOR_SWITCHES, CoordinatorSwitches);
 

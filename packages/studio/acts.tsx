@@ -17,6 +17,7 @@ import {
 	MoreHorizIcon,
 	MoveDialog,
 	MoveUpIcon,
+	navigate,
 	PersonAddIcon,
 	RowList,
 	RowSheet,
@@ -264,7 +265,9 @@ function renameOf(menu: RowMenu | undefined): NamedActs["rename"] {
 function parted(menu: RowMenu | undefined) {
 	if (menu?.kind !== "ready") return { few: [], rest: [] };
 	const all = [...menu.items, ...menu.end];
-	const few = USUAL.flatMap((id) => all.filter((item) => item.id === id)).slice(0, FEW);
+	const usual = USUAL.flatMap((id) => all.filter((item) => item.id === id));
+	// A session with acts of its own (`own-acts.ts`) may have none of them: then the first of what it has.
+	const few = (usual.length > 0 ? usual : all).slice(0, FEW);
 	const rest = [menu.items, menu.end].map((run) => run.filter((item) => !few.includes(item)));
 	return { few, rest: rest.filter((run) => run.length > 0) };
 }
@@ -292,6 +295,7 @@ export function ActsRow({
 		// Seen where it was pressed: Pin becomes Unpin.
 		else if (item.kind === "run") void action.run(item.run);
 		else if (item.kind === "dialog" && item.dialog.kind === "rename") rename();
+		else if (item.kind === "link") after(() => navigate(item.href));
 		else if (item.kind === "dialog") after(more);
 	};
 	// Its room is kept while Pi is asked what the person may do.

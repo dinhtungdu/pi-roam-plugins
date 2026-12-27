@@ -27,6 +27,7 @@ import { deliver, type Looks, sweep } from "../reports.ts";
 import { ownOf, sessionsAt } from "../standing.ts";
 import { CoordinatorStore } from "../store.ts";
 import { Turns } from "../turns.ts";
+import { faults } from "./faults.ts";
 import {
 	as,
 	coordinating,
@@ -62,7 +63,7 @@ beforeEach(async () => {
 afterEach(async () => {
 	const { errors } = world.t;
 	await world.t.close(context);
-	assert.deepEqual(errors, []);
+	assert.deepEqual(faults(errors), []);
 });
 
 /** A script starting a thread `title` on `model` with `brief`, answering its id or why not. */

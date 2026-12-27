@@ -28,6 +28,7 @@ import { ROOT_MAIN } from "@earendil-works/pi-roam/v1/sessions";
 import { callAnswer, person, TEST_MODEL_PROVIDER, testServer, within } from "@earendil-works/pi-roam/v1/testing";
 import { type CoordinatorId, CoordinatorKind, CoordinatorToolsKind } from "../contract.ts";
 import { sourceText } from "../sources.ts";
+import { faults } from "./faults.ts";
 import {
 	as,
 	coordinating,
@@ -62,7 +63,7 @@ afterEach(async () => {
 	const { errors } = world.t;
 	await world.t.close(context);
 	await rm(plugin, { recursive: true, force: true });
-	assert.deepEqual(errors, []);
+	assert.deepEqual(faults(errors), []);
 });
 
 /** The Coordinator as an agent with Coordinate holds it. */

@@ -128,6 +128,10 @@ for it: while Studio is off it is `undefined`.
 (`own-face.ts`) into Pi's `Components`. It stands wherever the session's creature would, and over what its agent writes into other sessions, which
 is then seen at every Detail level, as a person's message is. The bar's Needs you leaves it out, as its plugin says so by itself. `face` hands its children the face, or `undefined` where another is asked for.
 
+**What can be done with it.** Of a session a plugin keeps for one thing, that plugin says which acts of its menu fit, and the menu has those alone:
+its web facet collects `ownActs("<its name>", source)` (`own-acts.ts`) into Pi's `Components`, and `source` draws nothing and tells
+`onSessions` each session with the ids. So one that is there for good needn't offer Archive. Pi itself still allows what it allows.
+
 **Tabs.** Elanor's `Tabs` in an element with `data-studio-tabs=""` look like the tabs of a session's views, not like the lists of a page.
 
 **Panes.** An app that has several things side by side marks what holds them, a row of columns, with `data-studio-panes=""`, and in each

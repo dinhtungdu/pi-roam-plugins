@@ -32,6 +32,7 @@ import { LineSwitch } from "./line-switch.tsx";
 import { messages } from "./messages.ts";
 import "./parts.module.css";
 import "./places.module.css";
+import { ActsSources } from "./acts-kept.tsx";
 import { HomeStandIn } from "./home-stand-in.ts";
 import { TerminalNames } from "./names.ts";
 import { Pictures } from "./pictures.tsx";
@@ -82,6 +83,7 @@ export default defineFacet((_host, self) => {
 	pageHold(self, HomeStandIn);
 	pageHold(self, BarColour);
 	pageHold(self, HomeKept);
+	pageHold(self, ActsSources);
 	pageHold(self, ChatsKept);
 	pageHold(self, GlobalsStandAlone);
 	pageHold(self, SheetsMove);

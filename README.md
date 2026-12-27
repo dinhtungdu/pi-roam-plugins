@@ -5,7 +5,7 @@ changelog and tests.
 
 | Plugin | What it does |
 | --- | --- |
-| [`tung.alfred`](packages/alfred) | Your one assistant, a press away on every page: he sees what you look at, remembers, reminds you, and works in any session under his own name |
+| [`tung.assistants`](packages/assistants) | Your assistants, a press away on every page, Alfred the first: they see what you look at, remember, remind you, and work in any session under their own name |
 | [`tung.claude-agent`](packages/claude-agent) | Claude as a model provider through Anthropic's Claude Agent SDK: the Claude Code on this machine answers with its own sign-in, Pi carries out the tools. For the owner's own sessions |
 | [`tung.coordinator`](packages/coordinator) | One conversation for all of a piece of work: it hands each part to a thread, a session of its own, and shows which work, wait for you or are done. Mario Zechner's plugin, taken over |
 | [`tung.dictation`](packages/dictation) | A microphone beside Send: speak the message, on a locked phone too where the phone allows it; written down on the machine Pi runs on |
