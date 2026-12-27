@@ -7,6 +7,7 @@ import { entryRenderer } from "@earendil-works/pi-roam/v1/web/transcript";
 import { TUTOR_RAIL_ROW } from "./coding-rail.tsx";
 import { NoteEntry, StudyEntry, TopicKind, TopicsView, TopicView, TutorApp, TutorSpace } from "./contract.ts";
 import { TUTOR_HOME_TILE } from "./home-tile.tsx";
+import { IN_DOCK } from "./in-dock.ts";
 import { SaidFromNote, StudyStarted } from "./lesson.tsx";
 import { messages } from "./messages.ts";
 import { ON_HOME } from "./on-home.tsx";
@@ -44,7 +45,7 @@ export default defineFacet((_host, self) => {
 	entryRenderer(self, StudyEntry, StudyStarted);
 	entryRenderer(self, NoteEntry, SaidFromNote);
 	homePart(self, TUTOR_HOME_TILE);
-	collect(self, Components, [ON_HOME]);
+	collect(self, Components, [ON_HOME, IN_DOCK]);
 	self.contribute(CodingRailRows, [TUTOR_RAIL_ROW]);
 	self.contribute(Translations, messages.translations);
 });

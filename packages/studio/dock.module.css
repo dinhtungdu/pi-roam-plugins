@@ -43,6 +43,11 @@
 	pointer-events: none;
 }
 
+/* And has no edge of its own for them to hang from. */
+:root [data-frame]:has([data-studio-home]) > .dock {
+	box-shadow: inset 0 1px var(--semantic-color-border-secondary);
+}
+
 /* The dock keeps the phone's own edge clear, so the page over it needn't; the keyboard does it for all of the page. */
 :root [data-frame]:has(> .dock) > main,
 :root:is([data-studio-keyboard="over"], [data-studio-keyboard="beside"]) body {
@@ -156,6 +161,18 @@
 	font: 600 var(--studio-small) / 18px var(--semantic-font-family-ui);
 	font-variant-numeric: tabular-nums;
 	text-align: center;
+}
+
+/* Who hangs there needs no ground behind them, and their count stands clear of their face. */
+.tab[data-studio-hangs] {
+	&::before {
+		content: none;
+	}
+
+	& > .count {
+		inset-block-start: 4px;
+		inset-inline-start: calc(50% + 12px);
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {

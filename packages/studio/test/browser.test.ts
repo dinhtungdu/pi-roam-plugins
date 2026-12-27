@@ -520,9 +520,16 @@ it("goes anywhere from a phone's foot, in one press", { skip: BROWSER_SKIP }, as
 	};
 	const list = `(document.querySelector("[data-studio-rail]")?.getBoundingClientRect().width ?? 0) > 0`;
 	const count = `document.querySelector('[data-studio-dock] [data-studio-global="inbox"] [data-studio-waiting]')?.textContent ?? null`;
+	/** Who hangs in it: whether one is down, whole and in the middle, and the others half behind the page. */
+	const hangs = `[...document.querySelectorAll("[data-studio-dock] a[data-studio-hangs]")].map((each) => {
+		const [link, figure] = [each, each.querySelector("svg")].map((one) => one.getBoundingClientRect());
+		const down = each.hasAttribute("data-lit");
+		return figure.height === 32 && figure.top - link.top === (down ? 7 : -13) && Math.abs(figure.left + 16 - link.left - link.width / 2) < 1;
+	})`;
 	try {
 		await browser.wait(`document.querySelector("[data-transcript]").textContent.includes("merchant id")`);
 		await stands("Coding");
+		await browser.wait(`${hangs}.length >= 3 && ${hangs}.every(Boolean)`);
 		// Home first, the apps, the Inbox last, by their icons alone; none of an app's own: Coding's sessions are in its list.
 		assert.deepEqual(
 			await browser.evaluate(

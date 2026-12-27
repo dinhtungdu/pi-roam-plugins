@@ -176,6 +176,9 @@ From `packages/studio/tokens.module.css` unless said. **Settled**, all of it.
 - **Tung:** "Tap for default behavior, hold for the secondary one." A hold is 450ms, with a small sign while it is held, and
   nothing is done when the finger leaves it. "Hold the project line to go straight into the convo. Tap
   goes to project home".
+- **The bar at the foot, Tung chose it** (27 December): each app is a pixel character "in the style of Pi Roam and Alfred", that hangs half
+  hidden "under the part above, then the active one show in full". What hangs there is what would hang, its face at its foot: "rise and peek can't use the
+  exact same characters". Home keeps Pi's mark. An idea for the bar changes the bar alone, and he sees it, moving, before it is built.
 - The bar at the foot (46px) is Pi's: put nothing there. The row under the field is one line, however long a name in it (**Tung**
   sent a picture of it in two): what a plugin has there is its icon alone, its words only where the row has room
   (`worktrees/button.module.css`).

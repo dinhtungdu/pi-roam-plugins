@@ -1,0 +1,108 @@
+/* All of its place in the bar, whose upper edge it hangs from: what is over that is behind the page. */
+.place {
+	position: absolute;
+	inset: 0;
+	overflow: clip;
+	pointer-events: none;
+}
+
+.figure {
+	--away: -20px;
+	position: absolute;
+	inset-block-start: 7px;
+	inset-inline-start: calc(50% - 16px);
+	inline-size: 32px;
+	block-size: 32px;
+	overflow: visible;
+	/* It swings from the page's edge. */
+	transform: translateY(var(--away));
+	transform-origin: 50% -7px;
+	filter: grayscale(1);
+	opacity: 0.8;
+	transition:
+		filter var(--studio-quick),
+		opacity var(--studio-quick);
+}
+
+.figure[data-studio-down] {
+	transform: none;
+	filter: none;
+	opacity: 1;
+	/* In its colours from the first moment. */
+	transition: none;
+}
+
+/* The assistants' colours, and the two of Pi's mark. */
+.k {
+	fill: light-dark(#2b3350, #7f8fc4);
+}
+.s {
+	fill: light-dark(#f0a78f, #f5b59f);
+}
+.h {
+	fill: light-dark(#9a9aa6, #d9d9e2);
+}
+.w {
+	fill: light-dark(#dfe3ee, #ffffff);
+}
+.r {
+	fill: light-dark(#e0523f, #ff7a66);
+}
+.e {
+	fill: #161615;
+}
+.g {
+	fill: light-dark(#e0a32c, #f0bd55);
+}
+.b {
+	fill: light-dark(#3a7bf0, #6b9dff);
+}
+.m {
+	fill: light-dark(#27ad82, #4fd0a5);
+}
+.v {
+	fill: light-dark(#8a6bf0, #a68dff);
+}
+.n {
+	fill: #1b2340;
+}
+.o {
+	fill: #e48a7a;
+}
+.i {
+	fill: #4f8eb3;
+}
+
+.lids.w {
+	fill: #ffffff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.eyes {
+		transition: transform var(--studio-quick);
+	}
+
+	.lids {
+		transform-box: fill-box;
+		transform-origin: bottom;
+		animation: blink 5.4s steps(1) infinite;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.figure {
+		transition: none;
+	}
+}
+
+@keyframes blink {
+	0% {
+		transform: none;
+	}
+	96% {
+		transform: scaleY(0.3);
+	}
+	98.5% {
+		transform: none;
+	}
+}

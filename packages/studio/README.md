@@ -5,8 +5,10 @@ A simpler Pi to go around in, and a calmer one to look at.
 - **The apps are always there**, by name, at the top right of every page. One press goes to an app, back to where you
   left it.
 - **A phone goes between them at its foot**, on every page: Home under the Pi mark at one end, the Inbox with how many wait
-  in it at the other, the apps between, which go along under the finger once there are many. By icon alone and low, as it
+  in it at the other, the apps between, which go along under the finger once there are many. Without words and low, as it
   is for going quickly between what matters; what is seldom needed (the profile, Settings) is under the person at the head.
+  Each is a character that hangs half hidden from the page above, grey, and comes down in its colours in its own way once its app is the one
+  shown: Pi's mark on a cord, a robot, a letter under a parachute, Coordinator's spider, Tutor's bat. An app without one has its icon.
   An app's own stays in it: a press on Coding when it is shown already opens its list. It makes room for a keyboard.
 - **On a phone a chat ends in one row**: suggested replies, then a small pill with the keyboard and the microphone, and Stop while
   the agent works, and left of it the way to the chat's end while there is more below. The chat fades out under it. The keyboard opens the message box, which goes again once you leave it empty, by a press
@@ -135,6 +137,10 @@ its web facet collects `ownActs("<its name>", source)` (`own-acts.ts`) into Pi's
 **A sign after a session's name.** A plugin that knows how a session's work stands has its web facet collect
 `sessionSign("<its name>", sign)` (`session-sign.ts`) into Pi's `Components`. In the sidebar `sign` stands right after the name, small and grey, and
 its words are what it says under the pointer. Not while the session works, waits for the person or failed: then its creature says so.
+
+**A character in a phone's bar.** The plugin of an app gives it one: its web facet collects `dockCharacter(<the app's id>, character)`
+(`dock-character.ts`) into Pi's `Components`. It is a drawing of 16 by 16 in letters, one for each colour, its face in the last nine rows, as those are
+seen while it hangs, and one of five ways to come down. Name it by a copy of that file; without one the app's icon stands there.
 
 **Tabs.** Elanor's `Tabs` in an element with `data-studio-tabs=""` look like the tabs of a session's views, not like the lists of a page.
 

@@ -2,6 +2,7 @@
 
 ### Added
 
+- A spider stands for the app in a phone's bar, with Studio on.
 - A file or a folder can be put in Context: the coordinator and its threads read it as it is now, and the coordinator keeps its notes up
   to date.
 - **More…** under Context's Add: everything Pi can add to a place, listed in Context once it is there.

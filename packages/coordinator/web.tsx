@@ -30,6 +30,7 @@ import {
 } from "./contract.ts";
 import { SaysDone } from "./done.tsx";
 import { CoordinatorTile } from "./home-tile.tsx";
+import { IN_DOCK } from "./in-dock.ts";
 import { CoordinatorMake } from "./make.tsx";
 import { messages } from "./messages.ts";
 import { ON_HOME } from "./on-home.tsx";
@@ -84,7 +85,7 @@ export default defineFacet((_host, self) => {
 		settingsPiece: SETTINGS,
 	});
 	composerPart(self, { slot: "below", part: coordinatorPlugin.id("asked"), component: AskedInChat });
-	collect(self, Components, [ON_HOME]);
+	collect(self, Components, [ON_HOME, IN_DOCK]);
 	self.contribute(CodingRailRows, [COORDINATOR_RAIL_ROW]);
 	pageHold(self, SaysDone);
 	entryRenderer(self, ReportEntry, ReportBody);
