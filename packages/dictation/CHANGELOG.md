@@ -17,3 +17,4 @@
 - After words are added to a long message, its end is in sight.
 - What you say goes after what is already written, wherever the cursor was left. It could end up in front of it.
 - The microphone is in every field for longer words, too: a comment, an answer, what a coordinator is for.
+- A short one after a while is there up to three seconds sooner: the model loads as you press the microphone, and stays for ten minutes, not five.

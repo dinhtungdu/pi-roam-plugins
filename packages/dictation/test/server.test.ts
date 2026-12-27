@@ -2,7 +2,7 @@
 // person may still write. The ears are the test's own (`ears.ts`).
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { says } from "./ears.ts";
+import { says, started } from "./ears.ts";
 
 const { BACKGROUND_CONTEXT: context, sessionOf } = await import("@earendil-works/pi-roam/v1");
 const { inputAuthor } = await import("@earendil-works/pi-roam/v1/harness");
@@ -55,6 +55,10 @@ it("goes on after a restart, and sends nothing where its person may not write", 
 			while (!(await is())) await new Promise((done) => setTimeout(done, 50));
 		};
 
+		assert.equal(started(), false);
+		assert.equal(await ask(me, "GET", "/ready"), 200);
+		// The press alone loads the model, before any sound is here.
+		await until(async () => started());
 		assert.equal(await ask(me, "POST", `/${ONE}/send`, "{}"), 400);
 		await send(me, ONE);
 		await send(guest, TWO);

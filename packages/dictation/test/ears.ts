@@ -1,6 +1,6 @@
 // Ears of a test's own behind Pi's real server: what is recorded comes in as ever, and what is said in it is what the test
 // says, when it says so. In place of ffmpeg and llama.cpp; imported before Pi's test kit, as they are looked for once.
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { rename, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -59,6 +59,8 @@ export const says = async (...words: string[]) => {
 	await writeFile(join(folder, "next"), JSON.stringify(words));
 	await rename(join(folder, "next"), join(folder, "says"));
 };
+/** Whether the model was started. */
+export const started = () => existsSync(join(folder, "pids"));
 /** Whether the model is there. */
 export const installed = (is: boolean) => (is ? writeFile(MODEL, "") : rm(MODEL));
 

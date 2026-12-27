@@ -60,7 +60,7 @@ export class Recordings {
 		if (part === 0 && n === 0) {
 			await this.begin(person, id, place);
 			void this.#tidy();
-			// The model is read from the disk now, not once somebody waits for it. What is missing is said at the end.
+			// The press asked for the model already (`ready`); this is for one whose asking was lost. What is missing is said at the end.
 			void this.#hearing.warm(BACKGROUND_CONTEXT).catch(() => {});
 		}
 		const to = join(folder, `${part}-${n}`);

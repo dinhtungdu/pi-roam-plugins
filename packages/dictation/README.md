@@ -56,7 +56,8 @@ A machine with little memory takes the small model instead, 0.5 GB: the same two
 and in the address. Where both are there, the large one is used. `DICTATION_MODELS` names another folder for them,
 `DICTATION_FOLDER` where recordings lie meanwhile.
 
-The model is in memory from the first seconds you speak until five minutes after the last. llama.cpp's server stays, with some
+The model loads as you press the microphone, some 4 seconds, and stays in memory until ten minutes after it last wrote something
+down. A long recording is written down as it goes, which keeps it there. llama.cpp's server stays, with some
 60 MB, until the machine is started anew; it listens on a file in the temporary folder, not on the network.
 
 ## Which model, and why

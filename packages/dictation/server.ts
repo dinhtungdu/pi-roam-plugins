@@ -123,10 +123,11 @@ export default defineFacet((host) => {
 					}),
 				},
 				[`GET ${PATH}/ready`]: {
-					handler: forPerson(async () => ({
-						kind: "json",
-						value: { missing: await hearing.missing(BACKGROUND_CONTEXT) },
-					})),
+					handler: forPerson(async () => {
+						// Asked at the press: the model loads from there on. What is missing is the answer.
+						void hearing.warm(BACKGROUND_CONTEXT).catch(() => {});
+						return { kind: "json", value: { missing: await hearing.missing(BACKGROUND_CONTEXT) } };
+					}),
 				},
 				[`GET ${PATH}`]: {
 					handler: forPerson(async ({ person }, { query }) => ({

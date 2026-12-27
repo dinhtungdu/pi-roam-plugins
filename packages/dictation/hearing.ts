@@ -43,6 +43,7 @@ export class Hearing {
 	readonly #env: ExecutionEnv;
 	readonly #model: Pick<Model, "say">;
 	readonly #models: string;
+	#warming: Promise<void> | undefined;
 
 	constructor(env: ExecutionEnv, model: Pick<Model, "say"> = new Model(env), models: string = MODELS) {
 		this.#env = env;
@@ -61,9 +62,14 @@ export class Hearing {
 		);
 	}
 
-	/** Has the model in memory by the time somebody waits for it. */
-	async warm(context: Context): Promise<void> {
-		await this.#model.say(await this.#tools(context), new Int16Array(RATE / 2), context);
+	/** Has the model in memory by the time somebody waits for it; once for all who ask meanwhile. */
+	warm(context: Context): Promise<void> {
+		this.#warming ??= this.#tools(context)
+			.then(async (files) => void (await this.#model.say(files, new Int16Array(RATE / 2), context)))
+			.finally(() => {
+				this.#warming = undefined;
+			});
+		return this.#warming;
 	}
 
 	/** The samples of the sound in file `from`, from `seconds` in. A recording still going on ends where it ends. */

@@ -11,7 +11,7 @@ import type { ExecutionEnv } from "@earendil-works/pi-roam/v1/server";
 import { wavOf } from "./sound.ts";
 
 /** Nobody spoke for so long: 2.2 GB are the Mac's again, and the next one waits some seconds, mostly while speaking. */
-const IDLE_S = 5 * 60;
+const IDLE_S = 10 * 60;
 /** From a cold disk on a busy machine. */
 const START_MS = 2 * 60_000;
 const ANSWER_MS = 5 * 60_000;

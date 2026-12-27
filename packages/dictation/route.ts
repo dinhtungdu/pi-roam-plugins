@@ -7,7 +7,7 @@
 //   POST   <path>/<id>/back?by=            not sent after all: `Returned`, what was typed around it, for one who asks
 //   DELETE <path>/<id>                     the words are in the message, or nobody wants them
 //   GET    <path>?place=                   `Left`: what was said there and never written down
-//   GET    <path>/ready                    `Ready`: whether this machine can write down anything at all
+//   GET    <path>/ready                    `Ready`: whether this machine can write down anything at all; its model loads meanwhile
 //
 // What is being sent, and what came back, is told to each page as it changes: `Outgoing`.
 import { arr, int, obj, oneOf, opt, Server, SessionId, type Static, str } from "@earendil-works/pi-roam/v1";
