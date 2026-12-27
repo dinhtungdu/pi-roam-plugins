@@ -1,8 +1,0 @@
-{
-	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
-	"name": "tung.prove",
-	"version": "0.1.0",
-	"title": "Prove",
-	"description": "When an agent changed something a person can see, press, run or call, one prompt at the end of its turn has a fresh agent try it in the running app before you are told that it is done.",
-	"requires": ["pi.harness", "pi.sessions"]
-}

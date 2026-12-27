@@ -16,7 +16,6 @@ One concern each. Something that belongs to another's concern is built there.
 | Limits | That whatever an agent waits for has an end | How long a job should take |
 | Next | The one thing to press next | What a button does |
 | Notify | What reaches the phone, and when | |
-| Prove | That a fresh agent tries what was changed before it counts as done: one prompt | How an app is used; whether it was done well |
 | Replies | The best next step for the person: words to say, or something a press does | What a session is: whoever knows says so |
 | Selection | What is done with words selected in a chat | |
 | Studio | The look, the way around, Home's list, and how calm a chat is | What any other plugin's lines mean, or what it has for Home |
@@ -36,7 +35,7 @@ All of it, with how, stands under "For other plugins" in the owner's README. Not
 | Studio | `homeRows` to give to: rows for Home; `SessionFace`, a session's creature; `data-studio-asks` for a question outside a chat; `data-studio-ends`, `data-studio-rests` and `data-studio-chat` for the row at a chat's foot | Tutor and Coordinator give rows; Coordinator uses the next two; it, Tutor and Worktrees use `data-studio-ends`; Dictation, Replies, Limits, Notify and Coordinator stand in the row |
 | Dictation | `BeginDictation`: a button that begins one with a quote | Selection |
 | Next | `data-next-from`: where the arrow begins | Replies |
-| Drive | `find`, `start`, `use`, `record`, `stop`; its agent tools | Nobody yet; Prove's prompt names the tools |
+| Drive | `find`, `start`, `use`, `record`, `stop`; its agent tools | Nobody yet |
 
 **Who needs to know, owns the registry; who knows, gives to it.** So nobody asks whether another is there, and an update of one
 doesn't stop the other: while the owner is off, what was given lies unread.
@@ -92,6 +91,8 @@ Doubled or fought on purpose. Look here again when Pi changes.
 
 ## What was taken out
 
+- **Prove** (`packages/prove`), 27 December 2026: one prompt after each change that had a fresh agent try it. It took long and he wants things
+  quick; a line in AGENTS.md asks for it where it matters. To go back: 9aa4738.
 - **Tour** (`packages/tour`), 27 December 2026: a large change explained as a few steps, in a pane beside the chat. An agent explains a
   change when asked. To go back: 18df786. With it went the pill "Take a tour" over the message box.
 - **Queue** (`packages/queue`), 26 December 2026: Send held to queue, and what waits as lines over the message field, to change, move or send now.

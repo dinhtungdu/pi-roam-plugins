@@ -12,7 +12,6 @@ changelog and tests.
 | [`tung.limits`](packages/limits) | No session stands still: every command has a limit and ends with all it started, a model or tool that gives no sign of life is ended, and what takes long says so |
 | [`tung.next`](packages/next) | A hand-drawn arrow at the best thing to press next, anywhere in Pi, whichever plugin it belongs to |
 | [`tung.notify`](packages/notify) | Your phone tells you when something needs you or is done, with Pi closed too: Web Push from Pi's own server, no account with anyone |
-| [`tung.prove`](packages/prove) | When an agent changed something you can use, one prompt has a fresh agent try it in the running app before you hear that it is done |
 | [`tung.replies`](packages/replies) | Suggested replies above the message box after each answer; a press sends one |
 | [`tung.selection`](packages/selection) | A menu at the text selected in a conversation: reply to it by voice, quote it, discuss it in a new session, copy it, link to it |
 | [`tung.studio`](packages/studio) | A simpler way around Pi and a calmer look: the apps on every page, a Home of what needs you, a creature for every session |
