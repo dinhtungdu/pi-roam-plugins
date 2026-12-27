@@ -103,14 +103,14 @@
 	scale: 0.7;
 	transition:
 		opacity var(--studio-quick),
-		scale var(--studio-glide);
+		scale var(--studio-quick);
 }
 
-.tab[aria-current] {
+.tab[data-lit] {
 	color: var(--studio-ink);
 }
 
-.tab[aria-current]::before {
+.tab[data-lit]::before {
 	opacity: 1;
 	scale: 1;
 }

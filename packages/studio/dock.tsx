@@ -3,7 +3,7 @@
 // along under the finger once there are more than fit. What is seldom needed is the person's menu at the head (`bar.tsx`).
 import { CodingApp } from "@earendil-works/pi-roam/v1/coding";
 import { homePath, navigate, useCommand, useLinkHref, useMessages } from "@earendil-works/pi-roam/v1/web";
-import { type ComponentType, type CSSProperties, type MouseEvent, useEffect, useRef } from "react";
+import { type ComponentType, type CSSProperties, type MouseEvent, useEffect, useRef, useState } from "react";
 import { GoHome } from "./commands.ts";
 import styles from "./dock.module.css";
 import { useGlobals } from "./globals.ts";
@@ -28,6 +28,7 @@ export function Dock() {
 	const href = useLinkHref();
 	const inbox = useGlobals().find((each) => each.id === "inbox");
 	const list = useRef<HTMLDivElement>(null);
+	const lit = useLit();
 	useCommand(GoHome, toggle);
 	const places = apps.map(({ id, title, Icon, href, now }) => ({
 		id,
@@ -54,14 +55,17 @@ export function Dock() {
 	const cells: CSSProperties & Record<`--${string}`, number> = { "--places": between.length + 2 };
 	return (
 		<nav aria-label={t("goTo")} className={styles.dock} data-studio-dock="" style={cells}>
-			{home === undefined ? null : <Tab place={home} />}
+			{home === undefined ? null : <Tab lit={lit} place={home} />}
 			<div className={styles.apps} data-studio-dock-apps="" ref={list}>
 				{between.map((place) => (
-					<Tab key={place.id} place={place} />
+					<Tab key={place.id} lit={lit} place={place} />
 				))}
 			</div>
 			{inbox === undefined ? null : (
-				<Tab place={{ ...inbox, href: href(inbox.path), mark: { "data-studio-global": inbox.id }, again: toTop }} />
+				<Tab
+					lit={lit}
+					place={{ ...inbox, href: href(inbox.path), mark: { "data-studio-global": inbox.id }, again: toTop }}
+				/>
 			)}
 		</nav>
 	);
@@ -76,25 +80,71 @@ function toTop(): void {
 	document.querySelector("[data-frame] > main")?.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+/** A press that never became one (ms), and a page that is long in coming. */
+const LET_GO = 400;
+const LONG = 4_000;
+
+type Lit = {
+	/** The address a finger is on, or was until its page came. */
+	readonly on: string | undefined;
+	readonly down: (href: string) => void;
+	readonly up: () => void;
+	readonly click: () => void;
+	readonly gone: () => void;
+};
+
+/** The place pressed is lit from the finger's first touch: its page takes all of the phone for a moment, and nothing is seen then. */
+function useLit(): Lit {
+	const [on, light] = useState<string>();
+	const rest = useRef<ReturnType<typeof setTimeout>>(undefined);
+	const until = (ms: number) => {
+		clearTimeout(rest.current);
+		rest.current = setTimeout(() => light(undefined), ms);
+	};
+	const gone = () => until(0);
+	useEffect(() => () => clearTimeout(rest.current), []);
+	return {
+		on,
+		down: (href) => {
+			clearTimeout(rest.current);
+			light(href);
+		},
+		up: () => until(LET_GO),
+		click: () => until(LONG),
+		gone,
+	};
+}
+
 /** More than this is many. */
 const MANY = 99;
 
-function Tab({ place }: { readonly place: Place }) {
+function Tab({ lit, place }: { readonly lit: Lit; readonly place: Place }) {
 	const { label, waiting = 0, Icon, href, now, mark, again } = place;
 	const press = (event: MouseEvent) => {
+		lit.click();
 		if (!now) return;
 		event.preventDefault();
 		again();
 	};
+	const { gone } = lit;
+	// Its page is there.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: told once, as it comes.
+	useEffect(() => {
+		if (now) gone();
+	}, [now]);
 	return (
 		<a
 			{...mark}
 			aria-current={now ? "page" : undefined}
 			aria-label={label}
 			className={styles.tab}
+			data-lit={(lit.on === undefined ? now : lit.on === href) ? "" : undefined}
 			draggable={false}
 			href={href}
 			onClick={press}
+			onPointerCancel={lit.gone}
+			onPointerDown={() => lit.down(href)}
+			onPointerUp={lit.up}
 		>
 			<Icon />
 			{waiting > 0 ? (
