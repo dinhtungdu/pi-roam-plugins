@@ -8,12 +8,13 @@ import { iconsUsed } from "./test/icons-used.ts";
 const thin = process.argv[2];
 if (thin === undefined) throw new Error("node thin.mjs <folder of @material-symbols/svg-300>");
 /** Names of Pi's that Google has otherwise by now. */
-const NOW = { "expand-less": "keyboard-arrow-up", "expand-more": "keyboard-arrow-down" };
+const NOW = { done: "check", "expand-less": "keyboard-arrow-up", "expand-more": "keyboard-arrow-down" };
 /**
  * Ours, in lines: the Inbox, as the bar had it first, and what stands over the bar in white, which looks heavier than grey: fewer
  * strokes than Google's there, and finer ones.
  */
 const LINES = {
+	menu: "M4 8.5h16M4 15.5h10",
 	inbox: "M3.5 13.5 6.2 6a2 2 0 0 1 1.9-1.3h7.8A2 2 0 0 1 17.8 6l2.7 7.5v3.8a2.2 2.2 0 0 1-2.2 2.2H5.7a2.2 2.2 0 0 1-2.2-2.2zM3.5 13.5h4.7c.4 1.7 1.9 2.7 3.8 2.7s3.4-1 3.8-2.7h4.7",
 	keyboard:
 		"M6 6.5h12a2.5 2.5 0 0 1 2.5 2.5v6a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 15V9A2.5 2.5 0 0 1 6 6.5zM7.5 10.2h.01M10.5 10.2h.01M13.5 10.2h.01M16.5 10.2h.01M9 13.9h6",

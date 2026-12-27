@@ -211,29 +211,10 @@
 	}
 }
 
-/* A phone's way to the list is a small list: a dot and a name, thrice, as thin as the other icons and on the creatures' tile,
- * drawn over Pi's icon. A host's shared bar has the host's own look. */
+/* A phone's way to the list: as large as the icons in the bar at its foot. A host's shared bar has the host's own look. */
 [data-title-bar]:not([data-shared-phone-bar]) [data-coding-rail-open] > svg {
-	visibility: hidden;
-}
-
-[data-title-bar]:not([data-shared-phone-bar]) [data-coding-rail-open]::after {
-	--dot: linear-gradient(currentColor 0 0);
-	content: "";
-	position: absolute;
-	inset: 0;
-	margin: auto;
-	inline-size: 22px;
-	block-size: 22px;
-	border-radius: 6.72px;
-	background:
-		var(--dot) 5px 6.3px / 1.4px 1.4px no-repeat,
-		var(--dot) 9px 6.3px / 8px 1.4px no-repeat,
-		var(--dot) 5px 10.3px / 1.4px 1.4px no-repeat,
-		var(--dot) 9px 10.3px / 6px 1.4px no-repeat,
-		var(--dot) 5px 14.3px / 1.4px 1.4px no-repeat,
-		var(--dot) 9px 14.3px / 8px 1.4px no-repeat,
-		light-dark(rgb(22 22 20 / 0.05), rgb(255 255 255 / 0.07));
+	inline-size: 24px;
+	block-size: 24px;
 }
 
 [data-title-bar] [data-coding-rail-open][data-icon-button][data-hierarchy][data-semantic]:is(:active, :focus-visible) {

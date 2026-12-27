@@ -1150,13 +1150,6 @@ it("shows its icons against what they stand on", { skip: BROWSER_SKIP }, async (
 			const list = await contrast("[data-coding-rail-open]", "[data-frame]", null);
 			assert.ok(list >= 4.5, `the way to the list, ${scheme}: ${list.toFixed(1)} to 1`);
 		}
-		// The way to the list is drawn over Pi's icon, on the button Pi names.
-		assert.equal(
-			await browser.evaluate(
-				`getComputedStyle(document.querySelector("[data-coding-rail-open]"), "::after").inlineSize`,
-			),
-			"22px",
-		);
 		assert.deepEqual(browser.errors, []);
 	} finally {
 		await page.close(context);
