@@ -42,14 +42,13 @@ export function StudioBar(model: TitleBarViewProps) {
 						<>
 							<BeforePage page={page} />
 							<NeedsYou narrow />
-							{model.items.filter(isPageAct).map(({ id, node }) => (
-								<Fragment key={id}>{node}</Fragment>
-							))}
+							<Items of={model.items.filter(isPageAct)} />
+							<Items of={model.items.filter(isEveryPage)} />
 							<PersonMenu />
 						</>
 					}
 					home={null}
-					items={model.items.filter((item) => !isPageAct(item))}
+					items={model.items.filter((item) => !isPageAct(item) && !isEveryPage(item))}
 				/>
 				<PageName />
 				<Dock />
@@ -63,17 +62,25 @@ export function StudioBar(model: TitleBarViewProps) {
 					<BeforePage page={page} />
 					<NeedsYou narrow={false} />
 					<AppTabs />
+					<Items of={model.items.filter(isEveryPage)} />
 					{account}
 				</>
 			}
 			// Home is the first of the apps; at the bar's start stands what is worked on.
 			home={<SessionTitle />}
+			items={model.items.filter((item) => !isEveryPage(item))}
 		/>
 	);
 }
 
 /** What is begun on a page stands at the bar's end (README, "For other plugins"); what leads away stays at its start. */
 const isPageAct = ({ id }: TitleBarEntry) => id?.endsWith(".page-act") === true;
+
+/** What is the same on every page stands beside the person, so that it is always found in one place. */
+const isEveryPage = ({ id }: TitleBarEntry) => id?.endsWith(".every-page") === true;
+
+const Items = ({ of }: { readonly of: readonly TitleBarEntry[] }) =>
+	of.map(({ id, node }) => <Fragment key={id}>{node}</Fragment>);
 
 /** Pi's own pages by their name in a phone's bar, as every app's: the page then leaves it out (`page-name.module.css`). */
 function PageName() {

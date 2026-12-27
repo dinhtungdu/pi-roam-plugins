@@ -4,6 +4,7 @@ import { type CSSProperties, useRef } from "react";
 import styles from "./creature.module.css";
 import { creatureOf } from "./creature.ts";
 import { type Stand, useStand } from "./flight.tsx";
+import { OwnFace } from "./own-faces.tsx";
 import type { SessionFaceProps } from "./session-face.ts";
 
 export type Mood = "asleep" | "working" | "wants" | "failed";
@@ -62,16 +63,21 @@ export function CreatureTile({
 	const { color, beat } = creatureOf(id);
 	const style: CSSProperties & Record<`--${string}`, string | number> = { "--size": `${size}px`, "--beat": beat };
 	return (
-		<span
-			className={className === undefined ? styles.tile : `${styles.tile} ${className}`}
-			data-color={color}
-			data-mood={mood}
-			data-studio-creature=""
-			ref={tile}
-			style={style}
-		>
-			<Creature id={id} mood={mood} />
-		</span>
+		<OwnFace mood={mood} session={id} size={size * 1.375}>
+			{(face) => (
+				<span
+					className={className === undefined ? styles.tile : `${styles.tile} ${className}`}
+					data-color={color}
+					data-mood={mood}
+					data-studio-own={face === undefined ? undefined : ""}
+					data-studio-creature=""
+					ref={tile}
+					style={style}
+				>
+					{face ?? <Creature id={id} mood={mood} />}
+				</span>
+			)}
+		</OwnFace>
 	);
 }
 

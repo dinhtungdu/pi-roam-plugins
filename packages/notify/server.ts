@@ -26,11 +26,13 @@ import { KeyKeeper, serveKeys } from "./keys.ts";
 import { notifyPlugin } from "./plugin.ts";
 import { BADGE, SERVICE, SERVICE_SOURCE } from "./service.ts";
 import { SIGN_IN_HERE } from "./sign-in-here.ts";
+import { SpeaksTo } from "./speaks-to.ts";
 import { type DeviceRow, Store, serveStore } from "./store.ts";
 import { Watcher } from "./watch.ts";
 
 export default defineFacet((host, self) => {
 	let delivery: Delivery | undefined;
+	host.serve(SpeaksTo, { compose: (table) => table.flatMap(({ value }) => value) });
 	serveStore(host);
 	serveKeys(host);
 	serveDevices(host, () => delivery);
@@ -60,6 +62,7 @@ export default defineFacet((host, self) => {
 		const keys = self.get(KeyKeeper, {});
 		const signIns = self.get(SignIns, {});
 		const runtime = self.registry(ServerRuntime);
+		const speaking = self.registry(SpeaksTo);
 		const watchers = new Map<PersonId, { readonly watcher: Watcher; readonly stop: AbortController }>();
 		let devices: readonly DeviceRow[] = [];
 		const ended = new AbortController();
@@ -74,6 +77,8 @@ export default defineFacet((host, self) => {
 			new Set(
 				fronts.value.filter(({ principal }) => isPerson(principal, person)).map(({ params }) => params.workspace),
 			);
+		const speaks = (person: PersonId, session: string) =>
+			speaking.value.some((one) => one.person === person && (one.session as string) === session);
 		const zone = (person: PersonId): string =>
 			devices.filter((one) => one.person === person).sort((a, b) => b.seenAt - a.seenAt)[0]?.zone ?? "UTC";
 		/** One watcher for each person with a device, for as long as they have one. */
@@ -89,7 +94,7 @@ export default defineFacet((host, self) => {
 				if (watchers.has(person)) continue;
 				const stop = new AbortController();
 				const { host: server } = runtime.value;
-				const beside = { host: server, store, delivery: sender, front, zone };
+				const beside = { host: server, store, delivery: sender, front, speaks, zone };
 				const watcher = new Watcher(person, beside, AbortSignal.any([stop.signal, ended.signal]));
 				watchers.set(person, { watcher, stop });
 				void watcher.run(BACKGROUND_CONTEXT);

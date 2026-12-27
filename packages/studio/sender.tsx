@@ -9,7 +9,16 @@ import styles from "./sender.module.css";
 
 type Sender = SenderLineProps["sender"];
 
-export function Named({ sender, mark }: { readonly sender: Sender; readonly mark?: RefObject<HTMLDivElement | null> }) {
+export function Named({
+	sender,
+	mark,
+	face,
+}: {
+	readonly sender: Sender;
+	readonly mark?: RefObject<HTMLDivElement | null>;
+	/** An agent's own, in place of the robot. */
+	readonly face?: ReactNode;
+}) {
 	const { t } = useMessages(piMessages);
 	const line = (children: ReactNode) => (
 		<Message.Sender data-transcript-sender={sender.kind} ref={mark}>
@@ -22,7 +31,7 @@ export function Named({ sender, mark }: { readonly sender: Sender; readonly mark
 		case "agent":
 			return line(
 				<>
-					<SmartToyIcon aria-label={sender.title === undefined ? undefined : t("anAgent")} />
+					{face ?? <SmartToyIcon aria-label={sender.title === undefined ? undefined : t("anAgent")} />}
 					{sender.title ?? t("anAgent")}
 				</>,
 			);

@@ -9,6 +9,7 @@ One concern each. Something that belongs to another's concern is built there.
 
 | Plugin | Its concern | Not its concern |
 | --- | --- | --- |
+| Alfred | The one assistant of the person, called from every page: what he is told, remembers and asks first | A piece of work with parts (Coordinator); a clock (Automation) |
 | Claude Agent | Claude through this machine's Claude Code, as a model provider | Which model a job takes |
 | Coordinator | One conversation that hands work to threads, and their list. Mario Zechner's, copied: its README says from which commit | What a session is; worktrees |
 | Dictation | Speech into the message field, and sent from there if asked, by Pi's own Send | Other ways to send |
@@ -33,6 +34,8 @@ All of it, with how, stands under "For other plugins" in the owner's README. Not
 | --- | --- | --- |
 | Replies | `SessionLines`, `SessionActions` with `PillAction`, `ArchiveHolds`, `OffAtFirst`, `AnswerOffers` to give to; `data-tung-next-steps`, `--replies-row` on the page | Worktrees, Tutor, Visuals; Studio |
 | Studio | `homeRows` to give to: rows for Home; `SessionFace`, a session's creature; `data-studio-asks` for a question outside a chat; `data-studio-ends`, `data-studio-rests` and `data-studio-chat` for the row at a chat's foot | Tutor and Coordinator give rows; Coordinator uses the next two; it, Tutor and Worktrees use `data-studio-ends`; Dictation, Replies, Limits, Notify and Coordinator stand in the row |
+| Studio | `ownFace`: a face for a session a plugin keeps for one thing; an `id` that ends in `.every-page` for what stands beside the person | Alfred |
+| Notify | `SpeaksTo`: sessions whose agent speaks to a person by itself | Alfred |
 | Dictation | `BeginDictation`: a button that begins one with a quote | Selection |
 | Next | `data-next-from`: where the arrow begins | Replies |
 | Drive | `find`, `start`, `use`, `record`, `stop`; its agent tools | Nobody yet |

@@ -48,6 +48,8 @@ export type Beside = {
 	readonly delivery: Delivery;
 	/** The places in front of the person now, on any of their devices. */
 	readonly front: (person: PersonId) => ReadonlySet<string>;
+	/** Whether the agent of this session speaks to the person by itself (`speaks-to.ts`). */
+	readonly speaks: (person: PersonId, session: string) => boolean;
 	/** Where the person was last (a time zone). */
 	readonly zone: (person: PersonId) => string;
 };
@@ -319,7 +321,10 @@ export class Watcher {
 			if (turns !== undefined && turns.last.person !== null && turns.last.person !== this.#person) return undefined;
 			return { kind: "failed", title, line: messages("stopped"), go };
 		}
-		const answer = turns?.answers.find(({ person }) => person === this.#person);
+		const speaks = this.#beside.speaks(this.#person, one.place);
+		const answer = turns?.answers.find(
+			({ person, text }) => person === this.#person || (speaks && person === null && text !== NOTHING),
+		);
 		if (answer === undefined) return undefined;
 		return { kind: "done", title, line: lineOf(answer.text) || messages("answered"), go };
 	}
@@ -339,6 +344,8 @@ export class Watcher {
 	}
 }
 
+/** What an agent answers that has nothing for anyone. */
+const NOTHING = "✓";
 const FAILURE = "failure:";
 const REQUEST = "request:";
 const nameOf = ({ key, stamp }: rules.Found) => `${key}@${stamp}`;

@@ -1,0 +1,79 @@
+.button {
+	position: relative;
+}
+
+.dot {
+	position: absolute;
+	inset-block-start: 2px;
+	inset-inline-end: 2px;
+	inline-size: 7px;
+	block-size: 7px;
+	border-radius: 50%;
+	background: var(--semantic-color-text-link, #3a7bf0);
+}
+
+.panel {
+	position: fixed;
+	z-index: 40;
+	display: flex;
+	flex-direction: column;
+	inset-block: 48px 16px;
+	inset-inline-end: 16px;
+	inline-size: min(420px, calc(100vw - 32px));
+	overflow: hidden;
+	border-radius: 14px;
+	background: var(--semantic-color-background-canvas);
+	color: var(--semantic-color-text-primary);
+	box-shadow:
+		0 0 0 1px var(--semantic-color-border-edge),
+		0 12px 40px light-dark(rgb(22 22 20 / 0.16), rgb(0 0 0 / 0.5));
+}
+
+.head {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 8px 8px 16px;
+}
+
+.name {
+	flex: 1;
+	margin: 0;
+	font: 600 15px / 20px var(--semantic-font-family-ui);
+}
+
+.chat {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-block-size: 0;
+}
+
+/* His name stands over it already, and the chat alone needs no tabs: they come with a second view. */
+.chat :is([data-coding-session-header], [data-pane-tabs]:not(:has([data-pane-tab] ~ [data-pane-tab]))) {
+	display: none;
+}
+
+@media (width < 48rem) {
+	.panel {
+		inset: 0;
+		inline-size: auto;
+		padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+		border-radius: 0;
+		box-shadow: none;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.panel {
+		animation: come 200ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+}
+
+@keyframes come {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+}

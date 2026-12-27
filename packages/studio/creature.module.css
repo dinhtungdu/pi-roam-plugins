@@ -47,6 +47,12 @@
 	--c: var(--semantic-color-text-negative);
 }
 
+/* One with a face of its own (`own-face.ts`) brings its colours, and says its mood itself. */
+.tile[data-studio-own] {
+	background: none;
+	box-shadow: none;
+}
+
 /* No creature yet: as grey as one asleep, and as awake as one at work once it is pointed at or stood on. */
 .empty {
 	--size: 16px;

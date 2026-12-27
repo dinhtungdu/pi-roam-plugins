@@ -25,6 +25,11 @@ screen says. A session's or a project's own menu in the sidebar has **Mute notif
 What you have seen elsewhere is taken away on Android by a word from Pi. An iPhone allows no word without a notification, so
 there it goes with the next one, or once you open Pi.
 
+## For other plugins
+
+`SpeaksTo` (`speaks-to.ts`), a registry on the server: sessions whose agent speaks to a person by itself, each with that person. An answer
+there that nobody asked for, as when a reminder comes due, is told as one they wait for; "✓" alone is not. Name it by a copy of that file.
+
 ## How it works
 
 It is Web Push: free, and no account with anyone. The browser's maker (Apple, Google, Mozilla) carries each message, encrypted

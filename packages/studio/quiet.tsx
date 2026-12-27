@@ -28,6 +28,7 @@ import { DetailLevel, showsAll } from "./detail.ts";
 import { plain } from "./doing.ts";
 import { bringInSight } from "./in-sight.ts";
 import { messages } from "./messages.ts";
+import { OwnFace } from "./own-faces.tsx";
 import styles from "./quiet.module.css";
 import { leaveRows, onRuns, runsShown, setQuiet, threadOf, watchRows } from "./quiet-rows.ts";
 import { Named } from "./sender.tsx";
@@ -42,7 +43,19 @@ export function QuietSender({ sender }: SenderLineProps) {
 	if (sender.kind === "person") return <Named sender={sender} />;
 	// A failure is for the person to see.
 	if (sender.kind === "subagent" && sender.outcome === "failed") return <Named sender={sender} />;
-	return <QuietLine sender={sender} />;
+	if (sender.kind !== "agent" || sender.title === undefined) return <QuietLine sender={sender} />;
+	// One with a face of its own speaks for itself: seen as a person's message is.
+	return (
+		<OwnFace mood="wants" sender={sender.title} size={20}>
+			{(face) =>
+				face === undefined ? (
+					<QuietLine sender={sender} />
+				) : (
+					<Named face={<span className={styles.face}>{face}</span>} sender={sender} />
+				)
+			}
+		</OwnFace>
+	);
 }
 
 /** What the page has around the line, once it is on it. */

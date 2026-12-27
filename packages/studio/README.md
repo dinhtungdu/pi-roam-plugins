@@ -124,6 +124,10 @@ Colours, type and corners come by Elanor's tokens, without asking. A plugin that
 creature: `SessionFace` (`session-face.ts`), `{ session, mood, size? }`. Name it by a copy of its one line and ask `useComponent`
 for it: while Studio is off it is `undefined`.
 
+**A face of its own.** A plugin that keeps a session for one thing gives it a face: its web facet collects `ownFace("<its name>", face)`
+(`own-face.ts`) into Pi's `Components`. It stands wherever the session's creature would, and over what its agent writes into other sessions, which
+is then seen at every Detail level, as a person's message is. `face` hands its children the face, or `undefined` where another is asked for.
+
 **Tabs.** Elanor's `Tabs` in an element with `data-studio-tabs=""` look like the tabs of a session's views, not like the lists of a page.
 
 **Panes.** An app that has several things side by side marks what holds them, a row of columns, with `data-studio-panes=""`, and in each
@@ -135,6 +139,8 @@ as in a chat.
 
 **A page's one action.** What is begun on an app's page is a `TitleBarItem` of Pi's whose `id` ends in `.page-act`: on a phone Studio puts it at
 the bar's end, beside the person. The page's name is Pi's `TitleBarTitle`. `packages/tutor/page-head.tsx` does both.
+
+**Something on every page.** A `TitleBarItem` that a page hold draws, whose `id` ends in `.every-page`, stands beside the person on a desktop and a phone.
 
 **Something for Home.** Home is one list of what is there for a person, and a plugin gives it its rows: its web facet collects
 `homeRows("<its name>", source)` (`home-rows.ts`) into Pi's `Components`. `source` is a component that draws nothing and tells `onRows` what

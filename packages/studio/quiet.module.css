@@ -212,3 +212,10 @@
 		transition: none;
 	}
 }
+
+/* An agent's own face stands before its name, on one line with it. */
+.face {
+	display: inline-block;
+	margin-inline-end: 6px;
+	vertical-align: middle;
+}

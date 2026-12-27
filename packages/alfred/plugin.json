@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "tung.alfred",
+	"version": "0.1.0",
+	"title": "Alfred",
+	"description": "Your one assistant, a press away on every page: he sees what you look at, remembers what matters to you, reminds you, and works in any session under his own name.",
+	"requires": ["pi.coding", "pi.harness", "pi.prompt", "pi.sessions", "pi.transcript"]
+}

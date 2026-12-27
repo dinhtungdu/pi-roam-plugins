@@ -113,7 +113,7 @@ From `packages/studio/tokens.module.css` unless said. **Settled**, all of it.
   The rest is a ground, panes on it, ink, and second ink for lines under a name, times and headings. Edges are one hairline.
 - **Contrast:** **Tung** asked for more on Send's arrow: check yours. Amber words on their tint are `#965608` in the light, 4.5 to
   1 at least (**ours**).
-- **Creatures** stand for sessions and nothing else, everywhere the same one. **Tung:** Home's sign is Pi's mark, "I
+- **Creatures** stand for sessions and nothing else, everywhere the same one. Alfred, whose session is one of a kind, is the butler Tung chose. **Tung:** Home's sign is Pi's mark, "I
   like the pie icon".
 
 ## How it behaves
