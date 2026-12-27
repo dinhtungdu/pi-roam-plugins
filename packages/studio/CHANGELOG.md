@@ -8,6 +8,7 @@
 ### Changed
 
 - In another app's page a conversation alone has no row of tabs, as in Coding.
+- A long chat opens and is left much sooner in Safari.
 
 ## [0.1.0]
 

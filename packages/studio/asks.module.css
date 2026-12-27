@@ -48,10 +48,11 @@
 }
 
 /* Over: its sign, what was asked and how it ended, on one line; the question gives way. With every step shown it stays the
- * card it was. */
+ * card it was. Pi has the chip only then. Not by "no button in it": Safari looked for one from each element that came or went,
+ * and a long chat took 0.3 s longer to open and leave. */
 :root[data-studio-quiet]
 	[data-transcript-entry]
-	> [class*="_request_card_card"]:not(:has(button)):has(> :first-child > [class*="chip-module_root"]) {
+	> [class*="_request_card_card"]:has(> * > [class*="chip-module_root"]) {
 	display: flex;
 	flex-flow: row nowrap;
 	align-items: center;
