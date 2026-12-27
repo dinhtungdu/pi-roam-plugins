@@ -102,14 +102,19 @@
 	block-size: 46px;
 }
 
-.stands button[class][data-icon-button] {
+/* Over what every such button has (`parts.module.css`). */
+.stands.stands button[class][data-icon-button][data-hierarchy] {
 	inline-size: 48px;
 	block-size: 46px;
 	color: var(--studio-rest);
 	transition: color var(--studio-quick);
 }
 
-.stands :is([data-studio-up] button, button:is([aria-expanded="true"], [aria-current]))[class][data-icon-button] {
+.stands.stands
+	:is(
+		[data-studio-up] button,
+		button:is([aria-expanded="true"], [aria-current])
+	)[class][data-icon-button][data-hierarchy] {
 	color: var(--studio-ink);
 }
 

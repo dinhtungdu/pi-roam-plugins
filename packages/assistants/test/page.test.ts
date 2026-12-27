@@ -175,6 +175,9 @@ describe("Alfred", { concurrency: 3 }, () => {
 						null,
 						"a bell in the bar",
 					);
+					const colour = (of: string) =>
+						browser.evaluate<string>(`getComputedStyle(document.querySelector("${of}")).color`);
+					assert.equal(await colour("[data-assistant]"), await colour("[data-studio-dock] a[aria-current]"));
 					const under = await browser.evaluate(
 						`document.elementFromPoint(${dock.left + 100}, ${dock.top + 23}).closest("[data-studio-dock]") !== null`,
 					);
