@@ -120,6 +120,11 @@ With [`tung.replies`](../replies) on, a finished session's last pill says how it
 The check mark is there only for a session that committed something in its copy, has nothing uncommitted, and has all of it out, whoever
 pushed it: git's history of the copy's branch and GitHub say so, no model. A session that only talked has the plain **Archive**.
 
+With [`tung.studio`](../studio) on, the same check mark stands after such a session's name in the sidebar; under the pointer it says "On main" or
+"In pull request #12". The server keeps how each session's work stands, so the list asks no git: it looks as a session's agent
+is through, after each push or merge from here, and at all of them once an hour, for what was pushed by hand or merged on GitHub. The marks
+are for whoever may start sessions in all of this Pi.
+
 ## Develop
 
 From the repository's top: `npm install --ignore-scripts`, then `npm run format`, `npm run check` and `npm test`.

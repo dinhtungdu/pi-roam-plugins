@@ -112,11 +112,13 @@ export type Merged = Static<typeof Merged>;
  * isn't committed. Still to do: `land` on the base, `open` a pull request (or push to `number`). Done, with nothing left:
  * `landed` on the base, `sent` in pull request `number`, `merged` by it.
  */
-export const Ending = obj({
-	at: union([lit("none"), lit("land"), lit("open"), lit("landed"), lit("sent"), lit("merged")]),
+const EndingAt = union([lit("none"), lit("land"), lit("open"), lit("landed"), lit("sent"), lit("merged")]);
+const ENDING = {
+	at: EndingAt,
 	/** The pull request's; 0 without one. */
 	number: int(),
-});
+};
+export const Ending = obj(ENDING);
 export type Ending = Static<typeof Ending>;
 
 /** A session's worktree, for whoever may choose where the session works. */
@@ -181,9 +183,24 @@ export const AgentWorktree = worktreesPlugin.remote("agent", {
 		/** Moves the session into a worktree of its own, with what isn't committed of the files `take`. */
 		begin: method(obj({ take: arr(str()) }), Moved),
 		update: method(obj({}), UpdateAnswer),
+		/** Its run is over: how its work stands may have changed. */
+		ended: method(obj({})),
 		/** Puts its commits where finished work goes in this project: on the base, or in a pull request. */
 		land: method(obj({}), AgentLandAnswer),
 	},
+});
+
+/**
+ * The sessions whose work is out, as last looked at. `workspace` is Pi itself: they are for whoever may start sessions in
+ * all of it, and any other place has none.
+ */
+export const Shipped = worktreesPlugin.remote("shipped", {
+	version: 1,
+	params: { workspace: WorkspaceId },
+	hostAddress: () => Server(),
+	admission: obj({}),
+	state: { shipped: arr(obj({ session: SessionId, base: str(), ...ENDING })) },
+	methods: {},
 });
 
 /** A place where sessions are begun, for whoever may start one there. */

@@ -29,7 +29,7 @@ import { ServerRuntime, Things, type WorkerRunner, WorkerRunnerWraps } from "@ea
 import { MachineConnections } from "@earendil-works/pi-roam/v1/server/environments";
 import { nearestDefaults, SessionRemoved } from "@earendil-works/pi-roam/v1/server/sessions";
 import { Worktrees } from "./contract.server.ts";
-import { Ending, LandAnswer, Look, Merged, Moved, Published, PullLook, UpdateAnswer } from "./contract.ts";
+import { Ending, LandAnswer, Look, Merged, Moved, Published, type Pull, PullLook, UpdateAnswer } from "./contract.ts";
 import { type Repo, Repositories, type Taken } from "./git.ts";
 import { GitHub, HubError } from "./github.ts";
 import { placeOf } from "./layout.ts";
@@ -238,6 +238,49 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 			return { tree, ahead };
 		};
 
+		/** How the session's work stands now, and keeps it for the lists of sessions. */
+		const endingOf = async (session: SessionId, ctx: Ctx<PiRoamPrincipal>): Promise<Ending> => {
+			const tree = await treeOf(session, ctx);
+			if (tree === undefined || tree.path === "") return NO_ENDING;
+			const [kept] = (await store.endings.one.page({ session }, 1, ctx)).items;
+			const git = await repositoriesAt(session, tree.machine, ctx);
+			const head = await git.head(tree.path, ctx);
+			const now = await endingAt(session, kept?.head === head ? kept : undefined, ctx);
+			if (kept?.head !== head || kept.at !== now.at || kept.number !== now.number)
+				await store.putEnding({ session, base: tree.base, head, ...now }, ctx);
+			return now;
+		};
+		/** `kept`: how it stood at this very commit before. */
+		const endingAt = async (
+			session: SessionId,
+			kept: Ending | undefined,
+			ctx: Ctx<PiRoamPrincipal>,
+		): Promise<Ending> => {
+			const work = await workOf(session, ctx);
+			if (work === undefined) return NO_ENDING;
+			const { tree, ahead } = work;
+			const { pulls } = await goes(session, ctx);
+			let pull: Pull | undefined;
+			let unsent = 0;
+			if (pulls || (await store.requests.one.page({ session }, 1, ctx)).items.length > 0)
+				try {
+					({ pull, unsent } = await (await pullsOf(tree, session, ctx)).read(ctx));
+				} catch (error) {
+					if (!(error instanceof HubError || error instanceof ProgramError)) throw error;
+					// GitHub can't be asked now. What was sent then is sent; else the press says what is missing.
+					if (kept?.at === "sent" || kept?.at === "merged") return { at: kept.at, number: kept.number };
+				}
+			if (pull !== undefined && pull.state !== "closed" && unsent === 0)
+				return { at: pull.state === "merged" ? "merged" : "sent", number: pull.number };
+			if (ahead === 0) return { at: "landed", number: 0 };
+			return pulls ? { at: "open", number: pull?.state === "open" ? pull.number : 0 } : { at: "land", number: 0 };
+		};
+		/** After something was done with the worktree; what was done stands, whatever comes of this look. */
+		const lookAgain = (session: SessionId, ctx: Ctx<PiRoamPrincipal>) =>
+			endingOf(session, ctx).catch((error: unknown) =>
+				reportError(`worktrees: how the work of ${session} stands`, error),
+			);
+
 		/** Takes the worktree of a session nobody has open any more away, if its work is on the base. */
 		const clear = async (tree: Tree, workspace: WorkspaceId, context: Ctx<PiRoamPrincipal>): Promise<void> => {
 			if (tree.path === "") return;
@@ -261,11 +304,17 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 				const trees = await allTrees(ctx);
 				const archived = await things.archivedOf({ workspaces: trees.map(({ session }) => session) }, ctx);
 				const away = new Set(archived.filter((one) => one.archived).map(({ workspace }) => workspace as string));
-				for (const tree of trees)
-					if (away.has(tree.session))
-						await clear(tree, pi, ctx).catch((error: unknown) =>
-							reportError(`worktrees: clearing away ${tree.path}`, error),
-						);
+				for (const tree of trees) {
+					// Pushed by hand, or merged on GitHub's page: nobody told of it.
+					if (!away.has(tree.session)) {
+						await lookAgain(tree.session, ctx);
+						continue;
+					}
+					await store.dropEnding({ session: tree.session }, ctx);
+					await clear(tree, pi, ctx).catch((error: unknown) =>
+						reportError(`worktrees: clearing away ${tree.path}`, error),
+					);
+				}
 				for (const spare of (await store.spares.all.page({}, 200, ctx)).items) {
 					if (Date.now() - spare.usedAt < SPARE_KEPT) continue;
 					const git = await machineAt(spare.workspace, spare.machine, ctx).catch(() => undefined);
@@ -355,24 +404,7 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 				return { ...NOTHING, repository: found !== undefined && !found.repo.linked };
 			},
 			worked: async ({ session }, ctx) => (await workOf(session, ctx)) !== undefined,
-			ending: async ({ session }, ctx) => {
-				const work = await inWords(workOf(session, ctx));
-				if (work === undefined) return { at: "none", number: 0 };
-				const { tree, ahead } = work;
-				const { pulls } = await goes(session, ctx);
-				const asked = pulls || (await store.requests.one.page({ session }, 1, ctx)).items.length > 0;
-				// Without GitHub's word it is the press that says what is missing.
-				const { pull, unsent } = asked
-					? await (await pullsOf(tree, session, ctx)).read(ctx).catch((error: unknown) => {
-							if (error instanceof HubError || error instanceof ProgramError) return NO_PULL;
-							throw error;
-						})
-					: NO_PULL;
-				if (pull !== undefined && pull.state !== "closed" && unsent === 0)
-					return { at: pull.state === "merged" ? "merged" : "sent", number: pull.number };
-				if (ahead === 0) return { at: "landed", number: 0 };
-				return pulls ? { at: "open", number: pull?.state === "open" ? pull.number : 0 } : { at: "land", number: 0 };
-			},
+			ending: ({ session }, ctx) => inWords(endingOf(session, ctx)),
 			begin: async ({ session }, ctx) => {
 				await idle(session, ctx);
 				const found = await find(session, await placeNow(session, ctx), ctx);
@@ -415,6 +447,7 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 						way === undefined ? git.update(tree.path, tree.base, ctx) : way.update(ctx),
 					),
 				);
+				await lookAgain(session, ctx);
 				return done.kind === "conflict" ? { ...done, files: [...done.files] } : done;
 			},
 			land: async ({ session, agent = false }, ctx) => {
@@ -426,6 +459,7 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 				const done = await inWords(
 					inLine(tree.machine, tree.root, () => git.land(tree.root, tree.path, tree.base, ctx)),
 				);
+				await lookAgain(session, ctx);
 				return done.kind === "conflict" ? { ...done, files: [...done.files] } : done;
 			},
 			pull: async ({ session }, ctx) => {
@@ -449,6 +483,7 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 				const way = await pullsOf(tree, session, ctx);
 				const done = await inWords(inLine(tree.machine, tree.root, () => way.publish(ctx)));
 				await store.hear({ session, comments: [] }, ctx);
+				await lookAgain(session, ctx);
 				return done;
 			},
 			merge: async ({ session, number, head }, ctx) => {
@@ -457,7 +492,9 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 				await inWords(committed(mine, ctx));
 				const { tree } = mine;
 				const way = await pullsOf(tree, session, ctx);
-				return inWords(inLine(tree.machine, tree.root, () => way.merge(number, head, ctx)));
+				const done = await inWords(inLine(tree.machine, tree.root, () => way.merge(number, head, ctx)));
+				await lookAgain(session, ctx);
+				return done;
 			},
 			leave: async ({ session }, ctx) => {
 				await idle(session, ctx);
@@ -564,7 +601,7 @@ export function serveHooks(host: FacetHost<PiRoamPrincipal>): void {
 
 const NOTHING: Look = { repository: false, shared: false, dirty: 0, ahead: 0, behind: 0, place: null, pulls: false };
 
-const NO_PULL = { pull: undefined, unsent: 0 } as const;
+const NO_ENDING: Ending = { at: "none", number: 0 };
 
 const refused = (message: ReturnType<typeof messages.message>) =>
 	invalid("args", `worktrees: ${inEnglish(message)}`, { message });

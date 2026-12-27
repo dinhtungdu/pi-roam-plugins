@@ -16,6 +16,7 @@
 - With `tung.replies`, a pill over the message box lands finished work and puts the session away, or opens its pull request; work left in the copy keeps the session out of the Archive there.
 - A session's agent moves it into a copy by itself in the middle of its run, in the same conversation, with what it had changed already; it is told to before it changes files in the project's folder. It can bring in what's new and put its work on the main branch by the button's rules.
 - A finished session's last pill says where its work is, with a check mark: "On main · Archive", or "In #12 · Archive" where work goes out by pull request. Before that it is the step still to do, "Open pull request" there.
+- With Studio, a session whose work is out has a check mark after its name in the sidebar.
 
 ### Fixed
 

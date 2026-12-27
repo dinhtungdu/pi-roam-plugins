@@ -10,9 +10,9 @@ import {
 	type Watchable,
 	type WorkspaceId,
 } from "@earendil-works/pi-roam/v1";
-import { callerOfPrincipal, givesTo, ServerRuntime } from "@earendil-works/pi-roam/v1/server";
+import { callerOfPrincipal, givesTo, ServerRuntime, Things } from "@earendil-works/pi-roam/v1/server";
 import { AgentKind } from "@earendil-works/pi-roam/v1/sessions";
-import { AgentWorktree, Start, Worktree } from "./contract.ts";
+import { AgentWorktree, Shipped, Start, Worktree } from "./contract.ts";
 import { Keeper, serveHooks, serveKeeper, serveWorktrees, toTheEnd } from "./keeper.ts";
 import { tellReplies } from "./replies.ts";
 import { serveSettings } from "./settings.server.ts";
@@ -66,6 +66,11 @@ export default defineFacet((host) => {
 			return {
 				begin: ({ take }) => toTheEnd(runtime.value, (held, ctx) => held.enter({ session, take }, ctx)),
 				update: () => toTheEnd(runtime.value, (held, ctx) => held.update({ session, agent: true }, ctx)),
+				ended: () =>
+					toTheEnd(runtime.value, async (held, ctx) => {
+						await held.ending({ session }, ctx);
+						return null;
+					}),
 				land: () =>
 					toTheEnd(runtime.value, async (held, ctx) =>
 						(await held.look({ session }, ctx)).pulls
@@ -80,6 +85,25 @@ export default defineFacet((host) => {
 		},
 	);
 	host.serve(
+		Shipped,
+		({ workspace }, _principal, _admitted, self) => {
+			const store = self.get(TreeStore, {});
+			const things = self.get(Things, {});
+			const all = self.liveQuery(store.endings.shipped, {}, { first: SHIPPED_MAX });
+			const isPi = self.writable(false);
+			self.open(
+				async (ctx) => isPi.set((await things.pi({}, ctx)) === workspace),
+				() => undefined,
+			);
+			return {
+				shipped: self.derive([all, isPi], ([{ rows }, pi]) =>
+					pi ? rows.map(({ session, base, at, number }) => ({ session, base, at, number })) : [],
+				),
+			};
+		},
+		{ admit: ({ workspace }, principal, self) => admitted(self, workspace, principal, starts(workspace)) },
+	);
+	host.serve(
 		Start,
 		({ workspace }, _principal, _admitted, self) => {
 			const keeper = self.get(Keeper, {});
@@ -87,18 +111,18 @@ export default defineFacet((host) => {
 		},
 		{
 			// Whoever may start a session there.
-			admit: ({ workspace }, principal, self) =>
-				admitted(
-					self,
-					workspace,
-					principal,
-					(answers) => Object.hasOwn(answers, workspace) && answers[workspace]?.ticks.includes("make") === true,
-				),
+			admit: ({ workspace }, principal, self) => admitted(self, workspace, principal, starts(workspace)),
 		},
 	);
 });
 
 type Answers = Readonly<Record<string, { readonly kind: string; readonly ticks: readonly string[] }>>;
+
+/** As many of them as a page is told of. */
+const SHIPPED_MAX = 1_000;
+
+const starts = (workspace: WorkspaceId) => (answers: Answers) =>
+	Object.hasOwn(answers, workspace) && answers[workspace]?.ticks.includes("make") === true;
 
 /** Lets a person in whom `may` says so of, by what they are given at `workspace`. */
 function admitted(

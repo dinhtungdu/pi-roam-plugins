@@ -9,6 +9,7 @@ import {
 	int,
 	method,
 	obj,
+	or,
 	type PiRoamPrincipal,
 	queries,
 	query,
@@ -18,6 +19,7 @@ import {
 	WorkspaceId,
 } from "@earendil-works/pi-roam/v1";
 import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
+import type { Ending } from "./contract.ts";
 import { worktreesPlugin } from "./plugin.ts";
 
 const TREE = {
@@ -59,6 +61,12 @@ const WAY = { workspace: WorkspaceId, pulls: bool() };
 const REQUEST = { session: SessionId, comments: str() };
 const Request = obj(REQUEST);
 
+/** How a session's work stood when last looked at, and the commit it was then. */
+const ENDING = { session: SessionId, base: str(), head: str(), at: str<Ending["at"]>(), number: int() };
+export const KeptEnding = obj(ENDING);
+export type KeptEnding = Static<typeof KeptEnding>;
+
+const Endings = worktreesPlugin.table("endings", { version: 1, columns: ENDING, key: ["session"] });
 const Trees = worktreesPlugin.table("trees", { version: 1, columns: TREE, key: ["session"] });
 const Spares = worktreesPlugin.table("spares", { version: 1, columns: SPARE, key: ["machine", "root"] });
 const Places = worktreesPlugin.table("places", { version: 1, columns: PLACE, key: ["workspace"] });
@@ -72,6 +80,9 @@ export const TreeStore = worktreesPlugin.local("store", {
 		trees: queries(Tree, { one: obj({ session: SessionId }), all: obj({}) }),
 		spares: queries(Spare, { all: obj({}) }),
 		requests: queries(Request, { one: obj({ session: SessionId }) }),
+		endings: queries(KeptEnding, { one: obj({ session: SessionId }), shipped: obj({}) }),
+		putEnding: method(KeptEnding),
+		dropEnding: method(obj({ session: SessionId })),
 		put: method(Tree),
 		drop: method(obj({ session: SessionId })),
 		putSpare: method(Spare),
@@ -91,6 +102,7 @@ export function serveStore(host: FacetHost<PiRoamPrincipal>): void {
 		const places = self.table(Places);
 		const ways = self.table(Ways);
 		const requests = self.table(Requests);
+		const endings = self.table(Endings);
 		return {
 			trees: self.queries(
 				trees,
@@ -120,6 +132,27 @@ export function serveStore(host: FacetHost<PiRoamPrincipal>): void {
 				{ map: (row) => ({ ...row }) },
 				{ one: ({ session }: { session: SessionId }) => query(Requests).where((row) => eq(row.session, session)) },
 			),
+			endings: self.queries(
+				endings,
+				{ map: (row) => ({ ...row }) },
+				{
+					one: ({ session }: { session: SessionId }) => query(Endings).where((row) => eq(row.session, session)),
+					shipped: (_params: Record<string, never>) =>
+						query(Endings)
+							.where((row) => or(eq(row.at, "landed"), eq(row.at, "sent"), eq(row.at, "merged")))
+							.orderBy((row) => row.session, "desc"),
+				},
+			),
+			putEnding: (row, ctx) =>
+				self.tx(async (tx) => {
+					tx.put(endings, row);
+					return null;
+				}, ctx),
+			dropEnding: (key, ctx) =>
+				self.tx(async (tx) => {
+					tx.delete(endings, key);
+					return null;
+				}, ctx),
 			put: (row, ctx) =>
 				self.tx(async (tx) => {
 					tx.put(trees, row);
@@ -129,6 +162,7 @@ export function serveStore(host: FacetHost<PiRoamPrincipal>): void {
 				self.tx(async (tx) => {
 					tx.delete(trees, { session });
 					tx.delete(requests, { session });
+					tx.delete(endings, { session });
 					return null;
 				}, ctx),
 			putSpare: (row, ctx) =>

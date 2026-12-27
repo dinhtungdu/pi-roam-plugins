@@ -73,6 +73,31 @@
 	block-size: 16px;
 }
 
+/* What is said of a session stands right after its name, which is as wide as its words and cut before it. */
+.rail [class*="_rail_line"]:has(.sign):not(:has([class*="_rail_rename"])) {
+	grid-template-columns: var(--semantic-dimension-size-icon) minmax(0, max-content) minmax(max-content, 1fr);
+}
+
+.rail :is([class*="_rail_end"], [class*="_rail_cell"], [class*="_rail_meta"]):has(.sign) {
+	display: flex;
+	flex: 1;
+	gap: 6px;
+	align-items: center;
+	margin-inline-start: 0;
+}
+
+.rail .sign {
+	display: grid;
+	flex: none;
+	margin-inline-end: auto;
+	color: var(--semantic-color-icon-secondary);
+}
+
+.rail .sign svg {
+	inline-size: 16px;
+	block-size: 16px;
+}
+
 @media (width < 48rem) {
 	.rail [class*="_rail_touch"] {
 		min-block-size: var(--studio-row-high);

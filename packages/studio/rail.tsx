@@ -38,6 +38,7 @@ import { useListed } from "./listed.ts";
 import { messages } from "./messages.ts";
 import { useOpenedInSight } from "./opened.ts";
 import styles from "./rail.module.css";
+import { SessionSigns } from "./session-signs.tsx";
 
 type LevelFacts = Extract<ReturnType<RailModel["source"]["useFacts"]>, { readonly kind: "ready" }>["value"];
 type RowLook = ReturnType<RailModel["look"]>;
@@ -134,6 +135,13 @@ function InsideOf({ state }: RailModel): NonNullable<RowLook["line"]> {
 const menus = new WeakMap<RailModel["state"], RailModel["menus"]>();
 const ends = new WeakMap<RailModel["state"], NonNullable<RowLook["line"]>>();
 
+/** Whether nothing goes on in a session: only then how its work stands is worth a sign. */
+const isQuiet = (row: RailRow) =>
+	row.kind === "workspace" &&
+	row.presence.kind === "present" &&
+	row.presence.attention !== "needs-you" &&
+	!["working", "failed"].includes(moodOf(row.presence));
+
 /** A session row's end: Pi's own (`Own`, its time), and to be put away in its place under the pointer. */
 function EndOf(model: RailModel, Own: RowLook["line"]): NonNullable<RowLook["line"]> {
 	const { state } = model;
@@ -145,6 +153,7 @@ function EndOf(model: RailModel, Own: RowLook["line"]): NonNullable<RowLook["lin
 			const now = menus.get(state);
 			return (
 				<>
+					{isQuiet(row) ? <SessionSigns session={row.workspace} /> : null}
 					{Own === undefined ? null : <Own row={row} />}
 					{/* A phone has no right click, so its rows keep their menu's button. */}
 					{narrow || now === undefined ? null : <PutAway menus={now} row={row} />}

@@ -8,10 +8,11 @@ import { it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { BACKGROUND_CONTEXT as context, until } from "@earendil-works/pi-roam/v1";
 import { testHarness, within } from "@earendil-works/pi-roam/v1/testing";
-import { fauxAssistantMessage, fauxToolCall } from "@earendil-works/pi-roam/v1/worker";
+import { fauxAssistantMessage, fauxToolCall, WorkerBusy } from "@earendil-works/pi-roam/v1/worker";
 import { AgentWorktree, Worktree } from "../contract.ts";
+import { TreeStore } from "../store.ts";
 import { TOOLS } from "../told.ts";
-import { openServer, ROOT } from "./shop.ts";
+import { comes, openServer, ROOT } from "./shop.ts";
 
 /** What gives a session's agent its folder, and bash and the file tools there. */
 const PIS = ["environments", "tools"].map((name) =>
@@ -24,7 +25,7 @@ const call = (tool: string, args: Record<string, string>) =>
 const script = (code: string) => call("codemode", { code });
 
 it("moves itself into a copy in the middle of its run, with its own changes, and lands them", async () => {
-	const { t, root, git, place, asOwner, close } = await openServer();
+	const { t, root, git, place, asOwner, asServer, close } = await openServer();
 	const h = await testHarness(t, { plugins: PLUGINS, settings: "agent thing", location: await place() }, context);
 	try {
 		await git(dirname(root), "clone", "-q", "--bare", root, "shared.git");
@@ -72,6 +73,14 @@ it("moves itself into a copy in the middle of its run, with its own changes, and
 		assert.equal(await readFile(join(root, "pay.ts"), "utf8"), "pay\n");
 		assert.equal(await git(root, "status", "--porcelain"), "?? theirs.ts");
 		assert.equal(existsSync(join(copy, "theirs.ts")), false);
+		// Its run over, the lists of sessions know that the work is out.
+		await comes("the end of its work", () =>
+			asServer(async (ctx) => {
+				const kept = await (await ctx.get(TreeStore, {})).endings.one.page({ session: h.session }, 1, ctx);
+				return kept.items[0]?.at === "landed";
+			}),
+		);
+		await comes("its worker at rest", async () => (await h.host.registry(WorkerBusy, context)).value === 0);
 		// Nobody else asks in the agent's name.
 		await assert.rejects(
 			asOwner(async (ctx) => (await ctx.get(AgentWorktree, { session: h.session })).land({}, ctx)),

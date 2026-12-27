@@ -7,8 +7,10 @@ import { messages } from "./messages.ts";
 import { PILLS } from "./pill.ts";
 import { offered } from "./pills.web.ts";
 import { worktreesPlugin } from "./plugin.ts";
+import { sessionSign } from "./session-sign.ts";
 import { SettingsKind } from "./settings.ts";
 import { SETTINGS_READ, SettingsMake, SettingsPart } from "./settings-part.tsx";
+import { ShippedSign } from "./sign.tsx";
 
 export default defineFacet((_host, self) => {
 	composerPart(self, { slot: "footer", part: worktreesPlugin.id("button"), component: WorktreeButton });
@@ -21,6 +23,6 @@ export default defineFacet((_host, self) => {
 		settings: { component: SettingsPart, read: SETTINGS_READ },
 		hiddenLine: messages.message("hiddenLine"),
 	});
-	collect(self, Components, offered(PILLS));
+	collect(self, Components, [...offered(PILLS), sessionSign(worktreesPlugin.name, ShippedSign)]);
 	self.contribute(Translations, messages.translations);
 });

@@ -132,6 +132,10 @@ is then seen at every Detail level, as a person's message is. The bar's Needs yo
 its web facet collects `ownActs("<its name>", source)` (`own-acts.ts`) into Pi's `Components`, and `source` draws nothing and tells
 `onSessions` each session with the ids. So one that is there for good needn't offer Archive. Pi itself still allows what it allows.
 
+**A sign after a session's name.** A plugin that knows how a session's work stands has its web facet collect
+`sessionSign("<its name>", sign)` (`session-sign.ts`) into Pi's `Components`. In the sidebar `sign` stands right after the name, small and grey, and
+its words are what it says under the pointer. Not while the session works, waits for the person or failed: then its creature says so.
+
 **Tabs.** Elanor's `Tabs` in an element with `data-studio-tabs=""` look like the tabs of a session's views, not like the lists of a page.
 
 **Panes.** An app that has several things side by side marks what holds them, a row of columns, with `data-studio-panes=""`, and in each

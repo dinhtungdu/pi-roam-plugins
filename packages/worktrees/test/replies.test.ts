@@ -2,6 +2,7 @@
 
 import assert from "node:assert/strict";
 import { it } from "node:test";
+import type { ComponentType } from "react";
 import {
 	type SessionAction as TheirAction,
 	SessionActions as TheirActions,
@@ -9,8 +10,20 @@ import {
 	SessionLines as Theirs,
 } from "../../replies/contract.server.ts";
 import { type PillAction as TheirPill, offered as theirs } from "../../replies/contract.web.ts";
+import { type SessionSignProps as TheirSignProps, sessionSign as theirSessionSign } from "../../studio/session-sign.ts";
 import { offered, type PillAction } from "../pills.web.ts";
 import { ArchiveHolds, leftBehind, type SessionAction, SessionActions, SessionLines } from "../replies.ts";
+import { type SessionSignProps, sessionSign } from "../session-sign.ts";
+
+type Sign = ComponentType<SessionSignProps>;
+type TheirSign = ComponentType<TheirSignProps>;
+
+it("gives Studio its sign as it declares it", () => {
+	const sign: Sign = ({ children }) => children(undefined);
+	const theirSign: TheirSign = sign satisfies Sign;
+	const [ours, theirs] = [sessionSign("a", sign), theirSessionSign("a", theirSign)];
+	assert.deepEqual([ours.token.name, ours.component], [theirs.token.name, theirs.component]);
+});
 
 it("tells Replies by the registry it declares", () => {
 	assert.deepEqual([SessionLines, ArchiveHolds], [Theirs, TheirHolds]);

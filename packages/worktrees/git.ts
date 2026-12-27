@@ -289,6 +289,11 @@ export class Repositories {
 		return true;
 	}
 
+	/** The commit the checkout at `path` is on. */
+	async head(path: string, context: Context): Promise<string> {
+		return (await this.#must(path, ["rev-parse", "HEAD"], context)).trim();
+	}
+
 	/** Whether anything was committed on `branch` since it was made, wherever that is now: the branch's own history says it. */
 	async worked(path: string, branch: string, context: Context): Promise<boolean> {
 		const log = await this.#git(path, ["reflog", "show", "--format=%gs", `refs/heads/${branch}`], context);
