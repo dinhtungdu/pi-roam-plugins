@@ -7,9 +7,8 @@ A simpler Pi to go around in, and a calmer one to look at.
 - **A phone goes between them at its foot**, on every page: Home under the Pi mark at one end, the Inbox with how many wait
   in it at the other, the apps between, which go along under the finger once there are many. Without words and low, as it
   is for going quickly between what matters; what is seldom needed (the profile, Settings) is under the person at the head.
-  Each is a character that hangs half hidden from the page above, dim and still, and comes down in its colours once its app is the one shown:
-  Pi's mark on a cord, a robot, a letter under a parachute, Coordinator's spider, Tutor's bat. An app without one has its icon. An assistant
-  stands there whole, as dim, until he is called or has something.
+  Each is a thin icon, quiet, and the one shown is in ink: nothing else tells it, and nothing there moves. An assistant is a butler's bell, in ink
+  once he is called or has something.
   An app's own stays in it: a press on Coding when it is shown already opens its list. It makes room for a keyboard.
 - **On a phone a chat ends in one row**: suggested replies, then a small pill with the keyboard and the microphone, and Stop while
   the agent works, and left of it the way to the chat's end while there is more below. The chat fades out under it. The keyboard opens the message box, which goes again once you leave it empty, by a press
@@ -142,9 +141,9 @@ its web facet collects `ownActs("<its name>", source)` (`own-acts.ts`) into Pi's
 `sessionSign("<its name>", sign)` (`session-sign.ts`) into Pi's `Components`. In the sidebar `sign` stands right after the name, small and grey, and
 its words are what it says under the pointer. Not while the session works, waits for the person or failed: then its creature says so.
 
-**A character in a phone's bar.** The plugin of an app gives it one: its web facet collects `dockCharacter(<the app's id>, character)`
-(`dock-character.ts`) into Pi's `Components`. It is a drawing of 16 by 16 in letters, one for each colour, its face in the last nine rows, as those are
-seen while it hangs, and one of five ways to come down. Name it by a copy of that file; without one the app's icon stands there.
+**An app's icon in a phone's bar.** The plugin of an app gives it one: its web facet collects `dockIcon(<the app's id>, Icon)` (`dock-icon.ts`) into Pi's
+`Components`. All there are of one hand: 24 by 24, lines of 1.35 with round ends, `currentColor`, nothing filled. Name it by a copy of that file;
+without one the app's own icon stands there.
 
 **Tabs.** Elanor's `Tabs` in an element with `data-studio-tabs=""` look like the tabs of a session's views, not like the lists of a page.
 
@@ -159,8 +158,8 @@ as in a chat.
 the bar's end, beside the person. The page's name is Pi's `TitleBarTitle`. `packages/tutor/page-head.tsx` does both.
 
 **Something on every page.** A `TitleBarItem` that a page hold draws, whose `id` ends in `.every-page`, stands beside the person on a desktop, and on a phone
-at the end of the bar at its foot, as wide as a place there: a button of 48 by 46. There the
-picture in its button is dim until its button is `aria-expanded` or `aria-current`, or what it is in has `data-studio-up=""`.
+at the end of the bar at its foot, as wide as a place there: a button of 48 by 46. There its
+button is as quiet as what isn't shown until its button is `aria-expanded` or `aria-current`, or what it is in has `data-studio-up=""`.
 
 **Something for Home.** Home is one list of what is there for a person, and a plugin gives it its rows: its web facet collects
 `homeRows("<its name>", source)` (`home-rows.ts`) into Pi's `Components`. `source` is a component that draws nothing and tells `onRows` what

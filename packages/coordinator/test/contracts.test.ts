@@ -36,15 +36,11 @@ it("heads its page by the same file as Tutor", async () => {
 	}
 });
 
-it("hangs its character in a phone's bar by the contract Studio declares, 16 by 16", async () => {
+it("gives its icon to a phone's bar by the contract Studio declares", async () => {
 	const [mine, theirs] = await Promise.all(
-		["../dock-character.ts", "../../studio/dock-character.ts"].map(async (path) =>
+		["../dock-icon.ts", "../../studio/dock-icon.ts"].map(async (path) =>
 			(await readFile(new URL(path, import.meta.url), "utf8")).replace(/^\/\/.*\n/gm, ""),
 		),
 	);
 	assert.equal(mine, theirs);
-	const drawings = [...(await readFile(new URL("../in-dock.ts", import.meta.url), "utf8")).matchAll(/`\n([^`]*)`/g)];
-	assert.ok(drawings.length > 0);
-	for (const [, dots = ""] of drawings)
-		assert.deepEqual(new Set(dots.split("\n").map((row) => row.length)), new Set([16]));
 });

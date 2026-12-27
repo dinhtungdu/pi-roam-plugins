@@ -30,7 +30,7 @@ import {
 } from "./contract.ts";
 import { SaysDone } from "./done.tsx";
 import { CoordinatorTile } from "./home-tile.tsx";
-import { IN_DOCK } from "./in-dock.ts";
+import { IN_DOCK } from "./in-dock.tsx";
 import { CoordinatorMake } from "./make.tsx";
 import { messages } from "./messages.ts";
 import { ON_HOME } from "./on-home.tsx";

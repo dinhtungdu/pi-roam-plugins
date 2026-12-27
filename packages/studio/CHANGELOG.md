@@ -8,9 +8,8 @@
 
 ### Changed
 
-- Nothing in a phone's bar moves by itself, and all in it but the app shown is dim, an assistant too.
 - On a phone the chat stands at once when you come back to Coding, at the line you left it.
-- In a phone's bar every app is a character that hangs from the page above and comes down when its app is opened.
+- A phone's bar has thin icons of one hand, quiet but for the one shown.
 - On a phone a session in the list shows the arrow that opens it before its creature, while everything is shown.
 - In another app's page a conversation alone has no row of tabs, as in Coding.
 - A phone's own bar over the page has the ground's colour, so no white strip lies over it.

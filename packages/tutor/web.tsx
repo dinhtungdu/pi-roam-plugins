@@ -7,7 +7,7 @@ import { entryRenderer } from "@earendil-works/pi-roam/v1/web/transcript";
 import { TUTOR_RAIL_ROW } from "./coding-rail.tsx";
 import { NoteEntry, StudyEntry, TopicKind, TopicsView, TopicView, TutorApp, TutorSpace } from "./contract.ts";
 import { TUTOR_HOME_TILE } from "./home-tile.tsx";
-import { IN_DOCK } from "./in-dock.ts";
+import { IN_DOCK } from "./in-dock.tsx";
 import { SaidFromNote, StudyStarted } from "./lesson.tsx";
 import { messages } from "./messages.ts";
 import { ON_HOME } from "./on-home.tsx";

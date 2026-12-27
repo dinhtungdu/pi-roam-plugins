@@ -94,9 +94,6 @@ describe("Alfred", { concurrency: 3 }, () => {
 				await browser.click("[data-coding-session] [data-composer-send]");
 				await browser.wait(`document.body.textContent.includes("deep blue")`);
 				await browser.wait(`document.querySelector("[data-assistant]") !== null`);
-				// In a phone's bar he is as dim as what isn't shown there, until he is called.
-				const dim = `Number(getComputedStyle(document.querySelector("[data-assistant] svg")).opacity)`;
-				if (name === "phone") assert.ok((await browser.evaluate<number>(dim)) < 0.5);
 				await shot("1-page");
 				await browser.click("[data-assistant]");
 				const box = "[data-assistant-panel] [data-message]";
@@ -173,7 +170,11 @@ describe("Alfred", { concurrency: 3 }, () => {
 					assert.ok(panel.bottom <= dock.top && dock.top - panel.bottom < 16, "over the bar");
 					assert.ok(him.top >= dock.top - 1 && him.right <= 390, "in the bar");
 					assert.ok(panel.top > 100, "the page is still seen");
-					assert.equal(await browser.evaluate(dim), 1, "in his colours");
+					assert.equal(
+						await browser.evaluate(`document.querySelector("[data-assistant] [data-assistant-face]")`),
+						null,
+						"a bell in the bar",
+					);
 					const under = await browser.evaluate(
 						`document.elementFromPoint(${dock.left + 100}, ${dock.top + 23}).closest("[data-studio-dock]") !== null`,
 					);

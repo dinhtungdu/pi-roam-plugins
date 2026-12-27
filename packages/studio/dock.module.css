@@ -43,11 +43,6 @@
 	pointer-events: none;
 }
 
-/* And has no edge of its own for them to hang from. */
-:root [data-frame]:has([data-studio-home]) > .dock {
-	box-shadow: inset 0 1px var(--semantic-color-border-secondary);
-}
-
 /* The dock keeps the phone's own edge clear, so the page over it needn't; the keyboard does it for all of the page. */
 :root [data-frame]:has(> .dock) > main,
 :root:is([data-studio-keyboard="over"], [data-studio-keyboard="beside"]) body {
@@ -64,8 +59,8 @@
 /* Few places share the width evenly; once there are many each keeps a thumb's, and the apps go along. */
 .dock {
 	--place: max(64px, 100vw / var(--places));
-	/* Who isn't shown: there to be found, and no more. */
-	--studio-dim: 0.3;
+	/* What isn't shown: 3 to 1 on the ground, and no more. The one shown is in ink, and nothing else tells it. */
+	--studio-rest: light-dark(#8a8a85, #7c7c7a);
 }
 
 .apps {
@@ -88,38 +83,15 @@
 	flex: 0 0 var(--place);
 	place-items: center;
 	block-size: 46px;
-	color: var(--semantic-color-icon-secondary);
+	color: var(--studio-rest);
 	isolation: isolate;
 	-webkit-tap-highlight-color: transparent;
 	-webkit-touch-callout: none;
 	transition: color var(--studio-quick);
 }
 
-/* Behind the one shown. */
-.tab::before {
-	content: "";
-	position: absolute;
-	z-index: -1;
-	inset: 0;
-	margin: auto;
-	inline-size: 48px;
-	block-size: 34px;
-	border-radius: var(--studio-pane-radius);
-	background: light-dark(rgb(22 22 20 / 0.075), rgb(255 255 255 / 0.11));
-	opacity: 0;
-	scale: 0.7;
-	transition:
-		opacity var(--studio-quick),
-		scale var(--studio-quick);
-}
-
 .tab[data-lit] {
 	color: var(--studio-ink);
-}
-
-.tab[data-lit]::before {
-	opacity: 1;
-	scale: 1;
 }
 
 /* As wide as a place. */
@@ -130,9 +102,15 @@
 	block-size: 46px;
 }
 
-.stands button[class] {
+.stands button[class][data-icon-button] {
 	inline-size: 48px;
 	block-size: 46px;
+	color: var(--studio-rest);
+	transition: color var(--studio-quick);
+}
+
+.stands :is([data-studio-up] button, button:is([aria-expanded="true"], [aria-current]))[class][data-icon-button] {
+	color: var(--studio-ink);
 }
 
 /* Between the ends: at this width the last one in sight is cut where there are more. */
@@ -145,14 +123,13 @@
 	block-size: 24px;
 }
 
-/* Pi's mark fills its box, as no icon does. */
-.dock > .tab:first-child > svg {
-	inline-size: 22px;
-	block-size: 22px;
-}
-
 .tab:active > svg {
 	scale: 0.9;
+}
+
+.stands button[class][data-icon-button] > svg {
+	inline-size: 24px;
+	block-size: 24px;
 }
 
 .tab:focus-visible {
@@ -178,37 +155,10 @@
 	text-align: center;
 }
 
-/* As dim as the others, until he is called or has something. */
-.stands button svg {
-	filter: grayscale(1);
-	opacity: var(--studio-dim);
-	transition:
-		filter var(--studio-quick),
-		opacity var(--studio-quick);
-}
-
-.stands :is([data-studio-up], button:is([aria-expanded="true"], [aria-current])) svg {
-	filter: none;
-	opacity: 1;
-}
-
-/* Who hangs there needs no ground behind them, and their count stands clear of their face. */
-.tab[data-studio-hangs] {
-	&::before {
-		content: none;
-	}
-
-	& > .count {
-		inset-block-start: 4px;
-		inset-inline-start: calc(50% + 12px);
-	}
-}
-
 @media (prefers-reduced-motion: reduce) {
 	:root[data-studio-keyboard] .dock,
-	.stands button[class] svg,
-	.tab,
-	.tab::before {
+	.stands button[class][data-icon-button],
+	.tab {
 		transition: none;
 	}
 }

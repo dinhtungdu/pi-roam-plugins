@@ -1,5 +1,5 @@
 // A phone's bar at its foot, for going quickly between what matters: Home under the Pi mark, the apps, and the Inbox with
-// how many wait in it. Each by its character (`hanging.tsx`) or its icon alone and low, as it is under every page. The ends stay; between them the apps go
+// how many wait in it. Each by a thin icon alone and low, as it is under every page. The ends stay; between them the apps go
 // along under the finger once there are more than fit. What is seldom needed is the person's menu at the head (`bar.tsx`).
 import { CodingApp } from "@earendil-works/pi-roam/v1/coding";
 import {
@@ -12,24 +12,15 @@ import {
 	useRegistry,
 } from "@earendil-works/pi-roam/v1/web";
 import type { TitleBarEntry } from "@earendil-works/pi-roam/v1/web/chrome";
-import {
-	type ComponentType,
-	type CSSProperties,
-	type MouseEvent,
-	type ReactNode,
-	useEffect,
-	useRef,
-	useState,
-} from "react";
+import { type ComponentType, type CSSProperties, type MouseEvent, useEffect, useRef, useState } from "react";
 import { GoHome } from "./commands.ts";
 import styles from "./dock.module.css";
-import { CAST } from "./dock-cast.ts";
-import { DOCK_CHARACTERS, type DockCharacter } from "./dock-character.ts";
+import { DOCK_ICONS } from "./dock-icon.ts";
 import { useGlobals } from "./globals.ts";
-import { Hanging } from "./hanging.tsx";
 import { messages } from "./messages.ts";
 import { StudioHome } from "./plugin.ts";
 import { useSwitch } from "./switch.ts";
+import { THIN } from "./thin-icons.tsx";
 
 type Place = {
 	readonly id: string;
@@ -145,19 +136,11 @@ function useLit(): Lit {
 /** More than this is many. */
 const MANY = 99;
 
-type TabProps = { readonly lit: Lit; readonly place: Place };
-
-/** With the character its app brings, where it does. */
-function Tab(props: TabProps) {
-	const Given = useRegistry(Components)?.get(`${DOCK_CHARACTERS}${props.place.id}`)?.value.component as
-		| ComponentType<{ readonly children: (character: DockCharacter) => ReactNode }>
-		| undefined;
-	if (Given === undefined) return <Link {...props} character={CAST[props.place.id]} />;
-	return <Given>{(character) => <Link {...props} character={character} />}</Given>;
-}
-
-function Link({ character, lit, place }: TabProps & { readonly character: DockCharacter | undefined }) {
-	const { label, waiting = 0, Icon, href, now, mark, again } = place;
+function Tab({ lit, place }: { readonly lit: Lit; readonly place: Place }) {
+	// The one its app brings, ours, or the app's own.
+	const given = useRegistry(Components)?.get(`${DOCK_ICONS}${place.id}`)?.value.component as ComponentType | undefined;
+	const Icon = given ?? THIN[place.id] ?? place.Icon;
+	const { label, waiting = 0, href, now, mark, again } = place;
 	const press = (event: MouseEvent) => {
 		lit.click();
 		if (!now) return;
@@ -178,7 +161,6 @@ function Link({ character, lit, place }: TabProps & { readonly character: DockCh
 			aria-label={label}
 			className={styles.tab}
 			data-lit={isLit ? "" : undefined}
-			data-studio-hangs={character === undefined ? undefined : ""}
 			draggable={false}
 			href={href}
 			onClick={press}
@@ -186,7 +168,7 @@ function Link({ character, lit, place }: TabProps & { readonly character: DockCh
 			onPointerDown={() => lit.down(href)}
 			onPointerUp={lit.up}
 		>
-			{character === undefined ? <Icon /> : <Hanging character={character} down={isLit} />}
+			<Icon />
 			{waiting > 0 ? (
 				<span aria-hidden="true" className={styles.count} data-studio-waiting={waiting}>
 					{waiting > MANY ? `${MANY}+` : waiting}
