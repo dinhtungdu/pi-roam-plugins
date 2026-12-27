@@ -5,6 +5,7 @@
 - A file or a folder can be put in Context: the coordinator and its threads read it as it is now, and the coordinator keeps its notes up
   to date.
 - **More…** under Context's Add: everything Pi can add to a place, listed in Context once it is there.
+- Context's Add offers what other plugins recommend for a project, such as a note, and a press on what was put there opens it.
 
 ### Changed
 
@@ -52,5 +53,3 @@
   thread needs from you, with its questions answered in place.
 - The app on Home: every coordinator you can open, what waits for you first, and New.
 - Reports that carry what people wrote and answered in a thread, and links to what it made.
-- A limit on how many threads work at once, kept by the server.
-- An agent tool that makes a coordinator.

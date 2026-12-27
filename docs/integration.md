@@ -16,6 +16,7 @@ One concern each. Something that belongs to another's concern is built there.
 | Drive | Running a project's app apart from everything else, and using it as a person does | What a run proves, and what is done about it |
 | Limits | That whatever an agent waits for has an end | How long a job should take |
 | Next | The one thing to press next | What a button does |
+| Notes | Which notes of the person's vault stand at a place, and how agents treat them | Writing notes (Obsidian); text made in Pi (Pi's documents) |
 | Notify | What reaches the phone, and when | |
 | Replies | The best next step for the person: words to say, or something a press does | What a session is: whoever knows says so |
 | Selection | What is done with words selected in a chat | |

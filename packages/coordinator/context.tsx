@@ -1,10 +1,19 @@
 // The Context tab: what was put in the place itself for its agents, a file or folder (`sources.ts`) or anything else Pi can
-// add (an MCP server, a skill switch), each a link to its Settings; then the documents, widgets and boards made there and in
-// the threads, the newest first, each a link opening it in the panel; and Add for someone who may make one.
+// add (a note, an MCP server, a skill switch), each a link to its view, or to its Settings where it has none; then the
+// documents, widgets and boards made there and in the threads, the newest first, each a link opening it in the panel; and
+// Add for someone who may make one.
 
 import { Button } from "@earendil-works/elanor-react";
-import { idOf, type KindName, type SelectionRow, type ThingId, type WorkspaceId } from "@earendil-works/pi-roam/v1";
+import {
+	idOf,
+	type KindName,
+	mayMake,
+	type SelectionRow,
+	type ThingId,
+	type WorkspaceId,
+} from "@earendil-works/pi-roam/v1";
 import { BoardKind } from "@earendil-works/pi-roam/v1/canvas";
+import { Project } from "@earendil-works/pi-roam/v1/coding";
 import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import { DocumentKind } from "@earendil-works/pi-roam/v1/markdown-documents";
 import { InstructionsKind } from "@earendil-works/pi-roam/v1/prompt";
@@ -17,6 +26,7 @@ import {
 	ErrorLine,
 	FolderIcon,
 	MoreHorizIcon,
+	Recommended,
 	RowList,
 	RowSheet,
 	useAction,
@@ -25,11 +35,13 @@ import {
 	useLinks,
 	useMessages,
 	useNames,
+	useRegistry,
 	useSelection,
 	useSheet,
 	useTargetNames,
 	useThing,
 	useThings,
+	useWatch,
 	useWorkspace,
 } from "@earendil-works/pi-roam/v1/web";
 import { FilePicker, FolderPicker } from "@earendil-works/pi-roam/v1/web/files";
@@ -92,7 +104,7 @@ const ELSEWHERE: ReadonlySet<string> = new Set(
 
 const TEXT = ["text"] as const;
 
-/** What was put in the place, a file or folder with its path; its press opens its Settings, to change or remove. */
+/** What was put in the place, a file or folder with its path; its press opens it, or its Settings where that is all it has. */
 function PutRow({
 	workspace,
 	thing,
@@ -114,7 +126,7 @@ function PutRow({
 		<a
 			className={styles.row}
 			data-coordinator-source={source?.kind ?? kind}
-			href={links.href({ kind: "thing", workspace, thing }, { kind: "settings" })}
+			href={links.href({ kind: "thing", workspace, thing })}
 		>
 			<span aria-hidden="true" className={styles.sign}>
 				<Icon />
@@ -154,6 +166,17 @@ function ResultRow({ row, from }: { readonly row: SelectionRow<ThingId>; readonl
 /** What people put here themselves; widgets are the agents' to make. */
 const ADDS = [DocumentKind, BoardKind];
 
+/** Beside those, the things that other plugins recommend for a project: a coordinator is one piece of work as that is. */
+function useRecommended(workspace: WorkspaceId): readonly KindName[] {
+	const places = useRegistry(Recommended);
+	const hold = useWorkspace(workspace, NO_READ);
+	const makes = useWatch(hold.kind === "ready" ? hold.held.can.present?.makes : undefined);
+	if (makes === undefined || places === undefined) return NO_READ;
+	const kinds = (places.get(Project.name) ?? []).flatMap(({ app, kinds }) => (app === undefined ? kinds : []));
+	const more = kinds.filter((kind) => "contract" in kind && !ELSEWHERE.has(kind.name) && mayMake(makes, kind));
+	return [...new Set(more.map(({ name }) => name))];
+}
+
 /** What Add offers beside those. */
 const SOURCES = ["file", "folder"] as const;
 
@@ -172,6 +195,7 @@ function Add({ workspace, main }: { readonly workspace: WorkspaceId; readonly ma
 	const machine = useMachine(workspace);
 	const hold = useWorkspace(workspace, NO_READ);
 	const make = hold.kind === "ready" ? hold.held.can.make : undefined;
+	const recommended = useRecommended(workspace);
 	const action = useAction(make);
 	const sheet = useSheet();
 	const [step, setStep] = useState<"kinds" | "other" | KindName>();
@@ -195,7 +219,11 @@ function Add({ workspace, main }: { readonly workspace: WorkspaceId; readonly ma
 					Icon: SOURCE_ICONS[kind],
 				}))
 			: []),
-		...ADDS.map(({ name }) => ({ step: name, label: names.kind(name), Icon: Icon(name) })),
+		...[...ADDS.map(({ name }) => name), ...recommended].map((name) => ({
+			step: name,
+			label: names.kind(name),
+			Icon: Icon(name),
+		})),
 		{ step: "other", label: t("otherAdds"), Icon: MoreHorizIcon },
 	];
 	return (

@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "tung.notes",
+	"version": "0.1.0",
+	"title": "Notes",
+	"description": "Puts a note of your Obsidian vault in a session, a project or a coordinator: the file itself, which agents read as it is now and keep by your vault's own rules.",
+	"requires": ["pi.harness", "pi.files", "pi.environments", "pi.mentions"]
+}

@@ -20,8 +20,8 @@ one when asked to, where it may make places; **Coordinator tools** in the Global
 ## On screen
 
 - **The app's page** lists all you can open, what waits for you first, with one line: the question, what is at work, or the place it is in.
-- **Context** can be added to before a word is said: a file or a folder on the machine, a document, a board, and
-  under **More…** all that Pi can add to a place (an MCP server, instructions, skills).
+- **Context** can be added to before a word is said: a file or a folder on the machine, a document, a board, what other
+  plugins recommend for a project (Pi's `Recommended`; a note, with [Notes](../notes)), and under **More…** all that Pi can add to a place (an MCP server, instructions, skills).
 - **A phone** has Chat, Threads and Context one press apart; the chat keeps its place and your draft meanwhile. A desktop has the chat beside
   the other two.
 - **What waits for you** is an amber card with its answers: in the chat over the message box, the longest waiting first, and in the list
