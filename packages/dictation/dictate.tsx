@@ -13,7 +13,7 @@ import styles from "./dictate.module.css";
 import { type Around, useField } from "./field.ts";
 import { MicIcon } from "./icon.tsx";
 import { messages } from "./messages.ts";
-import { Recording, takeBack, undo } from "./recorder.ts";
+import { NEVER, Recording, SAID_MS, takeBack, UNDO_MS, undo, WORTH_S } from "./recorder.ts";
 import { Outgoing } from "./route.ts";
 import { leaving, resend, send as sendIt } from "./sending.ts";
 import { Sent } from "./sent.tsx";
@@ -38,28 +38,18 @@ const behind = new Map<string, Recording[]>();
 const seen = new Set<string>();
 /** How many buttons on the page show a recording. */
 const holders = new WeakMap<Recording, number>();
-/** The one that has the microphone, or had it last. */
-let live: Recording | undefined;
 /** A button drawn anew takes it over within this. */
 const HANDED_MS = 1500;
-/** How long a word on nothing stands. */
-const SAID_MS = 4000;
-/** So long a person may think again. */
-const UNDO_MS = 8000;
 /** A tap on Send may be two. */
 const SPENT_MS = 700;
-/** Shorter than this nothing was said that anybody would want back. */
-const WORTH_S = 1;
 
 const placeOf = ({ workspace, session, conversation }: Partial<ComposerButtonProps["where"]>) =>
 	[session ?? workspace, conversation ?? ""].join("/");
 const forget = (recording: Recording) => {
 	if (kept.get(recording.place) === recording) kept.delete(recording.place);
 };
-const NONE = { kind: "over" } as const;
 const ITEMS = ["items"] as const;
 const ARCHIVED = ["archived"] as const;
-const noChange = () => () => {};
 
 /** `BeginDictation`, as Dictation draws it: where a message box has the microphone, and the browser can record. */
 export function Begin({ children, ...where }: BeginProps): ReactNode {
@@ -78,7 +68,7 @@ export function Dictate({ where, focus }: ComposerButtonProps) {
 	const [nothing, setNothing] = useState(false);
 	const [spent, setSpent] = useState(false);
 	const { t } = useMessages(messages);
-	const state = useSyncExternalStore(recording?.subscribe ?? noChange, recording?.read ?? (() => NONE));
+	const state = useSyncExternalStore(recording?.subscribe ?? NEVER.subscribe, recording?.read ?? NEVER.read);
 	const free = state.kind === "over";
 
 	const known = useHeld(Outgoing, {}, ITEMS);
@@ -212,9 +202,6 @@ export function Dictate({ where, focus }: ComposerButtonProps) {
 		// What was discarded here, or went wrong, is over with the next; what waits, waits on.
 		if (before?.kind === "failed" && before.kept) recording?.keep();
 		else if (before?.kind !== "left") recording?.drop();
-		// Begun somewhere else in Pi: that one waits there.
-		void live?.leave();
-		live = next;
 		setNothing(false);
 		take(next);
 		void next.start();
@@ -279,33 +266,7 @@ export function Dictate({ where, focus }: ComposerButtonProps) {
 	);
 
 	if (recording !== undefined && state.kind === "left")
-		return shell(
-			<span className={styles.left} data-studio-rests="" data-tung-dictating="left">
-				<Button
-					className={styles.add}
-					data-tung-dictation="use"
-					density="compact"
-					hierarchy="secondary"
-					onClick={() => void use()}
-				>
-					<span className={styles.offer}>
-						<span className={styles.before}>{t("left")}</span>
-						<time>{clock(state.seconds)}</time>
-						{t("add")}
-					</span>
-				</Button>
-				<IconButton
-					aria-label={t("discard")}
-					data-tung-dictation="discard"
-					density="default"
-					hierarchy="tertiary"
-					onClick={discard}
-					title={t("discard")}
-				>
-					<CloseIcon />
-				</IconButton>
-			</span>,
-		);
+		return shell(<Left discard={discard} seconds={state.seconds} use={() => void use()} />);
 	if (recording !== undefined && state.kind !== "over" && state.kind !== "discarded" && state.kind !== "handed")
 		return shell(
 			<Bar
@@ -319,31 +280,82 @@ export function Dictate({ where, focus }: ComposerButtonProps) {
 		);
 	return shell(
 		<>
-			{state.kind === "discarded" ? (
-				<span className={styles.said} data-studio-rests="">
-					<output className={styles.before}>{t("discarded")}</output>
-					<Button data-tung-dictation="undo" density="compact" hierarchy="tertiary" onClick={regret}>
-						{t("undo")}
-					</Button>
-				</span>
-			) : nothing ? (
-				<output className={styles.said} data-studio-rests="">
-					{t("nothing")}
-				</output>
-			) : null}
-			<IconButton
-				aria-label={t("dictate")}
-				className={styles.mic}
-				data-studio-rests=""
-				data-tung-dictate=""
-				density="default"
-				hierarchy="tertiary"
-				onClick={start}
-				title={t("dictate")}
-			>
-				<MicIcon />
-			</IconButton>
+			{state.kind === "discarded" ? <Dropped undo={regret} /> : nothing ? <Nothing /> : null}
+			<Microphone label={t("dictate")} start={start} />
 			{spent ? <span className={styles.spent} data-studio-rests="" /> : null}
 		</>,
+	);
+}
+
+/** What was said before and waits for a word on it. */
+export function Left({
+	seconds,
+	use,
+	discard,
+}: {
+	readonly seconds: number;
+	readonly use: () => void;
+	readonly discard: () => void;
+}) {
+	const { t } = useMessages(messages);
+	return (
+		<span className={styles.left} data-studio-rests="" data-tung-dictating="left">
+			<Button className={styles.add} data-tung-dictation="use" density="compact" hierarchy="secondary" onClick={use}>
+				<span className={styles.offer}>
+					<span className={styles.before}>{t("left")}</span>
+					<time>{clock(seconds)}</time>
+					{t("add")}
+				</span>
+			</Button>
+			<IconButton
+				aria-label={t("discard")}
+				data-tung-dictation="discard"
+				density="default"
+				hierarchy="tertiary"
+				onClick={discard}
+				title={t("discard")}
+			>
+				<CloseIcon />
+			</IconButton>
+		</span>
+	);
+}
+
+/** The way back to what was just discarded. */
+export function Dropped({ undo }: { readonly undo: () => void }) {
+	const { t } = useMessages(messages);
+	return (
+		<span className={styles.said} data-studio-rests="">
+			<output className={styles.before}>{t("discarded")}</output>
+			<Button data-tung-dictation="undo" density="compact" hierarchy="tertiary" onClick={undo}>
+				{t("undo")}
+			</Button>
+		</span>
+	);
+}
+
+export function Nothing() {
+	const { t } = useMessages(messages);
+	return (
+		<output className={styles.said} data-studio-rests="">
+			{t("nothing")}
+		</output>
+	);
+}
+
+export function Microphone({ label, start }: { readonly label: string; readonly start: () => void }) {
+	return (
+		<IconButton
+			aria-label={label}
+			className={styles.mic}
+			data-studio-rests=""
+			data-tung-dictate=""
+			density="default"
+			hierarchy="tertiary"
+			onClick={start}
+			title={label}
+		>
+			<MicIcon />
+		</IconButton>
 	);
 }

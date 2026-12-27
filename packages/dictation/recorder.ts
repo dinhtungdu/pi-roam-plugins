@@ -40,6 +40,19 @@ export type State =
 	  }
 	| { readonly kind: "over" };
 
+/** How long a word on nothing stands. */
+export const SAID_MS = 4000;
+/** So long a person may think again. */
+export const UNDO_MS = 8000;
+/** Shorter than this nothing was said that anybody would want back. */
+export const WORTH_S = 1;
+/** Where there is no recording. */
+const OVER: State = { kind: "over" };
+export const NEVER = { read: (): State => OVER, subscribe: () => () => {} };
+
+/** The one that has the microphone, or had it last. */
+let live: Recording | undefined;
+
 type Piece = { readonly part: number; readonly n: number; readonly sound: Blob };
 /** Safari's say in how a page's sound goes with the phone's. */
 type AudioSession = { type: string };
@@ -157,6 +170,9 @@ export class Recording {
 	}
 
 	async start(): Promise<void> {
+		// Begun somewhere else in Pi: that one waits there.
+		void live?.leave();
+		live = this;
 		if (navigator.mediaDevices === undefined) return this.#fail("insecure");
 		document.addEventListener("visibilitychange", this.#looked);
 		void this.#ready();

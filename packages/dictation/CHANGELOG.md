@@ -16,3 +16,4 @@
 - From words selected in a chat, with the plugin Selection: Reply with dictation quotes them in the message and listens at once. Discard drops the quote as well, Undo brings both back.
 - After words are added to a long message, its end is in sight.
 - What you say goes after what is already written, wherever the cursor was left. It could end up in front of it.
+- The microphone is in every field for longer words, too: a comment, an answer, what a coordinator is for.

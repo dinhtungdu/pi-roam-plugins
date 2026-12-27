@@ -24,7 +24,8 @@ export function Bar({
 	/** Read what went wrong. */
 	readonly close: () => void;
 	readonly use: () => Promise<void>;
-	readonly send: () => void;
+	/** None where what is said is only written down. */
+	readonly send?: () => void;
 	readonly start: () => void;
 }) {
 	const { t } = useMessages(messages);
@@ -72,23 +73,26 @@ export function Bar({
 						disabled={kind !== "recording"}
 						hierarchy="secondary"
 						onClick={() => void use()}
+						ref={send === undefined ? next : undefined}
 						title={t("stop")}
 					>
 						<StopIcon />
 					</IconButton>
-					<IconButton
-						aria-label={t("send")}
-						className={styles.send}
-						data-tung-dictation="send"
-						density="default"
-						disabled={kind !== "recording"}
-						hierarchy="primary"
-						onClick={send}
-						ref={next}
-						title={t("send")}
-					>
-						<ArrowUpwardIcon />
-					</IconButton>
+					{send === undefined ? null : (
+						<IconButton
+							aria-label={t("send")}
+							className={styles.send}
+							data-tung-dictation="send"
+							density="default"
+							disabled={kind !== "recording"}
+							hierarchy="primary"
+							onClick={send}
+							ref={next}
+							title={t("send")}
+						>
+							<ArrowUpwardIcon />
+						</IconButton>
+					)}
 				</>
 			) : failed.why === "insecure" || failed.why === "gone" ? null : (
 				<Button

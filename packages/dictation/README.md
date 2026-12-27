@@ -15,6 +15,9 @@ the other end drops them, with Undo beside the microphone for a few seconds. On 
 - **In a box that starts a session** your page does it, as Pi makes the session there with the model, place and files chosen on
   that page, and names it by its first words: "Sending, stay here…", for a second or two. Leave before, and it waits there.
 
+- **In every field for longer words**, a comment, an answer, what a coordinator is for, the microphone is at its lower end. **Stop** puts the
+  words in, and nothing is sent. A field for code or a key has none.
+
 - **It writes down on the machine Pi runs on**, with [Cohere Transcribe 2](https://cohere.com/blog/transcribe-2), an open
   model run by [llama.cpp](https://github.com/ggml-org/llama.cpp): nothing you say goes to anyone else, and it costs nothing.
   It knows English, Vietnamese, French, German, Italian, Spanish, Portuguese, Greek, Dutch, Polish, Chinese, Japanese, Korean
@@ -107,6 +110,7 @@ A sentence is still lost where the rest is spoken so fast that nothing seems to 
 | `outbox.ts` | What is to be sent: kept beside its sound, in order, once, or back with why |
 | `dictate.tsx` | The button, and what waits in its place |
 | `bar.tsx`, `wave.tsx` | The recording's row, on one line on the smallest phone but for what went wrong |
+| `areas.tsx` | The same in fields that are no message box, found in the page |
 | `begin.ts` | What other plugins may begin one with |
 | `field.ts` | What stands in the message field, taken out and given back |
 | `sending.ts`, `sent.tsx` | What the page has sent and the server hasn't got whole yet; the lines over the field |

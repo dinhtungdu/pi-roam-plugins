@@ -1,0 +1,54 @@
+/* The microphone's row in a field for longer words (`areas.tsx`): over the field's foot, which the field keeps free with its
+ * lower edge, as words that scroll go under its padding but never under an edge. */
+:where(:has(> .foot)) {
+	position: relative;
+}
+
+:root:root textarea:has(+ .foot) {
+	/* As many lines as it is given, and more as they are said. */
+	field-sizing: content;
+	min-block-size: calc(var(--tung-rows) * 1lh + 16px + var(--tung-foot, 40px));
+	max-block-size: max(50dvh, calc(var(--tung-rows) * 1lh + 16px + var(--tung-foot, 40px)));
+	border-block-end: var(--tung-foot, 40px) solid transparent;
+	resize: none;
+}
+
+.foot {
+	position: absolute;
+	box-sizing: border-box;
+	min-block-size: 40px;
+	padding: 4px;
+	pointer-events: none;
+}
+
+textarea:is(:disabled, :read-only) + .foot {
+	visibility: hidden;
+}
+
+.row {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+	min-block-size: 32px;
+}
+
+.row > * {
+	pointer-events: auto;
+}
+
+/* The recording's own row takes all of it, and grows with what went wrong. */
+.row > div {
+	position: relative;
+	display: flex;
+	flex: 1;
+	min-inline-size: 0;
+	min-block-size: 32px;
+}
+
+/* Nothing stands beside it that a thumb could press instead. */
+.row.row > button,
+.row.row > span,
+.row.row [data-tung-dictation="use"]:last-child {
+	margin-inline-end: 0;
+}
