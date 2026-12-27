@@ -139,7 +139,7 @@ function PutRow({
 	);
 }
 
-const SOURCE_ICONS = { file: DescriptionIcon, folder: FolderIcon } as const;
+export const SOURCE_ICONS = { file: DescriptionIcon, folder: FolderIcon } as const;
 
 /** One result: its kind's icon, its name, the thread it is from and when it was made. */
 function ResultRow({ row, from }: { readonly row: SelectionRow<ThingId>; readonly from: string | undefined }) {
@@ -167,7 +167,7 @@ function ResultRow({ row, from }: { readonly row: SelectionRow<ThingId>; readonl
 const ADDS = [DocumentKind, BoardKind];
 
 /** Beside those, the things that other plugins recommend for a project: a coordinator is one piece of work as that is. */
-function useRecommended(workspace: WorkspaceId): readonly KindName[] {
+export function useRecommended(workspace: WorkspaceId): readonly KindName[] {
 	const places = useRegistry(Recommended);
 	const hold = useWorkspace(workspace, NO_READ);
 	const makes = useWatch(hold.kind === "ready" ? hold.held.can.present?.makes : undefined);
@@ -178,7 +178,7 @@ function useRecommended(workspace: WorkspaceId): readonly KindName[] {
 }
 
 /** What Add offers beside those. */
-const SOURCES = ["file", "folder"] as const;
+export const SOURCES = ["file", "folder"] as const;
 
 /** `other`: all that Pi can add here. */
 type Step = Source["kind"] | "other" | KindName;
@@ -199,7 +199,6 @@ function Add({ workspace, main }: { readonly workspace: WorkspaceId; readonly ma
 	const action = useAction(make);
 	const sheet = useSheet();
 	const [step, setStep] = useState<"kinds" | "other" | KindName>();
-	const chosen = useRef<Step>(undefined);
 	const tells = useMayMakeIn(workspace, InstructionsKind) && machine !== undefined;
 	if (!useMayMakeIn(workspace, DocumentKind)) return null;
 	const end = () => setStep(undefined);
@@ -238,38 +237,16 @@ function Add({ workspace, main }: { readonly workspace: WorkspaceId; readonly ma
 				{t("add")}
 			</Button>
 			{step === "kinds" ? (
-				<RowSheet
-					data={{ "data-coordinator-adds": "" }}
-					Icon={AddIcon}
-					line={null}
+				<Offers
+					offers={offers}
 					// The form opens once this has gone.
-					onClose={() => {
-						const next = chosen.current;
-						chosen.current = undefined;
+					onEnd={(next) => {
 						if (next === undefined || !isSource(next)) return setStep(next);
 						end();
 						sheet.open(next);
 					}}
 					title={t("add")}
-				>
-					{({ close }) => (
-						<RowList>
-							{offers.map((offer) => (
-								<ActionRow
-									data={{ "data-coordinator-add-kind": offer.step }}
-									Icon={offer.Icon}
-									key={offer.step}
-									label={offer.label}
-									onChoose={() => {
-										chosen.current = offer.step;
-										close();
-									}}
-									plain
-								/>
-							))}
-						</RowList>
-					)}
-				</RowSheet>
+				/>
 			) : step === "other" ? (
 				// What it makes stands in the list; only a place, which doesn't, opens.
 				<AddThing
@@ -297,6 +274,46 @@ function Add({ workspace, main }: { readonly workspace: WorkspaceId; readonly ma
 }
 
 const NO_READ = [] as const;
+
+/** What may be added, in a sheet; `onEnd` runs once it has gone, with what was picked. */
+export function Offers<Step extends string>({
+	offers,
+	title,
+	onEnd,
+}: {
+	readonly offers: readonly { readonly step: Step; readonly label: string; readonly Icon: ComponentType }[];
+	readonly title: string;
+	readonly onEnd: (step: Step | undefined) => void;
+}) {
+	const chosen = useRef<Step>(undefined);
+	return (
+		<RowSheet
+			data={{ "data-coordinator-adds": "" }}
+			Icon={AddIcon}
+			line={null}
+			onClose={() => onEnd(chosen.current)}
+			title={title}
+		>
+			{({ close }) => (
+				<RowList>
+					{offers.map(({ step, label, Icon }) => (
+						<ActionRow
+							data={{ "data-coordinator-add-kind": step }}
+							Icon={Icon}
+							key={step}
+							label={label}
+							onChoose={() => {
+								chosen.current = step;
+								close();
+							}}
+							plain
+						/>
+					))}
+				</RowList>
+			)}
+		</RowSheet>
+	);
+}
 
 /** The machine the coordinator and its threads begin on; none until known. */
 function useMachine(workspace: WorkspaceId): MachineId | undefined {

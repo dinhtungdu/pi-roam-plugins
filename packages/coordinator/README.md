@@ -13,8 +13,8 @@ What you made with his plugin stays with his: the two know nothing of each other
 
 ## Begin
 
-Open **Coordinator** in the bar (without Studio its tile on Home), press **New**, and say its name, what it is for and the folder its threads work
-in: a new one of its own unless you pick another. Its Settings change that later. **+ New** in a project makes one that works in the project's folder. An agent makes
+Open **Coordinator** in the bar (without Studio its tile on Home), press **New**, and say its name, what it is for, what it builds on (**Add context**: files,
+folders, a note) and the folder its threads work in: a new one of its own unless you pick another. Its Settings change that later. **+ New** in a project makes one that works in the project's folder. An agent makes
 one when asked to, where it may make places; **Coordinator tools** in the Global settings switch that off.
 
 ## On screen

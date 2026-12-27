@@ -584,6 +584,15 @@
 	gap: 16px;
 }
 
+/* The button stays in sight under a long list. */
+.stays {
+	position: sticky;
+	inset-block-end: 0;
+	display: grid;
+	padding-block-start: 8px;
+	background: var(--semantic-color-background-canvas);
+}
+
 /* A finger has no use for the corner that makes it larger. */
 @media (hover: none) {
 	.make textarea {

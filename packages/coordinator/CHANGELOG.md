@@ -2,6 +2,7 @@
 
 ### Added
 
+- **Add context** in New coordinator: files, folders and notes it has from its first message on.
 - **New coordinator** asks for the folder too, and each field has its name over it and an example in it.
 - The coordinator draws what it changed, started or offers, each with a line on what matters and a press that opens or starts it, where
   answers can be drawn.

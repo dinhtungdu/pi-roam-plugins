@@ -1,5 +1,5 @@
-// Making a coordinator. `NewCoordinator`, the app's own sheet, asks for a name, what it is for and the folder its threads work
-// in: a new one of its own unless another is picked. `CoordinatorMake` is what Pi's "New" anywhere else asks beside the name,
+// Making a coordinator. `NewCoordinator`, the app's own sheet, asks for a name, what it is for, what it builds on (`gather.tsx`)
+// and the folder its threads work in: a new one of its own unless another is picked. `CoordinatorMake` is what Pi's "New" anywhere else asks beside the name,
 // where the folder begins as the place's.
 
 import { Button, Field, Input, TextArea } from "@earendil-works/elanor-react";
@@ -7,6 +7,7 @@ import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import type { LocationChoice, LocationChoiceInput, LocationChoiceOrNull } from "@earendil-works/pi-roam/v1/sessions";
 import {
 	ErrorLine,
+	FolderIcon,
 	type MakeProps,
 	RowList,
 	SheetFrame,
@@ -18,9 +19,10 @@ import {
 	ValueRow,
 } from "@earendil-works/pi-roam/v1/web";
 import { LocationPicker, useNearestDefaults } from "@earendil-works/pi-roam/v1/web/sessions";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, useEffect, useEffectEvent, useRef, useState } from "react";
 import styles from "./app.module.css";
 import { CoordinatedWorkspace, GOAL_MAX } from "./contract.ts";
+import { Gather, type Gathered } from "./gather.tsx";
 import { messages } from "./messages.ts";
 
 /** A new coordinated workspace's make input, as the forms give it. */
@@ -56,13 +58,12 @@ function Where({
 }) {
 	const { t } = useMessages(messages);
 	return (
-		<RowList>
-			<ValueRow
-				control={<LocationPicker look="row" onChange={onPick} takes="choice" value={value} workspace={workspace} />}
-				data={{ "data-coordinator-where": "" }}
-				label={t("where")}
-			/>
-		</RowList>
+		<ValueRow
+			control={<LocationPicker look="row" onChange={onPick} takes="choice" value={value} workspace={workspace} />}
+			data={{ "data-coordinator-where": "" }}
+			Icon={FolderIcon}
+			label={t("where")}
+		/>
 	);
 }
 
@@ -81,7 +82,9 @@ export function CoordinatorMake({ workspace, onState }: MakeProps<CoordinatorInp
 	return (
 		<div className={styles.make} data-coordinator-make="">
 			<Goal goal={goal} onWrite={setGoal} />
-			<Where onPick={setLocation} value={location ?? preset} workspace={workspace} />
+			<RowList>
+				<Where onPick={setLocation} value={location ?? preset} workspace={workspace} />
+			</RowList>
 		</div>
 	);
 }
@@ -106,14 +109,40 @@ export function NewCoordinator({ pi, onClose }: { readonly pi: WorkspaceId; read
 			open.current = false;
 		};
 	}, []);
+	const [items, setItems] = useState<readonly Gathered[]>([]);
+	// Made, and not given all of it yet: another press goes on with what is left, and makes no second one.
+	const [made, setMade] = useState<WorkspaceId>();
+	const place = useWorkspace(made, NO_READ);
+	const put = place.kind === "ready" ? place.held.can.make : undefined;
+	const giving = useAction(put);
+	const show = (workspace: WorkspaceId) => {
+		if (!open.current) return;
+		links.open({ kind: "workspace", workspace });
+		onClose();
+	};
+	const give = useEffectEvent(async () => {
+		if (made === undefined || put === undefined) return;
+		const given = await giving.run(async (ctx) => {
+			for (const { key, kind, name, input } of items) {
+				await put.makeThing({ kind, name, input }, ctx);
+				setItems((all) => all.filter((item) => item.key !== key));
+			}
+		});
+		if (given.kind === "done") show(made);
+	});
+	const may = put !== undefined;
+	useEffect(() => {
+		if (may) void give();
+	}, [may]);
 	const create = async (event: FormEvent) => {
 		event.preventDefault();
+		if (made !== undefined) return give();
 		if (make === undefined || name.trim() === "") return;
 		const args = { kind: CoordinatedWorkspace.name, name: name.trim(), input: inputOf(goal, location) };
-		const made = await action.run((ctx) => make.makeWorkspace(args, ctx));
-		if (made.kind !== "done" || !open.current) return;
-		links.open({ kind: "workspace", workspace: made.value.workspace });
-		onClose();
+		const done = await action.run((ctx) => make.makeWorkspace(args, ctx));
+		if (done.kind !== "done") return;
+		if (items.length === 0) show(done.value.workspace);
+		else setMade(done.value.workspace);
 	};
 	return (
 		<SheetFrame onClose={onClose} title={t("newCoordinator")}>
@@ -130,14 +159,16 @@ export function NewCoordinator({ pi, onClose }: { readonly pi: WorkspaceId; read
 					/>
 				</Field.Root>
 				<Goal goal={goal} onWrite={setGoal} />
-				<Where onPick={setLocation} value={location ?? null} workspace={pi} />
-				<ErrorLine text={action.error} />
+				<Gather items={items} location={location} onChange={setItems} pi={pi}>
+					<Where onPick={setLocation} value={location ?? null} workspace={pi} />
+				</Gather>
+				<ErrorLine text={action.error ?? giving.error} />
 				<Button
 					data-coordinator-make-go=""
 					data-studio-ends=""
 					disabled={name.trim() === ""}
 					hierarchy="primary"
-					pending={action.pending}
+					pending={action.pending || giving.pending}
 					type="submit"
 				>
 					{t("create")}

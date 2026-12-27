@@ -70,6 +70,7 @@ describe("a note", { concurrency: 2 }, () => {
 					JSON.stringify({ vaults: { a: { path: vault, ts: 1 } } }),
 				);
 				await writeFile(join(vault, "Water.md"), "Water");
+				await writeFile(join(home, "Prices.md"), "Milk 1.10");
 				await writeFile(join(vault, "Daily/12-26.md"), "# Saturday 2026");
 				await pause(20);
 				await writeFile(join(vault, "Mở quán cà phê.md"), NOTE);
@@ -78,8 +79,33 @@ describe("a note", { concurrency: 2 }, () => {
 				await press("[data-page-act]");
 				await b.wait(shown("[data-coordinator-make-name]"));
 				await b.type("[data-coordinator-make-name]", "Coffee shop");
+				// A note and a file can be given to it before it is there.
+				const label = (words: string) =>
+					`[...document.querySelectorAll("[data-files-picker] button")].find((each) => each.textContent.trim().startsWith(${JSON.stringify(words)}))`;
+				await press("[data-coordinator-gather-add]");
+				await shot("0-menu");
+				await press('[data-coordinator-add-kind="tung.notes.note"]');
+				await press('[data-notes-found="Water.md"]');
+				await shot("0-note");
+				await press("[data-coordinator-gather-go]:not([disabled], [data-disabled])");
+				await b.wait(shown('[data-coordinator-gathered="tung.notes.note"]'));
+				await press("[data-coordinator-gather-add]");
+				await press('[data-coordinator-add-kind="file"]');
+				await b.wait(`${label("Prices.md")} !== undefined`);
+				await pause(500);
+				await b.evaluate(`${label("Prices.md")}.click()`);
+				await b.wait(shown('[data-coordinator-gathered="file"]'));
+				assert.equal(
+					await b.evaluate(`document.querySelector("[data-coordinator-make-name]").value`),
+					"Coffee shop",
+				);
+				await narrow();
+				await shot("0-form");
 				await press("[data-coordinator-make-go]");
 				await press('[data-coordinator-tab="context"]');
+				await b.wait(shown('[data-coordinator-source="file"]'));
+				await b.wait(shown('[data-coordinator-source="tung.notes.note"]'));
+				await shot("0-given");
 				await press("[data-coordinator-add]");
 				await b.wait(shown('[data-coordinator-add-kind="tung.notes.note"]'));
 				await shot("1-add");
@@ -102,7 +128,9 @@ describe("a note", { concurrency: 2 }, () => {
 				await b.wait(`${make} !== undefined`);
 				await b.evaluate(`${make}.click()`);
 				// Made: its page opens by itself, or its row stands in Context.
-				await b.wait(`${shown("[data-notes-text]")} || ${shown('[data-coordinator-source="tung.notes.note"]')}`);
+				await b.wait(
+					`${shown("[data-notes-text]")} || document.querySelectorAll('[data-coordinator-source="tung.notes.note"]').length === 2`,
+				);
 				await shot("4-made");
 				if (await b.evaluate(shown("[data-notes-text]"))) await b.back();
 				await press('[data-coordinator-source="tung.notes.note"]');
