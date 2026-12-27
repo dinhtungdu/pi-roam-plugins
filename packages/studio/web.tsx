@@ -10,6 +10,7 @@ import { preferenceView } from "@earendil-works/pi-roam/v1/web/preferences";
 import { composerPart, SenderLine, WorkingMark } from "@earendil-works/pi-roam/v1/web/transcript";
 import { AnswerFootAsked } from "./answer-foot.ts";
 import { StudioBar } from "./bar.tsx";
+import { BarColour } from "./bar-colour.ts";
 import { ChatFoot } from "./chat-foot.tsx";
 import { GoHome, NextWaiting } from "./commands.ts";
 import { Face } from "./creature.tsx";
@@ -77,6 +78,7 @@ export default defineFacet((_host, self) => {
 		component: LineSwitch,
 	});
 	pageHold(self, HomeStandIn);
+	pageHold(self, BarColour);
 	pageHold(self, GlobalsStandAlone);
 	pageHold(self, SheetsMove);
 	pageHold(self, SaysDone);

@@ -5,6 +5,7 @@
 - Ours now (`tung.coordinator`), with the look of the others and phone first: one page of coordinators, Chat, Threads and Context one press
   apart, a question as an amber card in the chat too, a report as one line, and what can be done behind a name.
 - Made with a name and what it is for; it works in a new folder of its own, in a project in the project's.
+- On a phone the page of coordinators begins as high as every app's, and its button says New coordinator.
 - What the agents are told speaks of work of any kind.
 
 ### Removed

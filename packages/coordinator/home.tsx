@@ -40,7 +40,7 @@ export function CoordinatorsHome() {
 						iconStart={<AddIcon />}
 						onClick={() => sheet.open(NEW)}
 					>
-						{t("new")}
+						{t("newCoordinator")}
 					</Button>
 				)}
 			</header>

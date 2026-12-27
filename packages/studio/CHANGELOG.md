@@ -8,6 +8,7 @@
 ### Changed
 
 - In another app's page a conversation alone has no row of tabs, as in Coding.
+- A phone's own bar over the page has the ground's colour, so no white strip lies over it.
 - A long chat opens and is left much sooner in Safari.
 
 ## [0.1.0]

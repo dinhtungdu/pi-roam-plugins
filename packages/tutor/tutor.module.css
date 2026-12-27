@@ -10,6 +10,11 @@
 	box-sizing: border-box;
 }
 
+/* A row has room of its own over its words. */
+.page:has(> .rows) {
+	gap: 16px;
+}
+
 .head {
 	display: flex;
 	align-items: center;
@@ -35,8 +40,8 @@
 	align-items: center;
 	gap: 12px;
 	box-sizing: border-box;
-	min-block-size: 60px;
-	padding: 8px var(--tutor-row-inset);
+	min-block-size: 52px;
+	padding: 6px var(--tutor-row-inset);
 	border-radius: var(--semantic-dimension-radius-medium);
 	transition: background-color 160ms ease;
 }
@@ -86,17 +91,28 @@
 	background: var(--semantic-color-background-fill-ghost-neutral-active);
 }
 
-.go[class] {
+/* As large as a creature's tile on Home, where a topic has the same sign. */
+.sign {
 	flex: none;
-	inline-size: 16px;
-	block-size: 16px;
+	display: grid;
+	place-items: center;
+	inline-size: 33px;
+	block-size: 33px;
+	border-radius: 10px;
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
 	color: var(--semantic-color-icon-secondary);
 }
 
-.sign {
+.sign svg {
+	inline-size: 18px;
+	block-size: 18px;
+}
+
+.time {
 	flex: none;
-	inline-size: 40px;
-	block-size: 40px;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	font-variant-numeric: tabular-nums;
 }
 
 .top {
@@ -334,5 +350,9 @@ aside.map {
 
 	.rows {
 		--tutor-row-inset: 8px;
+	}
+
+	.row {
+		min-block-size: 60px;
 	}
 }

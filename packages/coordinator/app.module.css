@@ -602,7 +602,20 @@
 	}
 }
 
+/* A phone's page begins nearer to the bar, its name where every app's stands. */
 @media (width < 48rem) {
+	.page {
+		padding-block-start: 16px;
+	}
+
+	.places {
+		margin-inline: -8px;
+	}
+
+	.places > .row {
+		padding-inline: 8px;
+	}
+
 	.row {
 		min-block-size: 60px;
 	}

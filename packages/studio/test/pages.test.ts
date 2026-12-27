@@ -2,9 +2,10 @@
 // words under the name and its times in one column. And the words on a red button, in light and dark. PAGES_SHOTS keeps
 // pictures. Skipped without PI_ROAM_BROWSER_TESTS=1 and CHROMIUM_BIN.
 import assert from "node:assert/strict";
+import { fileURLToPath } from "node:url";
 import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
 import { CodingApp } from "@earendil-works/pi-roam/v1/coding";
-import { makeWorkspace, Things } from "@earendil-works/pi-roam/v1/server";
+import { makeThing, makeWorkspace, Things } from "@earendil-works/pi-roam/v1/server";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import {
 	BROWSER_SKIP,
@@ -16,6 +17,8 @@ import {
 	testModelProvider,
 	type Viewport,
 } from "@earendil-works/pi-roam/v1/testing";
+import { CoordinatedWorkspace, CoordinatorApp } from "../../coordinator/contract.ts";
+import { TopicKind, TutorApp } from "../../tutor/contract.ts";
 import { StudioHome } from "../plugin.ts";
 import { card, open, sized, TUTOR } from "./pi.ts";
 import { together } from "./together.ts";
@@ -172,6 +175,70 @@ for (const viewport of [PHONE, DESKTOP])
 			}
 		},
 	);
+
+/** Our apps that open with a list: its address, a row of it, and the row's sign, name and time. */
+const LISTS = [
+	["Tutor", `/?app=${TutorApp}`, "[data-tutor-topic]"],
+	["Coordinator", `/?app=${CoordinatorApp}`, "[data-coordinator-place]"],
+] as const;
+
+for (const viewport of [PHONE, DESKTOP])
+	it(`lays out the lists of our apps alike, on ${sized(viewport)}`, { skip: BROWSER_SKIP }, async () => {
+		const { page, made } = await open(viewport, [fileURLToPath(new URL("../../coordinator/", import.meta.url))]);
+		const { browser, server } = page;
+		try {
+			await server.host.root(async (ctx) => {
+				const things = await ctx.get(Things, {});
+				const by = { kind: "person", person: page.as.person } as const;
+				const pi = await things.pi({}, ctx);
+				await makeWorkspace(
+					things,
+					CoordinatedWorkspace,
+					{ workspace: pi, name: "186 Coffee", input: {}, by },
+					ctx,
+				);
+				await makeThing(things, TopicKind, { workspace: made.tutor, name: "Rust", input: {}, by }, ctx);
+			}, context);
+			const laid = [];
+			for (const [name, address, row] of LISTS) {
+				await page.open(address);
+				await browser.wait(`document.querySelector('${row}')?.lastElementChild.textContent === "now"`);
+				await shoot(page, `List-${name}-${sized(viewport).slice(2)}`);
+				laid.push(
+					await browser.evaluate(`(() => {
+						const words = ${WORDS};
+						const row = document.querySelector('${row}');
+						const title = document.querySelector("main h1");
+						const box = (element) => {
+							const { left, right, top, width, height } = element.getBoundingClientRect();
+							return { left, right, top, width, height };
+						};
+						const names = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+						return {
+							title: { left: words(title).left, middle: words(title).middle },
+							button: { ...box(document.querySelector("main button")), left: 0, width: 0 },
+							row: box(row),
+							sign: box(row.querySelector("svg").parentElement),
+							name: words(names.nextNode()).left,
+							time: words(row.lastElementChild).right,
+						};
+					})()`),
+				);
+			}
+			assert.deepEqual(laid[1], laid[0]);
+
+			// The browser's own bar goes on with the ground, whatever the theme.
+			for (const scheme of ["dark", "light"] as const) {
+				await browser.colorScheme(scheme);
+				await browser.wait(
+					`document.querySelector('meta[name="theme-color"]').content === getComputedStyle(document.body).backgroundColor`,
+				);
+			}
+			assert.deepEqual(browser.errors, []);
+		} finally {
+			await page.close(context);
+		}
+	});
 
 for (const viewport of [PHONE, DESKTOP])
 	it(

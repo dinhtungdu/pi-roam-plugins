@@ -1,10 +1,10 @@
-// A tutor workspace's topics, a row each, and the sheet that adds one.
+// A tutor workspace's topics, a row each, the last studied first, and the sheet that adds one.
 import { Button, Heading, Input, Text, TextArea } from "@earendil-works/elanor-react";
-import { compareNames, mayMake, type ThingListRow, type WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { mayMake, type SelectionRow, type ThingId, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import {
 	AddIcon,
-	ChevronRightIcon,
 	ErrorLine,
+	NeurologyIcon,
 	RowList,
 	SheetFrame,
 	SwitchRow,
@@ -12,27 +12,31 @@ import {
 	useLinks,
 	useMakeIn,
 	useMessages,
+	useSelection,
 	useSheet,
 	useThing,
-	useThings,
 	useWorkspace,
 	type WorkspaceViewProps,
 } from "@earendil-works/pi-roam/v1/web";
+import { TimeAgo } from "@earendil-works/pi-roam/v1/web/sessions";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { type TopicId, TopicKind } from "./contract.ts";
+import { AllTopics, type TopicId, TopicKind } from "./contract.ts";
 import { messages } from "./messages.ts";
-import { Ring } from "./ring.tsx";
+import { tutorPlugin } from "./plugin.ts";
 import { dueSkills, progressOf, stageOf } from "./rules.ts";
 import styles from "./tutor.module.css";
 
 const MAKES = ["makes"] as const;
 const TOPIC = ["topic"] as const;
+const SCREEN = tutorPlugin.id("topics");
 
 export function TopicsScreen({ workspace }: Pick<WorkspaceViewProps, "workspace">) {
 	const { t } = useMessages(messages);
-	const topics = useThings(workspace, { kind: TopicKind });
+	const topics = useSelection(
+		AllTopics,
+		useMemo(() => ({ workspace, screen: SCREEN }), [workspace]),
+	);
 	const place = useWorkspace(workspace, MAKES);
-	const rows = useMemo(() => (topics.kind === "ready" ? [...topics.rows].sort(compareNames) : []), [topics]);
 	return (
 		<div className={styles.page}>
 			<header className={styles.head}>
@@ -45,12 +49,12 @@ export function TopicsScreen({ workspace }: Pick<WorkspaceViewProps, "workspace"
 				<ErrorLine text={topics.error} />
 			) : topics.kind === "unavailable" ? (
 				<Text>{t("unavailable")}</Text>
-			) : rows.length === 0 ? (
+			) : topics.rows.length === 0 ? (
 				<Text>{t("noTopics")}</Text>
 			) : (
 				<ul className={styles.rows}>
-					{rows.map((row) => (
-						<TopicRow key={row.thing} row={row} workspace={workspace} />
+					{topics.rows.map((row) => (
+						<TopicRow key={row.row} row={row} workspace={workspace} />
 					))}
 				</ul>
 			)}
@@ -59,12 +63,12 @@ export function TopicsScreen({ workspace }: Pick<WorkspaceViewProps, "workspace"
 }
 
 /** One topic: all of the row opens its page, which has Begin or Continue. */
-function TopicRow({ row, workspace }: { readonly row: ThingListRow; readonly workspace: WorkspaceId }) {
+function TopicRow({ row, workspace }: { readonly row: SelectionRow<ThingId>; readonly workspace: WorkspaceId }) {
 	const { t } = useMessages(messages);
 	const links = useLinks();
 	// The list asked for topics only.
-	const hold = useThing(TopicKind, workspace, row.thing as TopicId, TOPIC);
-	const href = links.href({ kind: "thing", workspace, thing: row.thing });
+	const hold = useThing(TopicKind, workspace, row.row as TopicId, TOPIC);
+	const href = links.href({ kind: "thing", workspace, thing: row.row });
 	if (hold.kind === "failed")
 		return (
 			<li>
@@ -75,9 +79,12 @@ function TopicRow({ row, workspace }: { readonly row: ThingListRow; readonly wor
 	const { topic } = hold.held.data;
 	const due = dueSkills(topic, Date.now()).length;
 	const stage = stageOf(topic);
+	const progress = progressOf(topic);
 	return (
-		<li className={styles.row} data-tutor-topic={row.thing}>
-			<Ring small topic={topic} />
+		<li className={styles.row} data-tutor-topic={row.row}>
+			<span aria-hidden="true" className={styles.sign}>
+				<NeurologyIcon />
+			</span>
 			<div className={styles.words}>
 				<a className={styles.name} href={href}>
 					{row.name}
@@ -85,12 +92,12 @@ function TopicRow({ row, workspace }: { readonly row: ThingListRow; readonly wor
 				{stage === "new" ? null : (
 					<span className={styles.quiet}>
 						{t(`stage_${stage}`)}
-						{topic.skills.length > 0 && ` · ${progressOf(topic)}%`}
+						{progress > 0 && ` · ${progress}%`}
 						{due > 0 && ` · ${t("due", due)}`}
 					</span>
 				)}
 			</div>
-			<ChevronRightIcon className={styles.go} />
+			<TimeAgo at={row.touchedAt} className={styles.time} />
 		</li>
 	);
 }

@@ -73,6 +73,9 @@ The look is `packages/studio`, laid over Pi by Elanor's tokens. **Never copy its
 - **A page** is called by its name alone, at the top left. **Ours** for an app's: 22 on a phone and 20 on a desktop, 600, its
   middle 38 and 54 under the pane's edge (`studio/test/pages.test.ts`), its one button at that line's end; the way back is grey
   words behind a chevron.
+- **An app's list** (**ours**): 16 under the name's line, a sign of 33 as on Home, name, quiet line, time, the last active first. Tutor's and
+  Coordinator's are measured against each other (`studio/test/pages.test.ts`): a new app with a list goes in there, as Coordinator, left
+  out, stood 14 too low.
 - **Tung:** two buttons side by side are a pair, 8 between them, on a phone too: "Why is there so big space between the stop and
   the send button now?" Each still has 44 to press, by reaching out at its other side.
 - The other answer beside the main button is ink of its height and type; blue would be a link (**ours**).
