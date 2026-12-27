@@ -9,14 +9,7 @@
 	background: var(--studio-ground);
 }
 
-/* A phone has room for one pane, edge to edge between Pi's bar and the browser's, its four corners alike: the browser
- * takes the ground's colour for its own bar, so the pane ends on it as it begins. */
 @media (width < 48rem) {
-	:root [data-frame] > main {
-		border-radius: var(--studio-pane-radius);
-		background: var(--studio-pane);
-	}
-
 	:root [data-coding-drawer-kept] {
 		background: var(--studio-ground);
 	}

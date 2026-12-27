@@ -7,6 +7,7 @@
 
 ### Changed
 
+- A phone is one plane, with a round button and a capsule in its bar, a message pill as wide as the page, and a wide mark behind the app shown.
 - On a phone a session in the list shows the arrow that opens it before its creature, while everything is shown.
 - In another app's page a conversation alone has no row of tabs, as in Coding.
 - A phone's own bar over the page has the ground's colour, so no white strip lies over it.

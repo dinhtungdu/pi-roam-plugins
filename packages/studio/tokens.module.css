@@ -133,6 +133,14 @@
 	--primitive-font-family-mono: ui-monospace, "SF Mono", "Niphra Mono", SFMono-Regular, Menlo, Consolas, monospace;
 }
 
+/* A phone has room for one pane, so it is all one plane, up to the browser's own bar: nothing shows where the page ends, and
+ * what is pressed lies over it. */
+@media (width < 48rem) {
+	:root:root:root {
+		--studio-ground: var(--studio-pane);
+	}
+}
+
 /*
  * A desk is read closer than a hand, so its sizes are a step down from Pi's, which a phone keeps: 12 for a time or a
  * count, 13 for what is around the work, 15 for the work, 17 and 20 for titles. An icon is 16, whatever it stands

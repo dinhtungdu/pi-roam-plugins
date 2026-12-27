@@ -126,11 +126,9 @@
 	border-radius: 50%;
 }
 
-/* A mark on the ground in light as in dark, where Pi's own is the ground's colour. */
+/* A letter on the capsule it stands in. */
 .person [data-person-initial] {
-	inline-size: 28px;
-	block-size: 28px;
-	background: light-dark(rgb(22 22 20 / 0.1), rgb(255 255 255 / 0.14));
+	background: none;
 	color: var(--studio-ink);
 	font-weight: 600;
 }
@@ -211,29 +209,71 @@
 	}
 }
 
-/* A phone's way to the list is a small list: a dot and a name, thrice, in the creatures' own pixels and on their tile,
- * drawn over Pi's icon. A host's shared bar has the host's own look. */
-[data-title-bar]:not([data-shared-phone-bar]) [data-coding-rail-open] > svg {
-	visibility: hidden;
-}
+/* A phone's bar has no ground of its own: what is pressed there is round and lies over the page. At its start one circle, the
+ * way back or to the list; at its end one capsule with all that stands there. 12 from both edges, as the message box. */
+@media (width < 48rem) {
+	.end {
+		display: flex;
+		flex: none;
+		align-items: center;
+		block-size: 40px;
+		margin-inline-end: 8px;
+		border-radius: 20px;
+		background: var(--studio-raised);
+		box-shadow: var(--studio-lift);
 
-[data-title-bar]:not([data-shared-phone-bar]) [data-coding-rail-open]::after {
-	--dot: linear-gradient(currentColor 0 0);
-	content: "";
-	position: absolute;
-	inset: 0;
-	margin: auto;
-	inline-size: 22px;
-	block-size: 22px;
-	border-radius: 6.72px;
-	background:
-		var(--dot) 5px 6px / 2px 2px no-repeat,
-		var(--dot) 9px 6px / 8px 2px no-repeat,
-		var(--dot) 5px 10px / 2px 2px no-repeat,
-		var(--dot) 9px 10px / 6px 2px no-repeat,
-		var(--dot) 5px 14px / 2px 2px no-repeat,
-		var(--dot) 9px 14px / 8px 2px no-repeat,
-		light-dark(rgb(22 22 20 / 0.05), rgb(255 255 255 / 0.07));
+		/* Each as wide as the capsule is high, so that they stand evenly and one alone is a circle. */
+		& .needs,
+		& [data-icon-button] {
+			inline-size: 40px;
+			block-size: 40px;
+			margin: 0;
+		}
+
+		& [data-icon-button]::before {
+			border-radius: 50%;
+		}
+
+		& [data-icon-button]::after {
+			content: "";
+			position: absolute;
+			inset: -4px 0;
+		}
+	}
+
+	:root [data-title-bar]:not([data-shared-phone-bar]) [data-title-bar-slot="items"] [data-icon-button] {
+		inline-size: 40px;
+		block-size: 40px;
+		margin-inline: 8px 4px;
+		color: var(--studio-ink);
+
+		&::before {
+			inset: 0;
+			inline-size: auto;
+			block-size: auto;
+			border-radius: 50%;
+			background: var(--studio-raised);
+			box-shadow: var(--studio-lift);
+		}
+
+		&::after {
+			content: "";
+			position: absolute;
+			inset: -4px;
+		}
+	}
+
+	/* What goes on under the bar fades into it. */
+	[data-title-bar]:not([data-shared-phone-bar])::after {
+		content: "";
+		position: absolute;
+		z-index: 1;
+		inset-block-start: 100%;
+		inset-inline: 0;
+		block-size: 12px;
+		background: linear-gradient(to bottom, var(--studio-ground), transparent);
+		pointer-events: none;
+	}
 }
 
 [data-title-bar] [data-coding-rail-open][data-icon-button][data-hierarchy][data-semantic]:is(:active, :focus-visible) {

@@ -14,15 +14,15 @@ function rowOf(dock: Element): HTMLElement | undefined {
 	return before instanceof HTMLElement && before.childElementCount > 0 ? before : undefined;
 }
 
-/** How much of the dock's width the row has when it is there for its own sake; beside a phone's small message box (Studio's) less. */
-const share = (row: Element) => (row.closest('[data-studio-chat="rest"]') === null ? 0.75 : 0.6);
+/** How much of the dock's width the row has when it is there for its own sake. */
+const SHARE = 0.75;
 
 /** Shows `place` in `row` if it can stand there without a neighbour giving way. */
 function fit(place: HTMLElement, row: HTMLElement, dock: Element): void {
 	place.hidden = true;
 	const box = row.getBoundingClientRect();
 	// Hidden with nothing in it, or drawn in to one end for what others put beside it.
-	if (box.width < dock.clientWidth * share(row)) return;
+	if (box.width < dock.clientWidth * SHARE) return;
 	const shown = [...row.children].filter((one) => one !== place && one.getClientRects().length > 0);
 	const chip = row.querySelector(CHIP);
 	const before = [...shown.filter((one) => chip === null || !one.contains(chip)), ...(chip === null ? [] : [chip])];

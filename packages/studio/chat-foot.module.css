@@ -23,7 +23,7 @@
 	}
 
 	& [data-main-foot] {
-		--rest-high: 44px;
+		--rest-high: 48px;
 		position: relative;
 		isolation: isolate;
 		flex-flow: row wrap;
@@ -79,7 +79,7 @@
 	/* Beside the pill, as much as is left. */
 	& [data-main-foot] [data-studio-rests=""]:not([data-composer-field] *) {
 		order: 2;
-		flex: 1 1 5rem;
+		flex: 999 1 5rem;
 		min-inline-size: 0;
 		pointer-events: auto;
 	}
@@ -113,8 +113,8 @@
 :root [data-studio-chat] [data-transcript-to-end] {
 	& [data-icon-button],
 	& [data-icon-button]::before {
-		inline-size: 46px; /* The pill's 44 and its edge. */
-		block-size: 46px;
+		inline-size: 50px; /* The pill's 48 and its edge. */
+		block-size: 50px;
 	}
 
 	& [data-icon-button]::before {
@@ -209,7 +209,7 @@
 :root [data-studio-chat="rest"] [data-main-foot] > :has(> [data-coding-here]) {
 	position: static;
 	order: 2;
-	flex: 1 1 5rem;
+	flex: 999 1 5rem;
 	flex-wrap: nowrap;
 	justify-content: flex-start;
 	min-block-size: 44px;
@@ -247,11 +247,14 @@
 	}
 }
 
-/* The pill. */
+/* The pill: all of the row, or the end of it while something stands beside, which takes what is left. */
 :root [data-studio-chat="rest"] [data-composer] > [data-composer-field] {
+	/* 48 for each of its buttons, and 8 beside Stop. */
+	--rest-least: 48px;
+	container: studio-pill / inline-size;
 	order: 3;
 	display: flex;
-	flex: none;
+	flex: 1 0 calc(var(--rest-least) + 2px);
 	flex-direction: row;
 	align-items: center;
 	inline-size: auto;
@@ -277,11 +280,29 @@
 		padding: 0;
 	}
 
-	& > * > :is([data-composer-attach], [aria-pressed]) {
+	&:has([data-studio-rests=""]) {
+		--rest-least: 96px;
+	}
+
+	&:has([data-composer-stop]) {
+		--rest-least: 104px;
+	}
+
+	&:has([data-composer-stop]):has([data-studio-rests=""]) {
+		--rest-least: 152px;
+	}
+
+	/* What is said in it, and no button, is whole. */
+	&:has([data-studio-rests=""]:not([data-icon-button], :empty)) {
+		flex-basis: 100%;
+	}
+
+	& > * > :is([data-composer-attach], [aria-pressed]),
+	& .hint {
 		display: none;
 	}
 
-	& :is([data-studio-write], [data-studio-rests=""], [data-composer-stop], [data-composer-send])[data-icon-button] {
+	& :is([data-composer-attach], [data-studio-write], [data-studio-rests=""], [data-composer-stop])[data-icon-button] {
 		inline-size: 48px;
 		block-size: var(--rest-high);
 		margin: 0;
@@ -299,10 +320,72 @@
 		}
 	}
 
+	/* Each on a round ground of its own, as far from the pill's end as from its edge. */
+	& :is([data-composer-attach], [data-studio-rests=""], [data-composer-stop])[data-icon-button]::before {
+		inset: 6px;
+		inline-size: auto;
+		block-size: auto;
+		border-radius: 50%;
+		background: var(--semantic-color-background-fill-secondary-hover);
+	}
+
 	/* Stop comes first, away from the two that are for talking. */
 	& [data-composer-stop] {
 		order: -1;
 		margin-inline-end: 8px;
+	}
+}
+
+/* With the row to itself it is a field to look at: what may be put in, what it is for, and what is for talking. */
+@container studio-pill (inline-size > 12rem) {
+	:root [data-studio-chat="rest"] [data-composer] > [data-composer-field] {
+		/* The text lies under the words that open it. */
+		& > :not([class*="_composer_controls"]) {
+			inset-inline-start: 64px;
+		}
+
+		& > * > [data-composer-attach] {
+			display: grid;
+			order: -2;
+		}
+
+		& [data-studio-write][data-icon-button] {
+			display: flex;
+			flex: 1;
+			justify-content: flex-start;
+			padding-inline: 8px;
+			color: var(--semantic-color-text-secondary);
+			font: 400 1rem / 24px var(--semantic-font-family-ui);
+
+			& > svg {
+				display: none;
+			}
+		}
+
+		& .hint {
+			display: block;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		/* Where Send is, as in the open box. */
+		& [data-composer-stop] {
+			order: 0;
+			margin: 0;
+		}
+	}
+}
+
+/* What stands beside it is as round. */
+:root
+	[data-studio-chat]
+	[data-main-foot]
+	:is([data-studio-rests] [class*="chip-module_root"], [data-subagents-summary]) {
+	border-radius: 18px; /* Half of a row's 36. */
+
+	&::before {
+		border-radius: inherit;
 	}
 }
 
@@ -356,7 +439,7 @@
 	}
 
 	:root [data-studio-chat="rest"] [data-subagents-bar] {
-		min-block-size: 46px; /* The pill's 44 and its edge. */
+		min-block-size: 50px; /* The pill's 48 and its edge. */
 	}
 
 	:root [data-subagents-list][data-subagents-list] {
@@ -400,7 +483,7 @@
 	/* What stands at the left ends before it, and the pill stays where it is. */
 	& [data-studio-more-below]:not(:has([data-studio-rests="row"])) {
 		& [data-composer] > [data-composer-field] {
-			margin-inline-start: 54px; /* The button and the gap. */
+			margin-inline-start: 58px; /* The button and the gap. */
 		}
 
 		& [data-studio-rests=""]:not([data-composer-field] *) {

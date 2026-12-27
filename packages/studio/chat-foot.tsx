@@ -17,9 +17,9 @@ import { messages } from "./messages.ts";
 /** Under a thumb: a narrow window with a mouse has room for a keyboard of its own, and stays Pi's. */
 const PHONE = "(width < 48rem) and (pointer: coarse)";
 /** As high as the row at rest mostly is. */
-const ROW = 62;
+const ROW = 66;
 /** What the button to the chat's end takes beside the box: itself and the gap. */
-const END_ROOM = 54;
+const END_ROOM = 58;
 /** A finger that goes further than this scrolls. */
 const SCROLLS = 10;
 /** What closes on the line is gone from the page within this, so the line stays under it. */
@@ -206,6 +206,7 @@ function Foot({ foot }: { readonly foot: HTMLElement }) {
 					onClick={write}
 				>
 					<KeyboardIcon />
+					<span className={styles.hint}>{textOf(foot)?.ariaPlaceholder ?? t("write")}</span>
 				</IconButton>,
 				keys,
 			);
