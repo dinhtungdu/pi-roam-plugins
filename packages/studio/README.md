@@ -8,9 +8,8 @@ A simpler Pi to go around in, and a calmer one to look at.
   in it at the other, the apps between, which go along under the finger once there are many. By icon alone and low, as it
   is for going quickly between what matters; what is seldom needed (the profile, Settings) is under the person at the head.
   An app's own stays in it: a press on Coding when it is shown already opens its list. It makes room for a keyboard.
-- **On a phone a chat ends in one row**, a pill as wide as the page: files, the field's own words, the microphone, and Stop while
-  the agent works. With suggested replies or agents at work beside it, it is as small as a keyboard and a microphone. Left of it is the
-  way to the chat's end while there is more below. The chat fades out under it. Its words, or the keyboard, open the message box, which goes again once you leave it empty, by a press
+- **On a phone a chat ends in one row**: suggested replies, then a small pill with the keyboard and the microphone, and Stop while
+  the agent works, and left of it the way to the chat's end while there is more below. The chat fades out under it. The keyboard opens the message box, which goes again once you leave it empty, by a press
   in the chat, scrolling, putting the keyboard down or Back; with something written it stays, whole. The line under the box (model,
   place, figures) is left out there: "Show model, branch and cost", in Preferences beside Detail level, has it back in every chat.
 - **The Inbox and Settings are no app's**: they stand after the apps, each a place of its own from wherever you are.
@@ -53,8 +52,7 @@ A simpler Pi to go around in, and a calmer one to look at.
   touched, so a phone far from Pi doesn't wait for one answer after another.
 - **What lies over the page moves**, any plugin's too: a sheet comes up from the edge and goes back down, a dialog comes
   out of the page.
-- **What you work in lies as panes on a quiet ground.** Any plugin's view or app gets a pane, colours and corners. A phone is all one
-  plane, and what is pressed lies over it, round: a circle at the bar's start, a capsule at its end, the pill at a chat's foot.
+- **What you work in lies as panes on a quiet ground.** Any plugin's view or app gets a pane, colours and corners.
 
 Another app's sessions stay in that app: those in a place made by a plugin with an app of its own (Tutor's) are on Home only
 while they ask you something, and the bar's "Needs you" leaves them out.
@@ -71,9 +69,8 @@ Everything that stood there, and how many presses it is from the chat now. Back 
 | What stood at a chat's foot | From the chat, on a phone |
 | --- | --- |
 | Speak; stop the agent; a suggested reply | the row, 1 press |
-| Write | the field's words, or the keyboard, 1 |
-| Files | the +, 1; beside suggested replies in the box, 2 |
-| Commands, `@`, `/compact`, Send's menu with Queue | the keyboard, then in the box as ever, 2 |
+| Write | the keyboard, 1 |
+| Files, commands, `@`, `/compact`, Send's menu with Queue | the keyboard, then in the box as ever, 2 |
 | Model, thinking, worktree, computer, context, cost | in the line under the box, once "Show model, branch and cost" is on in Preferences, under Transcript. It is there in every chat then, also with the box closed, and each is 1 press |
 | Who may come in, what agents may | the session's name, More, Share… |
 | Who is here, agents at work, a way back to a decision | beside the pill, 1 |
@@ -162,8 +159,8 @@ it has, `[]` for nothing, again at each change. A row says its name, one quiet l
 Home alone decides order, look and how many fit. Name it by a copy
 of that file; while Studio is off, nobody reads it.
 
-**The row at a chat's foot, on a phone.** There the message box of a conversation is a pill at rest: as wide as the row, or as small as
-the keyboard and what is for talking while something stands beside it. `data-studio-chat` on what holds the chat and its message box says how the box is: `rest`,
+**The row at a chat's foot, on a phone.** There the message box of a conversation is a small pill at rest: the keyboard, and what is
+for talking. `data-studio-chat` on what holds the chat and its message box says how the box is: `rest`,
 empty and left, or `open`, as Pi has it. While Studio is off, and on anything but a phone, it isn't there. What a plugin has in the box,
 over or under it, says by `data-studio-rests` on its own element whether it is in that row too. Without the mark it waits until the
 box is open, but for what stands over the field, which has a line of its own.

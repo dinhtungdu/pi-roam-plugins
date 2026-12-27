@@ -270,16 +270,12 @@ it("has the line back for whoever wants it, and all of it to press", { skip: BRO
 	}
 });
 
-it("is a field as wide as the row where nothing stands beside it", { skip: BROWSER_SKIP }, async () => {
+it("has the keyboard alone where nothing else is on", { skip: BROWSER_SKIP }, async () => {
 	const { browser, close } = await chat({ beside: [] });
 	try {
 		await browser.wait(`${state("rest")} && ${END}.left === 0`);
 		assert.equal(await browser.evaluate(reach(WRITE)), true);
 		assert.ok((await browser.evaluate<End>(END)).words <= (await browser.evaluate<Rect>(box(WRITE))).top);
-		const field = await browser.evaluate<Rect>(box("[data-composer-field]"));
-		assert.deepEqual([field.left, field.right], [12, 378]);
-		assert.equal(await browser.evaluate(`document.querySelector("${WRITE}").innerText`), "Message Pi…");
-		assert.equal(await browser.evaluate(reach("[data-composer-attach]")), true);
 		await shoot(browser, "alone");
 		// Turned, a phone is as wide as a small desktop, and has Pi's own box.
 		await browser.size({ width: 844, height: 390, phone: true });

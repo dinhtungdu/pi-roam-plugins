@@ -47,7 +47,7 @@ function Line({ session, conversation }: { readonly session: SessionId; readonly
 			{place === undefined
 				? null
 				: createPortal(
-						<div className={styles.line} data-limits-long="">
+						<div className={styles.line} data-limits-long="" data-studio-rests="">
 							<TerminalIcon />
 							<span>{words}</span>
 						</div>,

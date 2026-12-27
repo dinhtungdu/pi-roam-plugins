@@ -153,12 +153,11 @@ const over = (seen: Seen, at: string) => {
 	assert.ok(gap >= 0 && gap <= 9, `${at}: right over the pills, not ${gap}px`);
 };
 
-/** Under Studio a phone's message box is one row: all of it alone, and small with the replies beside it, whatever else is there. */
+/** Under Studio a phone's message box is small, and the replies stand beside it, in one row whatever else is there. */
 function small(seen: Seen, at: string) {
 	assert.ok(seen.scrollWidth <= seen.width, `${at}: the page is no wider than the screen`);
-	assert.equal(seen.field.right, seen.width - 12, `${at}: it ends the row`);
+	assert.ok(seen.field.right - seen.field.left < 120 && seen.field.right <= seen.width, `${at}: a small box`);
 	if (seen.pills === null) return;
-	assert.ok(seen.field.right - seen.field.left < 120, `${at}: a small box`);
 	assert.ok(Math.abs(middle(seen.pills) - middle(seen.field)) <= 1, `${at}: the pills are level with it`);
 	assert.ok(seen.pills.right <= seen.field.left, `${at}: the pills stop before it`);
 	assert.ok(seen.pills.right - seen.pills.left >= 90, `${at}: the pills keep room`);

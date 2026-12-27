@@ -475,22 +475,13 @@ it("goes round on a phone with nothing but the page", { skip: BROWSER_SKIP }, as
 		// The session's name is the title; with the conversation alone there are no tabs.
 		await named(page, "Add Apple Pay");
 		assert.equal(await browser.evaluate(`document.querySelector("[data-coding-strip]") === null`), true);
-		// The page is one plane with its bars: what is drawn on the ground and in the pane is one colour.
-		const planes = `(() => {
-			const probe = document.body.appendChild(document.createElement("i"));
-			const colour = (name) => { probe.style.color = "var(" + name + ")"; return getComputedStyle(probe).color; };
-			const same = colour("--studio-ground") === colour("--studio-pane");
-			probe.remove();
-			return same;
-		})()`;
-		assert.equal(await browser.evaluate(planes), true);
-		// In its bar a circle at the start and a capsule at the end, as high and as far from the edges as each other.
-		const ends = await browser.evaluate<number[]>(`(() => {
-			const start = document.querySelector("[data-coding-rail-open]").getBoundingClientRect();
-			const end = document.querySelector("[data-studio-person]").parentElement.getBoundingClientRect();
-			return [start.left, start.width, start.height, innerWidth - end.right, end.height, start.top - end.top];
-		})()`);
-		assert.deepEqual(ends, [12, 40, 40, 12, 40, 0]);
+		// The pane's four corners are round alike: a point in each is the ground's, not the pane's or what is in it.
+		const corners = `[[1, "top"], [innerWidth - 2, "top"], [1, "bottom"], [innerWidth - 2, "bottom"]].map(([x, end]) => {
+			const main = document.querySelector("[data-frame] > main");
+			const box = main.getBoundingClientRect();
+			return main.contains(document.elementFromPoint(x, end === "top" ? box.top + 1 : box.bottom - 2));
+		})`;
+		assert.deepEqual(await browser.evaluate(corners), [false, false, false, false]);
 		assert.ok(await inside());
 
 		await browser.click(app(StudioHome));
@@ -1145,6 +1136,13 @@ it("shows its icons against what they stand on", { skip: BROWSER_SKIP }, async (
 			const list = await contrast("[data-coding-rail-open]", "[data-frame]", null);
 			assert.ok(list >= 4.5, `the way to the list, ${scheme}: ${list.toFixed(1)} to 1`);
 		}
+		// The way to the list is drawn over Pi's icon, on the button Pi names.
+		assert.equal(
+			await browser.evaluate(
+				`getComputedStyle(document.querySelector("[data-coding-rail-open]"), "::after").inlineSize`,
+			),
+			"22px",
+		);
 		assert.deepEqual(browser.errors, []);
 	} finally {
 		await page.close(context);

@@ -109,23 +109,6 @@
 	scale: 0.92;
 }
 
-/* On a phone what stands in the box is round, each on a ground of its own, as in the pill it is at rest (`chat-foot.module.css`). */
-@media (width < 48rem) {
-	:root [data-composer-field] > [class*="_composer_controls"] {
-		& [data-icon-button]::before {
-			border-radius: 50%;
-		}
-
-		& [data-icon-button]:is([data-composer-attach], [data-studio-rests], [data-composer-stop], :disabled)::before {
-			background: var(--semantic-color-background-fill-secondary-hover);
-		}
-
-		& [data-icon-button]:is([data-composer-attach], [data-studio-rests], [data-composer-stop]) {
-			color: var(--studio-ink);
-		}
-	}
-}
-
 /* What a screen shows arrives; the pane it arrives on stays. Home is simply there: it is what a person comes back to. */
 @media (prefers-reduced-motion: no-preference) {
 	:root [data-pane-element] > *,

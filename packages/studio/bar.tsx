@@ -42,12 +42,10 @@ export function StudioBar(model: TitleBarViewProps) {
 					account={
 						<>
 							<BeforePage page={page} />
-							<div className={styles.end}>
-								<NeedsYou narrow />
-								<Items of={model.items.filter(isPageAct)} />
-								<Items of={model.items.filter(isEveryPage)} />
-								<PersonMenu />
-							</div>
+							<NeedsYou narrow />
+							<Items of={model.items.filter(isPageAct)} />
+							<Items of={model.items.filter(isEveryPage)} />
+							<PersonMenu />
 						</>
 					}
 					home={null}

@@ -189,10 +189,6 @@ From `packages/studio/tokens.module.css` unless said. **Settled**, all of it.
   never guess ahead of it.
   And: "Keep the input like normal when it has text", "Limiting state of ui we need. Keep it lean": a pill when empty, else the box.
   (Studio's README, "The foot of a phone's chat").
-- **Tung**, 27 December, of the Claude app on his phone: "I quite like the design of the bottom bar … beautiful and minimalist". So a phone is
-  **one plane**, no pane's edge in it, and what is pressed lies over it, round, by `--studio-raised` and `--studio-lift`: in the bar a circle of 40
-  at its start and one capsule for all at its end, at a chat's foot a pill of 48 as wide as the page, its signs on circles of 36, and behind
-  the app shown a mark of 60 by 40. The pill is small only while something stands beside it.
 - **Tung**, of another app's chat: "Look at the scroll down chat button". The way to the chat's end is round and one of the foot's row, left of the
   pill, as high and on the same ground, 8 between, a blue dot for an answer not seen yet; the words fade out under the row.
 
