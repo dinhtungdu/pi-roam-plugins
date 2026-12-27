@@ -49,6 +49,7 @@ import {
 	CoordinatorToolsKind,
 	FIRST_LIMIT,
 	Results,
+	Sources,
 	type ThreadNote,
 } from "./contract.ts";
 import { messages } from "./messages.ts";
@@ -83,7 +84,7 @@ const NOTES_MAX = 5_000;
 export default defineFacet((host, self) => {
 	const turns = new Turns();
 	serveStore(host);
-	serveSelections(host, [Results]);
+	serveSelections(host, [Results, Sources]);
 	self.contribute(SessionRemoved, ownSessionRemoved(turns));
 	serveReports(host, turns);
 	serveToolSwitches(host, CoordinatorToolsKind, COORDINATOR_SWITCHES, CoordinatorSwitches);

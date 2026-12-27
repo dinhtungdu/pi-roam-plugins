@@ -23,9 +23,11 @@ import {
 } from "@earendil-works/pi-roam/v1";
 import { Project } from "@earendil-works/pi-roam/v1/coding";
 import type { ModelChoice } from "@earendil-works/pi-roam/v1/harness";
+import { InstructionsKind } from "@earendil-works/pi-roam/v1/prompt";
 import { ROOT_MAIN } from "@earendil-works/pi-roam/v1/sessions";
 import { callAnswer, person, TEST_MODEL_PROVIDER, testServer, within } from "@earendil-works/pi-roam/v1/testing";
 import { type CoordinatorId, CoordinatorKind, CoordinatorToolsKind } from "../contract.ts";
+import { sourceText } from "../sources.ts";
 import {
 	as,
 	coordinating,
@@ -109,6 +111,29 @@ describe("a coordinated workspace", () => {
 			rows.filter(({ rowHere }) => rowHere).map(({ party }) => party.kind),
 			["agent"],
 		);
+	});
+
+	it("tells the coordinator and its threads of a file put in Context", async () => {
+		const reading = [
+			script(
+				"const [told] = await tools.pi__things__workspace__things({ kind: 'pi__prompt__instructions' }); " +
+					"return await tools.pi__prompt__instructions__read({ instructions: told.thing });",
+			),
+			"Read it.",
+		];
+		const threads = await modelAnswering(world, reading);
+		const tea = await coordinatorAnswering(world, reading);
+		const text = sourceText({ kind: "file", path: "/notes/Tea.md" });
+		await as(world, world.owner, async (ctx) => {
+			const place = withTicks(await ctx.get(Workspace, { workspace: tea.place }), "make")!;
+			await place.makeThing({ kind: InstructionsKind.name, name: "Tea.md", input: { text } }, ctx);
+		});
+		const thread = await newSession(world, tea.place, "Which tea?", { model: threads });
+		for (const session of [tea.session, thread]) {
+			await say(world, session, "Which tea?");
+			const said = await saidIn(world, session, (all) => all.includes("Read it."), "the answer");
+			assert.match(said, /Context file: \/notes\/Tea\.md/);
+		}
 	});
 
 	it("keeps what people write in a thread there, and hears of a question answered", async () => {

@@ -1,5 +1,10 @@
 ## [Unreleased]
 
+### Added
+
+- A file or a folder can be put in Context: the coordinator and its threads read it as it is now, and the coordinator keeps its notes up
+  to date.
+
 ### Changed
 
 - Ours now (`tung.coordinator`), with the look of the others and phone first: one page of coordinators, Chat, Threads and Context one press

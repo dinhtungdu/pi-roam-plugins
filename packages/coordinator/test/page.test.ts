@@ -4,8 +4,8 @@
 // `COORDINATOR_DARK=1` has it dark. Skipped without PI_ROAM_BROWSER_TESTS=1 and CHROMIUM_BIN.
 
 import assert from "node:assert/strict";
-import { mkdir, rm, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
+import { basename, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { BACKGROUND_CONTEXT as context, type SessionId } from "@earendil-works/pi-roam/v1";
@@ -258,6 +258,45 @@ describe("the app", { concurrency: 2 }, () => {
 					await b.back();
 					await b.wait(shown("[data-coordinator-result]"));
 					await shot("26-context");
+					// A folder and a file on the machine, by Pi's pickers: the agents are told where they are.
+					const notes = await mkdtemp(join(await realpath(page.server.home), "notes-"));
+					try {
+						await mkdir(join(notes, "Reports"));
+						await writeFile(join(notes, "186 Coffee.md"), "# 186 Coffee");
+						const inside = `[data-files-picker-at="${notes}"]`;
+						const pick = async (kind: "file" | "folder", names: readonly string[]) => {
+							await b.click("[data-coordinator-add]");
+							await b.wait(shown("[data-coordinator-adds]"));
+							// Pressed in the page, as the sheet is still on its way in.
+							await b.evaluate(`document.querySelector('[data-coordinator-add-kind="${kind}"]').click()`);
+							await b.wait(shown(`[data-files-picker="${kind}"]`));
+							for (const name of names) {
+								const find = `[...document.querySelectorAll('[data-files-picker] button')].find((each) => each.textContent.trim().startsWith(${JSON.stringify(name)}))`;
+								await b.wait(`${find} !== undefined`);
+								await b.evaluate(`${find}.click()`);
+							}
+						};
+						await pick("file", [basename(notes)]);
+						await b.wait(shown(inside));
+						await shot("27-pick");
+						await b.evaluate(
+							`[...document.querySelectorAll('[data-files-picker] button')].find((each) => each.textContent.includes("186 Coffee.md")).click()`,
+						);
+						await b.wait(shown('[data-coordinator-source="file"]'));
+						await pick("folder", [basename(notes), "Reports", "Use "]);
+						await b.wait(shown('[data-coordinator-source="folder"]'));
+						assert.match(await b.text('[data-coordinator-source="folder"]'), /^Reports.*Reports$/s);
+						assert.equal(await b.evaluate(NARROW), true);
+						await shot("28-sources");
+						// Its words, to change or remove.
+						await b.click('[data-coordinator-source="file"]');
+						await b.wait(shown("[data-instructions-text]"));
+						await shot("29-source");
+						await b.back();
+						await b.wait(shown('[data-coordinator-source="file"]'));
+					} finally {
+						await rm(notes, { recursive: true, force: true });
+					}
 				}),
 		);
 

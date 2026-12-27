@@ -20,7 +20,7 @@ one when asked to, where it may make places; **Coordinator tools** in the Global
 ## On screen
 
 - **The app's page** lists all you can open, what waits for you first, with one line: the question, what is at work, or the place it is in.
-- **Context** can be added to before a word is said: a document or a board.
+- **Context** can be added to before a word is said: a file or a folder on the machine, a document or a board.
 - **A phone** has Chat, Threads and Context one press apart; the chat keeps its place and your draft meanwhile. A desktop has the chat beside
   the other two.
 - **What waits for you** is an amber card with its answers: in the chat over the message box, the longest waiting first, and in the list
@@ -40,7 +40,11 @@ one when asked to, where it may make places; **Coordinator tools** in the Global
 - **Threads** is the list, by what each needs from you: waiting for you (it asks you something, or it failed), working,
   new for you, idle, and resolved (marked so by you or the coordinator, or quiet for a week). A row says in a sentence
   where the thread stands.
-- **Context** lists the documents, widgets and boards made here and in the threads.
+- **Context** lists the files and folders the work builds on, and the documents, widgets and boards made here and in the threads.
+- **A file or folder in Context** (a project's note, a folder reports arrive in) is Pi's own Instructions in the place, which name its
+  path (`sources.ts`): nothing is copied, so what changes there counts at once. The coordinator looks for what is new in a folder
+  whenever someone writes about the work, and keeps the notes up to date itself; threads only read. A press on it opens its
+  words, to say otherwise ("Only read it"), or to remove it, which leaves the file as it is.
 - **Reports:** when a thread's run ends, the coordinator reads its answer and checks it against what was asked. A thread that only answered you in itself reports nothing,
   but the next report says what people wrote and answered there.
   A report comes once per run and waits while it can't be told: the coordinator's session is archived or elsewhere, or
@@ -75,6 +79,8 @@ someone the chat's session alone was shared with. Their role in the place decide
 
 - Threads share the place's folder. A thread that changes code is told to work in a git worktree of its own; the plugin
   makes none and cleans none up.
+- A new file in a Context folder wakes nobody: it is read at the next message or report. A file or folder is looked for on the machine
+  the place works on.
 - It knows nothing of pull requests, and it sends no notifications. ([Notify](../notify) tells of a thread's question.)
 - A picture or another file a thread made is in its folder; Context lists it only as part of a document, a board or a widget.
 - Work beyond the limit waits in the coordinator's head, not in the list.
