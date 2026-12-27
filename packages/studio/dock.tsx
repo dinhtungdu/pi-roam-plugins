@@ -1,5 +1,5 @@
 // A phone's bar at its foot, for going quickly between what matters: Home under the Pi mark, the apps, and the Inbox with
-// how many wait in it. Each by its character (`hanging.tsx`) or its icon alone and low, as it is under every page. The ends stay; between them the apps go
+// how many wait in it. Each by its character (`peeking.tsx`) or its icon alone and low, as it is under every page. The ends stay; between them the apps go
 // along under the finger once there are more than fit. What is seldom needed is the person's menu at the head (`bar.tsx`).
 import { CodingApp } from "@earendil-works/pi-roam/v1/coding";
 import {
@@ -26,8 +26,8 @@ import styles from "./dock.module.css";
 import { CAST } from "./dock-cast.ts";
 import { DOCK_CHARACTERS, type DockCharacter } from "./dock-character.ts";
 import { useGlobals } from "./globals.ts";
-import { Hanging } from "./hanging.tsx";
 import { messages } from "./messages.ts";
+import { Peeking } from "./peeking.tsx";
 import { StudioHome } from "./plugin.ts";
 import { useSwitch } from "./switch.ts";
 
@@ -74,23 +74,18 @@ export function Dock({ stands }: { readonly stands: readonly TitleBarEntry[] }) 
 		const middle = cell.offsetLeft + cell.offsetWidth / 2 - root.clientWidth / 2;
 		root.scrollTo({ left: middle, behavior: still ? "auto" : "smooth" });
 	}, [now, between.length]);
-	// Who hangs in the bar looks at the one shown.
-	const hrefs = [home?.href, ...between.map((place) => place.href), inbox && href(inbox.path)];
-	const seen = hrefs.indexOf(lit.on ?? (inbox?.now ? href(inbox.path) : places.find((place) => place.now)?.href));
-	const look = (at: string) => (seen < 0 ? 0 : Math.sign(seen - hrefs.indexOf(at)));
 	const cells: CSSProperties & Record<`--${string}`, number> = { "--places": between.length + 2 + stands.length };
 	return (
 		<nav aria-label={t("goTo")} className={styles.dock} data-studio-dock="" style={cells}>
-			{home === undefined ? null : <Tab lit={lit} look={look(home.href)} place={home} />}
+			{home === undefined ? null : <Tab lit={lit} place={home} />}
 			<div className={styles.apps} data-studio-dock-apps="" ref={list}>
 				{between.map((place) => (
-					<Tab key={place.id} lit={lit} look={look(place.href)} place={place} />
+					<Tab key={place.id} lit={lit} place={place} />
 				))}
 			</div>
 			{inbox === undefined ? null : (
 				<Tab
 					lit={lit}
-					look={look(href(inbox.path))}
 					place={{ ...inbox, href: href(inbox.path), mark: { "data-studio-global": inbox.id }, again: toTop }}
 				/>
 			)}
@@ -150,7 +145,7 @@ function useLit(): Lit {
 /** More than this is many. */
 const MANY = 99;
 
-type TabProps = { readonly lit: Lit; readonly look: number; readonly place: Place };
+type TabProps = { readonly lit: Lit; readonly place: Place };
 
 /** With the character its app brings, where it does. */
 function Tab(props: TabProps) {
@@ -161,7 +156,7 @@ function Tab(props: TabProps) {
 	return <Given>{(character) => <Link {...props} character={character} />}</Given>;
 }
 
-function Link({ character, lit, look, place }: TabProps & { readonly character: DockCharacter | undefined }) {
+function Link({ character, lit, place }: TabProps & { readonly character: DockCharacter | undefined }) {
 	const { label, waiting = 0, Icon, href, now, mark, again } = place;
 	const press = (event: MouseEvent) => {
 		lit.click();
@@ -183,7 +178,7 @@ function Link({ character, lit, look, place }: TabProps & { readonly character: 
 			aria-label={label}
 			className={styles.tab}
 			data-lit={isLit ? "" : undefined}
-			data-studio-hangs={character === undefined ? undefined : ""}
+			data-studio-peeks={character === undefined ? undefined : ""}
 			draggable={false}
 			href={href}
 			onClick={press}
@@ -191,7 +186,7 @@ function Link({ character, lit, look, place }: TabProps & { readonly character: 
 			onPointerDown={() => lit.down(href)}
 			onPointerUp={lit.up}
 		>
-			{character === undefined ? <Icon /> : <Hanging character={character} down={isLit} look={look} />}
+			{character === undefined ? <Icon /> : <Peeking character={character} />}
 			{waiting > 0 ? (
 				<span aria-hidden="true" className={styles.count} data-studio-waiting={waiting}>
 					{waiting > MANY ? `${MANY}+` : waiting}

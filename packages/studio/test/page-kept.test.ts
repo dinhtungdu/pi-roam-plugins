@@ -59,6 +59,9 @@ it("stands as it was once a person is back, with what came meanwhile", { skip: B
 		await browser.wait(`${same} && window.chat.textContent.includes("One more thing")`);
 		assert.equal(await browser.evaluate(`document.querySelectorAll("[data-coding-app]").length`), 1);
 
+		// Seen for a moment it is read, as ever.
+		await new Promise((next) => setTimeout(next, 2_500));
+
 		// Another session from Home is that one, and Back goes on as ever.
 		await browser.click(app(StudioHome));
 		await isHome(page);

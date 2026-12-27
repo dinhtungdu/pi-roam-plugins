@@ -9,7 +9,7 @@
 ### Changed
 
 - On a phone the chat stands at once when you come back to Coding, at the line you left it.
-- In a phone's bar every app is a character that hangs from the page above and comes down when its app is opened.
+- In a phone's bar every app is a character that looks over the bar's edge, dim, and gets up when its app is opened.
 - On a phone a session in the list shows the arrow that opens it before its creature, while everything is shown.
 - In another app's page a conversation alone has no row of tabs, as in Coding.
 - A phone's own bar over the page has the ground's colour, so no white strip lies over it.

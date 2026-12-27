@@ -170,6 +170,8 @@ describe("Alfred", { concurrency: 3 }, () => {
 					assert.ok(panel.bottom <= dock.top && dock.top - panel.bottom < 16, "over the bar");
 					assert.ok(him.top >= dock.top - 1 && him.right <= 390, "in the bar");
 					assert.ok(panel.top > 100, "the page is still seen");
+					const figure = `new DOMMatrix(getComputedStyle(document.querySelector("[data-assistant] svg")).transform).f`;
+					assert.equal(await browser.evaluate(figure), 0, "he has got up");
 					const under = await browser.evaluate(
 						`document.elementFromPoint(${dock.left + 100}, ${dock.top + 23}).closest("[data-studio-dock]") !== null`,
 					);

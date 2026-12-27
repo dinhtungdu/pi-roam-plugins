@@ -36,7 +36,7 @@ it("heads its page by the same file as Tutor", async () => {
 	}
 });
 
-it("hangs its character in a phone's bar by the contract Studio declares, 16 by 16", async () => {
+it("has its character in a phone's bar by the contract Studio declares, 16 by 16", async () => {
 	const [mine, theirs] = await Promise.all(
 		["../dock-character.ts", "../../studio/dock-character.ts"].map(async (path) =>
 			(await readFile(new URL(path, import.meta.url), "utf8")).replace(/^\/\/.*\n/gm, ""),
