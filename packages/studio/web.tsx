@@ -2,7 +2,7 @@
 import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
 import { messages as piMessages } from "@earendil-works/pi-roam/v1/coding";
 import { messages as transcriptMessages } from "@earendil-works/pi-roam/v1/transcript";
-import { appView, Components, command, componentOf, PiMark, pageHold } from "@earendil-works/pi-roam/v1/web";
+import { appView, Components, command, componentOf, PageView, PiMark, pageHold } from "@earendil-works/pi-roam/v1/web";
 import { TitleBarView } from "@earendil-works/pi-roam/v1/web/chrome";
 import { CodingScreenTitle, RailFootView, RailView, SessionStripView } from "@earendil-works/pi-roam/v1/web/coding";
 import { PaneTab, PaneTabBar } from "@earendil-works/pi-roam/v1/web/layout";
@@ -35,6 +35,7 @@ import "./places.module.css";
 import { ActsSources } from "./acts-kept.tsx";
 import { HomeStandIn } from "./home-stand-in.ts";
 import { TerminalNames } from "./names.ts";
+import { PageKept } from "./page-kept.tsx";
 import { Pictures } from "./pictures.tsx";
 import { StudioHome, studioPlugin } from "./plugin.ts";
 import { QuietRuns, QuietSender } from "./quiet.tsx";
@@ -51,6 +52,7 @@ const PiHome = () => <PiMark size={20} />;
 
 export default defineFacet((_host, self) => {
 	self.contribute(Components, [
+		componentOf(PageView, PageKept, { replaces: true }),
 		componentOf(TitleBarView, StudioBar, { replaces: true }),
 		componentOf(RailView, StudioRail, { replaces: true }),
 		componentOf(RailFootView, StudioFoot, { replaces: true }),

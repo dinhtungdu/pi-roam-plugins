@@ -3,6 +3,7 @@
 // that renames one fails here, by that name. Reads files alone. PI_ROAM_AT=<folder of @earendil-works/pi-roam> looks in
 // another Pi than the one installed here.
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readdir, readFile, realpath } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { it } from "node:test";
@@ -81,4 +82,11 @@ it("finds each data attribute it names in Pi", () => {
 		names,
 		(name) => new RegExp(`${name}(?![a-z-])`).test(all) || new RegExp(`dataset\\.${camel(name)}\\b`).test(all),
 	);
+});
+
+it("draws the page as this Pi does", async () => {
+	// `page-kept.tsx` follows these two by hand: where they changed, bring it up to them, and then this.
+	const files = ["page-view.tsx", "hosted-view.tsx"].map((name) => readFile(join(PI, "plugins/things", name), "utf8"));
+	const text = (await Promise.all(files)).join("");
+	assert.equal(createHash("sha256").update(text).digest("hex").slice(0, 16), "721453e17fa8f841");
 });

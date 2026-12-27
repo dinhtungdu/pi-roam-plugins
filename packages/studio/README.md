@@ -52,6 +52,8 @@ A simpler Pi to go around in, and a calmer one to look at.
 - **Going somewhere is quick.** The app pressed is lit from the finger's first touch, and nothing waits for a movement. Home and the
   three chats last shown are kept ready for as long as the page is open, and a session's row has its chat asked for as it is
   touched, so a phone far from Pi doesn't wait for one answer after another.
+- **Coming back to Coding on a phone is quicker still.** Its page stays, out of sight, while another app is shown: the chat is there at once, at
+  the line it was left, with what came meanwhile. Until then nothing in it counts as seen, and a reload lets it go.
 - **What lies over the page moves**, any plugin's too: a sheet comes up from the edge and goes back down, a dialog comes
   out of the page.
 - **What you work in lies as panes on a quiet ground.** Any plugin's view or app gets a pane, colours and corners.
@@ -91,6 +93,7 @@ Nothing here is written for another person's plugin by name, and nothing should 
 | What the session's name offers | The sidebar's model, which `rail.tsx` gives to `acts.tsx`: its row, its menu, and Pi's dialogs. Pin's call is the one thing a row brings itself, Pi's own mark |
 | A phone's bar | Drawn beside Pi's title bar by what replaces it (`dock.tsx`), so it is wherever that bar is |
 | A chat's foot on a phone | Pi's own message box, drawn small by one mark on the conversation (`chat-foot.tsx`, `chat-foot.module.css`), with a button of ours in it. Whether the line shows is one of Pi's preferences, for each person, its switch beside Detail level (`line-switch.tsx`). |
+| Coding's page, kept on a phone | Pi's component for the page, replaced (`page-kept.tsx`), as Pi hands no built-in for it: it follows two files of Pi's by hand, which `test/names.test.ts` holds. What is hidden comes last on the page, so that who looks for a chat finds the one shown |
 | Home | An app of its own (`home.tsx`) around Pi's start composer, its mark and headline left out while there is something to list. The list is worked out in `agenda.ts` from Pi's lists of sessions, documents, boards and widgets, the requests in the person's Inbox, and what other plugins give (`home-rows.ts`); while a person points at it or scrolls, what changes waits (`home-still.ts`) |
 | How Home looks | One row for one thing, at most three of a kind among the five last ones while there are others. A session is its creature, all else its icon, 18 in a tile as large, amber where it waits. A group has its name only beside another. On a phone signs, headings and times begin and end at the field's own edge, on a desktop at that of the words in it. The message box stays on top: at the foot it didn't look good to Tung, but its two buttons there, a keyboard and a microphone, looked "kind of better", to be tried again some day |
 | The acts under a phone's name | Three, each a sign over a word, 58 high in the rows' box, and More |

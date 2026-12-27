@@ -219,7 +219,7 @@ for (const viewport of [DESKTOP, PHONE])
 				}
 				await browser.click(to);
 			};
-			const settings = `location.pathname.endsWith("/settings") && document.querySelector("[data-coding-app]") === null`;
+			const settings = `location.pathname.endsWith("/settings") && document.querySelector("[data-coding-app]")?.checkVisibility() !== true`;
 			const inbox = `location.pathname.endsWith("/~inbox") && document.documentElement.hasAttribute("data-studio-alone")`;
 			const lit = () =>
 				browser.evaluate<string[]>(

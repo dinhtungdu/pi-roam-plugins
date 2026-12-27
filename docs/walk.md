@@ -124,6 +124,9 @@ of it slower. Safari's engine first: what is slow in one is often quick in the o
 - **Pi's own:** loading its code colouring holds the page for 1.1 s and then 0.75 s in Safari on a Mac, once after each start (`idle.ts` has it
   come after the first chat). In Chrome any one of four `:has()` rules of Pi's has the whole page's style worked out anew at each change.
 
+- **Coding was the slow one** (his film, 27 December: 0.7 s, the others 0.2): Pi builds the whole chat anew at each return. It is kept now
+  (`studio/page-kept.tsx`), 1.7 s to 0.6 on a Mac slowed four times. The first time after a load is as before.
+
 ## What took several rounds
 
 - **Safari only:** after Back, the session's title lay over New session; "1 plugin changed" lay over the creature that needs you. Chrome
