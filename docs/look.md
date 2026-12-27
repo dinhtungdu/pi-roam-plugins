@@ -183,9 +183,9 @@ From `packages/studio/tokens.module.css` unless said. **Settled**, all of it.
   exact same characters". Home keeps Pi's mark. An idea for the bar changes the bar alone, and he sees it, moving, before it is built.
 - **Tung**, 27 December, of all of it: "My attention is limited. I want to protect my attention, so I want calmer. Everything calmer." So nothing moves by
   itself where one reads, colour is for what is on and what needs him, and a row that can go, goes.
-- **Tung**, of the bar in a chat: "it's get crowded because we are on the chat conversation where we also have many icon". So a chat has one row at its
-  foot, and the bar comes up by the app's character in it. He tried it with a strip in front of the bar, for them to look over: "right now we have a divider … it's
-  just weird". The bar is one colour from edge to edge. Of trying things: "don't be too careful … try multiple versions and … choose the best one".
+- **The bar at the foot stays where it is, in a chat too.** It was taken out of the chat for a day's try, as "it's get crowded", with a sign in the chat's
+  row to call it up: "No it's bad. Content shifting. Remove that idea." What comes and goes at an edge moves what is read. Nor does it get a strip in front of
+  it, for them to look over: "right now we have a divider … it's just weird". One colour from edge to edge, and they hang from the page.
 - The bar at the foot (46px) is Pi's: put nothing there. The row under the field is one line, however long a name in it (**Tung**
   sent a picture of it in two): what a plugin has there is its icon alone, its words only where the row has room
   (`worktrees/button.module.css`).

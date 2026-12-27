@@ -149,7 +149,7 @@ async function walk(viewport: Viewport, studio: boolean, signal: AbortSignal) {
 			};
 		}, context);
 		const store = await thingsStore(server.host, context);
-		// Studio has a phone's chat end in one calm row, without the line, until its keyboard sign is pressed.
+		// Studio has a phone's message box small, beside the line, until its keyboard sign is pressed.
 		const small = studio && viewport.phone;
 		const write = async (text: string) => {
 			if (small) await browser.click("[data-studio-write]");
@@ -168,11 +168,7 @@ async function walk(viewport: Viewport, studio: boolean, signal: AbortSignal) {
 		const words = `document.querySelector("[data-limits-long]")?.textContent === "Runs tests, 3 min"`;
 		await open(alone);
 		await browser.wait(words);
-		assert.deepEqual(await look("alone"), small ? [] : widths, "it has room alone");
-		if (small) {
-			await browser.click("[data-studio-write]");
-			await browser.wait(`document.querySelector("[data-limits-long]").getClientRects().length > 0`);
-		}
+		assert.deepEqual(await look("alone"), widths, "it has room alone");
 		// Suggested replies draw the row in to its end, to stand beside it.
 		const drawnIn = (inset: string) =>
 			browser.evaluate(

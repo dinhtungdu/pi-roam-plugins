@@ -23,8 +23,6 @@ const anySeen = (selector: string) =>
 const focused = `document.activeElement === document.querySelector(${JSON.stringify(TEXT)})`;
 const box = (selector: string) =>
 	`document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect().toJSON()`;
-/** With words left in the box a phone's bar is there. */
-const BACK = "document.documentElement.dataset.studioBar === undefined";
 /** How high and wide `selector` answers a finger round its middle. */
 const reach = (selector: string) => `(() => {
 	const control = document.querySelector(${JSON.stringify(selector)});
@@ -157,18 +155,18 @@ it("stays whole with words in it, and is a pill again once they are sent", { ski
 			return bottom - top;
 		};
 		const whole = await high();
-		// Left by a press in the chat, by Back and by a reload: only the cursor goes, and the bar is there again.
+		// Left by a press in the chat, by Back and by a reload: only the cursor goes.
 		await browser.click("[data-transcript-answer] li");
-		await browser.wait(`!(${focused}) && ${BACK}`);
+		await browser.wait(`!(${focused})`);
 		await browser.click(TEXT);
 		await browser.wait(focused);
 		await back(browser);
-		await browser.wait(`!(${focused}) && ${BACK}`);
+		await browser.wait(`!(${focused})`);
 		assert.equal(await browser.evaluate(state("open")), true);
 		assert.equal(await high(), whole);
 		await shoot(browser, "words");
 		await browser.evaluate("location.reload()");
-		await browser.wait(`${state("open")} && ${seen("[data-composer-send]")} && ${END}.left === 0 && ${BACK}`);
+		await browser.wait(`${state("open")} && ${seen("[data-composer-send]")} && ${END}.left === 0`);
 		assert.equal(await high(), whole);
 		assert.ok(
 			(await browser.evaluate<End>(END)).words <= (await browser.evaluate<Rect>(box("[data-composer-field]"))).top,

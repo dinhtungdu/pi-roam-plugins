@@ -48,13 +48,8 @@
 	box-shadow: inset 0 1px var(--semantic-color-border-secondary);
 }
 
-:root[data-studio-bar] [data-frame] > main {
-	border-end-start-radius: 0;
-	border-end-end-radius: 0;
-}
-
 /* The dock keeps the phone's own edge clear, so the page over it needn't; the keyboard does it for all of the page. */
-:root:not([data-studio-bar]) [data-frame]:has(> .dock) > main,
+:root [data-frame]:has(> .dock) > main,
 :root:is([data-studio-keyboard="over"], [data-studio-keyboard="beside"]) body {
 	--safe-area-inset-bottom: 0px;
 }
@@ -123,31 +118,6 @@
 .tab[data-lit]::before {
 	opacity: 1;
 	scale: 1;
-}
-
-/* In a chat it is away, and the page goes on to the screen's end; called up it stands over the chat's own row (`bar-away.ts`). */
-:root[data-studio-bar] {
-	& [data-frame] {
-		position: relative;
-		overflow: clip;
-	}
-
-	& .dock {
-		position: absolute;
-		z-index: 4;
-		inset: auto 0 0;
-		background: var(--studio-ground);
-		transition:
-			transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
-			visibility 240ms;
-	}
-}
-
-:root[data-studio-bar="away"] .dock {
-	/* On its way out it takes no press meant for the row. */
-	pointer-events: none;
-	visibility: hidden;
-	transform: translateY(100%);
 }
 
 /* As wide as a place. */
@@ -243,7 +213,6 @@
 
 @media (prefers-reduced-motion: reduce) {
 	:root[data-studio-keyboard] .dock,
-	:root[data-studio-bar] .dock,
 	.stands:last-child button[class] svg,
 	.tab,
 	.tab::before {

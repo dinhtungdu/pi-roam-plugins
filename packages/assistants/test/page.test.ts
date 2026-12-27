@@ -46,16 +46,6 @@ describe("Alfred", { concurrency: 3 }, () => {
 				context,
 			);
 			const { browser, server } = page;
-			// In a phone's chat Studio's bar, and he in it, is a press on the app's character away.
-			const click = browser.click.bind(browser);
-			browser.click = async (selector) => {
-				const away = `document.documentElement.dataset.studioBar === "away"`;
-				if (selector === "[data-assistant]" && (await browser.evaluate<boolean>(away))) {
-					await click("[data-studio-way]");
-					await browser.settled("[data-studio-dock]");
-				}
-				await click(selector);
-			};
 			const shot = async (what: string) => {
 				if (process.env.ALFRED_SHOTS === undefined) return;
 				await pause(700);

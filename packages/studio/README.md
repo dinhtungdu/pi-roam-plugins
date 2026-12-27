@@ -10,10 +10,7 @@ A simpler Pi to go around in, and a calmer one to look at.
   Each is a character that hangs half hidden from the page above, dim and still, and comes down in its colours once its app is the one shown:
   Pi's mark on a cord, a robot, a letter under a parachute, Coordinator's spider, Tutor's bat. An app without one has its icon. An assistant looks
   in from behind the screen's edge until he is called or has something.
-- **In a chat that bar is away**, as the chat has a row of its own there. The app's character stands in that row, grey: a press on it brings the bar
-  up in the row's place; Back, a press beside it or on the app shown puts it away. A dot on it says that something in the bar waits. With words
-  left in the message box, and in a view beside the chat, the bar is there.
-- **An app's own stays in the bar:** a press on Coding when it is shown already opens its list. It makes room for a keyboard.
+  An app's own stays in it: a press on Coding when it is shown already opens its list. It makes room for a keyboard.
 - **On a phone a chat ends in one row**: suggested replies, then a small pill with the keyboard and the microphone, and Stop while
   the agent works, and left of it the way to the chat's end while there is more below. The chat fades out under it. The keyboard opens the message box, which goes again once you leave it empty, by a press
   in the chat, scrolling, putting the keyboard down or Back; with something written it stays, whole. The line under the box (model,
@@ -95,7 +92,6 @@ Nothing here is written for another person's plugin by name, and nothing should 
 | --- | --- |
 | Title bar, sidebar, its foot, the tabs over panes, a phone's tabs, the working mark | Pi's component tokens, replaced (`web.tsx`). The sidebar is Pi's model with another look: its sections, menus, folds and drags are untouched |
 | What the session's name offers | The sidebar's model, which `rail.tsx` gives to `acts.tsx`: its row, its menu, and Pi's dialogs. Pin's call is the one thing a row brings itself, Pi's own mark |
-| The bar away in a chat | `way-out.tsx` says when, `bar-away.ts` keeps it and marks the page's root (`data-studio-bar`), and `dock.module.css` lays it out |
 | A phone's bar | Drawn beside Pi's title bar by what replaces it (`dock.tsx`), so it is wherever that bar is |
 | A chat's foot on a phone | Pi's own message box, drawn small by one mark on the conversation (`chat-foot.tsx`, `chat-foot.module.css`), with a button of ours in it. Whether the line shows is one of Pi's preferences, for each person, its switch beside Detail level (`line-switch.tsx`). |
 | Coding's page, kept on a phone | Pi's component for the page, replaced (`page-kept.tsx`), as Pi hands no built-in for it: it follows two files of Pi's by hand, which `test/names.test.ts` holds. What is hidden comes last on the page, so that who looks for a chat finds the one shown |

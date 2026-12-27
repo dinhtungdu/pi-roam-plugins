@@ -33,8 +33,6 @@ const EDGES = `(() => {
 })()`;
 /** Goes home as a person does: by the bar. */
 const goHome = async ({ browser }: HomeWorld) => {
-	// A phone's bar goes as the chat has come, and is reached through the character from then on.
-	await new Promise((done) => setTimeout(done, 1_200));
 	await browser.click('[data-studio-app="tung.studio.home"]');
 	await browser.wait(there(`${HOME} [data-studio-group]`));
 };

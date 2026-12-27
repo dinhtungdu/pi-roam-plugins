@@ -32,7 +32,6 @@ export async function open(viewport: Viewport, beside: readonly string[] = [], l
 		context,
 	);
 	const { browser, server } = page;
-	throughCharacter(browser);
 	const pi = await server.host.root(async (ctx) => (await ctx.get(Things, {})).pi({}, ctx), context);
 	const script = ["On it.", callAnswer("bash", { command: "sleep 2" }), "I need your **merchant id**."];
 	const provider = await testModelProvider(server, { workspace: pi, by: page.as, script }, context);
@@ -82,21 +81,6 @@ export async function open(viewport: Viewport, beside: readonly string[] = [], l
 	await say("Above the card form");
 	await browser.wait(`document.querySelector('[data-studio-mood="working"], [data-mood="working"]') !== null`);
 	return { page, made, say };
-}
-
-const AWAY = `document.documentElement.dataset.studioBar === "away"`;
-
-/** A press on the bar at a phone's foot goes, in a chat, by the app's character in the chat's row, which brings the bar up. */
-export function throughCharacter(browser: OpenedPage["browser"]): void {
-	const click = browser.click.bind(browser);
-	browser.click = async (selector) => {
-		if (/data-studio-(app|dock|global="inbox")/.test(selector) && (await browser.evaluate<boolean>(AWAY))) {
-			await click("[data-studio-way]");
-			await browser.wait(`document.documentElement.dataset.studioBar === "up"`);
-			await browser.settled("[data-studio-dock]");
-		}
-		await click(selector);
-	};
 }
 
 /** Has the message box open with the cursor in it: on a phone a press on the keyboard sign opens it. */
