@@ -72,8 +72,11 @@
 
 /* Under a phone's bar, and in a pane's place on a desktop. */
 .tabs {
+	position: relative;
+	z-index: 1;
 	flex: none;
-	padding-inline: 16px;
+	padding: 0 16px 8px;
+	background: var(--semantic-color-background-canvas);
 }
 
 .tabs > * {
@@ -144,7 +147,7 @@
 }
 
 .side > .tabs {
-	padding-inline-start: 16px;
+	padding: 0 16px;
 }
 
 /* Beside its word and out of the line: nothing moves as it comes and goes. */
@@ -204,7 +207,7 @@
 .list {
 	display: flex;
 	flex-direction: column;
-	padding: 4px 4px 32px;
+	padding: 8px 4px 32px;
 }
 
 .list > .none {

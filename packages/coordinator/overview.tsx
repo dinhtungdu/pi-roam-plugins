@@ -15,7 +15,7 @@ import {
 	useMessages,
 	usePageSlot,
 } from "@earendil-works/pi-roam/v1/web";
-import { reasonOf, TimeAgo } from "@earendil-works/pi-roam/v1/web/sessions";
+import { reasonOf, TimeAgo, useFailureWords } from "@earendil-works/pi-roam/v1/web/sessions";
 import { useEffect, useRef } from "react";
 import styles from "./app.module.css";
 import { Card } from "./asked-in-chat.tsx";
@@ -116,8 +116,11 @@ function Row({
 				: thread.status.summary?.run === "stopped"
 					? "stopped"
 					: undefined;
-	// What a failed run says begins with what kind of error it is, for a program.
-	const line = thread.mark === "failed" ? thread.line.replace(/^\w+_error: /, "") : thread.line;
+	// Why it failed, in Pi's words, or what the reader can do about it. The error itself is in the thread and its report.
+	const reason = reasonOf(thread.status);
+	const why = useFailureWords(reason === undefined ? undefined : { reason });
+	const again = resolve !== undefined && (reason === "model_error" || why === undefined);
+	const line = thread.mark !== "failed" ? thread.line : again ? t("tryAgain") : (why ?? "");
 	const words = [state === undefined ? "" : t(state), asks ? "" : line].filter((each) => each !== "");
 	return (
 		<div className={styles.thread} data-coordinator-thread-row={thread.session}>

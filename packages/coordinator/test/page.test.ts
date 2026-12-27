@@ -125,6 +125,13 @@ describe("the app", { concurrency: 2 }, () => {
 			await b.wait(shown(`${chatOf(at.session)} ${ASKS}`));
 			assert.equal(await b.evaluate(NARROW), true);
 			await shot("2-chat");
+			// The line under the chosen tab is there to see, with room under it before the chat.
+			const gap = await b.evaluate<number>(`(() => {
+				const list = document.querySelector('[data-coordinator-tab="chat"]').parentElement.getBoundingClientRect();
+				const over = document.elementFromPoint(list.left + 10, list.bottom - 1).closest("[data-transcript]") !== null;
+				return over ? -1 : document.querySelector("[data-transcript]").getBoundingClientRect().top - list.bottom;
+			})()`);
+			assert.ok(gap >= 8, `${gap} under the tabs`);
 			const lines = await b.evaluate<readonly number[]>(
 				`[...document.querySelectorAll("[data-coordinator-report]")].map((each) => each.getBoundingClientRect().height)`,
 			);
@@ -145,6 +152,7 @@ describe("the app", { concurrency: 2 }, () => {
 			);
 			assert.deepEqual(groups, ["waiting", "working", "unread", "resolved"]);
 			assert.equal(await b.evaluate(NARROW), true);
+			assert.match(await b.text(row(at.reader)), /Failed · Write to it to try again/);
 			await shot("4-threads");
 
 			// A thread opens in the app; Resolve is behind its name; its way back leads to the threads.

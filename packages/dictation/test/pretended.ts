@@ -40,7 +40,8 @@ type Pretended = {
 	left: number | null;
 	missing: string | null;
 };
-const PRETEND = `(() => {
+/** The page's microphone, and its server unless `EARS` is said to be true before it. */
+export const PRETEND = `(() => {
 	const now = window.pretended = { voice: 0.5, microphone: null, written: null, left: null, missing: null, dropped: 0, streams: [] };
 	if (!EARS) {
 	const answer = (value) => new Response(JSON.stringify(value), { headers: { "content-type": "application/json" } });
