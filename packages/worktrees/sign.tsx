@@ -1,7 +1,8 @@
-// The check mark after a session's name in Studio's sidebar: its work is out, on the main branch or in a pull request.
+// Git's sign after a session's name in Studio's sidebar: its work is out, on the main branch or in a pull request.
 import { PI_WORKSPACE } from "@earendil-works/pi-roam/v1";
-import { CheckIcon, useHeld, useMessages, useWorkspace } from "@earendil-works/pi-roam/v1/web";
+import { useHeld, useMessages, useWorkspace } from "@earendil-works/pi-roam/v1/web";
 import { Shipped } from "./contract.ts";
+import { MergedSign, PullSign } from "./git-signs.tsx";
 import { messages } from "./messages.ts";
 import type { SessionSignProps } from "./session-sign.ts";
 
@@ -19,5 +20,5 @@ export function ShippedSign({ session, children }: SessionSignProps) {
 	const { at, base, number } = found;
 	const says =
 		at === "merged" ? t("signMerged", number) : at === "sent" ? t("signSent", number) : t("signLanded", base);
-	return children({ Icon: CheckIcon, says });
+	return children({ Icon: at === "sent" ? PullSign : MergedSign, says });
 }

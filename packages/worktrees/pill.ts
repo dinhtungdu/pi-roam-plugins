@@ -8,9 +8,10 @@ import {
 	type SessionId,
 	withAbortSignal,
 } from "@earendil-works/pi-roam/v1";
-import { CallSplitIcon, CheckIcon, PublishedWithChangesIcon, useHeld } from "@earendil-works/pi-roam/v1/web";
-import { useEffect, useState } from "react";
+import { CallSplitIcon, PublishedWithChangesIcon, useHeld } from "@earendil-works/pi-roam/v1/web";
+import { type ComponentType, useEffect, useState } from "react";
 import { type Ending, Worktree } from "./contract.ts";
+import { MergedSign, PullSign } from "./git-signs.tsx";
 import { messages } from "./messages.ts";
 import type { PillAction } from "./pills.web.ts";
 import { LAND, LAND_AWAY, PULL } from "./plugin.ts";
@@ -51,7 +52,7 @@ const useLand: PillAction["use"] = ({ session }) => {
 	};
 };
 
-/** How the session's work ends: the step still to do, or where it is, with a check mark, and the Archive. */
+/** How the session's work ends: the step still to do, or where it is, with git's sign for it, and the Archive. */
 const useEnding: PillAction["use"] = ({ session }) => {
 	const own = useTree(session);
 	const ending = own === "wait" ? undefined : own?.tree.ending;
@@ -83,7 +84,11 @@ const useEnding: PillAction["use"] = ({ session }) => {
 	if (own === undefined || !found) return undefined;
 	const { base, tree } = own;
 	const { number } = found;
-	const done = (title: MessageData, said: MessageData) => ({ title, icon: CheckIcon, run: async () => ({ said }) });
+	const done = (icon: ComponentType, title: MessageData, said: MessageData) => ({
+		title,
+		icon,
+		run: async () => ({ said }),
+	});
 	switch (found.at) {
 		case "none":
 			return undefined;
@@ -106,11 +111,11 @@ const useEnding: PillAction["use"] = ({ session }) => {
 				},
 			};
 		case "landed":
-			return done(messages.message("pillDone", base), messages.message("pillLandedAway", base));
+			return done(MergedSign, messages.message("pillDone", base), messages.message("pillLandedAway", base));
 		case "sent":
-			return done(messages.message("pillSent", number), messages.message("pillSentAway", number));
+			return done(PullSign, messages.message("pillSent", number), messages.message("pillSentAway", number));
 		case "merged":
-			return done(messages.message("pillMerged", number), messages.message("pillMergedAway", number));
+			return done(MergedSign, messages.message("pillMerged", number), messages.message("pillMergedAway", number));
 	}
 };
 

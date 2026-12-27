@@ -27,7 +27,7 @@ do here**, so a pill can do in one press what you would otherwise do by hand:
   | Next: Export | goes to your session that has waited longest: a question or a failure, else an answer you haven't seen | Pi |
   | Push and archive, Push to main | puts the session's commits on the main branch, and the first the session away | [Worktrees](../worktrees) |
   | Open pull request | opens it, in a project whose work goes out that way | [Worktrees](../worktrees) |
-  | ✓ On main · Archive, ✓ In #12 · Archive | says that the session's work is out, and puts it away. In place of Archive, which says nothing of work | [Worktrees](../worktrees) |
+  | On main · Archive, In #12 · Archive | says that the session's work is out, and puts it away. In place of Archive, which says nothing of work | [Worktrees](../worktrees) |
   | Open #12 | opens its pull request on GitHub | [Worktrees](../worktrees) |
 - What no plugin does by itself stays words for the agent.
 

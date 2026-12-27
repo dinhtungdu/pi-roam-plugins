@@ -57,6 +57,11 @@
 	--tung-mood: var(--semantic-color-text-positive);
 }
 
+/* Its sign's own (`git-signs.module.css`). */
+.standing > [data-tung-worktree-mood="merged"] {
+	--tung-mood: light-dark(#8250df, #a371f7);
+}
+
 .standing > [data-tung-worktree-mood="broken"] {
 	--tung-mood: var(--semantic-color-text-negative);
 }

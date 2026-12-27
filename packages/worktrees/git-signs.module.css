@@ -1,0 +1,15 @@
+/* The line's own colour, not the words': whoever places the sign has its icons grey. */
+.sign {
+	fill: none;
+	stroke-width: 1.5;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.merged {
+	stroke: light-dark(#8250df, #a371f7);
+}
+
+.open {
+	stroke: light-dark(#1a7f37, #3fb950);
+}

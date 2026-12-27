@@ -1,4 +1,4 @@
-// The check mark after a session's name in the sidebar, with Studio: there once the session's work is out, also where its
+// Git's sign after a session's name in the sidebar, with Studio: there once the session's work is out, also where its
 // agent pushed by hand, and gone while it works again. Skipped without PI_ROAM_BROWSER_TESTS=1 and CHROMIUM_BIN;
 // WORKTREES_SHOTS=<folder> keeps screenshots.
 import assert from "node:assert/strict";
@@ -22,7 +22,7 @@ const GAP = `(() => {
 	return { after: sign.left - name.right, off: (sign.top + sign.bottom - name.top - name.bottom) / 2, before: time.left - sign.right };
 })()`;
 
-describe("the sidebar's check mark", { skip: BROWSER_SKIP }, () => {
+describe("the sidebar's sign", { skip: BROWSER_SKIP }, () => {
 	for (const size of ["desktop", "phone"] as const)
 		it(`says that a session's work is out, on a ${size}`, async () => {
 			const { browser, server, tree, shot, close } = await openShop(
@@ -53,6 +53,7 @@ describe("the sidebar's check mark", { skip: BROWSER_SKIP }, () => {
 				await browser.evaluate("document.activeElement?.blur()");
 				await sidebar();
 				await browser.wait(there(SIGN));
+				assert.equal(await browser.evaluate(there(`${SIGN} [data-tung-git="merged"]`)), true);
 				await shot("sign");
 				const { after, off, before } = await browser.evaluate<Record<"after" | "off" | "before", number>>(GAP);
 				assert.ok(after >= 4 && after <= 12, `right after the name: ${after}`);

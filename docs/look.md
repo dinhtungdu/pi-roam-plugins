@@ -111,6 +111,8 @@ From `packages/studio/tokens.module.css` unless said. **Settled**, all of it.
   control's gap. A reason is a height that has to come out, as the 9 of a row 52 high.
 - **Colour** means something: **amber** waits on the person, **blue** is links, focus and what is on, **red** deletes or failed.
   The rest is a ground, panes on it, ink, and second ink for lines under a name, times and headings. Edges are one hairline.
+- **Tung**, of a check mark for work that is out: "too generic. Use git branch ones with color. Like purple for merged". So git's own states have
+  GitHub's signs and colours, purple merged and green an open pull request (`worktrees/git-signs.tsx`), and nothing else has them.
 - **Contrast:** **Tung** asked for more on Send's arrow: check yours. Amber words on their tint are `#965608` in the light, 4.5 to
   1 at least (**ours**).
 - **Creatures** stand for sessions and nothing else, everywhere the same one. Alfred, whose session is one of a kind, is the butler Tung chose. **Tung:** Home's sign is Pi's mark, "I

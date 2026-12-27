@@ -2,7 +2,7 @@
 
 ### Added
 
-- Another plugin can have a small sign after a session's name in the sidebar, such as a check mark where its work is out.
+- Another plugin can have a small sign after a session's name in the sidebar, such as that its work is out.
 - For other plugins: a session's creature, the amber card for a question outside a chat, and rows of Home that are at work.
 - An answer that is "✓" alone takes no room in a calm chat.
 

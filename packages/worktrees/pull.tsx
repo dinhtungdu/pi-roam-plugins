@@ -15,6 +15,7 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import { type ComponentType, useEffect, useEffectEvent, useState } from "react";
 import type { Pull, PullLook, Worktree } from "./contract.ts";
+import { MergedSign } from "./git-signs.tsx";
 import { messages } from "./messages.ts";
 import styles from "./sheet.module.css";
 
@@ -58,15 +59,15 @@ export function usePull(tree: Held<typeof Worktree, readonly []>["plain"], on: b
 	};
 }
 
-/** Its colour: it is well, it is broken, it waits on the person; none while it is with others. */
-type Mood = "well" | "broken" | "waits" | "";
+/** Its colour: it is well, merged, it is broken, it waits on the person; none while it is with others. */
+type Mood = "well" | "merged" | "broken" | "waits" | "";
 type Standing = { readonly mood: Mood; readonly Icon: ComponentType; readonly says: string };
 
 /** The one thing that counts most about how the request stands. */
 function useStanding(pull: Pull, unsent: number, base: string): Standing {
 	const { t } = useMessages(messages);
 	const [broken, going] = [failed(pull).length, running(pull).length];
-	if (pull.state === "merged") return { mood: "well", Icon: TaskAltIcon, says: t("merged") };
+	if (pull.state === "merged") return { mood: "merged", Icon: MergedSign, says: t("merged") };
 	if (pull.state === "closed") return { mood: "", Icon: CloseIcon, says: t("closed") };
 	// What GitHub says of it is about older work.
 	if (unsent > 0) return { mood: "", Icon: ArrowUpwardIcon, says: t("unsent", unsent) };
