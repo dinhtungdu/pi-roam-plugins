@@ -5,7 +5,7 @@
 
 import assert from "node:assert/strict";
 import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
-import { basename, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { BACKGROUND_CONTEXT as context, type SessionId } from "@earendil-works/pi-roam/v1";
@@ -263,27 +263,38 @@ describe("the app", { concurrency: 2 }, () => {
 					try {
 						await mkdir(join(notes, "Reports"));
 						await writeFile(join(notes, "186 Coffee.md"), "# 186 Coffee");
-						const inside = `[data-files-picker-at="${notes}"]`;
-						const pick = async (kind: "file" | "folder", names: readonly string[]) => {
+						const home = dirname(notes);
+						const at = (folder: string) => `[data-files-picker-at="${folder}"]`;
+						const pick = async (
+							kind: "file" | "folder",
+							steps: readonly (readonly [folder: string, name: string])[],
+						) => {
 							await b.click("[data-coordinator-add]");
 							await b.wait(shown("[data-coordinator-adds]"));
 							// Pressed in the page, as the sheet is still on its way in.
 							await b.evaluate(`document.querySelector('[data-coordinator-add-kind="${kind}"]').click()`);
 							await b.wait(shown(`[data-files-picker="${kind}"]`));
-							for (const name of names) {
+							for (const [folder, name] of steps) {
+								await b.wait(shown(at(folder)));
+								// A phone takes no second press right after the first.
+								await new Promise((done) => setTimeout(done, 500));
 								const find = `[...document.querySelectorAll('[data-files-picker] button')].find((each) => each.textContent.trim().startsWith(${JSON.stringify(name)}))`;
 								await b.wait(`${find} !== undefined`);
 								await b.evaluate(`${find}.click()`);
 							}
 						};
-						await pick("file", [basename(notes)]);
-						await b.wait(shown(inside));
+						await pick("file", [[home, basename(notes)]]);
+						await b.wait(shown(at(notes)));
 						await shot("27-pick");
 						await b.evaluate(
 							`[...document.querySelectorAll('[data-files-picker] button')].find((each) => each.textContent.includes("186 Coffee.md")).click()`,
 						);
 						await b.wait(shown('[data-coordinator-source="file"]'));
-						await pick("folder", [basename(notes), "Reports", "Use "]);
+						await pick("folder", [
+							[home, basename(notes)],
+							[notes, "Reports"],
+							[join(notes, "Reports"), "Use "],
+						]);
 						await b.wait(shown('[data-coordinator-source="folder"]'));
 						assert.match(await b.text('[data-coordinator-source="folder"]'), /^Reports.*Reports$/s);
 						assert.equal(await b.evaluate(NARROW), true);
@@ -294,6 +305,25 @@ describe("the app", { concurrency: 2 }, () => {
 						await shot("29-source");
 						await b.back();
 						await b.wait(shown('[data-coordinator-source="file"]'));
+						// All else Pi can add is one step on, and stands in the list too.
+						await b.click("[data-coordinator-add]");
+						await b.wait(shown("[data-coordinator-adds]"));
+						await b.evaluate(`document.querySelector('[data-coordinator-add-kind="other"]').click()`);
+						await b.wait(shown("[data-things-add-thing][data-things-held] button"));
+						await shot("30-more");
+						await b.type("[data-things-add-query] input, input[data-things-add-query]", "instructions");
+						const offer = `[...document.querySelectorAll("[data-things-add-thing] button")].find((each) => each.textContent.startsWith("Instructions"))`;
+						await b.wait(`${offer} !== undefined`);
+						await b.evaluate(`${offer}.click()`);
+						await b.wait(shown("[data-instructions-make]"));
+						await b.type("[data-instructions-make]", "Answer in German.");
+						await shot("31-instructions");
+						await b.evaluate(
+							`[...document.querySelectorAll("button")].find((each) => each.textContent.trim() === "Make").click()`,
+						);
+						await b.wait(`document.querySelector("[data-things-add-thing]") === null`);
+						await b.wait(shown('[data-coordinator-source="pi.prompt.instructions"]'));
+						await shot("32-more-added");
 					} finally {
 						await rm(notes, { recursive: true, force: true });
 					}

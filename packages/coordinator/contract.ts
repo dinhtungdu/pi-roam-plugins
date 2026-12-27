@@ -32,7 +32,6 @@ import { BoardKind } from "@earendil-works/pi-roam/v1/canvas";
 import { ModelChoice, toolSwitches } from "@earendil-works/pi-roam/v1/harness";
 import { WidgetKind } from "@earendil-works/pi-roam/v1/html-widgets";
 import { DocumentKind } from "@earendil-works/pi-roam/v1/markdown-documents";
-import { InstructionsKind } from "@earendil-works/pi-roam/v1/prompt";
 import { ControlAnswer, LocationChoiceInput } from "@earendil-works/pi-roam/v1/sessions";
 import { messages } from "./messages.ts";
 import { coordinatorPlugin } from "./plugin.ts";
@@ -231,13 +230,6 @@ export const RESULT_KINDS = [DocumentKind, WidgetKind, BoardKind];
 export const Results = coordinatorPlugin.selection("results", {
 	kinds: RESULT_KINDS,
 	depth: "everything",
-	sort: [{ by: "madeAt", dir: "desc" }],
-});
-
-/** What the agents of a workspace are told there: files and folders put in Context (`sources.ts`), and other instructions. */
-export const Sources = coordinatorPlugin.selection("sources", {
-	kinds: [InstructionsKind],
-	depth: "here",
 	sort: [{ by: "madeAt", dir: "desc" }],
 });
 

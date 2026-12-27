@@ -20,7 +20,8 @@ one when asked to, where it may make places; **Coordinator tools** in the Global
 ## On screen
 
 - **The app's page** lists all you can open, what waits for you first, with one line: the question, what is at work, or the place it is in.
-- **Context** can be added to before a word is said: a file or a folder on the machine, a document or a board.
+- **Context** can be added to before a word is said: a file or a folder on the machine, a document, a board, and
+  under **More…** all that Pi can add to a place (an MCP server, instructions, skills).
 - **A phone** has Chat, Threads and Context one press apart; the chat keeps its place and your draft meanwhile. A desktop has the chat beside
   the other two.
 - **What waits for you** is an amber card with its answers: in the chat over the message box, the longest waiting first, and in the list
@@ -40,7 +41,7 @@ one when asked to, where it may make places; **Coordinator tools** in the Global
 - **Threads** is the list, by what each needs from you: waiting for you (it asks you something, or it failed), working,
   new for you, idle, and resolved (marked so by you or the coordinator, or quiet for a week). A row says in a sentence
   where the thread stands.
-- **Context** lists the files and folders the work builds on, and the documents, widgets and boards made here and in the threads.
+- **Context** lists what was put in the place, the files and folders the work builds on first of all, and the documents, widgets and boards made here and in the threads.
 - **A file or folder in Context** (a project's note, a folder reports arrive in) is Pi's own Instructions in the place, which name its
   path (`sources.ts`): nothing is copied, so what changes there counts at once. The coordinator looks for what is new in a folder
   whenever someone writes about the work, and keeps the notes up to date itself; threads only read. A press on it opens its

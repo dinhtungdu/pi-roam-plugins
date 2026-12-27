@@ -1,6 +1,6 @@
-// The Context tab: the files and folders its agents are told of (`sources.ts`), each a link to its words in Settings, then
-// the documents, widgets and boards made in the workspace and its threads, the newest first, each a link opening it in the
-// panel, and Add for someone who may make one.
+// The Context tab: what was put in the place itself for its agents, a file or folder (`sources.ts`) or anything else Pi can
+// add (an MCP server, a skill switch), each a link to its Settings; then the documents, widgets and boards made there and in
+// the threads, the newest first, each a link opening it in the panel; and Add for someone who may make one.
 
 import { Button } from "@earendil-works/elanor-react";
 import { idOf, type KindName, type SelectionRow, type ThingId, type WorkspaceId } from "@earendil-works/pi-roam/v1";
@@ -8,6 +8,7 @@ import { BoardKind } from "@earendil-works/pi-roam/v1/canvas";
 import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import { DocumentKind } from "@earendil-works/pi-roam/v1/markdown-documents";
 import { InstructionsKind } from "@earendil-works/pi-roam/v1/prompt";
+import { SessionDefaultsKind } from "@earendil-works/pi-roam/v1/sessions";
 import {
 	ActionRow,
 	AddIcon,
@@ -15,6 +16,7 @@ import {
 	DescriptionIcon,
 	ErrorLine,
 	FolderIcon,
+	MoreHorizIcon,
 	RowList,
 	RowSheet,
 	useAction,
@@ -27,13 +29,14 @@ import {
 	useSheet,
 	useTargetNames,
 	useThing,
+	useThings,
 	useWorkspace,
 } from "@earendil-works/pi-roam/v1/web";
 import { FilePicker, FolderPicker } from "@earendil-works/pi-roam/v1/web/files";
 import { TimeAgo, useNearestDefaults } from "@earendil-works/pi-roam/v1/web/sessions";
 import { type ComponentType, useRef, useState } from "react";
 import styles from "./app.module.css";
-import { Results, Sources } from "./contract.ts";
+import { CoordinatorKind, RESULT_KINDS, Results } from "./contract.ts";
 import { HoldState } from "./hold-state.tsx";
 import { useMayMakeIn } from "./makes.ts";
 import { messages } from "./messages.ts";
@@ -43,29 +46,21 @@ import { type Source, sourceIn, sourceName, sourceText } from "./sources.ts";
 export function ContextTab({ workspace }: { readonly workspace: WorkspaceId }) {
 	const { t } = useMessages(messages);
 	const results = useSelection(Results, { workspace });
-	const sources = useSelection(Sources, { workspace });
+	const things = useThings(workspace, HERE);
 	const names = useTargetNames({
 		workspaces: results.kind === "ready" ? results.rows.map(({ parent }) => parent) : [],
 	});
 	const action = useAction();
 	if (results.kind !== "ready") return <HoldState hold={results} />;
-	if (sources.kind !== "ready") return <HoldState hold={sources} />;
-	const none = results.rows.length === 0 && sources.rows.length === 0;
+	if (things.kind !== "ready") return <HoldState hold={things} />;
+	const put = things.rows.filter(({ kind }) => !ELSEWHERE.has(kind)).sort((a, b) => (a.thing < b.thing ? 1 : -1));
+	const none = results.rows.length === 0 && put.length === 0;
 	return (
 		<div className={none ? styles.empty : styles.list} data-coordinator-context="">
 			{none ? t("noResults") : null}
-			{sources.rows.map((row) => (
-				<SourceRow key={row.row} row={row} />
+			{put.map(({ thing, kind, name }) => (
+				<PutRow key={thing} kind={kind} name={name} thing={thing} workspace={workspace} />
 			))}
-			{sources.moreAfter ? (
-				<Button
-					hierarchy="tertiary"
-					onClick={() => action.run((ctx) => sources.more(ctx))}
-					pending={action.pending}
-				>
-					{t("more")}
-				</Button>
-			) : null}
 			{results.rows.map((row) => (
 				<ResultRow
 					from={row.parent === workspace ? undefined : names.workspaces.get(row.parent)?.name}
@@ -88,32 +83,44 @@ export function ContextTab({ workspace }: { readonly workspace: WorkspaceId }) {
 	);
 }
 
+const HERE = { from: "here" } as const;
+
+/** The coordinator's own two, and what the results list already. */
+const ELSEWHERE: ReadonlySet<string> = new Set(
+	[CoordinatorKind, SessionDefaultsKind, ...RESULT_KINDS].map(({ name }) => name),
+);
+
 const TEXT = ["text"] as const;
 
-/** A file or folder with its path, or other instructions; its press opens its words, to change or remove. */
-function SourceRow({ row }: { readonly row: SelectionRow<ThingId> }) {
+/** What was put in the place, a file or folder with its path; its press opens its Settings, to change or remove. */
+function PutRow({
+	workspace,
+	thing,
+	kind,
+	name,
+}: {
+	readonly workspace: WorkspaceId;
+	readonly thing: ThingId;
+	readonly kind: KindName;
+	readonly name: string;
+}) {
 	const links = useLinks();
 	const kindIcon = useKindIcon();
-	const hold = useThing(
-		InstructionsKind,
-		row.parent,
-		idOf(InstructionsKind, { thing: row.row, kind: row.kind }),
-		TEXT,
-	);
+	const hold = useThing(InstructionsKind, workspace, idOf(InstructionsKind, { thing, kind }), TEXT);
 	const text = hold.kind === "ready" ? hold.held.data.text : undefined;
 	const source = text === undefined ? undefined : sourceIn(text);
-	const Icon = source === undefined ? kindIcon(row.kind) : SOURCE_ICONS[source.kind];
+	const Icon = source === undefined ? kindIcon(kind) : SOURCE_ICONS[source.kind];
 	return (
 		<a
 			className={styles.row}
-			data-coordinator-source={source?.kind ?? ""}
-			href={links.href({ kind: "thing", workspace: row.parent, thing: row.row }, { kind: "settings" })}
+			data-coordinator-source={source?.kind ?? kind}
+			href={links.href({ kind: "thing", workspace, thing }, { kind: "settings" })}
 		>
 			<span aria-hidden="true" className={styles.sign}>
 				<Icon />
 			</span>
 			<span className={styles.about}>
-				<span className={styles.called}>{row.name}</span>
+				<span className={styles.called}>{name}</span>
 				{source === undefined ? null : <span className={styles.line}>{source.path}</span>}
 			</span>
 		</a>
@@ -150,7 +157,8 @@ const ADDS = [DocumentKind, BoardKind];
 /** What Add offers beside those. */
 const SOURCES = ["file", "folder"] as const;
 
-type Step = Source["kind"] | KindName;
+/** `other`: all that Pi can add here. */
+type Step = Source["kind"] | "other" | KindName;
 
 const isSource = (step: Step): step is Source["kind"] => step === "file" || step === "folder";
 
@@ -158,6 +166,7 @@ const isSource = (step: Step): step is Source["kind"] => step === "file" || step
 function Add({ workspace, main }: { readonly workspace: WorkspaceId; readonly main: boolean }) {
 	const { t } = useMessages(messages);
 	const names = useNames();
+	const links = useLinks();
 	const Icon = useKindIcon();
 	const pickers = { file: useComponent(FilePicker), folder: useComponent(FolderPicker) };
 	const machine = useMachine(workspace);
@@ -165,7 +174,7 @@ function Add({ workspace, main }: { readonly workspace: WorkspaceId; readonly ma
 	const make = hold.kind === "ready" ? hold.held.can.make : undefined;
 	const action = useAction(make);
 	const sheet = useSheet();
-	const [step, setStep] = useState<"kinds" | KindName>();
+	const [step, setStep] = useState<"kinds" | "other" | KindName>();
 	const chosen = useRef<Step>(undefined);
 	const tells = useMayMakeIn(workspace, InstructionsKind) && machine !== undefined;
 	if (!useMayMakeIn(workspace, DocumentKind)) return null;
@@ -187,6 +196,7 @@ function Add({ workspace, main }: { readonly workspace: WorkspaceId; readonly ma
 				}))
 			: []),
 		...ADDS.map(({ name }) => ({ step: name, label: names.kind(name), Icon: Icon(name) })),
+		{ step: "other", label: t("otherAdds"), Icon: MoreHorizIcon },
 	];
 	return (
 		<div className={main ? undefined : styles.add}>
@@ -232,6 +242,16 @@ function Add({ workspace, main }: { readonly workspace: WorkspaceId; readonly ma
 						</RowList>
 					)}
 				</RowSheet>
+			) : step === "other" ? (
+				// What it makes stands in the list; only a place, which doesn't, opens.
+				<AddThing
+					onAdded={(added) => {
+						end();
+						if (added.kind === "workspace") links.open({ kind: "workspace", workspace: added.workspace });
+					}}
+					onClose={end}
+					workspace={workspace}
+				/>
 			) : step === undefined ? null : (
 				<AddThing onAdded={end} onClose={end} opens start={{ kind: step }} workspace={workspace} />
 			)}
