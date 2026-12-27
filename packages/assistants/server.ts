@@ -8,11 +8,9 @@ import {
 	deny,
 	forbidden,
 	type KindName,
-	nullable,
 	type PersonId,
 	type PiRoamPrincipal,
 	sessionOf,
-	str,
 	ThingsList,
 	until,
 	Workspace,
@@ -27,7 +25,6 @@ import {
 	serveRequestTypes,
 	serveSelections,
 	Things,
-	thingServer,
 } from "@earendil-works/pi-roam/v1/server";
 import { nearestDefaults } from "@earendil-works/pi-roam/v1/server/sessions";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
@@ -35,21 +32,12 @@ import { ArchiveHolds } from "./archive-holds.ts";
 import { Awake } from "./awake.ts";
 import { CAST, characterOf } from "./cast.ts";
 import { type Character, memoryOf } from "./character.ts";
-import { AssistantKind, Looking, MayI, MyAssistants } from "./contract.ts";
+import { MayI, MyAssistants, Whose } from "./contract.ts";
 import { messages } from "./messages.ts";
 import { memoryFirst } from "./persona.ts";
 import { assistantsPlugin } from "./plugin.ts";
 import { SpeaksTo } from "./speaks-to.ts";
 import { type HouseRow, Houses, serveHouses } from "./store.ts";
-
-const Seen = assistantsPlugin.thingValue(AssistantKind, "looking-now", {
-	version: 1,
-	schema: nullable(Looking),
-	empty: null,
-});
-
-/** Whose it is; never changed. */
-const Whose = assistantsPlugin.thingValue(AssistantKind, "whose", { version: 1, schema: str(), empty: "" });
 
 type Server = Ctx<PiRoamPrincipal>;
 type Person = Extract<PiRoamPrincipal, { readonly kind: "person" }>;
@@ -58,21 +46,24 @@ export default defineFacet((host, self) => {
 	serveHouses(host);
 	serveRequestTypes(self, [MayI]);
 	serveSelections(host, [Awake]);
-	thingServer(host, AssistantKind, {
-		values: [Seen, Whose],
-		implement: ({ thing, self }) => {
-			const seen = Seen.at(self, thing);
-			const whose = Whose.at(self, thing);
+	host.serve(
+		Whose,
+		({ session }, _principal, _admitted, self) => {
+			const houses = self.get(Houses, {});
 			return {
-				character: () => whose.value,
-				looking: () => seen.value,
-				look: ({ looking }, ctx) => seen.update(() => looking, ctx),
+				now: async (_args, ctx) => {
+					const [house] = (await houses.rows.at.page({ session }, 1, ctx)).items;
+					if (house === undefined) return { character: "", looking: null };
+					const [looking] = (await houses.lookings.at.page({ session }, 1, ctx)).items;
+					return { character: house.character, looking: looking ?? null };
+				},
 			};
 		},
-		making: async ({ thing, input }, ctx) => {
-			await Whose.start(thing, input.character, ctx);
+		{
+			admit: ({ session }, principal) =>
+				constant(principal.kind === "worker" && principal.session === session ? IN : OUT),
 		},
-	});
+	);
 	contribute(host, assistantsPlugin.id("speaks"), (self) => {
 		const all = self.liveQuery(self.get(Houses, {}).rows.all, {}, { first: 100 });
 		// Those who live here already, though nothing here says so yet, are at home before anyone calls them.
@@ -81,6 +72,7 @@ export default defineFacet((host, self) => {
 			const things = await ctx.get(Things, {});
 			const [owner, pi] = [await things.owner({}, ctx), await things.pi({}, ctx)];
 			const { items } = await (await ctx.get(Houses, {})).rows.all.page({}, 100, ctx);
+			for (const house of items) await tidied(house, ctx);
 			for (const him of CAST)
 				if (!items.some(({ character }) => character === him.id) && (await foundAt(pi, him, ctx)) !== undefined)
 					await runtime.value.host.root(
@@ -109,9 +101,7 @@ export default defineFacet((host, self) => {
 			const mine = self.liveQuery(houses.rows.of, { person }, { first: 100 });
 			return {
 				houses: self.derive([mine], ([{ rows }]) =>
-					rows
-						.filter(({ ready }) => ready)
-						.map(({ character, session, thing }) => ({ character, session, thing })),
+					rows.filter(({ ready }) => ready).map(({ character, session }) => ({ character, session })),
 				),
 				call: async ({ character }, ctx) => {
 					const him = characterOf(character);
@@ -134,6 +124,11 @@ export default defineFacet((host, self) => {
 							.finally(() => calls.delete(key));
 					calls.set(key, begun);
 					return { session: (await begun).session };
+				},
+				look: async ({ character, looking }, ctx) => {
+					const house = mine.value.rows.find((one) => one.character === character);
+					if (house !== undefined) await houses.look({ session: house.session, looking }, ctx);
+					return null;
 				},
 			};
 		},
@@ -176,9 +171,7 @@ async function settle(person: PersonId, him: Character, ctx: Server): Promise<Ho
 			{ workspace, name: memoryOf(him), input: { text: memoryFirst(him) }, by },
 			ctx,
 		);
-	const input = { character: him.id };
-	const { thing } = await makeThing(things, AssistantKind, { workspace, name: him.name, input, by }, ctx);
-	return { person, character: him.id, session: sessionOf(workspace), thing, ready: false };
+	return { person, character: him.id, session: sessionOf(workspace), thing: "", ready: false };
 }
 
 /** The things of `kind` that live in `workspace`. */
@@ -196,6 +189,26 @@ async function foundAt(pi: WorkspaceId, him: Character, ctx: Server): Promise<Wo
 		if (kind === SessionWorkspace.name && name === him.name && (await memoriesIn(workspace, him, ctx)).length > 0)
 			return workspace;
 	return undefined;
+}
+
+/** Takes out the parts of the plugin's that stood in his session (`store.ts`), and the one of the day he was the only one. */
+async function tidied(house: HouseRow, ctx: Server): Promise<void> {
+	if (house.thing === "") return;
+	const things = await ctx.get(Things, {});
+	const { rows } = await until(
+		(
+			await ctx.get(ThingsList, {
+				workspace: house.session as unknown as WorkspaceId,
+				kind: "" as KindName,
+				from: "here",
+			})
+		).list,
+		() => true,
+		ctx,
+	);
+	for (const { thing, kind } of rows)
+		if (thing === house.thing || (kind as string) === "tung.alfred.alfred") await things.remove({ thing }, ctx);
+	await (await ctx.get(Houses, {})).put({ ...house, thing: "" }, ctx);
 }
 
 /** Where Pi's own ways put him in the Archive all the same, calling him brings him back. */

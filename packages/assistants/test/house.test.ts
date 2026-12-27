@@ -11,6 +11,7 @@ import {
 	type Ctx,
 	BACKGROUND_CONTEXT as context,
 	idOf,
+	type KindName,
 	type PiRoamPrincipal,
 	Request,
 	RequestInbox,
@@ -39,7 +40,7 @@ import {
 } from "@earendil-works/pi-roam/v1/testing";
 import type { ConversationView } from "@earendil-works/pi-roam/v1/web";
 import { ALFRED } from "../alfred.ts";
-import { type AssistantId, AssistantKind, MyAssistants } from "../contract.ts";
+import { MyAssistants } from "../contract.ts";
 import { Houses } from "../store.ts";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
@@ -136,10 +137,13 @@ it("keeps his memory where the person reads it, and is told what they look at", 
 	const session = await call();
 	await as(async (ctx) => {
 		const mine = await ctx.get(MyAssistants, {});
-		const [house] = await until(mine.houses, (all) => all.length > 0, within("his house", ctx));
-		const thing = house!.thing as AssistantId;
-		const ref = withTicks(await ctx.get(AssistantKind.contract, { workspace: at(session), thing }), "show")!;
-		await ref.look({ looking: { address: "/w/x", title: "The shop", session: "", selected: "a blue door" } }, ctx);
+		await mine.look(
+			{
+				character: ALFRED.id,
+				looking: { address: "/w/x", title: "The shop", session: "", selected: "a blue door" },
+			},
+			ctx,
+		);
 	});
 	await say(session, "I like tea.");
 	const all = await heard(session, "Noted.");
@@ -195,4 +199,16 @@ it("moves back into the session that is his, where nothing here says so any more
 		await houses.put({ ...row!, session: "gone" as SessionId, ready: false }, ctx);
 	}, context);
 	assert.equal(await call(), session);
+});
+
+it("leaves nothing of the plugin's in his session but his memory", async () => {
+	const session = await call();
+	await as(async (ctx) => {
+		const { list } = await ctx.get(ThingsList, { workspace: at(session), kind: "" as KindName, from: "here" });
+		const { rows } = await until(list, ({ rows }) => rows.length > 0, within("what is in it", ctx));
+		assert.deepEqual(
+			rows.filter(({ fixed }) => !fixed).map(({ kind }) => kind),
+			[InstructionsKind.name],
+		);
+	});
 });

@@ -19,7 +19,6 @@ import {
 	useNarrowViewport,
 	usePageView,
 	useSheet,
-	useThing,
 	useWorkspace,
 } from "@earendil-works/pi-roam/v1/web";
 import { TitleBarItem } from "@earendil-works/pi-roam/v1/web/chrome";
@@ -28,7 +27,6 @@ import { useEffect, useRef, useState } from "react";
 import { Bubble } from "./bubble.tsx";
 import { CAST } from "./cast.ts";
 import type { Character } from "./character.ts";
-import { type AssistantId, AssistantKind } from "./contract.ts";
 import { Face, type Mood } from "./face.tsx";
 import { Figure } from "./figure.tsx";
 import { useMemoryPage } from "./its-acts.tsx";
@@ -106,9 +104,7 @@ function Assistant({
 	if (mine === undefined) return null;
 	return (
 		<>
-			{house === undefined ? null : (
-				<Looks atHis={atHis} open={open} selected={selected} session={session} shown={shown} thing={house.thing} />
-			)}
+			{house === undefined ? null : <Looks atHis={atHis} him={him} open={open} selected={selected} shown={shown} />}
 			{atHis ? null : (
 				<TitleBarItem id={`${assistantsPlugin.id(him.id)}.every-page`}>
 					<span className={styles.stand}>
@@ -177,36 +173,34 @@ function Calls({
 
 /** Tells him what the person looks at, for as long as he is open; on his own page, nothing. */
 function Looks({
-	thing,
-	session,
+	him,
 	shown,
 	atHis,
 	open,
 	selected,
 }: {
-	readonly thing: string;
-	readonly session: string;
+	readonly him: Character;
 	readonly shown: string;
 	readonly atHis: boolean;
 	readonly open: boolean;
 	readonly selected: string;
 }) {
-	const hold = useThing(AssistantKind, session as unknown as WorkspaceId, thing as AssistantId, []);
-	const show = hold.kind === "ready" ? hold.held.can.show : undefined;
-	const { overlap } = useAction(show);
+	const mine = useMine();
+	const look = mine?.plain.look;
+	const { overlap } = useAction(mine);
 	const page = usePageView();
 	const place = useWorkspace((shown || undefined) as WorkspaceId | undefined, INFO);
 	const name = place.kind === "ready" ? place.held.data.info.name : "";
 	const told = useRef("");
 	// biome-ignore lint/correctness/useExhaustiveDependencies: `page` is what changes the address.
 	useEffect(() => {
-		if (show === undefined || (!open && !atHis)) return;
+		if (look === undefined || (!open && !atHis)) return;
 		const looking = atHis ? null : lookingNow(shown, name, selected);
 		const now = JSON.stringify(looking);
 		if (now === told.current) return;
 		told.current = now;
-		void overlap((ctx) => show.look({ looking }, ctx));
-	}, [show, open, atHis, shown, name, selected, page, overlap]);
+		void overlap((ctx) => look({ character: him.id, looking }, ctx));
+	}, [look, him, open, atHis, shown, name, selected, page, overlap]);
 	return null;
 }
 

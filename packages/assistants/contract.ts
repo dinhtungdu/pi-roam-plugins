@@ -1,16 +1,15 @@
-// The assistants' names: the thing that makes a session one's own, the way to those sessions, and what is asked before it is done.
+// The assistants' names: the way to their sessions, what a session's agent asks about itself, and what is asked before it is done.
 import {
 	arr,
 	bool,
-	type IdOf,
 	method,
 	nullable,
 	obj,
 	participant,
 	Server,
+	SessionId,
 	type Static,
 	str,
-	viewer,
 } from "@earendil-works/pi-roam/v1";
 import { messages } from "./messages.ts";
 import { assistantsPlugin } from "./plugin.ts";
@@ -26,22 +25,8 @@ export const Looking = obj({
 });
 export type Looking = Static<typeof Looking>;
 
-/** Lives in his session alone and makes it his: who he is, what the person looks at, and what he asks first. */
-export const AssistantKind = assistantsPlugin.thing("assistant", {
-	version: 1,
-	/** `character`: whose it is (`cast.ts`). */
-	state: { character: str(), looking: nullable(Looking) },
-	methods: { look: method(obj({ looking: nullable(Looking) })) },
-	ticks: {
-		read: { label: messages.message("tickRead"), gives: ["character", "looking"], atLeast: viewer },
-		show: { label: messages.message("tickShow"), for: "people", gives: ["read", "look"], atLeast: participant },
-	},
-	input: obj({ character: str() }),
-});
-export type AssistantId = IdOf<typeof AssistantKind>;
-
-/** Where one of them lives: his session, and the `AssistantKind` in it. */
-export const House = obj({ character: str(), session: str(), thing: str() });
+/** Where one of them lives: his session. */
+export const House = obj({ character: str(), session: str() });
 export type House = Static<typeof House>;
 
 /** The caller's assistants, those called at least once. */
@@ -51,7 +36,22 @@ export const MyAssistants = assistantsPlugin.remote("mine", {
 	hostAddress: () => Server(),
 	admission: obj({}),
 	state: { houses: arr(House) },
-	methods: { call: method(obj({ character: str() }), obj({ session: str() })) },
+	methods: {
+		/** Answers where he lives, made at the first call. */
+		call: method(obj({ character: str() }), obj({ session: str() })),
+		/** What the caller has in front of them now; `null`: him. */
+		look: method(obj({ character: str(), looking: nullable(Looking) })),
+	},
+});
+
+/** Whose a session is, for its own worker alone: `character` `""` in all but an assistant's. */
+export const Whose = assistantsPlugin.remote("whose", {
+	version: 1,
+	params: { session: SessionId },
+	hostAddress: () => Server(),
+	admission: obj({}),
+	state: {},
+	methods: { now: method(obj({}), obj({ character: str(), looking: nullable(Looking) })) },
 });
 
 /** May he? Raised by the call itself, which waits for the answer. */

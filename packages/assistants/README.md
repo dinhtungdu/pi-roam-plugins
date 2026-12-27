@@ -24,7 +24,7 @@ a session, a memory, a room and a face in the bar of his own. All else is the sa
 
 ## How it works
 
-Each is an ordinary session of Pi's at its top, Private to you. So saving, going on after a restart and summarizing what is long ago are Pi's (Durable), as are his
+Each is an ordinary session of Pi's at its top, Private to you. Nothing of the plugin's stands in it but his memory: his agent asks the server whose session it is (`Whose`). So saving, going on after a restart and summarizing what is long ago are Pi's (Durable), as are his
 tools, his model (that of new sessions; change it under his message box) and his rights as an agent of his own.
 
 | File | |
