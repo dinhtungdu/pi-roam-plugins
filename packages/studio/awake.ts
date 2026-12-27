@@ -1,5 +1,6 @@
 // Who is awake, as the page reads it: one list, shared by the sidebar, the title bar, the tabs and the overview.
 import { PI_WORKSPACE, type SelectionRow, type WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { ReadAt } from "@earendil-works/pi-roam/v1/sessions";
 import { useSelection } from "@earendil-works/pi-roam/v1/web";
 import { markOf, type RowStatus } from "@earendil-works/pi-roam/v1/web/sessions";
 import { useMemo } from "react";
@@ -42,4 +43,11 @@ export function useMood(id: string | undefined): Mood {
 		const row = rows.find((each) => each.row === id);
 		return row === undefined ? "asleep" : moodOf(row);
 	}, [rows, id]);
+}
+
+/** Whether session `id` has an answer the person hasn't seen, also while it is at work again. */
+export function useUnread(id: string | undefined): boolean {
+	const row = useAwake().find((each) => each.row === id);
+	const [read, answered] = [row?.marks[ReadAt.name], row?.summary?.answeredAt];
+	return typeof read === "number" && typeof answered === "number" && read < answered;
 }

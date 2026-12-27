@@ -363,6 +363,60 @@ it(
 	},
 );
 
+it("has the way to the chat's end in its row, left of the pill", { skip: BROWSER_SKIP }, async () => {
+	const { browser, close } = await chat();
+	const END_WAY = "[data-transcript-to-end] button";
+	const FIELD = "[data-composer-field]";
+	const shown = (is: boolean) =>
+		`getComputedStyle(document.querySelector("[data-transcript-to-end]")).opacity === "${is ? 1 : 0}"`;
+	const up = `(() => {
+		const list = document.querySelector("[data-transcript-scroller]");
+		list.dispatchEvent(new WheelEvent("wheel", { deltaY: -1 }));
+		list.scrollTop -= 150;
+	})()`;
+	try {
+		for (const width of [320, 390]) {
+			await browser.size({ ...PHONE, width });
+			await browser.wait(`innerWidth === ${width} && ${state("rest")} && ${END}.left === 0 && ${shown(false)}`);
+			const before = await browser.evaluate<Rect>(box(FIELD));
+			await browser.evaluate(up);
+			await browser.wait(shown(true));
+			await new Promise((next) => setTimeout(next, 400));
+			const [way, pill, replies] = [
+				await browser.evaluate<Rect>(box(END_WAY)),
+				await browser.evaluate<Rect>(box(FIELD)),
+				await browser.evaluate<Rect>(box("[data-tung-replies]")),
+			];
+			assert.deepEqual(pill, before, "the pill stays where it is");
+			assert.deepEqual([way.top, way.bottom, way.right], [pill.top, pill.bottom, pill.left - 8]);
+			assert.equal(way.right - way.left, way.bottom - way.top);
+			assert.ok(replies.right <= way.left && replies.top >= pill.top, "the replies give way, in one line");
+			assert.equal(await browser.evaluate(reach(END_WAY)), true);
+			await shoot(browser, `end-${width}`);
+			await browser.click(END_WAY);
+			await browser.wait(`${END}.left === 0 && ${shown(false)}`);
+		}
+		// Not in the way of what is said, and over the open box at its right end.
+		await browser.evaluate(up);
+		await browser.wait(shown(true));
+		await browser.click(MIC);
+		await browser.wait(seen('[data-tung-dictating="recording"]'));
+		await browser.wait(`getComputedStyle(document.querySelector("${END_WAY}")).visibility === "hidden"`);
+		const row = await browser.evaluate<Rect>(box(FIELD));
+		assert.deepEqual([row.left, row.right], [12, 378]);
+		await browser.click('[data-tung-dictation="use"]');
+		await browser.wait(
+			`${state("open")} && getComputedStyle(document.querySelector("${END_WAY}")).visibility === "visible"`,
+		);
+		await new Promise((next) => setTimeout(next, 400));
+		const [way, open] = [await browser.evaluate<Rect>(box(END_WAY)), await browser.evaluate<Rect>(box(FIELD))];
+		assert.ok(way.right === open.right && way.bottom <= open.top);
+		assert.deepEqual(browser.errors, []);
+	} finally {
+		await close();
+	}
+});
+
 it("leaves the box as it is under a mouse, however narrow the window", { skip: BROWSER_SKIP }, async () => {
 	const { browser, close } = await chat({ viewport: DESKTOP });
 	try {

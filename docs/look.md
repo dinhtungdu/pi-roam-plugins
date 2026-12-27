@@ -175,6 +175,8 @@ From `packages/studio/tokens.module.css` unless said. **Settled**, all of it.
   never guess ahead of it.
   And: "Keep the input like normal when it has text", "Limiting state of ui we need. Keep it lean": a pill when empty, else the box.
   (Studio's README, "The foot of a phone's chat").
+- **Tung**, of another app's chat: "Look at the scroll down chat button". The way to the chat's end is round and one of the foot's row, left of the
+  pill, as high and on the same ground, 8 between, a blue dot for an answer not seen yet; the words fade out under the row.
 
 ## A polish pass
 

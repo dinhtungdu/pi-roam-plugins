@@ -9,6 +9,7 @@ import { createPortal, KeyboardIcon, useMessages, useSheet } from "@earendil-wor
 import { usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
 import type { AttacherProps } from "@earendil-works/pi-roam/v1/web/transcript";
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useUnread } from "./awake.ts";
 import styles from "./chat-foot.module.css";
 import { LineShown } from "./line-shown.ts";
 import { messages } from "./messages.ts";
@@ -17,6 +18,8 @@ import { messages } from "./messages.ts";
 const PHONE = "(width < 48rem) and (pointer: coarse)";
 /** As high as the row at rest mostly is. */
 const ROW = 62;
+/** What the button to the chat's end takes beside the box: itself and the gap. */
+const END_ROOM = 54;
 /** A finger that goes further than this scrolls. */
 const SCROLLS = 10;
 /** What closes on the line is gone from the page within this, so the line stays under it. */
@@ -60,6 +63,12 @@ function Foot({ foot }: { readonly foot: HTMLElement }) {
 	const keys = useKeysPlace(foot);
 	const chat = foot.closest<HTMLElement>("[data-attach-drop] > *") ?? undefined;
 	const state = open ? "open" : "rest";
+	const unread = useUnread(foot.closest<HTMLElement>("[data-coding-session]")?.dataset.codingSession);
+	useToEnd(foot, chat);
+	useLayoutEffect(() => {
+		chat?.toggleAttribute("data-studio-unread", unread);
+		return () => chat?.removeAttribute("data-studio-unread");
+	}, [chat, unread]);
 
 	useLayoutEffect(() => {
 		if (chat === undefined) return;
@@ -224,6 +233,45 @@ function useKeysPlace(foot: HTMLElement): HTMLElement | undefined {
 		return () => made.remove();
 	}, [foot]);
 	return place;
+}
+
+/** Pi's way to the end of the chat stands in the row beside the box: told where that is, and the row whether it is there. */
+function useToEnd(foot: HTMLElement, chat: HTMLElement | undefined): void {
+	useLayoutEffect(() => {
+		const field = foot.querySelector("[data-composer-field]");
+		if (chat === undefined || field === null) return;
+		let end: HTMLElement | null = null;
+		const place = () => {
+			if (end === null) return;
+			const [all, box] = [chat.getBoundingClientRect(), field.getBoundingClientRect()];
+			end.style.setProperty("--studio-beside", `${all.right - box.left}px`);
+			end.style.setProperty("--studio-under", `${all.bottom - box.bottom}px`);
+			// What needs all of the row has it alone.
+			end.toggleAttribute("data-studio-covered", box.left - all.left < END_ROOM);
+		};
+		const tell = () => foot.toggleAttribute("data-studio-more-below", end?.hasAttribute("data-shown") ?? false);
+		const shown = new MutationObserver(tell);
+		// It comes with the list, and is there to see only once that has scrolled.
+		const find = () => {
+			if (end?.isConnected) return;
+			end = chat.querySelector<HTMLElement>("[data-transcript-to-end]");
+			shown.disconnect();
+			if (end !== null) shown.observe(end, { attributes: true, attributeFilter: ["data-shown"] });
+			place();
+			tell();
+		};
+		find();
+		chat.addEventListener("scroll", find, { capture: true, passive: true });
+		const resized = new ResizeObserver(place);
+		resized.observe(field);
+		resized.observe(foot);
+		return () => {
+			chat.removeEventListener("scroll", find, { capture: true });
+			shown.disconnect();
+			resized.disconnect();
+			foot.removeAttribute("data-studio-more-below");
+		};
+	}, [foot, chat]);
 }
 
 /** Whether something is open that stands on the line under the box: it needs the line to stand on. */

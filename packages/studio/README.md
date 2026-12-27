@@ -9,7 +9,7 @@ A simpler Pi to go around in, and a calmer one to look at.
   is for going quickly between what matters; what is seldom needed (the profile, Settings) is under the person at the head.
   An app's own stays in it: a press on Coding when it is shown already opens its list. It makes room for a keyboard.
 - **On a phone a chat ends in one row**: suggested replies, then a small pill with the keyboard and the microphone, and Stop while
-  the agent works. The chat goes on under it. The keyboard opens the message box, which goes again once you leave it empty, by a press
+  the agent works, and left of it the way to the chat's end while there is more below. The chat fades out under it. The keyboard opens the message box, which goes again once you leave it empty, by a press
   in the chat, scrolling, putting the keyboard down or Back; with something written it stays, whole. The line under the box (model,
   place, figures) is left out there: "Show model, branch and cost", in Preferences beside Detail level, has it back in every chat.
 - **The Inbox and Settings are no app's**: they stand after the apps, each a place of its own from wherever you are.

@@ -90,26 +90,80 @@
 		pointer-events: auto;
 	}
 
-	/* Under what stands beside the pill the chat fades out. */
-	&
-		[data-main-foot]:is(
-			[data-studio-line] *,
-			:has(
-					[data-composer] > [data-studio-rests]:not(:empty),
-					[data-composer-below] [data-studio-rests],
-					[data-composer-footer] [data-studio-rests],
-					[data-studio-rests="line"],
-					[data-subagents-bar],
-					[data-coding-here-part="here"],
-					[data-figure="context"] :is([data-semantic="warning"], [data-semantic="negative"])
-				)
-		)::before {
+	/* Under the row the chat fades out: above it only while there is more below, as its last words end right over it. */
+	& [data-main-foot]::before {
 		content: "";
 		position: absolute;
 		z-index: -1;
-		inset: -24px calc(-1 * var(--transcript-column-padding, 0px)) 0;
-		background: linear-gradient(to top, var(--studio-pane) calc(100% - 32px), transparent);
+		inset: -8px calc(-1 * var(--transcript-column-padding, 0px)) 0;
+		background: linear-gradient(to top, var(--studio-pane) calc(100% - 16px), transparent);
 	}
+
+	& [data-main-foot][data-studio-more-below]::before {
+		inset-block-start: -32px;
+		background: linear-gradient(to top, var(--studio-pane) calc(100% - 48px), transparent);
+	}
+}
+
+/* Pi's way to the end of the chat is round, and on a phone one of the row: left of the pill, as high, on the same ground. */
+:root [data-transcript-to-end] [data-icon-button] {
+	border-radius: 50%;
+}
+
+:root [data-studio-chat] [data-transcript-to-end] {
+	& [data-icon-button],
+	& [data-icon-button]::before {
+		inline-size: 46px; /* The pill's 44 and its edge. */
+		block-size: 46px;
+	}
+
+	& [data-icon-button]::before {
+		--icon-button-fill: var(--studio-raised);
+		box-shadow: var(--studio-lift);
+	}
+
+	& [data-icon-button] {
+		color: var(--studio-ink);
+
+		& > svg {
+			inline-size: 24px;
+			block-size: 24px;
+		}
+	}
+}
+
+:root [data-studio-chat="open"] [data-transcript-to-end] {
+	align-self: flex-end;
+	margin-inline-end: 12px;
+}
+
+:root [data-studio-chat="rest"] {
+	& [class*="_plain_list_actions"] {
+		z-index: 4;
+	}
+
+	& [data-transcript-to-end] {
+		position: absolute;
+		inset-block-end: var(--studio-under, 8px);
+		inset-inline-end: calc(var(--studio-beside, 0px) + 8px);
+	}
+
+	& [data-studio-covered] {
+		visibility: hidden;
+	}
+}
+
+/* An answer below that wasn't seen yet. */
+:root [data-studio-unread] [data-transcript-to-end]::after {
+	content: "";
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-end: 4px;
+	inline-size: 10px;
+	block-size: 10px;
+	border-radius: 50%;
+	background: var(--studio-blue);
+	pointer-events: none;
 }
 
 /* The line under the box is there when it is wanted, and while something stands on it. What went wrong there and a context
@@ -136,6 +190,17 @@
 
 	& > [class*="_composer_footer_"] {
 		display: flex;
+	}
+}
+
+/* In little room their names come before how many of them run, which the mark says too. */
+:root [data-studio-chat="rest"] [data-subagents-bar] {
+	container-type: inline-size;
+}
+
+@container (inline-size < 12rem) {
+	:root [data-studio-chat="rest"] [data-subagents-count]:not([data-subagents-count="failed"]) {
+		display: none;
 	}
 }
 
@@ -168,6 +233,18 @@
 	> :has(> [data-coding-here]) {
 	flex: 0 1 auto;
 	max-inline-size: 30%;
+
+	&:has([data-subagents-bar]) {
+		max-inline-size: 38%;
+	}
+
+	& [data-subagents-bar] {
+		container-type: normal;
+	}
+
+	& [data-subagents-count]:not([data-subagents-count="failed"]) {
+		display: none;
+	}
 }
 
 /* The pill. */
@@ -315,6 +392,19 @@
 
 		& [data-subagents-row]:has([data-icon-button]) {
 			padding-inline-end: 14px; /* The sign itself ends 16 from the edge: its button has 2 around it. */
+		}
+	}
+}
+
+:root [data-studio-chat="rest"] {
+	/* What stands at the left ends before it, and the pill stays where it is. */
+	& [data-studio-more-below]:not(:has([data-studio-rests="row"])) {
+		& [data-composer] > [data-composer-field] {
+			margin-inline-start: 54px; /* The button and the gap. */
+		}
+
+		& [data-studio-rests=""]:not([data-composer-field] *) {
+			flex-basis: 1rem;
 		}
 	}
 }

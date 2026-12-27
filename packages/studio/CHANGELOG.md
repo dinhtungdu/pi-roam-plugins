@@ -80,3 +80,4 @@
 - On a phone the box stays whole while there are words in it, and opens and closes with the keyboard as the phone tells of it, not before.
 - On a phone the agents at work stand on a ground of their own at the chat's foot, named whole, and their list is as wide as the message box and no higher than what is in it.
 - In Safari a chat read far up stays where it is while older messages load, where it was thrown towards its start again and again.
+- The way to a chat's end is a round button, on a phone one of the row at its foot, with a dot when an answer below wasn't seen yet; the chat fades out under that row.
