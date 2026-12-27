@@ -168,14 +168,26 @@
 }
 
 /* A finger points at nothing, so Pi shows the fold there instead of what it is in the lead of. A session keeps its
- * creature, which folds it. */
+ * creature. */
 @media (hover: none) {
 	.rail [class*="_rail_foldLead"] > [class*="_rail_leadIcon"]:has([data-studio-creature]) {
 		display: inline-flex;
 	}
 
+	/* Its fold stands small before it, in the step its row is set in by. */
 	.rail [class*="_rail_foldLead"]:has([data-studio-creature]) > [class*="_rail_chevron"] {
-		display: none;
+		position: absolute;
+		inset-inline-end: 100%;
+		display: inline-flex;
+		inline-size: 12px;
+		block-size: 12px;
+	}
+
+	.rail [class*="_rail_foldLead"]:has([data-studio-creature]) > [class*="_rail_chevron"] > svg {
+		inline-size: 14px;
+		block-size: 14px;
+		margin: -1px;
+		opacity: 0.55;
 	}
 }
 

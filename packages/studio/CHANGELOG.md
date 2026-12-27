@@ -7,6 +7,7 @@
 
 ### Changed
 
+- On a phone a session in the list shows the arrow that opens it before its creature, while everything is shown.
 - In another app's page a conversation alone has no row of tabs, as in Coding.
 - A phone's own bar over the page has the ground's colour, so no white strip lies over it.
 - On a phone the Inbox, Settings and Plugins have their name in the page's bar, and what is on them begins right under it.

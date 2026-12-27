@@ -187,7 +187,7 @@ it("keeps a row as it is but for its end, which gives way to the dots", { skip: 
 });
 
 it("keeps a phone's rows as they were, with their lock before the dots", { skip: BROWSER_SKIP }, async () => {
-	const { world, places, browser } = await rows(PHONE);
+	const { world, places, secret, browser } = await rows(PHONE);
 	try {
 		await browser.click("[data-coding-rail-open]");
 		await browser.wait(`document.querySelector('${row(places.three)}') !== null`);
@@ -197,6 +197,26 @@ it("keeps a phone's rows as they were, with their lock before the dots", { skip:
 		assert.ok(lock !== null && said !== null);
 		assert.equal(button, null, "the dots stand after the row's end");
 		assert.ok(said.left - lock.right <= 10 && right - said.right <= 60, JSON.stringify({ lock, said, right }));
+
+		// With everything shown a session opens in the list: its fold stands before its creature, and a press opens it.
+		await browser.click('[data-coding-things-switch="content"]');
+		await browser.wait(`document.querySelector('[data-coding-things-switch="all"]') !== null`);
+		const fold = `[data-coding-fold="${secret}"]`;
+		await browser.wait(`document.querySelector('${fold}') !== null`);
+		await still(world);
+		const [sign, creature] = [
+			await browser.box(`${fold} > [class*='_rail_chevron'] > svg`),
+			await browser.box(`${fold} [data-studio-creature]`),
+		];
+		assert.ok(
+			sign.width > 0 && sign.x >= 0 && sign.x + sign.width <= creature.x + 2,
+			JSON.stringify({ sign, creature }),
+		);
+		await shoot(world, "phone-everything");
+		await browser.click(fold);
+		await browser.wait(`document.querySelector('${fold}[aria-expanded="true"]') !== null`);
+		await still(world);
+		await shoot(world, "phone-opened");
 	} finally {
 		await world.close();
 	}
