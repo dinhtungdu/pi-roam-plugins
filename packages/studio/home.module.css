@@ -53,7 +53,10 @@
 	padding-inline: 16px;
 	/* Signs and headings begin where the field's words do, and the times end under its Send. */
 	--home-inset: 16px;
-	animation: rise 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.list[data-studio-rises] {
+	animation: rise var(--studio-quick) backwards;
 }
 
 .group {
@@ -96,6 +99,7 @@
 }
 
 .row:hover,
+.row:active,
 .row:focus-visible {
 	background: var(--studio-raised);
 	box-shadow: var(--studio-lift);
@@ -156,7 +160,10 @@
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
-	animation: come 240ms ease backwards;
+}
+
+.said[data-studio-came] {
+	animation: come var(--studio-quick) backwards;
 }
 
 .meta {
@@ -238,8 +245,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.list,
-	.said {
+	.list[data-studio-rises],
+	.said[data-studio-came] {
 		animation: none;
 	}
 }

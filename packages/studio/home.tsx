@@ -9,9 +9,9 @@ import { StartComposer } from "@earendil-works/pi-roam/v1/web/coding";
 import { useEffect, useMemo, useState } from "react";
 import { agenda, type Entry, fewOf, GROUPS, type Group } from "./agenda.ts";
 import { moodOf, type SessionRow, useAwake } from "./awake.ts";
-import { useAsking } from "./globals.ts";
+import { AskingKept, useAsking } from "./globals.ts";
 import styles from "./home.module.css";
-import { useGiven } from "./home-given.tsx";
+import { GivenSources, useGiven } from "./home-given.tsx";
 import { type Known, Row } from "./home-row.tsx";
 import { useStill } from "./home-still.ts";
 import { messages } from "./messages.ts";
@@ -54,23 +54,41 @@ export function HomeView() {
 	);
 }
 
-function useList() {
-	const { t } = useMessages(messages);
+/** What Home reads itself. */
+function useRead() {
 	const awake = useAwake();
 	const recent = useSelection(RecentSessions, LIST);
 	const made = useSelection(MadeThings, LIST);
-	const asked = useAsking();
-	const asking = asked ?? NOBODY;
-	const { given, told, sources } = useGiven();
-	const action = useAction();
-	const [all, setAll] = useState(false);
-
 	const [sessions, things] = [recent.kind === "ready" ? recent.rows : NONE, made.kind === "ready" ? made.rows : NONE];
 	const rows = useMemo(
 		() => new Map([...sessions, ...awake].map((row): [string, SessionRow] => [row.row, row])),
 		[sessions, awake],
 	);
-	const { loading, appOf, placeOf } = usePlaces(useMemo(() => [...rows.values(), ...things], [rows, things]));
+	const places = usePlaces(useMemo(() => [...rows.values(), ...things], [rows, things]));
+	return { recent, made, things, rows, places };
+}
+
+/** Holds all of it from the page's start, so that Home stands at once whenever a person comes back to it. */
+export function HomeKept() {
+	useRead();
+	return (
+		<>
+			<AskingKept />
+			<GivenSources />
+		</>
+	);
+}
+
+function useList() {
+	const { t } = useMessages(messages);
+	const { recent, made, things, rows, places } = useRead();
+	const { loading, appOf, placeOf } = places;
+	const asked = useAsking();
+	const asking = asked ?? NOBODY;
+	const { given, told } = useGiven();
+	const action = useAction();
+	const [all, setAll] = useState(false);
+
 	const groups = useMemo(
 		() =>
 			agenda({
@@ -93,9 +111,10 @@ function useList() {
 		placeOf,
 	};
 
-	const whole = useWhole(
-		recent.kind !== "loading" && made.kind !== "loading" && !loading && told && asked !== undefined,
-	);
+	const there = recent.kind !== "loading" && made.kind !== "loading" && !loading && told && asked !== undefined;
+	const whole = useWhole(there);
+	/** It comes in only where it was waited for. */
+	const [comes] = useState(!there);
 	const last = all ? groups.last : fewOf(groups.last, FEW, SAME);
 	const more = groups.last.length > last.length || (all && recent.kind === "ready" && recent.moreAfter);
 	const { shown, hands, loosen } = useStill(
@@ -110,9 +129,8 @@ function useList() {
 		empty: whole && shown.length === 0,
 		view: (
 			<>
-				{sources}
 				{!whole || shown.length === 0 ? null : (
-					<div className={styles.list} data-studio-rises="" {...hands}>
+					<div className={styles.list} data-studio-rises={comes ? "" : undefined} {...hands}>
 						{shown.map(({ group, entries }) => (
 							<section className={styles.group} data-studio-group={group} key={group}>
 								{/* One group alone needs no name. */}

@@ -18,6 +18,7 @@ import { useRoute } from "@earendil-works/pi-roam/v1/web/kit";
 import { type ComponentType, useEffect, useLayoutEffect, useState } from "react";
 import { INBOX, inboxPath, PLUGINS, SETTINGS, settingsPath } from "./addresses.ts";
 import { messages } from "./messages.ts";
+import { Shared } from "./shared.ts";
 
 export type GlobalPlace = "inbox" | "settings";
 
@@ -136,15 +137,22 @@ const whose = async (inbox: Inbox, ctx: Context): Promise<ReadonlyMap<string, st
 	);
 };
 
+const asked = new Shared<ReadonlyMap<string, string> | undefined>(undefined);
+
+/** Finds out `useAsking`'s, for as long as the page is open. */
+export function AskingKept() {
+	const me = useMe();
+	const asking = useInbox<ReadonlyMap<string, string> | undefined>(me?.kind === "person", whose, undefined);
+	const now = me !== undefined && me.kind !== "person" ? NOBODY : asking;
+	useLayoutEffect(() => asked.set(now), [now]);
+	return null;
+}
+
 /**
  * The sessions whose question waits on the person, and the question: Pi counts such a one as at rest, as its agent is.
  * `undefined` until that is known.
  */
-export function useAsking(): ReadonlyMap<string, string> | undefined {
-	const me = useMe();
-	const asking = useInbox<ReadonlyMap<string, string> | undefined>(me?.kind === "person", whose, undefined);
-	return me !== undefined && me.kind !== "person" ? NOBODY : asking;
-}
+export const useAsking = () => asked.use();
 
 /** Says on the page that it shows the Inbox alone, and takes Pi's Settings out of Coding, where Pi's own links go. */
 export function GlobalsStandAlone() {

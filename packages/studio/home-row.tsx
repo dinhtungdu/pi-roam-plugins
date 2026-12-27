@@ -1,12 +1,19 @@
 // One row of Home: a session as its creature, anything else as its icon; its name, one line where there is something to
 // say, and at the end when.
 import { type SelectionRow, sessionOf, type ThingId, type WorkspaceId } from "@earendil-works/pi-roam/v1";
-import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
-import { AgentConversation, ROOT_MAIN, type SessionSummary } from "@earendil-works/pi-roam/v1/sessions";
-import { type Destination, useHeld, useKindIcon, useLinks, useMessages } from "@earendil-works/pi-roam/v1/web";
+import { AgentConversation } from "@earendil-works/pi-roam/v1/sessions";
+import {
+	type Destination,
+	useHeld,
+	useKindIcon,
+	useLinks,
+	useMessages,
+	usePreHold,
+} from "@earendil-works/pi-roam/v1/web";
 import { TimeAgo } from "@earendil-works/pi-roam/v1/web/sessions";
-import { type ComponentType, useMemo } from "react";
+import { type ComponentType, useMemo, useRef, useState } from "react";
 import type { Entry } from "./agenda.ts";
+import { holdAhead, mainOf } from "./ahead.ts";
 import type { SessionRow } from "./awake.ts";
 import { CreatureTile } from "./creature.tsx";
 import { type Doing, doingOf } from "./doing.ts";
@@ -23,13 +30,22 @@ export type Known = Pick<ReturnType<typeof usePlaces>, "appOf" | "placeOf"> & {
 export function Row({ entry, known, says }: { readonly entry: Entry; readonly known: Known; readonly says: boolean }) {
 	const { of, group, name, line, at } = entry;
 	const kindIcon = useKindIcon();
+	const preHold = usePreHold();
 	const href = useHref(entry, known);
 	const about = entry.says === undefined ? undefined : known.session(entry.says);
 	const row =
 		of.is === "session" ? known.session(of.session.id) : of.is === "thing" ? known.thing(of.thing.id) : undefined;
 	const place = row === undefined ? "" : known.placeOf(row);
 	return (
-		<a className={styles.row} data-studio-card={of.is === "session" ? of.session.id : entry.key} href={href}>
+		<a
+			className={styles.row}
+			data-studio-card={of.is === "session" ? of.session.id : entry.key}
+			href={href}
+			onPointerDown={() => {
+				if (of.is === "session" && row !== undefined)
+					holdAhead(preHold, { session: row.row as WorkspaceId, main: mainOf(row.summary) });
+			}}
+		>
 			{of.is === "session" ? (
 				<CreatureTile id={of.session.id} mood={entry.waits ? "wants" : of.session.mood} size={24} stand="card" />
 			) : (
@@ -92,9 +108,13 @@ function Clock({ at }: { readonly at: number }) {
 }
 
 function Line({ children }: { readonly children: string }) {
+	// What was there as the row came is simply there.
+	const [first] = useState(children);
+	const changed = useRef(false);
+	changed.current ||= children !== first;
 	return (
 		<span className={styles.line}>
-			<span className={styles.said} key={children}>
+			<span className={styles.said} data-studio-came={changed.current ? "" : undefined} key={children}>
 				{children}
 			</span>
 		</span>
@@ -114,7 +134,7 @@ function At({
 	readonly failed: boolean;
 }) {
 	const { t } = useMessages(messages);
-	const conversation = ((row.summary as SessionSummary | null)?.main ?? ROOT_MAIN) as ConversationKey;
+	const conversation = mainOf(row.summary);
 	const hold = useHeld(AgentConversation, { session: sessionOf(row.row), conversation }, VIEW);
 	const view = hold.kind === "ready" ? hold.held.data.view : null;
 	const doing = useMemo(() => doingOf(view), [view]);
