@@ -1,5 +1,5 @@
 // The assistants on every page: each one's face in the bar, and his conversation over what the person is doing. On a desktop it
-// stands at the side and stays while they go on; on a phone it is a popup out of his face, with the bar at the foot still in use, and Back closes it. One is open at a time.
+// stands under his face and stays while they go on; on a phone it is a popup out of his face, with the bar at the foot still in use, and Back closes it. One is open at a time.
 import { IconButton } from "@earendil-works/elanor-react";
 import { sessionOf, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { CodingApp } from "@earendil-works/pi-roam/v1/coding";
@@ -101,8 +101,8 @@ function Assistant({
 	const stand = useRef<HTMLSpanElement>(null);
 	const side = useSide(stand);
 	const shows = open && !atHis;
-	const there = useThere(shows);
-	const place = usePlace(stand, side, narrow && there);
+	const { there, gone } = useThere(shows);
+	const place = usePlace(stand, side, narrow, there);
 	const toggle = () => {
 		if (atHis) return;
 		if (open) return close();
@@ -118,7 +118,12 @@ function Assistant({
 			{/* A phone's bar keeps him: its places stay where they are. */}
 			{atHis && side === "under" ? null : (
 				<TitleBarItem id={`${assistantsPlugin.id(him.id)}.every-page`}>
-					<span className={styles.stand} data-side={side} ref={stand}>
+					<span
+						className={styles.stand}
+						data-side={side}
+						data-takes={there && !shows ? "" : undefined}
+						ref={stand}
+					>
 						<IconButton
 							aria-current={atHis ? "page" : undefined}
 							aria-expanded={open}
@@ -149,7 +154,13 @@ function Assistant({
 			)}
 			{there
 				? createPortal(
-						<div className={styles.popup} data-goes={shows ? undefined : ""}>
+						<div
+							className={styles.popup}
+							data-goes={shows ? undefined : ""}
+							onAnimationEnd={({ target }) => {
+								if (!shows && target instanceof Element && target.matches("[data-assistant-panel]")) gone();
+							}}
+						>
 							<button
 								aria-label={t("close")}
 								className={styles.veil}
@@ -276,7 +287,6 @@ function Panel({
 	close,
 }: {
 	readonly him: Character;
-	/** On a phone. */
 	readonly place: CSSProperties | undefined;
 	readonly session: string;
 	readonly mood: Mood;

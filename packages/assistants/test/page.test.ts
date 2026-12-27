@@ -97,6 +97,33 @@ describe("Alfred", { concurrency: 3 }, () => {
 				await shot("1-page");
 				await browser.click("[data-assistant]");
 				const box = "[data-assistant-panel] [data-message]";
+				/** Closes it by a press on `by`, and sees where it goes. */
+				const into = async (by: string) => {
+					const him = await browser.evaluate<{ top: number; bottom: number; left: number; right: number }>(
+						`document.querySelector("[data-assistant]").getBoundingClientRect().toJSON()`,
+					);
+					const goes = await browser.evaluate<number[][]>(`new Promise((done) => {
+						const [seen, panel] = [[], document.querySelector("[data-assistant-panel]")];
+						const begun = performance.now();
+						const look = () => {
+							if (!panel.isConnected) return done(seen);
+							const { left, right, top, bottom, width } = panel.getBoundingClientRect();
+							seen.push([performance.now() - begun, width, (left + right) / 2, (top + bottom) / 2]);
+							requestAnimationFrame(look);
+						};
+						document.querySelector("${by}").click();
+						look();
+					})`);
+					// It goes back into him: ever smaller, to an icon's size, where he stands.
+					const [, wide = 0, x = 0, y = 0] = goes.at(-1) ?? [];
+					const middle = { x: (him.left + him.right) / 2, y: (him.top + him.bottom) / 2 };
+					assert.ok(
+						goes.filter(([, w = 0]) => w < 340 && w > 60).length > 1,
+						`it is seen to: ${goes.map(([, w]) => w)}`,
+					);
+					assert.ok(wide < 60, `as small as he is: ${wide}`);
+					assert.ok(Math.hypot(x - middle.x, y - middle.y) < 40, `into him: ${x}, ${y}`);
+				};
 				await browser.wait(`document.querySelector("${box}") !== null`);
 				await shot("2-called");
 				if (name !== "phone")
@@ -141,7 +168,7 @@ describe("Alfred", { concurrency: 3 }, () => {
 					);
 					// Beside it, and by him.
 					const gone = `document.querySelector("[data-assistant-panel]") === null`;
-					await browser.evaluate(`document.querySelector("[data-assistant-veil]").click()`);
+					await into(`[data-assistant-veil]`);
 					await browser.wait(gone);
 					await browser.click("[data-assistant]");
 					await browser.wait(`document.querySelector("${box}") !== null`);
@@ -159,7 +186,7 @@ describe("Alfred", { concurrency: 3 }, () => {
 					`document.querySelector("[data-assistant-panel] [data-assistant-does='working']") !== null`,
 				);
 				if (name === "phone") await browser.evaluate("history.back()");
-				else await browser.click("[data-assistant-close]");
+				else await into("[data-assistant-close]");
 				await browser.wait(`document.querySelector("[data-assistant-panel]") === null`);
 				// He goes on by himself: what he does and says stands beside him in the sidebar, or comes out of his face in the bar.
 				const room = `[...document.querySelectorAll("[data-assistant-room]")].find((each) => each.checkVisibility())`;

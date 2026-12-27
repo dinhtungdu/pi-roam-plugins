@@ -2,8 +2,8 @@
 
 Your assistants, a press away on every page. Alfred, a butler, is the first and for now the only one.
 
-- **Press his face**, beside your name, on a phone at the end of the bar at its foot, or Cmd+I (Ctrl+I). He opens over what you are doing; on a phone as a popup that grows out
-  of him, with the bar still in use. A press beside it, on him, Back or Escape closes him, and so does going to another app. The first press makes his session; it is one conversation that goes on for good.
+- **Press his face**, beside your name, on a phone at the end of the bar at its foot, or Cmd+I (Ctrl+I). He opens over what you are doing, as a popup that grows out
+  of him and shrinks back into him; on a phone the bar stays in use under it. A press beside it, on him, Back or Escape closes him, and so does going to another app. The first press makes his session; it is one conversation that goes on for good.
 - **He knows what you look at:** the page, the session on it, and the words you had selected when you called him.
 - **You say what he may do**, under **Permissions** in his menu: give sessions work, write in other sessions, change settings, delete, write to other people. Each is Free, Ask me
   or Never; at first the last two are Ask me. A call that needs your yes stops and waits for it, by Pi's own card, which only an Admin answers. It is judged by Pi's own tools and the usual commands
