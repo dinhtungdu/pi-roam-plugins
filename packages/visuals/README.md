@@ -6,6 +6,7 @@ There is nothing to press to start: ask as you always do. An answer begins with 
 Short replies stay words; ask for plain text to have any other answer in words too.
 
 - **A button** sends what it stands for as your message.
+- **What is in Pi**, a note, a document or a thread, opens in Pi at a press, beside the chat where there is room.
 - **A form** is sent by its button: the message says each field and what you chose. It folds to that once sent, on every
   device; **Revise** opens it again as you left it on this one.
 - **A choice** made stands alone; **Revise** brings the others back.
@@ -82,7 +83,7 @@ theme, so installing the plugin installs no packages. To take a newer OpenUI, ch
 An answer is drawn as fast as the model writes it, so what it writes is kept short: `openui/short.ts` adds parts that draw
 whole cards from one line.
 
-Drawings are the library's components only, never the agent's own HTML or scripts. They open web addresses only.
+Drawings are the library's components only, never the agent's own HTML or scripts. They open web addresses, and what is in Pi by its ids (`pi:<place>/<thing>`), as far as whoever presses may see it.
 Pictures from the web don't show, as Pi's page loads none, so OpenUI's picture parts are left out: a file has a line of its own.
 
 To stop it, turn the plugin off on the Plugins page.

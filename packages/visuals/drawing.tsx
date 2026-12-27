@@ -1,10 +1,10 @@
 // A drawing in the agent's answer: OpenUI's whole chat library over the block's text, and the person's presses sent as
 // their message.
 import { Button } from "@earendil-works/elanor-react";
-import { type SessionId, uuidv7 } from "@earendil-works/pi-roam/v1";
+import { type SessionId, type ThingId, uuidv7, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
 import { AgentConversation } from "@earendil-works/pi-roam/v1/sessions";
-import { CheckIcon, ErrorLine, useAction, useHeld, useMessages } from "@earendil-works/pi-roam/v1/web";
+import { CheckIcon, ErrorLine, useAction, useHeld, useLinks, useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { ActionEvent, ParseResult } from "@openuidev/react-lang";
 import { memo, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
@@ -12,7 +12,7 @@ import { useFilled, useFilledBefore } from "./filled.ts";
 import { messages } from "./messages.ts";
 import { BuiltinActionType, chatLibrary, Picked, Renderer, ThemeProvider } from "./openui/library.js";
 import { type Place, usePlaces } from "./places.ts";
-import { choiceIn, type Reply, replyIn, saidBy, webAddress } from "./source.ts";
+import { choiceIn, inPi, type Reply, replyIn, saidBy, webAddress } from "./source.ts";
 import { DARK, LIGHT } from "./theme.ts";
 import styles from "./visuals.module.css";
 
@@ -43,6 +43,7 @@ const Drawing = memo(function Drawing({ place }: { readonly place: Place }) {
 	);
 	const send = hold.kind === "ready" ? hold.held.can.send : undefined;
 	const action = useAction(send);
+	const links = useLinks();
 	const [refused, setRefused] = useState(false);
 	const [empty, setEmpty] = useState(false);
 	const drawn = useRef<HTMLDivElement>(null);
@@ -68,6 +69,13 @@ const Drawing = memo(function Drawing({ place }: { readonly place: Place }) {
 	const picked = justPicked ?? place.picked;
 	const press = async (event: ActionEvent) => {
 		if (event.type === BuiltinActionType.OpenUrl) {
+			const there = inPi(event.params?.url);
+			if (there !== undefined) {
+				const workspace = there.workspace as WorkspaceId;
+				const thing = there.thing as ThingId | undefined;
+				links.open(thing === undefined ? { kind: "workspace", workspace } : { kind: "thing", workspace, thing });
+				return;
+			}
 			const url = webAddress(event.params?.url);
 			if (url !== undefined) window.open(url, "_blank", "noopener,noreferrer");
 			return;

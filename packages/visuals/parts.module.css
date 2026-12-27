@@ -498,6 +498,11 @@
 	background: var(--semantic-color-background-fill-secondary-negative);
 }
 
+/* What begins after a list is another group. */
+:root [class~="openui-list-block"] + [class~="openui-header"] {
+	margin-block-start: 12px;
+}
+
 /* The button for all of a list isn't one more of its rows. */
 :root [class~="openui-list-block"] + [class~="openui-buttons"] {
 	margin-block-start: 8px;

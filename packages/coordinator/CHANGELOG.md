@@ -3,7 +3,8 @@
 ### Added
 
 - **New coordinator** asks for the folder too, and each field has its name over it and an example in it.
-- The coordinator offers work it came upon as a list with **Start** at each and one button for all, where answers can be drawn.
+- The coordinator draws what it changed, started or offers, each with a line on what matters and a press that opens or starts it, where
+  answers can be drawn.
 - A spider stands for the app in a phone's bar, with Studio on.
 - A file or a folder can be put in Context: the coordinator and its threads read it as it is now, and the coordinator keeps its notes up
   to date.

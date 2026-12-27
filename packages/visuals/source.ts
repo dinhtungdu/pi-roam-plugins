@@ -103,7 +103,13 @@ function wordsOf(value: unknown): string {
 		.join(", ");
 }
 
-/** The address a drawing may open: the web's only. */
+/** What of Pi an address names, `pi:<place>` or `pi:<place>/<thing>`: a session, or a note, a document, a board. */
+export function inPi(url: unknown): { readonly workspace: string; readonly thing: string | undefined } | undefined {
+	const [, workspace, thing] = (typeof url === "string" && /^pi:([\w-]+)(?:\/([\w-]+))?$/.exec(url)) || [];
+	return workspace === undefined ? undefined : { workspace, thing };
+}
+
+/** The web address a drawing may open. */
 export function webAddress(url: unknown): string | undefined {
 	if (typeof url !== "string" || !URL.canParse(url)) return undefined;
 	return /^https?:$/.test(new URL(url).protocol) ? url : undefined;

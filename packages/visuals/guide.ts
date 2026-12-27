@@ -16,7 +16,7 @@ One \`name = expression\` a line, \`root = Card([...])\` first. Names can be use
 
 \`$x = ...\` is live: give it to an input as its value, and whatever is worked out from it follows as the person changes it, without asking you. A Slider's is a list, so \`$x[0]\`. There is + - * / % == < > && || ! and a ? b : c, \`rows.field\` for a column of rows, @Sum @Avg @Min @Max @Count @First @Last (list), @Round @Floor @Ceil @Abs (number, digits), @Filter(rows, "field", "==", value), @Sort(rows, "field", "desc") and @Each(rows, "r", Part(r.name)).
 
-A button sends its own label. Give it an action to do something else: @ToAssistant("other words"), @OpenUrl("https://..."), @Set($x, value) or @Reset($x).
+A button sends its own label. Give it an action to do something else: @ToAssistant("other words"), @OpenUrl("https://..."), @Set($x, value) or @Reset($x). @OpenUrl("pi:PLACE/THING") opens a note, a document or a board right in Pi, and @OpenUrl("pi:PLACE") a session, by the ids your tools give (\`pi__things__workspace__things\`: \`home.workspace\` and \`thing\`).
 
 \`\`\`openui-lang
 root = Card([seats, cost, Ask(["Show the yearly price"])])

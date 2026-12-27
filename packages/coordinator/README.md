@@ -27,8 +27,8 @@ one when asked to, where it may make places; **Coordinator tools** in the Global
 - **What waits for you** is an amber card with its answers: in the chat over the message box, the longest waiting first, and in the list
   under its thread. Where a desktop shows both, it stands in the list alone.
 - **A report** is one line in the chat, which unfolds to all of it, with what it made and the way to the thread.
-- **Work it came upon** and nobody asked for is offered, not started: with [Visuals](../visuals) as a list with **Start** at each and one
-  button for all.
+- **With [Visuals](../visuals)** its answers are drawn: a note it changed or a thread it started with **Open**, which shows it in Pi, and work
+  it came upon, which it offers and doesn't start, with **Start** at each and one button for all.
 - **Behind the name**, of a coordinator or a thread, is what can be done with it: a new thread, goal and limit, Settings; Resolve,
   Open in Coding; Share, Rename, Archive.
 - Coding's sidebar doesn't list them a second time.

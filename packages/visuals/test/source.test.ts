@@ -4,7 +4,7 @@ import { it } from "node:test";
 import { createParser } from "@openuidev/lang-core";
 import { chatLibrary } from "../openui/chat.ts";
 import { PROMPT } from "../openui/prompt.ts";
-import { choiceIn, kindOf, replyIn, saidBy, webAddress } from "../source.ts";
+import { choiceIn, inPi, kindOf, replyIn, saidBy, webAddress } from "../source.ts";
 import { ANSWERS } from "./answers.ts";
 
 it("tells a drawing from code, also while its first line is written", () => {
@@ -77,4 +77,10 @@ b = Choice("SQLite 4", "Not out", ["None"])`;
 	assert.equal(choiceIn(code, "I'd like SQLite"), undefined);
 	assert.equal(choiceIn(code, "Go with SQLite, but on a server"), undefined);
 	assert.equal(choiceIn('root = Card([Ask(["Use SQLite"])])', "Use SQLite"), undefined);
+});
+
+it("opens what is in Pi by its ids, and nothing else that way", () => {
+	assert.deepEqual(inPi("pi:01a2-b/01a2-c"), { workspace: "01a2-b", thing: "01a2-c" });
+	assert.deepEqual(inPi("pi:01a2-b"), { workspace: "01a2-b", thing: undefined });
+	for (const url of ["pi:", "pi:a/b/c", "pi:../x", "https://pi.dev/", 3]) assert.equal(inPi(url), undefined);
 });

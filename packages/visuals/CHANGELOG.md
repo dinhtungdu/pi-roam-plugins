@@ -4,6 +4,7 @@
 
 ### Added
 
+- A press in a drawing can open a note, a document or a session in Pi.
 - Pictures and short films in an answer, from a line with their path: side by side, large in Pi's viewer at a press, a film silent in its place. What can't be shown says why in one line.
 - The agent draws in its answers with OpenUI's whole chat library: tables, charts, cards, tabs, forms and buttons, as it writes them.
 - A press or a form is sent as the person's message.
