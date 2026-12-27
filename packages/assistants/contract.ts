@@ -1,11 +1,11 @@
 // The assistants' names: the way to their sessions, what a session's agent asks about itself, and what is asked before it is done.
 import {
+	admin,
 	arr,
 	bool,
 	method,
 	nullable,
 	obj,
-	participant,
 	Server,
 	SessionId,
 	type Static,
@@ -54,12 +54,12 @@ export const Whose = assistantsPlugin.remote("whose", {
 	methods: { now: method(obj({}), obj({ character: str(), looking: nullable(Looking) })) },
 });
 
-/** May he? Raised by the call itself, which waits for the answer. */
+/** May he? Raised by the call itself, which waits for the answer: an Admin's alone, so never that of someone let into a session. */
 export const MayI = assistantsPlugin.request("may-i", {
 	version: 1,
 	input: obj({ what: str({ max: 20_000 }) }),
 	answer: obj({ allow: bool() }),
-	answeredBy: { atLeast: participant },
+	answeredBy: { atLeast: admin },
 	raisedBy: "agents",
 	workerRaise: true,
 	notice: false,
