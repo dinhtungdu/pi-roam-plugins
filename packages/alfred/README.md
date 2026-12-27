@@ -11,7 +11,9 @@ Your one assistant, a press away on every page.
   for your yes (`asks-first.ts`). Whatever no rule can see, such as a button he presses in a browser, he is told to ask about (`persona.ts`): that is his word, not a lock.
 - **He remembers** on one page, "What Alfred remembers" (the book in his window). It is in all he does; you can change it.
 - **He reminds you** by the Automation plugin, where it is on. With Notify, what he says then reaches your phone.
-- He walks while he works, and has a blue dot when he answered and you haven't seen it.
+- **He has a room at the top of Coding's sidebar**, with what he does or says in a bubble beside him, and in his hand how things stand: tea while he
+  is free, a covered tray while he works, the cover up and a letter on it once he has an answer you haven't seen, the cover on the floor when something failed. At night (23 to 6) he
+  dozes. Where the sidebar isn't in sight the bubble comes out of his face in the bar for a moment. With less motion asked for he stands still.
 
 ## How it works
 
@@ -23,6 +25,7 @@ tools, his model (that of new sessions; change it under his message box) and his
 | `server.ts`, `store.ts` | Makes his session, his memory and his rights, once for each owner |
 | `worker.ts`, `persona.ts`, `asks-first.ts` | Who he is, what you look at, what waits for a yes |
 | `alfred.tsx`, `looking.ts`, `face.tsx` | His face in the bar, his window, what he is told of the page |
+| `room.tsx`, `figure.tsx`, `room-art.ts`, `bubble.tsx`, `mine.ts` | His room, his drawing at full size in rows of letters, what he says |
 | `own-face.ts`, `speaks-to.ts` | Copies of what Studio and Notify offer: his face in place of a creature, his reminders on the phone |
 
 Without Studio he has his face in the bar and his window alone; without Notify no reminder leaves the page. Only the owner of a Pi has him.

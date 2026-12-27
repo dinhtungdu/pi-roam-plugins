@@ -22,6 +22,12 @@
 .e {
 	fill: #161615;
 }
+.g {
+	fill: light-dark(#e0a32c, #f0bd55);
+}
+.b {
+	fill: light-dark(#3a7bf0, #6b9dff);
+}
 
 .butler[data-alfred-face="asleep"] .e {
 	transform: scaleY(0.35);

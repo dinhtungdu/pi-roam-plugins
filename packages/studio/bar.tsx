@@ -8,7 +8,7 @@ import {
 	useSharedPhoneBar,
 } from "@earendil-works/pi-roam/v1/web/chrome";
 import { Fragment, useLayoutEffect, useRef, useSyncExternalStore } from "react";
-import { moodOf, useAwake } from "./awake.ts";
+import { moodOf, type SessionRow, useAwake } from "./awake.ts";
 import styles from "./bar.module.css";
 import { GoHome, NextWaiting } from "./commands.ts";
 import { CreatureTile } from "./creature.tsx";
@@ -18,6 +18,7 @@ import { useGlobals, usePageName } from "./globals.ts";
 import { useLifted } from "./lifted.ts";
 import { messages } from "./messages.ts";
 import "./page-name.module.css";
+import { OwnFace } from "./own-faces.tsx";
 import { PersonMenu } from "./person.tsx";
 import { useApps } from "./places.ts";
 import { StudioHome } from "./plugin.ts";
@@ -165,19 +166,39 @@ function AppTabs() {
 
 /** Who needs the person, but for the session they look at. A press goes to the one that has waited longest. */
 function NeedsYou({ narrow }: { readonly narrow: boolean }) {
-	const { t } = useMessages(messages);
-	const links = useLinks();
 	const here = useShownSession();
 	const awake = useCodings(useAwake());
-	const waiting = awake.filter((row) => row.row !== here && moodOf(row) !== "working");
+	return <Waiting narrow={narrow} rows={awake.filter((row) => row.row !== here && moodOf(row) !== "working")} />;
+}
+
+type WaitingProps = { readonly narrow: boolean; readonly rows: readonly SessionRow[] };
+
+/** One with a face of its own says it by itself, wherever its plugin has it: the next one's turn. */
+function Waiting({ narrow, rows }: WaitingProps) {
+	const first = rows.at(-1);
+	if (first === undefined) return null;
+	return (
+		<OwnFace mood="wants" session={first.row} size={0}>
+			{(face) =>
+				face === undefined ? (
+					<WaitingLongest first={first} narrow={narrow} rows={rows} />
+				) : (
+					<Waiting narrow={narrow} rows={rows.slice(0, -1)} />
+				)
+			}
+		</OwnFace>
+	);
+}
+
+function WaitingLongest({ narrow, rows, first }: WaitingProps & { readonly first: SessionRow }) {
+	const { t } = useMessages(messages);
+	const links = useLinks();
 	const atHome = useApps().now === StudioHome;
-	const first = waiting.at(-1);
-	const go =
-		first === undefined ? undefined : () => links.open({ kind: "workspace", workspace: first.row }, IN_CODING);
+	const go = () => links.open({ kind: "workspace", workspace: first.row }, IN_CODING);
 	useCommand(NextWaiting, go);
 	// Home lists them.
-	if (first === undefined || atHome) return null;
-	const words = t("needCount", waiting.length);
+	if (atHome) return null;
+	const words = t("needCount", rows.length);
 	return (
 		<button
 			aria-label={`${words}: ${first.name}`}

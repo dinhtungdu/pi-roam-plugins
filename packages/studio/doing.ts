@@ -1,5 +1,5 @@
 // What an agent is doing or last said, in one line, out of its conversation as the page holds it. Plain data: the view
-// is the server's, so everything in it is read as something that may not be there.
+// is the server's, so everything in it is read as something that may not be there. The same file in packages/studio, packages/alfred.
 import type { ConversationView } from "@earendil-works/pi-roam/v1/web";
 
 export type Doing =

@@ -12,6 +12,24 @@
 	background: var(--semantic-color-text-link, #3a7bf0);
 }
 
+.calls {
+	position: absolute;
+	z-index: 40;
+	inset-block-start: calc(100% + 8px);
+	inset-inline-end: 0;
+	inline-size: max-content;
+	max-inline-size: min(280px, calc(100vw - 32px));
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+}
+
+.stand {
+	position: relative;
+	display: inline-flex;
+}
+
 .panel {
 	position: fixed;
 	z-index: 40;

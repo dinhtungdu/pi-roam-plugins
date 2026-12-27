@@ -23,7 +23,8 @@ import {
 } from "@earendil-works/pi-roam/v1/testing";
 
 const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
-const BESIDE = ["../../studio/", "../../notify/", "../../replies/", "../../coordinator/", "../../tutor/"];
+// Not Replies: it asks the same model, and would take an answer of the script.
+const BESIDE = ["../../studio/", "../../notify/", "../../coordinator/", "../../tutor/"];
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 describe("Alfred", { concurrency: 3 }, () => {
@@ -65,7 +66,8 @@ describe("Alfred", { concurrency: 3 }, () => {
 				const his = await model("His", [
 					"Deep blue, as of this morning. The sign is back up too.",
 					callAnswer("codemode", { code: tell }),
-					"Done: The shop knows.",
+					callAnswer("bash", { command: "sleep 6" }),
+					"Done: The shop knows. They paint the **sign** this afternoon, and I had them keep the old one for you.",
 				]);
 				const defaults = await until(
 					(await server.host.get(OneThing, { kind: SessionDefaultsKind.name }, context)).thing,
@@ -106,10 +108,35 @@ describe("Alfred", { concurrency: 3 }, () => {
 				if (name === "phone") await browser.evaluate(`document.querySelector("${box}").focus()`);
 				await browser.type(box, "Have the sign match.");
 				await browser.click("[data-alfred-panel] [data-composer-send]");
-				await browser.wait(`document.querySelector("[data-alfred-panel]").textContent.includes("The shop knows")`);
+				// Left at once, while he is at it.
+				await browser.wait(`document.querySelector("[data-alfred-panel] [data-alfred-does='working']") !== null`);
 				if (name === "phone") await browser.evaluate("history.back()");
 				else await browser.click("[data-alfred-close]");
 				await browser.wait(`document.querySelector("[data-alfred-panel]") === null`);
+				// He goes on by himself: what he does and says stands beside him in the sidebar, or comes out of his face in the bar.
+				const room = `[...document.querySelectorAll("[data-alfred-room]")].find((each) => each.checkVisibility())`;
+				if (name !== "phone") {
+					await browser.wait(`${room}?.dataset.alfredRoom === "working"`);
+					await shot("4a-works");
+					await browser.wait(
+						`${room}?.dataset.alfredRoom === "wants" && ${room}.textContent.includes("The shop knows")`,
+					);
+					if (others.length > 0)
+						assert.ok(
+							await browser.evaluate(`document.querySelector("[data-studio-needs]") === null`),
+							"he says it once",
+						);
+					await shot("4b-has-it");
+				} else {
+					await browser.wait(
+						`document.querySelector("[data-alfred-calls]")?.textContent.includes("The shop knows") === true`,
+					);
+					await shot("4b-has-it");
+					await browser.evaluate(`document.querySelector("[data-coding-rail-open]").click()`);
+					await browser.wait(`${room} !== undefined`);
+					await shot("4c-list");
+					await browser.evaluate("history.back()");
+				}
 				const said = `[...document.querySelectorAll("[data-coding-session] [data-transcript-sender='agent']")].at(-1)`;
 				await browser.wait(`${said}?.textContent.includes("Alfred") === true`);
 				if (others.length > 0)

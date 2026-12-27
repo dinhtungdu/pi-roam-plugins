@@ -13,5 +13,6 @@ const codeOf = async (path: string) =>
 
 it("names the others' contracts as they do", async () => {
 	assert.equal(await codeOf("../own-face.ts"), await codeOf("../../studio/own-face.ts"));
+	assert.equal(await codeOf("../doing.ts"), await codeOf("../../studio/doing.ts"));
 	assert.equal(await codeOf("../speaks-to.ts"), await codeOf("../../notify/speaks-to.ts"));
 });

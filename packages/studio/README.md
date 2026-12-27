@@ -126,7 +126,7 @@ for it: while Studio is off it is `undefined`.
 
 **A face of its own.** A plugin that keeps a session for one thing gives it a face: its web facet collects `ownFace("<its name>", face)`
 (`own-face.ts`) into Pi's `Components`. It stands wherever the session's creature would, and over what its agent writes into other sessions, which
-is then seen at every Detail level, as a person's message is. `face` hands its children the face, or `undefined` where another is asked for.
+is then seen at every Detail level, as a person's message is. The bar's Needs you leaves it out, as its plugin says so by itself. `face` hands its children the face, or `undefined` where another is asked for.
 
 **Tabs.** Elanor's `Tabs` in an element with `data-studio-tabs=""` look like the tabs of a session's views, not like the lists of a page.
 
