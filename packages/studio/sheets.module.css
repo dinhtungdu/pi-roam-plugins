@@ -8,3 +8,8 @@
 :root [class*="_row_sheet_icon"]:has([data-studio-creature]) {
 	background: none;
 }
+
+/* The list of sessions and what else Pi draws from an edge: as quick as the sheets. */
+:root [class*="drawer-module_popup"] {
+	transition-duration: 240ms;
+}

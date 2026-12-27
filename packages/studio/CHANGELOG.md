@@ -12,6 +12,9 @@
 - On a phone the Inbox, Settings and Plugins have their name in the page's bar, and what is on them begins right under it.
 - A chat's first message stands near the top of its pane.
 - A long chat opens and is left much sooner in Safari.
+- The first chat after the app's start no longer waits for code colouring.
+- Home and the chats last shown stand at once when you come back to them, also far from Pi.
+- A phone's bar lights the app at the finger's touch. Sheets, the list of sessions and a session's creature move in about half the time.
 
 ## [0.1.0]
 

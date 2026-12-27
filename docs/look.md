@@ -123,8 +123,9 @@ From `packages/studio/tokens.module.css` unless said. **Settled**, all of it.
 - **Nothing jumps.** **List:** nothing gets bolder by being chosen, as that moves the line. **Ours:** what is still being made has
   its room from the first moment, and a list holds still while a finger or the pointer is at it.
 - **Motion:** **Tung** wanted sheets and menus to move, and "one transitioned element is enough": only the thing just used moves.
-  `--studio-quick` 160ms for a state, `--studio-glide` 380ms for something that goes somewhere, nothing with
-  `prefers-reduced-motion`.
+  `--studio-quick` 160ms for a state, about 250ms for a sheet or what goes from one page to the next, `--studio-glide` 380ms for what goes
+  somewhere on a page that stays, nothing with `prefers-reduced-motion`. **Tung**, 27 December: "a noticeable delay … the
+  snappiness of the app": the new page is there first, whole, and nothing fades in that was there before.
 - **A press on a row** opens what came of it, such as its last run's session; with nothing yet, its sheet. What unfolds stays
   where it was pressed, under a chevron that turns down (**ours**).
 - **A sheet** is Pi's `RowSheet`: name and state, what there is to know, **one** full-width button for the next step, rows with

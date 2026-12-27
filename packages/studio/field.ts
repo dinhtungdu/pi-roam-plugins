@@ -8,13 +8,16 @@ import { type Command, useKeyMatch } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useEffectEvent } from "react";
 import { isWorkspacePath } from "./addresses.ts";
 import styles from "./flight.module.css";
-import { EASE, FLY_MS, HOLD_MS, movesAlone } from "./flight.tsx";
+import { EASE, movesAlone } from "./flight.tsx";
 
 const FIELD = '[class*="composer-module_inputGroup"]';
 const START = "[data-coding-start-composer]";
 
 type Box = { readonly left: number; readonly top: number; readonly width: number; readonly height: number };
 
+/** It is seen where it was before it leaves. */
+const HOLD_MS = 32;
+const FLY_MS = 480;
 /** A send takes this long at most, and a conversation this long to come. */
 const SENT_MS = 15_000;
 const WAIT_MS = 8_000;

@@ -47,6 +47,9 @@ A simpler Pi to go around in, and a calmer one to look at.
   "4 updates". A link or a search hit in one that isn't shown shows it. Pi keeps that level for all chats together, so it can't
   be another one in a single chat.
 - **New session is the next of them**: the first row, with a creature's tile that is still empty.
+- **Going somewhere is quick.** The app pressed is lit from the finger's first touch, and nothing waits for a movement. Home and the
+  three chats last shown are kept ready for as long as the page is open, and a session's row has its chat asked for as it is
+  touched, so a phone far from Pi doesn't wait for one answer after another.
 - **What lies over the page moves**, any plugin's too: a sheet comes up from the edge and goes back down, a dialog comes
   out of the page.
 - **What you work in lies as panes on a quiet ground.** Any plugin's view or app gets a pane, colours and corners.

@@ -9,8 +9,8 @@ const PORTAL = "data-base-ui-portal";
 const LEAVING = "data-studio-leaving";
 const OVER = '[class*="drawer-module_popup"], [class*="modal-module_popup"], [class*="search-dialog-module_popup"]';
 
-const RISE = { duration: 380, easing: "cubic-bezier(0.32, 0.72, 0, 1)", fill: "backwards" } as const;
-const FALL = { duration: 260, easing: "cubic-bezier(0.32, 0, 0.67, 0.4)", fill: "forwards" } as const;
+const RISE = { duration: 240, easing: "cubic-bezier(0.32, 0.72, 0, 1)", fill: "backwards" } as const;
+const FALL = { duration: 180, easing: "cubic-bezier(0.32, 0, 0.67, 0.4)", fill: "forwards" } as const;
 const COME = { duration: 200, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" } as const;
 const GO = { duration: 140, easing: "ease", fill: "forwards" } as const;
 
@@ -40,7 +40,7 @@ function come(nodes: readonly HTMLElement[], over: HTMLElement): void {
 	if (!isSheet(over)) over.animate([{ opacity: 0, scale: 0.97 }, {}], COME);
 	// A phone scrolls to a field that takes the focus, so a sheet with one never stands off the screen.
 	else if (over.querySelector("input, textarea") !== null)
-		over.animate([{ opacity: 0, translate: "0 32px" }, {}], { ...RISE, duration: 300 });
+		over.animate([{ opacity: 0, translate: "0 32px" }, {}], { ...RISE, duration: 200 });
 	else over.animate([{ translate: "0 100%" }, {}], RISE);
 }
 

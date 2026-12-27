@@ -37,9 +37,7 @@ const away = new Map<string, Flying>();
 
 /** A page slower than this has nothing to do with the one before it. */
 const SOON_MS = 2_000;
-export const FLY_MS = 480;
-/** It is seen where it was before it leaves. */
-export const HOLD_MS = 32;
+const FLY_MS = 260;
 export const EASE = "cubic-bezier(0.35, 0, 0.1, 1)";
 
 /** Whether the field moves (`field.ts`): then nothing else does. */
@@ -162,6 +160,9 @@ function fly(id: string, from: Left, tile: HTMLElement, stand: Stand): void {
 			end();
 			return;
 		}
+		name = nameBy(tile, stand);
+		// All is measured before anything is put on the page, which would have it laid out anew.
+		const named = name === undefined || from.name === undefined ? undefined : nameLook(name);
 		// Drawn at the larger of its two sizes, so it is sharp all the way.
 		const wide = Math.max(from.tile.width, to.width);
 		const creature = tile.cloneNode(true) as HTMLElement;
@@ -170,14 +171,16 @@ function fly(id: string, from: Left, tile: HTMLElement, stand: Stand): void {
 		const size = Number.parseFloat(tile.style.getPropertyValue("--size"));
 		creature.style.setProperty("--size", `${(size * wide) / to.width}px`);
 		document.body.append(creature);
-		name = nameBy(tile, stand);
-		const words = name === undefined || from.name === undefined ? undefined : wordsOf(name, from.name);
+		const words =
+			name === undefined || from.name === undefined || named === undefined
+				? undefined
+				: wordsOf(name, from.name, named);
 		name?.toggleAttribute("data-studio-away", words !== undefined);
 
-		const options = { delay: HOLD_MS, duration: FLY_MS, easing: EASE, fill: "both" } as const;
+		const options = { duration: FLY_MS, easing: EASE, fill: "both" } as const;
 		const start = at(from.tile.left, from.tile.top, from.tile.width / wide);
 		const moving = creature.animate([start, at(to.left, to.top, to.width / wide)], options);
-		const speaking = words?.element.animate([words.start, words.end()], options);
+		const speaking = words?.element.animate([words.start, words.first], options);
 		moving.onfinish = end;
 		away.set(id, { from, to: tile, tile: creature, name: words?.element, end });
 
@@ -210,24 +213,31 @@ function fly(id: string, from: Left, tile: HTMLElement, stand: Stand): void {
 	away.set(id, { from, to: tile, tile, name: undefined, end });
 }
 
-/** The name on its way from `from` to `name`, which may not have its words yet. */
-function wordsOf(name: HTMLElement, from: Name) {
-	const element = document.createElement("span");
-	const to = nameIn(name);
-	const size = Math.max(from.size, to.size);
+const nameLook = (name: HTMLElement) => {
 	const { fontFamily, fontWeight, letterSpacing, color } = getComputedStyle(name);
+	return { to: nameIn(name), rest: restOf(name), font: { fontFamily, fontWeight, letterSpacing, color } };
+};
+
+/** As high as its line (`flight.module.css`). */
+const LINE = 1.5;
+
+/** The name on its way from `from` to `name`, which may not have its words yet. */
+function wordsOf(name: HTMLElement, from: Name, { to, rest, font }: ReturnType<typeof nameLook>) {
+	const element = document.createElement("span");
+	const size = Math.max(from.size, to.size);
 	element.className = `${styles.away} ${styles.name}`;
 	element.setAttribute("aria-hidden", "true");
 	element.textContent = to.text === "" ? from.text : to.text;
-	Object.assign(element.style, { fontFamily, fontWeight, letterSpacing, color, fontSize: `${size}px` });
-	document.body.append(element);
-	const tall = element.offsetHeight;
+	Object.assign(element.style, { ...font, fontSize: `${size}px` });
+	const tall = size * LINE;
 	const room = to.box.width > 0 ? (to.box.width * size) / to.size : (from.box.width * size) / from.size;
 	element.style.maxInlineSize = `${Math.ceil(room) + 1}px`;
+	document.body.append(element);
 	const place = (box: Box, scale: number) => at(box.left, box.top + box.height / 2 - (tall * scale) / 2, scale);
 	return {
 		element,
 		start: place(from.box, from.size / size),
+		first: place(rest, to.size / size),
 		end: () => place(restOf(name), to.size / size),
 	};
 }
