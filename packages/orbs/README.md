@@ -22,7 +22,7 @@ An orb can't reach your devices: it isn't on your tailnet, and every connection 
 ## What it costs
 
 - An `a1.small` orb: $0.17 an hour at list price, by the minute, only while it is awake. Amp's plans include some hours.
-- One short turn of Amp's own agent for each orb, as Amp starts none without a message.
+- One short turn of Amp's own agent for each orb, as Amp starts none without a message: about $0.12 of the plan's agent usage when tried.
 - `amp usage` shows what is left.
 
 ## Awake and asleep
