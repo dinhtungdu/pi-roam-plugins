@@ -72,6 +72,8 @@ These copy or work against Pi on purpose. Check them again when Pi changes.
 - **Web uses `node:child_process`**, not `ExecutionEnv`. Its processes are part of the plugin, not a session's commands, and need an empty
   environment and Node's permission flags.
 - **Web and Claude Agent both have the "whose session" rule** (`whose.ts`), because both use one person's sign-in. A test compares them.
+- **Worktrees hides its switch by Pi's `data-sessions-location`** once another place is picked on the start screen, because Pi doesn't tell
+  parts of the message box where the session will work.
 - **Orbs answers prompt reads from the Mac while an orb starts**, because Pi waits at most 10 seconds for a machine's `AGENTS.md` and then
   goes on without it.
 - **Orbs uses `node:child_process`** for `amp`, which is this Mac's, not a session's command.
