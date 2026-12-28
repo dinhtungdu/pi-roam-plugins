@@ -556,6 +556,7 @@
 	box-sizing: border-box;
 	inline-size: 14px;
 	block-size: 14px;
+	/* The first line's height less the ring's 14, half above it. */
 	margin-block-start: calc((1lh - 14px) / 2);
 	margin-inline: 1px;
 	border: 1.25px solid var(--sign);
