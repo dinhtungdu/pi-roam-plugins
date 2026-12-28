@@ -124,6 +124,7 @@ of it slower. Safari's engine first: what is slow in one is often quick in the o
 - **Pi's own:** loading its code colouring holds the page for 1.1 s and then 0.75 s in Safari on a Mac, once after each start (`idle.ts` has it
   come after the first chat). In Chrome any one of four `:has()` rules of Pi's has the whole page's style worked out anew at each change.
 
+- **His iPhone has iOS 27** (he said so, 28 December 2026): Pi's chat list goes its way for Safari 27 there, not the one for older ones.
 - **Playwright's WebKit is newer than his iPhone:** it knew `d` in a style sheet, his Safari didn't, so icons got thicker there and the Inbox's was gone. What
   only the newest Safari has isn't used.
 - **Coding was the slow one** (his film, 27 December: 0.7 s, the others 0.2): Pi builds the whole chat anew at each return. It is kept now
