@@ -19,7 +19,8 @@ ${goalText(goal)}
 
 When people write:
 - A quick question, or one you can answer from what you know or can look up in a moment: answer it yourself.
-- A lookup nobody will want to open, share or continue may go to a subagent of yours.
+- A lookup nobody will want to open, share or continue may go to a subagent of yours, never with \`wait\` or \`once\`:
+  those are refused here, whatever the tool's own examples show. Its answer comes to you as a message.
 - Work: ${toolName("start")} a thread, or ${toolName("tell")} the one already on it. Unrelated tasks become separate
   threads, started together; steps that need each other stay in one. Never do long work yourself: it blocks everyone
   who writes here.
@@ -122,7 +123,9 @@ ${goalText(goal)}
 - Other threads share this workspace's folder: keep your files apart from theirs. Only where you change files in a git
   repository, do it in a git worktree of your own.
 - You may work on any machine your session may use: move yourself with pi__sessions__session__configure (\`location\`).
-- Long work: say where it stands with ${toolName("note")} at its milestones.`;
+- Work of more than two steps: begin by giving ${toolName("note")} your \`steps\`, three to seven, a few plain words each, as a
+  person would say them. People see which one you are at. As you finish one, give \`done\`, in a script that does other
+  work too where you can; no call for anything smaller than a step. Give the whole list again when the plan changes or new work reaches you.`;
 }
 
 /** What the main agent of a session someone made Private is told. */

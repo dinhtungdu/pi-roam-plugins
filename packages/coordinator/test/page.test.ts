@@ -154,6 +154,9 @@ describe("the app", { concurrency: 2 }, () => {
 			assert.deepEqual(groups, ["waiting", "working", "unread", "resolved"]);
 			assert.equal(await b.evaluate(NARROW), true);
 			assert.match(await b.text(row(at.reader)), /Failed · Send a message to try again/);
+			await b.wait(
+				`document.querySelector('${row(at.permits)}').textContent.includes("Step 2 of 4 · Read the city's rules")`,
+			);
 			await shot("4-threads");
 
 			// A thread opens in the app; Resolve is behind its name; its way back leads to the threads.

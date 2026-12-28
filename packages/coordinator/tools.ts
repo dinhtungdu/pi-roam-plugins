@@ -10,9 +10,11 @@ import {
 	Brief,
 	type CoordinatorId,
 	CoordinatorKind,
+	Done,
 	EntryText,
 	Line,
 	MessagesFrom,
+	Steps,
 	TextFrom,
 	Threads,
 	ThreadWords,
@@ -74,7 +76,7 @@ function reading(coordinator: CoordinatorId): readonly HarnessTool[] {
 			name: toolName("look"),
 			description:
 				"The workspace's threads as they stand, the last active first: `state` working, asking (it waits for a person's answer), idle, failed or stopped, " +
-				"`line` where each says it stands, `resolved`, who started it (people start threads too); and `limit`, how " +
+				"`line` where each says it stands, `plan` its steps and how many are done, `resolved`, who started it (people start threads too); and `limit`, how " +
 				"many may work at once, with `working`, how many do. Sessions people made Private are not among them.",
 			parameters: obj({}),
 			structuredOutputSchema: Threads,
@@ -156,20 +158,22 @@ function resolve(coordinator: CoordinatorId) {
 	});
 }
 
-/** A thread's own line in the overview. */
+/** A thread's own line and steps in the overview. */
 export function noteTool(coordinator: CoordinatorId): HarnessTool {
 	return defineTool({
 		name: toolName("note"),
 		description:
-			"Says in one short line where your work stands, for the people and the coordinator looking at the workspace's " +
-			'threads ("4 of 7 suppliers compared, two prices missing"). For long work, at its milestones; your final answer sets the ' +
-			"line by itself. Answers `{}`.",
-		parameters: obj({ line: Line }),
+			"Says where your work stands, for the people and the coordinator looking at the workspace's threads. `steps`: what " +
+			'you will do, in order, a few plain words each ("Compare the prices"); `done`: how many of them, from the first, are ' +
+			"finished. Steps stay until given again, so `{ done: 2 }` alone is a whole call; new ones start with none done. " +
+			'`line`: one short line for work without steps ("4 of 7 suppliers compared"). Your final answer sets the line by ' +
+			"itself. Answers `{}`.",
+		parameters: obj({ line: opt(Line), steps: opt(Steps), done: opt(Done) }),
 		structuredOutputSchema: obj({}),
 		scope: "main",
-		execute: async ({ line }, _api, context) => {
+		execute: async (args, _api, context) => {
 			await chord(
-				async (ctx) => (await getThingWith(CoordinatorKind, coordinator, "report", ctx)).note({ line }, ctx),
+				async (ctx) => (await getThingWith(CoordinatorKind, coordinator, "report", ctx)).note(args, ctx),
 				context,
 			);
 			return answered({});

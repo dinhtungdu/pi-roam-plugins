@@ -26,6 +26,7 @@ import {
 import { callerKey, openNodeSqliteDatabase } from "@earendil-works/pi-roam/v1/server";
 import { ids } from "@earendil-works/pi-roam/v1/testing";
 import { CoordinatorKind } from "../contract.ts";
+import { NO_PLAN } from "../plan.ts";
 import { coordinatorPlugin } from "../plugin.ts";
 import { CoordinatorStore, CoordinatorsV1, serveStore, ThreadsV1, UNKNOWN } from "../store.ts";
 
@@ -109,7 +110,9 @@ it("reads the Coordinators and threads of version 0.1.0", async () => {
 				assert.deepEqual(coordinators.items, [{ ...ROW, session: "s1", refusedAt: 0 }]);
 				const { session } = (await store.threads.here.page({ coordinator: COORDINATOR }, 10, context)).items[0]!;
 				const threads = await store.whole.one.page({ coordinator: COORDINATOR, session }, 1, context);
-				assert.deepEqual(threads.items, [{ ...THREAD, taken: UNKNOWN, touchedAt: 0, here: true, questions: [] }]);
+				assert.deepEqual(threads.items, [
+					{ ...THREAD, taken: UNKNOWN, touchedAt: 0, here: true, plan: NO_PLAN, questions: [] },
+				]);
 			},
 		);
 	} finally {

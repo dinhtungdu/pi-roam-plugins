@@ -82,6 +82,7 @@ export const messages = coordinatorPlugin.messages({
 		waits: "Waits for you",
 		goalAndLimit: "Goal and limit",
 		thread: "Thread",
+		stepOf: (at: number, of: number) => `Step ${at} of ${of}`,
 	},
 	de: {
 		app: "Koordinator",
@@ -162,5 +163,6 @@ export const messages = coordinatorPlugin.messages({
 		waits: "Wartet auf dich",
 		goalAndLimit: "Ziel und Grenze",
 		thread: "Thread",
+		stepOf: (at: number, of: number) => `Schritt ${at} von ${of}`,
 	},
 });

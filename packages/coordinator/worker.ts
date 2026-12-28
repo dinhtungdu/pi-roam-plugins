@@ -23,6 +23,7 @@ import {
 } from "@earendil-works/pi-roam/v1/worker/harness";
 import { COORDINATOR_SWITCHES, CoordinatedWorkspace, CoordinatorKind, CoordinatorToolsKind } from "./contract.ts";
 import { makeTool } from "./make-tool.ts";
+import { holds, NO_WAITING } from "./no-waiting.ts";
 import { coordinatorText, privateText, threadText } from "./prompts.ts";
 import { runEnded } from "./run-end.ts";
 import { serveThreadMessages } from "./thread-messages.ts";
@@ -107,7 +108,7 @@ function partOf(held: HeldCoordinator, objects: SessionObjects, asked: Hook, end
 				description: "The workspace's threads: start one for a piece of work, tell it more, look, stop, resolve.",
 				tools: coordinatorTools(held.thing),
 				prompt: [sectionOf(held, objects)],
-				hooks: [ending],
+				hooks: [ending, neverWaiting(objects)],
 			};
 		case "thread":
 			return {
@@ -152,6 +153,14 @@ function sectionOf(held: HeldCoordinator, objects: SessionObjects): PromptSectio
 			}
 		},
 	};
+}
+
+/** Refuses the coordinator, not its subagents, what would hold it until a subagent answers (`no-waiting.ts`). */
+function neverWaiting(objects: SessionObjects): Hook {
+	return hook(ToolTask, {
+		beforeTool: (call, api) =>
+			holds(call.name, call.arguments) && isMain(api.conversationId, objects) ? { block: NO_WAITING } : undefined,
+	});
 }
 
 /** Tells the server of each run of the session's main conversation as it ends. */

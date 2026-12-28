@@ -194,7 +194,13 @@ export default defineFacet((host, self) => {
 							rows: rows
 								.filter(({ session }) => visible.has(session))
 								.map(
-									({ session, line, resolved, asking }): ThreadNote => ({ session, line, resolved, asking }),
+									({ session, line, resolved, asking, plan }): ThreadNote => ({
+										session,
+										line,
+										resolved,
+										asking,
+										...(plan.steps.length === 0 ? {} : { plan }),
+									}),
 								),
 							moreAfter,
 						};
@@ -217,7 +223,7 @@ export default defineFacet((host, self) => {
 					read(acting, thread, (messages, root) => messages.since(from, root), ctx),
 				message: ({ thread, ...from }, ctx) =>
 					read(acting, thread, (messages, root) => messages.text(from, root), ctx),
-				note: ({ line }, ctx) => note(acting, line, ctx),
+				note: (args, ctx) => note(acting, args, ctx),
 				ended: async (run) => (caller.kind === "agent" ? ended(host(), known, caller.session, run) : null),
 			};
 		},

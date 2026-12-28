@@ -29,7 +29,8 @@ import {
 	type Tx,
 	WorkspaceId,
 } from "@earendil-works/pi-roam/v1";
-import { CoordinatorId, Outcome } from "./contract.ts";
+import { CoordinatorId, Outcome, Plan } from "./contract.ts";
+import { NO_PLAN } from "./plan.ts";
 import { coordinatorPlugin } from "./plugin.ts";
 import { Question } from "./run.ts";
 
@@ -64,6 +65,7 @@ const NOTED = {
 	taken: int(),
 	touchedAt: EpochMs,
 	here: bool(),
+	plan: Plan,
 };
 const NotedThread = obj(NOTED);
 
@@ -72,7 +74,7 @@ export type NotedThread = Static<typeof NotedThread>;
 
 /**
  * A thread as stored, of the Coordinator `coordinator`. What the list shows: `line`, `resolved`, `asking` (it waits for
- * a person's answer) and `here` (its session is right below the workspace, live). What the server needs: `started`
+ * a person's answer), `plan` (its steps) and `here` (its session is right below the workspace, live). What the server needs: `started`
  * (the coordinator did), `givenAt` (work given that didn't begin yet, `NO_TIME`: none), `taken` (the last run seen,
  * `UNKNOWN`: none), `touchedAt` (up to when it was seen, on its worker's clock, `NO_TIME`: not yet), `said` (what people
  * said since its last report, as lines) and `questions` (those whose end wasn't seen).
@@ -110,6 +112,7 @@ const THREAD_CHANGES = {
 	taken: opt(int()),
 	touchedAt: opt(EpochMs),
 	here: opt(bool()),
+	plan: opt(Plan),
 	questions: opt(arr(Question)),
 };
 
@@ -204,7 +207,7 @@ export const ThreadsV1 = coordinatorPlugin.table("notes", {
  * Version 2: what was seen of it last (nothing yet, for the rows there are), whether its session is here, its open
  * questions; the live ones by an index, so those archived long ago never crowd them out.
  */
-const Threads = evolveTable(ThreadsV1, (table) =>
+const ThreadsV2 = evolveTable(ThreadsV1, (table) =>
 	table
 		.add("taken", int({ default: UNKNOWN }))
 		.add("touchedAt", int<EpochMs>({ default: NO_TIME }))
@@ -213,6 +216,9 @@ const Threads = evolveTable(ThreadsV1, (table) =>
 		.dropIndex("by_given")
 		.index("by_here", ["coordinator", "here", "session"]),
 );
+
+/** Version 3: its steps, where it gave any. */
+const Threads = evolveTable(ThreadsV2, (table) => table.add("plan", opt(json(Plan, { version: 1 }))));
 
 /** One row per report not delivered yet. */
 const ReportsV1 = coordinatorPlugin.table("reports", {
@@ -261,7 +267,7 @@ export function serveStore(host: FacetHost<PiRoamPrincipal>): void {
 			),
 			threads: self.queries(
 				threads,
-				{ map: (row) => row, reads: NOTED_COLUMNS },
+				{ map: (row) => ({ ...row, plan: row.plan ?? NO_PLAN }), reads: NOTED_COLUMNS },
 				{
 					// Index `by_here`; sessions' ids sort by when they were made.
 					here: ({ coordinator }: { coordinator: CoordinatorId }) =>
@@ -278,7 +284,7 @@ export function serveStore(host: FacetHost<PiRoamPrincipal>): void {
 			whole: self.queries(
 				threads,
 				{
-					map: (row) => ({ ...row, questions: row.questions ?? [] }),
+					map: (row) => ({ ...row, plan: row.plan ?? NO_PLAN, questions: row.questions ?? [] }),
 					reads: [...NOTED_COLUMNS, "said", "questions"],
 				},
 				{
@@ -374,6 +380,7 @@ const NEW_THREAD = {
 	taken: UNKNOWN,
 	touchedAt: NO_TIME,
 	here: true,
+	plan: NO_PLAN,
 	said: "",
 	questions: [] as Question[],
 };
@@ -389,6 +396,7 @@ const NOTED_COLUMNS = [
 	"taken",
 	"touchedAt",
 	"here",
+	"plan",
 ] as const;
 
 const REPORT_COLUMNS = ["coordinator", "session", "run", "at", "outcome", "text", "said"] as const;

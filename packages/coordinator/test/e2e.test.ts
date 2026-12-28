@@ -114,6 +114,53 @@ describe("a coordinated workspace", () => {
 		);
 	});
 
+	it("shows a thread's steps until it gets new work, and never lets the coordinator wait for a subagent", async () => {
+		const threads = await modelAnswering(world, [
+			script(
+				`const early = await ${TOOLS}note({ done: 1 }).then(() => "taken", String); ` +
+					`await ${TOOLS}note({ steps: ["Taste it", "Write it down"] }); await ${TOOLS}note({ done: 1 }); return early;`,
+			),
+			"Half of it is done.",
+			"Blue it is.",
+		]);
+		const waiting = script(
+			"return await Promise.all([{ wait: true }, { once: true }].map((how) => " +
+				"tools.pi__subagents__tools__spawn({ name: 'look', task: 'Look it up', ...how }).then(() => 'waited', String)));",
+		);
+		const tea = await coordinatorAnswering(world, [waiting, "Not waiting.", "Hello."]);
+		await say(world, tea.session, "Look it up");
+		const said = await saidIn(world, tea.session, (text) => text.includes("Not waiting."), "the refusal");
+		assert.equal(said.match(/you never wait for a subagent/g)?.length, 2, said);
+
+		const thread = await newSession(world, tea.place, "Taste", { model: threads });
+		await say(world, thread, "Taste the tea");
+		assert.match(
+			await saidIn(world, thread, (text) => text.includes("Half of it"), "its answer"),
+			/give your `steps`/,
+		);
+		const plan = { steps: ["Taste it", "Write it down"], done: 1 };
+		const [note] = await notesOf(
+			world,
+			world.owner,
+			tea,
+			([one]) => one?.line === "Half of it is done.",
+			"its steps",
+		);
+		assert.deepEqual(note?.plan, plan);
+		await (await world.t.client({ kind: "worker", session: tea.session }, context)).root(async (ctx) => {
+			const agent = await asAgent(tea.session, tea.coordinator, ctx);
+			assert.deepEqual((await agent.look({}, ctx)).threads[0]?.plan, plan);
+			await agent.tell({ thread, message: "Now in blue" }, ctx);
+		}, context);
+		await notesOf(
+			world,
+			world.owner,
+			tea,
+			([one]) => one !== undefined && one.plan === undefined,
+			"no steps of before",
+		);
+	});
+
 	it("tells the coordinator and its threads of a file put in Context", async () => {
 		const reading = [
 			script(

@@ -2,6 +2,8 @@
 
 ### Added
 
+- A thread with more than two steps lists them, and its row says which one it is at: "Step 2 of 5 · Compare the prices".
+- The coordinator can't wait for a subagent any more: such a call is refused, so what you write never waits behind one.
 - **Add context** in New coordinator: files, folders and notes it has from its first message on.
 - **New coordinator** asks for the folder too, and each field has its name over it and an example in it.
 - The coordinator draws what it changed, started or offers, each with a line on what matters and a press that opens or starts it, where

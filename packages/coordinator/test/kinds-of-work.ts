@@ -58,7 +58,12 @@ export async function cafe(world: World): Promise<Cafe> {
 		"I asked whether there is food on it.",
 		"The menu is written: twelve drinks and four cakes, on one page.",
 	]);
-	const permits = await modelAnswering(world, [callAnswer("bash", { command: "sleep 240" })]);
+	const permits = await modelAnswering(world, [
+		script(
+			`await ${TOOLS}note({ steps: ["List what a café needs", "Read the city's rules", "Ask how long each takes", "Write the list"] }); await ${TOOLS}note({ done: 1 });`,
+		),
+		callAnswer("bash", { command: "sleep 240" }),
+	]);
 	const model = { ...(await modelAnswering(world, BROKEN)) };
 	const at = await coordinatorAnswering(
 		world,

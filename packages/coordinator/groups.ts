@@ -3,7 +3,7 @@
 
 import { type EpochMs, NO_TIME, type SessionId } from "@earendil-works/pi-roam/v1";
 import type { RowStatus, SessionStatus } from "@earendil-works/pi-roam/v1/web/sessions";
-import type { ThreadNote } from "./contract.ts";
+import type { Plan, ThreadNote } from "./contract.ts";
 
 /** The groups, in the order they show. */
 export const GROUPS = ["waiting", "working", "unread", "idle", "resolved"] as const;
@@ -24,6 +24,8 @@ export type ThreadRow = {
 export type Thread<R = unknown> = ThreadRow & {
 	readonly mark: SessionStatus;
 	readonly line: string;
+	/** Its steps, if it gave any. */
+	readonly plan: Plan | undefined;
 	readonly resolved: boolean;
 	/** It waits for an answer, the reader's or someone else's. */
 	readonly asking: boolean;
@@ -60,6 +62,7 @@ export function groupThreads<R>(
 			mark,
 			// At work again after a question: the line still says that it asked, until its next one.
 			line: resumed ? "" : (note?.line ?? ""),
+			plan: note?.plan,
 			resolved: note?.resolved ?? false,
 			asking: note?.asking === true && !resumed,
 			requests: facts.requests.get(row.session) ?? NONE,

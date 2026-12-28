@@ -21,6 +21,7 @@ in the Global settings.
 - **The list** shows every coordinator you can open. What waits for you comes first.
 - **Chat, Threads and Context** are tabs on a phone. On a desktop the chat is beside the other two.
 - **A question for you** is an amber card you can answer in the chat or the list. A desktop shows it in the list only.
+- **A thread at work** shows the step it is at, such as "Step 2 of 5 · Compare the prices", once it gave its steps.
 - **A report** from a thread is one line in the chat. Unfold it to read it all and open the thread.
 - **Context** takes files, folders, documents, boards and, with [Notes](../notes), notes. **More…** has MCP servers, instructions
   and skills.
@@ -70,7 +71,7 @@ Everyone in the place shares one coordinator. Anyone who can read its chat can r
 - It doesn't handle pull requests or notifications. ([Notify](../notify) tells you about a thread's question.)
 - Files a thread made are in its folder. Context shows them only if they are in a document, board or widget.
 - Work beyond the limit isn't shown in the list. The coordinator has to remember it.
-- Results depend on the model. The instructions aren't enforced.
+- Results depend on the model. Only two rules are enforced: the limit, and that the coordinator never waits for a subagent.
 - Runs that end while the plugin is off, or in another place, aren't reported. Within about a minute the coordinator is told it
   missed something and to read the thread. For threads it never knew about, only `look` finds them.
 - If an update lands between a long question and its answer, the report may have only the start of the question. It says so.

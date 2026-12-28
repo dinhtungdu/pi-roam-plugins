@@ -61,13 +61,25 @@ export const Goal = str({ max: GOAL_MAX });
 /** A thread's line, as its agent gives it. */
 export const Line = str({ max: LINE_MAX });
 
+/** A thread's steps, as its agent gives them: a few words each. */
+export const Steps = arr(str({ min: 1, max: 80 }), { min: 1, max: 10 });
+
+/** How many of a thread's steps are done, from the first. */
+export const Done = int({ min: 0, max: 10 });
+
+/** A thread's steps in order, `done` how many are finished, from the first. */
+export const Plan = obj({ steps: arr(str()), done: int() });
+
+/** A thread's steps (see `Plan`). */
+export type Plan = Static<typeof Plan>;
+
 const Text = str({ min: 1, max: TEXT_MAX });
 
 /**
  * What the Coordinator keeps of a thread beyond its session: the line it shows (where it stands, in a sentence; `""`
- * none yet), whether it is resolved, and whether it waits for a person's answer.
+ * none yet), whether it is resolved, whether it waits for a person's answer, and its steps, if it gave any.
  */
-export const ThreadNote = obj({ session: SessionId, line: str(), resolved: bool(), asking: bool() });
+export const ThreadNote = obj({ session: SessionId, line: str(), resolved: bool(), asking: bool(), plan: opt(Plan) });
 
 /** What the Coordinator keeps of a thread (see `ThreadNote`). */
 export type ThreadNote = Static<typeof ThreadNote>;
@@ -78,6 +90,7 @@ export const ThreadLook = obj({
 	name: str(),
 	state: oneOf("working", "asking", "idle", "failed", "stopped"),
 	line: str(),
+	plan: opt(Plan),
 	resolved: bool(),
 	startedBy: oneOf("coordinator", "person"),
 	lastActivityAt: EpochMs,
@@ -161,8 +174,8 @@ export const CoordinatorKind = coordinatorPlugin.thing("coordinator", {
 		messages: method(obj({ thread: SessionId, ...MessagesFrom }), ThreadWords),
 		/** One message in a thread whole. */
 		message: method(obj({ thread: SessionId, ...TextFrom }), EntryText),
-		/** The calling thread's own line. */
-		note: method(obj({ line: Line }), nul()),
+		/** The calling thread's own line, its steps and how many are done: what is given changes. */
+		note: method(obj({ line: opt(Line), steps: opt(Steps), done: opt(Done) }), nul()),
 		/** A run of the calling session ended. */
 		ended: method(Run, nul()),
 	},

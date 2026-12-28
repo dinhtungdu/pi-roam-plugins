@@ -25,6 +25,7 @@ import { SessionControl, type SessionSummary, SessionWorkspace } from "@earendil
 import type { ThreadLook } from "./contract.ts";
 import { MAKER } from "./maker.ts";
 import { ThreadMessages } from "./own.ts";
+import { NO_PLAN, planned } from "./plan.ts";
 import { isHome, type Known, type Own, ownOf, placed, rowsOf, sessionsAt, standing } from "./standing.ts";
 import { BEFORE_ALL, briefText, lineOf } from "./words.ts";
 
@@ -116,7 +117,14 @@ export function tell(
 			const control = await root.get(SessionControl, { session: thread });
 			// Again after both waits: neither may have left meanwhile.
 			await stillHere(acting, thread, root);
-			const row = { resolved: false, givenAt: epochNow(), line: lineOf(message) };
+			// New work for one at rest: the steps of what it did before say nothing of it.
+			const fresh = !(await standing(acting, own, root)).working.has(thread);
+			const row = {
+				resolved: false,
+				givenAt: epochNow(),
+				line: lineOf(message),
+				...(fresh ? { plan: NO_PLAN } : {}),
+			};
 			await store.setThread(
 				{ coordinator, session: thread, ...row, ...(await seenFrom(acting, own, thread, root)) },
 				root,
@@ -206,6 +214,7 @@ export function look(
 						name,
 						state: working.has(session) ? "working" : row?.asking === true ? "asking" : stateOf(summary),
 						line: row?.line ?? "",
+						...(row === undefined || row.plan.steps.length === 0 ? {} : { plan: row.plan }),
 						resolved: row?.resolved ?? false,
 						startedBy: row?.started === true ? "coordinator" : "person",
 						lastActivityAt: touchedAt,
@@ -224,15 +233,27 @@ function stateOf(summary: SessionSummary | null): ThreadLook["state"] {
 	return summary.run === "busy" ? "working" : summary.run;
 }
 
-/** A thread's own line; refused for a session that is no thread of this Coordinator. */
-export function note(acting: Acting, line: string, ctx: Ctx<PiRoamPrincipal>): Promise<null> {
+/** A thread's own line and steps; refused for a session that is no thread of this Coordinator. */
+export function note(
+	acting: Acting,
+	{ line, steps, done }: { readonly line?: string; readonly steps?: readonly string[]; readonly done?: number },
+	ctx: Ctx<PiRoamPrincipal>,
+): Promise<null> {
 	const { caller, store, coordinator } = acting;
 	return acting.host().root(async (root) => {
 		const own = await ownOf(acting, root);
 		if (caller.kind !== "agent" || caller.session === own.session)
 			throw forbidden("coordinator: a thread notes where it stands");
 		await threadAt(own, caller.session, root);
-		return store.setThread({ coordinator, session: caller.session, line: lineOf(line) }, root);
+		const session = caller.session;
+		const before = (await rowsOf(acting, [session], root)).get(session)?.plan ?? NO_PLAN;
+		if (steps === undefined && done !== undefined && before.steps.length === 0)
+			throw invalid("args", "coordinator: give your `steps` before how many are `done`");
+		const plan = steps === undefined && done === undefined ? {} : { plan: planned(before, steps, done) };
+		return store.setThread(
+			{ coordinator, session, ...(line === undefined ? {} : { line: lineOf(line) }), ...plan },
+			root,
+		);
 	}, ctx);
 }
 

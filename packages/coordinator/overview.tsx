@@ -24,6 +24,7 @@ import { Face } from "./face.tsx";
 import { GROUPS, type Thread } from "./groups.ts";
 import { HoldState } from "./hold-state.tsx";
 import { messages } from "./messages.ts";
+import { stepNow } from "./plan.ts";
 import { ClosedThread, ResolvedOpen } from "./slots.ts";
 import type { ThreadsHeld } from "./threads-held.ts";
 
@@ -120,7 +121,10 @@ function Row({
 	const reason = reasonOf(thread.status);
 	const why = useFailureWords(reason === undefined ? undefined : { reason });
 	const again = resolve !== undefined && (reason === "model_error" || why === undefined);
-	const line = thread.mark !== "failed" ? thread.line : again ? t("tryAgain") : (why ?? "");
+	// At work, the step it is at says more than its line.
+	const step = thread.mark === "working" ? stepNow(thread.plan) : undefined;
+	const stands = step === undefined ? thread.line : `${t("stepOf", step.at, step.of)} · ${step.step}`;
+	const line = thread.mark !== "failed" ? stands : again ? t("tryAgain") : (why ?? "");
 	const words = [state === undefined ? "" : t(state), asks ? "" : line].filter((each) => each !== "");
 	return (
 		<div className={styles.thread} data-coordinator-thread-row={thread.session}>
