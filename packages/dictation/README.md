@@ -201,6 +201,6 @@ Vietnamese sometimes comes without commas and full stops.
 macOS' `say` and the set-up above; without them it is skipped. `test/states.test.ts` pretends both, `test/sent.test.ts` and
 `test/server.test.ts` only the ears (`test/ears.ts`), behind Pi's real server. `DICTATION_SHOTS=<folder>` keeps pictures,
 `DICTATION_BESIDE=studio,replies` runs it with other plugins on. `test/voice.test.ts` talks with the real speech server, built before, and
-its models in `~/.cache/pi-speech-dev` or `DICTATION_VOICE_MODELS`.
+the models this Mac's Pi has downloaded for voice mode, or those in the folder `DICTATION_VOICE_MODELS`.
 
 Licences of what voice mode brings along: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

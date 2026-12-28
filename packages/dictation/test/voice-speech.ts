@@ -1,5 +1,5 @@
 // A browser whose microphone hears one Vietnamese sentence and then a long silence, over and over, and the speech server's
-// models. Imported before Pi's test kit, which reads CHROMIUM_BIN once.
+// models, those of the Pi on this Mac. Imported before Pi's test kit, which reads CHROMIUM_BIN once.
 import { execFileSync } from "node:child_process";
 import { chmodSync, existsSync, mkdtempSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
@@ -7,7 +7,8 @@ import { join } from "node:path";
 import { NO_VOICE } from "./speech.ts";
 
 const folder = mkdtempSync(join(tmpdir(), "dictation-talks-"));
-const models = process.env.DICTATION_VOICE_MODELS ?? join(homedir(), ".cache/pi-speech-dev");
+const models =
+	process.env.DICTATION_VOICE_MODELS ?? join(homedir(), "Library/Caches/Pi/pis/default/tung.dictation/models");
 process.env.DICTATION_VOICE_MODELS = models;
 export const SENTENCE = "Đổi tên cái nút trong phần cài đặt rồi chạy lại các bài kiểm tra.";
 export const NO_TALK =
