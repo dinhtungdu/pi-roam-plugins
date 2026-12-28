@@ -221,5 +221,5 @@ built.
 
 Screenshots come from the package's browser test (`AGENTS.md`, Browser tests), as `packages/notify/test/browser.test.ts` takes
 them: a folder by a variable of its own, and other plugins beside it by a second (`<NAME>_SHOTS`, `<NAME>_BESIDE=studio`). For what he
-is shown, a phone's view at twice the pixels, and a film where something moves: Drive's `use` and `record`. **He judges from
+is shown, a phone's view at twice the pixels, and a film where something moves (`film` on the rig, `docs/walk.md`). **He judges from
 pictures:** look at every one yourself first, at full size.

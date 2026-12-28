@@ -16,7 +16,7 @@ phone and a desktop, land it, mend what he reports. Polish is the last step of t
 data, other people, money. His Pi is 1.12.0; nothing older has to work.
 
 Only for something big or risky, or when he asks: have a fresh subagent, told what should be true and nothing of your own view, try to break
-it in the running app (`packages/drive`) before you call it done. One round.
+it in the running app (the skill `proof`, on a test Pi) before you call it done. One round.
 
 ## The board
 

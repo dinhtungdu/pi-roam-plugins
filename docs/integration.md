@@ -13,7 +13,7 @@ One concern each. Something that belongs to another's concern is built there.
 | Claude Agent | Claude through this machine's Claude Code, as a model provider | Which model a job takes |
 | Coordinator | One conversation that hands work to threads, and their list. Mario Zechner's, copied: its README says from which commit | What a session is; worktrees |
 | Dictation | Speech into the message field, and sent from there if asked, by Pi's own Send; and into every field for longer words | Other ways to send |
-| Drive | Running a project's app apart from everything else, and using it as a person does | What a run proves, and what is done about it |
+| Drive (off since 28 Dec 2026: the skill `proof` does it) | Running a project's app apart from everything else, and using it as a person does | What a run proves, and what is done about it |
 | Limits | That whatever an agent waits for has an end | How long a job should take |
 | Next | The one thing to press next | What a button does |
 | Notes | Which notes of the person's vault stand at a place, and how agents treat them | Writing notes (Obsidian); text made in Pi (Pi's documents) |
