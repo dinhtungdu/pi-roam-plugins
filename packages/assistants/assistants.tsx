@@ -1,5 +1,5 @@
 // The assistants on every page: each one's face in the bar, and his conversation over what the person is doing. On a desktop it
-// stands under his face and stays while they go on; on a phone it is a popup out of his face, with the bar at the foot still in use, and Back closes it. One is open at a time.
+// stands under his face and stays while they go on; on a phone it is a popup out of his face, with the bar at the foot still in use, and Back or a swipe down on its title bar closes it. One is open at a time.
 import { IconButton } from "@earendil-works/elanor-react";
 import { sessionOf, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { CodingApp } from "@earendil-works/pi-roam/v1/coding";
@@ -35,6 +35,7 @@ import { useHouse, useMine, useMood, useWords } from "./mine.ts";
 import type { OwnFaceProps } from "./own-face.ts";
 import { EDGE, usePlace, useSide, useThere } from "./place.ts";
 import { assistantsPlugin } from "./plugin.ts";
+import { usePull } from "./pull.ts";
 import { useScreen, useShown } from "./shown.ts";
 import { useReadyToWrite } from "./to-write.ts";
 import styles from "./window.module.css";
@@ -179,6 +180,7 @@ function Assistant({
 							<Panel
 								close={close}
 								error={call.error}
+								goes={!shows}
 								him={him}
 								mood={mood}
 								place={place?.popup}
@@ -286,6 +288,7 @@ function Panel({
 	session,
 	mood,
 	error,
+	goes,
 	close,
 }: {
 	readonly him: Character;
@@ -293,6 +296,7 @@ function Panel({
 	readonly session: string;
 	readonly mood: Mood;
 	readonly error: Parameters<typeof ErrorLine>[0]["text"];
+	readonly goes: boolean;
 	readonly close: () => void;
 }) {
 	const { t } = useMessages(messages);
@@ -304,7 +308,9 @@ function Panel({
 	};
 	const cares = useHouse(him)?.cares.length ?? 0;
 	const shown = useLetter(mood);
-	const scale = useNarrowViewport() ? 3 : 4;
+	const narrow = useNarrowViewport();
+	const scale = narrow ? 3 : 4;
+	const pull = usePull(panel, narrow, goes, close);
 	useReadyToWrite(panel, session !== "");
 	return (
 		<section
@@ -317,7 +323,7 @@ function Panel({
 			ref={panel}
 			style={place}
 		>
-			<header className={styles.head}>
+			<header className={styles.head} {...pull}>
 				<Figure look={him.look} mood={shown} scale={scale} />
 				<div className={styles.who}>
 					<h2 className={styles.name}>{him.name}</h2>

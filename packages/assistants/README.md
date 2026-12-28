@@ -4,7 +4,7 @@ Personal assistants you can call from any page. For now there is one: Alfred, a 
 
 - **Call him** by pressing his face, or Cmd+I (Ctrl+I). His face is beside your name, or at the end of the bottom bar on a phone. It is
   grey at rest, and in colour while he works, has an answer you haven't seen, or failed. He opens as a popup over the page. Press
-  outside, on him, Back or Escape to close. It is one conversation that never ends, made at the first press.
+  outside, on him, Back or Escape to close; on a phone also swipe down on its title bar. It is one conversation that never ends, made at the first press.
 - **He knows what you have open:** any screen of Pi (a session and the pane in front, a project, a document, a board, an app, the Inbox) and any
   text you had selected. He is told its name and place with each question, and reads what is in it when he needs to.
 - **He helps with what you are at.** With a topic of the Tutor open he reads your goal, progress and latest answers, and helps at your level.
