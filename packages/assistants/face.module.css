@@ -64,6 +64,12 @@
 	opacity: 0.65;
 }
 
+/* And while he is the one open. */
+:is([aria-expanded="true"], [aria-current="page"]) .face[data-in-bar][data-assistant-face="asleep"] .all {
+	filter: none;
+	opacity: 1;
+}
+
 @keyframes dip {
 	50% {
 		transform: translateY(-0.5px);
