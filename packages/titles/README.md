@@ -13,7 +13,7 @@ Says in a few words what the agent's work is: a short title for each session, an
 
 ## Runs of steps
 
-"Repeated the flaky guard test under load" instead of "Ran 3 commands · 5 steps". It is shown in full, over several lines if it needs them. What failed is still said, and a press opens the
+"Guard test fails 1 in 10" instead of "Ran 3 commands · 5 steps". As few words as can be understood, whatever the grammar. It is shown in full, over several lines if it needs them. What failed is still said, and a press opens the
 steps as before.
 
 - A line is written once the run is over and you see it, then kept. Chats you don't open cost nothing; older chats get theirs when
