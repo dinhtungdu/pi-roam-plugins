@@ -39,7 +39,7 @@ it("says in a chat what a run of steps did, also after the page is opened again"
 			`document.querySelector("[data-coding-rail]").dataset.codingRail`,
 		);
 		// A request that holds no answer, as the line's, always gets the first text.
-		const line = "1: Repeated the flaky guard test under load";
+		const line = "1: Repeated the flaky guard test under load and found the stale cache that makes it fail";
 		const script = [line, callAnswer("bash", { command: "echo tried; exit 3" }), "It fails now and then."];
 		await testModelProvider(server, { workspace: root, by: page.as, script }, context);
 		const start = "[data-coding-start-composer]";
@@ -51,13 +51,44 @@ it("says in a chat what a run of steps did, also after the page is opened again"
 		await browser.type(`${session} [data-message]`, "Try the test");
 		await browser.click(`${session} [data-composer-send]`);
 		await browser.wait(says("It fails now and then."));
-		await browser.wait(`${LINE}.includes("Repeated the flaky guard test under load")`);
+		await browser.wait(`${LINE}.includes("the stale cache that makes it fail")`);
 		assert.equal(await browser.evaluate(LINE.replace("::before", "::after")), '" · 1 failed"');
 		await shot("doing-desktop");
 		await browser.size(PHONE);
 		await browser.reload();
-		await browser.wait(`${LINE}.includes("Repeated the flaky guard test under load")`);
+		await browser.wait(`${LINE}.includes("the stale cache that makes it fail")`);
+		// In full: two lines or more, all of them inside the row, and the time beside the first.
+		const seen = await browser.evaluate<{
+			height: number;
+			line: number;
+			cut: boolean;
+			end: number;
+			gap: number;
+		}>(`(() => {
+			const line = document.querySelector("[data-titles-doing] [data-transcript-activity]");
+			const words = line.querySelector("[class*=ticker-module_viewport]");
+			const end = line.querySelector("[class*=ticker-module_end]").getBoundingClientRect();
+			const pad = parseFloat(getComputedStyle(words).paddingTop);
+			const top = words.getBoundingClientRect().top + pad;
+			return {
+				height: words.clientHeight - 2 * pad,
+				line: parseFloat(getComputedStyle(words).lineHeight),
+				cut: words.scrollHeight > words.clientHeight + 1 || words.scrollWidth > words.clientWidth + 1,
+				end: Math.abs((end.top + end.bottom) / 2 - top),
+			};
+		})()`);
 		await shot("doing-phone");
+		assert.ok(seen.height >= seen.line * 2 - 1);
+		assert.equal(seen.cut, false);
+		assert.ok(Math.abs(seen.end - seen.line / 2) <= 1, `the time stands at ${seen.end}`);
+		// A chat read at its end stays there as the line comes and takes more room.
+		await browser.size({ ...PHONE, height: 420 });
+		await browser.reload();
+		await browser.wait(`${LINE}.includes("the stale cache that makes it fail")`);
+		await browser.wait(`(() => {
+			const chat = document.querySelector("[data-transcript-scroller]");
+			return chat.scrollHeight > chat.clientHeight + 40 && chat.scrollHeight - chat.scrollTop - chat.clientHeight < 2;
+		})()`);
 		assert.deepEqual(browser.errors, []);
 		assert.deepEqual(server.errors, []);
 	} finally {

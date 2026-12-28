@@ -10,13 +10,13 @@ const SAID_MAX = 400;
 /** How much of one run is quoted: its beginning, and more of its end. */
 const RUN_MAX = 5_000;
 /** Longer isn't a line. */
-const LINE_MAX = 90;
+const LINE_MAX = 160;
 
-export const INSTRUCTIONS = `An AI agent works in runs of steps: thoughts and tool calls. A person sees each run as one line in a narrow list and wants to know what the agent did there without opening it. You write that line.
+export const INSTRUCTIONS = `An AI agent works in runs of steps: thoughts and tool calls. A person sees each run as one short sentence and wants to know what the agent did there without opening it. You write that sentence.
 
 Rules:
-- 3 to 7 words, at most 45 characters.
-- Start with a verb in the past tense. Say what was done and to what, specifically: "Repeated the flaky guard test under load", "Weighed two ways to store drafts".
+- One short sentence of 5 to 14 words, at most 90 characters. It is shown in full, on a phone too.
+- Start with a verb in the past tense. Say what was done and to what, specifically: "Repeated the guard test under load and saw it fail one time in ten", "Weighed two ways to store drafts".
 - Say the purpose, not the tools: never "Ran 3 commands", "Thought about it" or a bare command.
 - A run of thoughts alone: say what was worked out or decided.
 - Don't repeat what the agent said before the run; say what the run adds.

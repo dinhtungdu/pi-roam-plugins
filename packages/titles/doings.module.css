@@ -1,9 +1,15 @@
-/* A run's line says what was done there: over Pi's own words ("Ran 3 commands · 5 steps"), which stay for the line's
-   width and height, so nothing moves. What failed is still said. */
+/* A run's line says what was done there, in full and in as many lines as that takes, instead of Pi's own words ("Ran 3
+   commands · 5 steps"). What failed is still said. The time stands beside the first line. */
+:root [data-titles-doing] [data-transcript-activity][data-transcript-activity] {
+	align-items: flex-start;
+	block-size: auto;
+}
+
 :root [data-titles-doing] [data-transcript-activity] > [class*="ticker-module_viewport"] {
-	display: flex;
-	align-items: center;
+	padding-block: calc((var(--semantic-dimension-size-large) - 1lh) / 2);
 	mask-image: none;
+	overflow-wrap: anywhere;
+	text-wrap: pretty;
 
 	& > * {
 		visibility: hidden;
@@ -11,20 +17,17 @@
 
 	&::before {
 		content: var(--titles-doing);
-		flex: 0 1 auto;
-		min-inline-size: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
 		animation: arrive 240ms ease-out;
 	}
 
 	&::after {
 		content: var(--titles-failed, "");
-		flex: none;
-		white-space: pre;
 		color: var(--semantic-color-text-negative);
 	}
+}
+
+:root [data-titles-doing] [data-transcript-activity] > [class*="ticker-module_end"] {
+	block-size: var(--semantic-dimension-size-large);
 }
 
 @keyframes arrive {
