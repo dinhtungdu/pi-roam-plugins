@@ -1,6 +1,6 @@
 // An assistant at full size, and in his hand how things stand. Free, his tea; at work, a covered tray, which he walks with; with an
 // answer, the cover up and a letter on it. At night he dozes in his cap. His eyes go after the pointer.
-import { type RefObject, useEffect, useRef } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import type { Look } from "./character.ts";
 import colours from "./face.module.css";
 import type { Mood } from "./face.tsx";
@@ -29,21 +29,12 @@ function Drawn({ dots }: { readonly dots: Dots }) {
 }
 
 /** `scale`: how many pixels a dot takes. */
-export function Figure({
-	look,
-	mood,
-	night,
-	scale,
-}: {
-	readonly look: Look;
-	readonly mood: Mood;
-	readonly night: boolean;
-	readonly scale: number;
-}) {
+export function Figure({ look, mood, scale }: { readonly look: Look; readonly mood: Mood; readonly scale: number }) {
 	const { head, body, nightcap } = drawn(look);
 	const [left, right] = look.feet;
 	const svg = useRef<SVGSVGElement>(null);
-	const dozing = night && mood === "asleep";
+	const hour = useHour();
+	const dozing = (hour < 6 || hour >= 23) && mood === "asleep";
 	useEyes(svg, !dozing);
 	const does = dozing ? "dozes" : mood === "asleep" ? "tea" : mood;
 	return (
@@ -97,6 +88,16 @@ export function Figure({
 			) : null}
 		</svg>
 	);
+}
+
+/** The hour it is where the person is. */
+function useHour(): number {
+	const [hour, setHour] = useState(() => new Date().getHours());
+	useEffect(() => {
+		const timer = setInterval(() => setHour(new Date().getHours()), 60_000);
+		return () => clearInterval(timer);
+	}, []);
+	return hour;
 }
 
 /** Has his eyes go to the side the pointer is at, by a dot at most; back to the middle once it rests. */

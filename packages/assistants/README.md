@@ -13,9 +13,9 @@ Personal assistants you can call from any page. For now there is one: Alfred, a 
   needs you. He sends work back at most three times by himself. He stays out of what you write there.
 - **He remembers** things on one page, "What Alfred remembers". You can edit it under Memory.
 - **He reminds you**, if the Automation plugin is on. With Notify, reminders reach your phone.
-- **He has a room** at the top of Coding's sidebar that shows how things are: tea when free, a covered tray while working, a letter
-  for an unseen answer, the cover on the floor after a failure. He dozes from 23 to 6. If the sidebar is hidden, his speech bubble
-  shows at his face in the bar.
+- **He stands at the top of his popup** and shows how things are: tea when free, a covered tray while working, a letter for a new answer,
+  the cover on the floor after a failure. He dozes from 23 to 6. While it is closed, his speech bubble shows at his face in the bar.
+  His session isn't listed in Coding's sidebar; the popup opens it as a page.
 
 ## Permissions
 
@@ -31,7 +31,7 @@ His menu has only Memory, Permissions and Settings (`its-acts.tsx`). If he gets 
 ## Add another assistant
 
 Copy `alfred.ts` (`character.ts` describes the fields: id, name, personality, lines and drawing) and add a line to `cast.ts`. The new one
-gets its own session, memory, room and face.
+gets its own session, memory and face.
 
 ## How it works
 
@@ -46,11 +46,11 @@ The plugin stores only his memory. His model is the default for new sessions; ch
 | `abilities.ts`, `permissions.tsx` | Sort calls by permission, and the sheet to set them |
 | `caring.ts`, `caring-tools.ts` | The sessions he looks after. He catches up on what ended while Pi was off |
 | `assistants.tsx`, `place.ts`, `to-write.ts`, `looking.ts` | The face in the bar, the popup and what he is told about the page |
-| `room.tsx`, `figure.tsx`, `face.tsx`, `props.ts`, `bubble.tsx`, `mine.ts` | His room, drawings and speech |
+| `figure.tsx`, `face.tsx`, `props.ts`, `bubble.tsx`, `mine.ts` | His drawings and speech |
 | `its-acts.tsx` | His menu |
 | `own-face.ts`, `own-acts.ts`, `speaks-to.ts`, `archive-holds.ts` | Copies of contracts from Studio, Notify and Replies |
 
-Without Studio he still has his face, room and popup, but Pi's full menu. Without Notify, reminders stay on the page. Only the owner of a
+Without Studio he still has his face and popup, but Pi's full menu. Without Notify, reminders stay on the page. Only the owner of a
 Pi has assistants.
 
 `ALFRED_SHOTS=<folder>` keeps the browser test's screenshots.

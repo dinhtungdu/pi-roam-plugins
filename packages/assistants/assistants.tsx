@@ -196,7 +196,7 @@ function Assistant({
 /** How long he stands there with it. */
 const CALLS_MS = 7_000;
 
-/** What he came back with, under his face in the bar for a moment: where his room in the sidebar isn't there to say it. */
+/** What he came back with, at his face in the bar for a moment. */
 function Calls({
 	at,
 	from,
@@ -218,8 +218,7 @@ function Calls({
 	useEffect(() => {
 		const came = before.current === "working" && (mood === "wants" || mood === "failed");
 		before.current = mood;
-		const room = document.querySelector("[data-assistant-room]");
-		setCalls(came && room?.checkVisibility() !== true);
+		setCalls(came);
 		if (!came) return;
 		const timer = setTimeout(() => setCalls(false), CALLS_MS);
 		return () => clearTimeout(timer);
@@ -304,6 +303,9 @@ function Panel({
 		close();
 		links.open({ kind: "workspace", workspace: session as unknown as WorkspaceId }, { kind: "app", app: CodingApp });
 	};
+	const cares = useHouse(him)?.cares.length ?? 0;
+	const shown = useLetter(mood);
+	const scale = useNarrowViewport() ? 3 : 4;
 	useReadyToWrite(panel, session !== "");
 	return (
 		<section
@@ -317,8 +319,11 @@ function Panel({
 			style={place}
 		>
 			<header className={styles.head}>
-				<Figure look={him.look} mood={mood} night={false} scale={2} />
-				<h2 className={styles.name}>{him.name}</h2>
+				<Figure look={him.look} mood={shown} scale={scale} />
+				<div className={styles.who}>
+					<h2 className={styles.name}>{him.name}</h2>
+					{cares > 0 ? <p className={styles.cares}>{t("caring", cares)}</p> : null}
+				</div>
 				{session === "" ? null : <Memory close={close} him={him} session={session} />}
 				{session === "" ? null : (
 					<IconButton aria-label={t("whole")} hierarchy="tertiary" onClick={whole} title={t("whole")}>
@@ -341,6 +346,24 @@ function Panel({
 			</div>
 		</section>
 	);
+}
+
+/** How long he holds out an answer that is read as it comes. */
+const LETTER_MS = 5_000;
+
+/** How he is in his popup: an answer counts as read at once there, so he shows the letter for a moment all the same. */
+function useLetter(mood: Mood): Mood {
+	const before = useRef(mood);
+	const [holds, setHolds] = useState(false);
+	useEffect(() => {
+		const came = mood === "asleep" && before.current !== "asleep" && before.current !== "failed";
+		before.current = mood;
+		setHolds(came);
+		if (!came) return;
+		const timer = setTimeout(() => setHolds(false), LETTER_MS);
+		return () => clearTimeout(timer);
+	}, [mood]);
+	return holds && mood === "asleep" ? "wants" : mood;
 }
 
 /** The page he keeps on the person: theirs to read and correct. */

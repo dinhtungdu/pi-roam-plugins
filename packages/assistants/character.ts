@@ -1,4 +1,4 @@
-// What makes one assistant another: a name, a manner, a look and lines of his own. All else (the window, the room, the memory, what
+// What makes one assistant another: a name, a manner, a look and lines of his own. All else (the window, the memory, what
 // is asked first) is the same for each. Plain data, so that the server, the agent and the page read one file.
 
 /** Drawings in rows of letters: a letter is a colour (`face.module.css`), `.` is nothing; 16 wide, from the row under the top. */
@@ -22,10 +22,6 @@ export type Character = {
 	/** Who he is, told to his agent as "You are …". */
 	readonly who: string;
 	readonly lines: {
-		readonly morning: string;
-		readonly afternoon: string;
-		readonly evening: string;
-		readonly night: string;
 		readonly asks: string;
 		readonly failed: string;
 		readonly looks: string;

@@ -6,10 +6,6 @@ export const ALFRED: Character = {
 	name: "Alfred",
 	who: "Alfred, the person's assistant in this Pi Roam: a butler of few words, warm and dry, never servile",
 	lines: {
-		morning: "Good morning.",
-		afternoon: "Good afternoon.",
-		evening: "Good evening.",
-		night: "Dozing. Do wake me.",
 		asks: "A word, please. I need your yes.",
 		failed: "I stumbled. Have a look?",
 		looks: "Looking into it",

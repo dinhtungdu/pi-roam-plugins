@@ -2,6 +2,11 @@
 	position: relative;
 }
 
+/* He belongs to all of Pi: his session isn't a row of Coding's list, where his own face marks it. */
+[data-coding-rail] [data-coding-item]:has([data-assistant-face]):not(:has([data-coding-item] [data-assistant-face])) {
+	display: none;
+}
+
 .dot {
 	position: absolute;
 	inset-block-start: 2px;
@@ -55,8 +60,18 @@
 	padding: 8px 8px 8px 16px;
 }
 
-.name {
+.who {
 	flex: 1;
+	min-inline-size: 0;
+}
+
+.cares {
+	margin: 0;
+	color: var(--semantic-color-text-secondary);
+	font: 400 13px / 16px var(--semantic-font-family-ui);
+}
+
+.name {
 	margin: 0;
 	font: 600 15px / 20px var(--semantic-font-family-ui);
 }

@@ -22,14 +22,6 @@
 	content: "";
 }
 
-.bubble[data-from="start"]::before {
-	inset-block-start: 14px;
-	inset-inline-start: -6px;
-	inline-size: 6px;
-	block-size: 9px;
-	clip-path: polygon(100% 0, 100% 100%, 67% 100%, 67% 67%, 33% 67%, 33% 33%, 0 33%, 0 0);
-}
-
 .bubble[data-from="top"]::before {
 	inset-block-start: -6px;
 	inset-inline-end: 14px;
@@ -72,9 +64,6 @@
 @media (prefers-reduced-motion: no-preference) {
 	.bubble {
 		animation: grow 320ms cubic-bezier(0.3, 1.4, 0.5, 1);
-	}
-	.bubble[data-from="start"] {
-		transform-origin: -6px 18px;
 	}
 	.bubble[data-from="top"] {
 		transform-origin: calc(100% - 18px) -6px;

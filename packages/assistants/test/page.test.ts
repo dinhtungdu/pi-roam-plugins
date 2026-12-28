@@ -217,13 +217,10 @@ describe("Alfred", { concurrency: 3 }, () => {
 				if (name === "phone") await browser.evaluate("history.back()");
 				else await into("[data-assistant-close]");
 				await browser.wait(`document.querySelector("[data-assistant-panel]") === null`);
-				// He goes on by himself: what he does and says stands beside him in the sidebar, or comes out of his face in the bar.
-				const room = `[...document.querySelectorAll("[data-assistant-room]")].find((each) => each.checkVisibility())`;
+				// He goes on by himself: what he says comes out of his face in the bar.
 				if (name !== "phone") {
-					await browser.wait(`${room}?.dataset.assistantRoom === "working"`);
-					await shot("4a-works");
 					await browser.wait(
-						`${room}?.dataset.assistantRoom === "wants" && ${room}.textContent.includes("The shop knows")`,
+						`document.querySelector("[data-assistant-calls]")?.textContent.includes("The shop knows") === true`,
 					);
 					if (others.length > 0)
 						assert.ok(
@@ -242,7 +239,6 @@ describe("Alfred", { concurrency: 3 }, () => {
 					await shot("4b-has-it");
 					await browser.click("[data-coding-rail-open]");
 					await browser.wait(`document.querySelector("[data-assistant-calls]") === null`);
-					await browser.wait(`${room} !== undefined`);
 					await shot("4c-list");
 					await browser.evaluate("history.back()");
 				}
