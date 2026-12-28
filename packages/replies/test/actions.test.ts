@@ -238,6 +238,24 @@ describe("a press on a pill", { concurrency: 2, skip: BROWSER_SKIP }, () => {
 				await w.tell(own, 1);
 				await w.shows("Push and archive");
 				await w.shot("land");
+				// Both sides changed the same files: that is said over the row, which stays as it was.
+				const row = `(({ width, height }) => JSON.stringify([width, height]))(document.querySelector('${pill(LAND)}').getBoundingClientRect())`;
+				const was = await browser.evaluate(row);
+				const files = ["drawer.ts", "a-long-name-of-a-file.ts", "another-long-name.ts", "more.ts", "last.ts"];
+				for (const [folder, words] of [
+					[w.root, "theirs"],
+					[copy, "ours"],
+				] as const) {
+					for (const file of files) await writeFile(join(folder, file), `${words}\n`);
+					await w.git(folder, "add", ".");
+					await w.git(folder, "commit", "-qm", `In ${words}`);
+				}
+				await w.press(LAND);
+				await browser.wait(says("Both sides changed the same lines in"));
+				await w.shot("conflict");
+				assert.equal(await browser.evaluate(row), was);
+				await w.git(w.root, "reset", "-q", "--hard", "HEAD~1");
+				await w.git(copy, "reset", "-q", "--hard", "HEAD~1");
 				const before = await w.answersOf(own);
 				await w.press(LAND);
 				await browser.wait(there("[data-tung-done-undo]"));

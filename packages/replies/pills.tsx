@@ -89,6 +89,8 @@ function Pills({
 	const { steps, key: words } = suggested;
 	const { t } = useMessages(messages);
 	const action = useAction(send);
+	// An action's failure is said over the row: beside the pill it would squeeze the others.
+	const doing = useAction();
 	const [sent, setSent] = useState(false);
 	const actions = useRegistry(Components);
 	const fitting = useFitting(
@@ -119,13 +121,13 @@ function Pills({
 	return (
 		<div className={styles.replies} data-studio-rests="" data-tung-replies="" ref={row}>
 			{mark}
-			<ErrorLine text={action.error} />
+			<ErrorLine text={action.error ?? doing.error} />
 			<FileLinks session={session}>
 				<fieldset
 					aria-label={t("suggested")}
 					className={styles.pills}
 					data-waits={settled ? undefined : ""}
-					disabled={action.pending}
+					disabled={action.pending || doing.pending}
 					// A mouse's wheel turns only up and down.
 					onWheel={(event) => {
 						if (event.deltaX === 0) event.currentTarget.scrollLeft += event.deltaY;
@@ -146,6 +148,7 @@ function Pills({
 								{(action) => (
 									<ActionPill
 										action={action}
+										doing={doing}
 										onKnown={tell}
 										stillFits={fitting.look}
 										where={{ session, conversation, of: step.of }}
@@ -217,19 +220,22 @@ function useSettled(count: number) {
 
 function ActionPill({
 	action,
+	doing,
 	where,
 	stillFits,
 	onKnown,
 }: {
 	readonly action: PillAction;
+	/** The row's: one at a time, and it says what failed. */
+	readonly doing: ReturnType<typeof useAction>;
 	readonly where: Where;
 	readonly stillFits: (context: Context) => Promise<readonly string[]>;
 	readonly onKnown: (id: string) => void;
 }) {
 	return action.archives === undefined ? (
-		<Doing action={action} archive={undefined} onKnown={onKnown} stillFits={stillFits} where={where} />
+		<Doing action={action} archive={undefined} doing={doing} onKnown={onKnown} stillFits={stillFits} where={where} />
 	) : (
-		<DoingAway action={action} onKnown={onKnown} stillFits={stillFits} where={where} />
+		<DoingAway action={action} doing={doing} onKnown={onKnown} stillFits={stillFits} where={where} />
 	);
 }
 
@@ -243,6 +249,7 @@ function DoingAway(props: DoingProps) {
 
 function Doing({
 	action: { id, title, icon: Icon, use: useIt, archives },
+	doing,
 	where,
 	stillFits,
 	onKnown,
@@ -251,7 +258,6 @@ function Doing({
 	const text = useMessageText();
 	const does = useIt(where);
 	const press = archives && typeof archive !== "function" ? archive : does;
-	const action = useAction();
 	// Done once it goes: the same again is no next step.
 	const [spent, setSpent] = useState(false);
 	const there = useRef(true);
@@ -291,7 +297,7 @@ function Doing({
 			</Chip.Root>
 		);
 	const run = () =>
-		action.run(async (context) => {
+		doing.run(async (context) => {
 			// It goes by itself where it no longer fits.
 			if (!(await stillFits(context)).includes(id)) return;
 			try {
@@ -305,17 +311,14 @@ function Doing({
 			}
 		});
 	return (
-		<>
-			<Chip.Root
-				className={styles.pill}
-				data-tung-action={id}
-				render={<button disabled={action.pending} onClick={() => void run()} type="button" />}
-				variant="soft"
-			>
-				{look}
-			</Chip.Root>
-			<ErrorLine text={action.error} />
-		</>
+		<Chip.Root
+			className={styles.pill}
+			data-tung-action={id}
+			render={<button disabled={doing.pending} onClick={() => void run()} type="button" />}
+			variant="soft"
+		>
+			{look}
+		</Chip.Root>
 	);
 }
 
