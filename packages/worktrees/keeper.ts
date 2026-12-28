@@ -6,6 +6,7 @@ import {
 	bool,
 	type Context,
 	type Ctx,
+	callerKeyOf,
 	contribute,
 	type FacetHost,
 	type FolderPath,
@@ -28,7 +29,7 @@ import type { Location } from "@earendil-works/pi-roam/v1/harness";
 import { ServerRuntime, Things, type WorkerRunner, WorkerRunnerWraps } from "@earendil-works/pi-roam/v1/server";
 import { MachineConnections } from "@earendil-works/pi-roam/v1/server/environments";
 import { nearestDefaults, SessionRemoved } from "@earendil-works/pi-roam/v1/server/sessions";
-import { Worktrees } from "./contract.server.ts";
+import { MovesFirst, Worktrees } from "./contract.server.ts";
 import { Ending, LandAnswer, Look, Merged, Moved, Published, type Pull, PullLook, UpdateAnswer } from "./contract.ts";
 import { type Repo, Repositories, type Taken } from "./git.ts";
 import { GitHub, HubError } from "./github.ts";
@@ -85,11 +86,13 @@ export const Keeper = worktreesPlugin.local("keeper", {
 type Found = { readonly at: Location; readonly git: Repositories; readonly repo: Repo };
 
 export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
+	host.serve(MovesFirst, { compose: (table) => table.map(({ value }) => value) });
 	host.serve(Keeper, (_params, self) => {
 		const store = self.get(TreeStore, {});
 		const things = self.get(Things, {});
 		const keep = self.registry(MachineConnections);
 		const runtime = self.registry(ServerRuntime);
+		const first = self.registry(MovesFirst);
 		const lines = new Map<string, Promise<unknown>>();
 
 		const asServer = <T>(run: (ctx: Ctx<PiRoamPrincipal>) => Promise<T>, context: Context) =>
@@ -298,10 +301,18 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 			if ((await store.requests.one.page({ session }, 1, ctx)).items.length === 0) return false;
 			return (await pullsOf(tree, workspace, ctx)).done(ctx).catch(() => false);
 		};
+		/** Looking there would wake the tree's machine for nobody. */
+		const sleeps = async ({ session, machine }: Pick<Tree, "session" | "machine">, ctx: Ctx<PiRoamPrincipal>) => {
+			if (first.value.length === 0) return false;
+			const callerKey = callerKeyOf({ kind: "server" });
+			const answer = await things.answerOf({ workspace: session, thing: machine, callerKey }, ctx);
+			return first.value.some((one) => one.machine === answer?.kind);
+		};
 		const tidy = async (context: Context) => {
 			await asServer(async (ctx) => {
 				const pi = await things.pi({}, ctx);
-				const trees = await allTrees(ctx);
+				const trees: Tree[] = [];
+				for (const tree of await allTrees(ctx)) if (!(await sleeps(tree, ctx))) trees.push(tree);
 				const archived = await things.archivedOf({ workspaces: trees.map(({ session }) => session) }, ctx);
 				const away = new Set(archived.filter((one) => one.archived).map(({ workspace }) => workspace as string));
 				for (const tree of trees) {
@@ -342,6 +353,7 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 		);
 
 		const starting = async (session: SessionId, ctx: Ctx<PiRoamPrincipal>) => {
+			for (const one of first.value) await one.before(session, ctx);
 			const tree = await treeOf(session, ctx);
 			if (tree !== undefined) {
 				if (tree.path === "") return;
@@ -360,6 +372,8 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 			}, ctx);
 			if (!fresh) return;
 			const at = await placeNow(session, ctx);
+			// Alone on a machine of its own already. Its agent can still make one there.
+			if (at !== null && (await sleeps({ session, machine: at.machine }, ctx))) return;
 			const found = await find(session, at, ctx);
 			if (found === undefined || found.repo.linked) return;
 			try {

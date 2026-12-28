@@ -92,7 +92,10 @@ Tested on a Mac. Written for Linux and SSH machines too, but not tested there. N
 ## For other plugins
 
 `contract.server.ts`, for server code: `Worktrees.standing({ session })` says what a session's copy has that its base branch
-doesn't. It doesn't check who calls. Nothing else here is for other plugins.
+doesn't. It doesn't check who calls.
+
+`MovesFirst`, a registry in the same file: a plugin that moves a new session to a machine of its own says so here. That happens before
+a copy would be made, so the session gets none at its start. Such a machine sleeps, so the hourly check leaves it alone.
 
 With [`tung.replies`](../replies), a finished session's last pill shows how its work ends:
 

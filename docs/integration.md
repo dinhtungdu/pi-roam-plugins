@@ -18,6 +18,7 @@ One concern each. Build a feature in the plugin that owns it.
 | Next | The one thing to press next | What a button does |
 | Notes | Which vault notes belong to a place, and how agents treat them | Writing notes (Obsidian); Pi's documents |
 | Notify | What reaches the phone, and when | |
+| Orbs | A session's Amp orb: starting it, reaching it, letting it sleep, putting it away | Worktrees, pushing, and what the agent does there |
 | Replies | The best next step: words or an action | What a session is; plugins that know tell it |
 | Selection | What you can do with selected chat text | |
 | Studio | The look, navigation, Home's list, and how calm a chat is | What other plugins' lines or Home rows mean |
@@ -43,13 +44,14 @@ Only what the owner's README lists under "For other plugins". `test/apart.ts` ch
 | Notify | `SpeaksTo` | Assistants |
 | Dictation | `BeginDictation` | Selection |
 | Next | `data-next-from` | Replies |
+| Worktrees | `MovesFirst` | Orbs |
 | Drive | `find`, `start`, `use`, `record`, `stop`; its agent tools | Nobody yet |
 
 **The plugin that needs information owns the registry. Plugins that have it contribute.** Nobody checks whether another plugin is there. If
 the owner is off, contributions are just not read.
 
 **Shared files are copied**, because a plugin's build can't use files outside it: `cheap.ts` and `turns.ts` (Replies, Titles, Next), `where.ts`
-(Worktrees, Drive), `done.tsx` (Replies, Studio, Coordinator). Change every copy; a test compares them.
+(Worktrees, Drive, Orbs), `done.tsx` (Replies, Studio, Coordinator). Change every copy; a test compares them.
 
 ## Workarounds we keep
 
@@ -70,6 +72,9 @@ These copy or work against Pi on purpose. Check them again when Pi changes.
 - **Web uses `node:child_process`**, not `ExecutionEnv`. Its processes are part of the plugin, not a session's commands, and need an empty
   environment and Node's permission flags.
 - **Web and Claude Agent both have the "whose session" rule** (`whose.ts`), because both use one person's sign-in. A test compares them.
+- **Orbs answers prompt reads from the Mac while an orb starts**, because Pi waits at most 10 seconds for a machine's `AGENTS.md` and then
+  goes on without it.
+- **Orbs uses `node:child_process`** for `amp`, which is this Mac's, not a session's command.
 - **Coordinator adds its own element above the message box** for threads' questions. Pi has no slot there.
 
 ## Removed plugins

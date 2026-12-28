@@ -1,0 +1,93 @@
+/* The button alone: where it stands in the row, and what of the row shows when, is Pi's, or Studio's where that is on.
+ * As quiet as what stands beside it, in the same type and on the same line. */
+.button[class] {
+	/* On the line by its words: a middle would be by its icon, and the words above their neighbours'. */
+	align-items: baseline;
+	max-inline-size: 11rem;
+	min-block-size: 0;
+	/* 28 high, as its neighbours. */
+	padding-block: 5px;
+	padding-inline: 6px 8px;
+	border-radius: var(--semantic-dimension-radius-small);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	letter-spacing: var(--semantic-typography-ui-secondary-letter-spacing);
+	white-space: nowrap;
+}
+
+.button > :has(> svg) {
+	align-self: center;
+	inline-size: 16px;
+	block-size: 16px;
+	color: var(--semantic-color-icon-secondary);
+}
+
+/* With no words of its own to stand on the line by. */
+.button[class]:not(:has(.name)) {
+	align-self: center;
+	padding-inline: 6px;
+}
+
+.name {
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* In a session it asks for little, and grows to its full length where the row has room. */
+.button.mark {
+	flex: 1 1 5rem;
+	min-inline-size: 0;
+	max-inline-size: max-content;
+	/* No taller than what stands beside it: the row is as high without it, and the message field stays where it is. */
+	padding-block: 2px;
+}
+
+.mark .name {
+	max-inline-size: 9rem;
+}
+
+/* It was to have a copy and has none. */
+.button[data-tung-orb-wrong] > :has(> svg) {
+	color: var(--semantic-color-icon-on-secondary-fill-warning);
+}
+
+.button[class]:is(:hover, [aria-pressed="true"]),
+.button:is(:hover, [aria-pressed="true"]) > :has(> svg) {
+	color: var(--semantic-color-text-primary);
+}
+
+.button[aria-pressed="true"] {
+	background: color-mix(in oklab, currentColor 10%, transparent);
+}
+
+@media (width < 48rem) {
+	.button:not(.mark) {
+		max-inline-size: 9rem;
+		padding-block: 8px;
+	}
+}
+
+/* In a row as short as a phone's (its container is the message box) the sign alone, its name in the sheet and in what
+ * a screen reader says. It takes 44 for a finger, 8 of them the empty end of the word before it. */
+@container (inline-size <= 30rem) {
+	.button.mark {
+		z-index: 1;
+		flex: none;
+		align-self: center;
+		justify-content: center;
+		inline-size: 44px;
+		max-inline-size: none;
+		block-size: 24px;
+		margin-inline-start: -8px;
+		padding: 0;
+	}
+
+	.button.mark::after {
+		inset: -10px 0;
+	}
+
+	.mark .name {
+		display: none;
+	}
+}
