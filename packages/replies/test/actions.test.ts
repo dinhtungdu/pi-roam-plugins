@@ -245,7 +245,7 @@ describe("a press on a pill", { concurrency: 2, skip: BROWSER_SKIP }, () => {
 				await w.tell(own, 1);
 				await w.shows("Push and archive");
 				await w.shot("land");
-				// What fails is said in the page's bar, whole, and moves nothing.
+				// Nothing that goes wrong moves the row.
 				const middles = `JSON.stringify([...document.querySelectorAll("[data-tung-replies] fieldset button, [data-studio-write]")].map((one) => { const { top, height } = one.getBoundingClientRect(); return top + height / 2; }))`;
 				const were = await browser.evaluate<string>(middles);
 				assert.equal(new Set(JSON.parse(were)).size, 1, "the pill and the keyboard's button stand on one line");
@@ -257,28 +257,31 @@ describe("a press on a pill", { concurrency: 2, skip: BROWSER_SKIP }, () => {
 						"[true,0]",
 						"the keyboard's sign is in the middle of its circle",
 					);
-				const long = "none-such, whose name goes on for as long as it takes to need line after line";
-				for (const [lines, backend] of [
-					["one", "x"],
-					["two", "none-such"],
-					["more", long],
-					["many", `${long}, ${long}, ${long}`],
-				] as const) {
-					await w.git(w.root, "config", "rebase.backend", backend);
-					await w.press(LAND);
-					const shown = `document.querySelector("[data-tung-done] [data-error-line]")`;
-					await browser.wait(`${shown}?.textContent.endsWith(${JSON.stringify(backend)}) === true`);
-					await w.shot(`failed-${lines}`);
-					// In the middle of all its lines, with nothing that moves it from there.
-					assert.equal(
-						await browser.evaluate(
-							`getComputedStyle(${shown}).alignItems + " " + getComputedStyle(${shown}, "::before").marginBlock`,
-						),
-						"center 0px",
-					);
-					assert.equal(await browser.evaluate(middles), were);
-				}
+				// The server can't be reached: the person's to know, in the page's bar, in plain words.
+				await w.git(w.root, "remote", "add", "origin", "https://no-such-host.invalid/shop.git");
+				await w.press(LAND);
+				await browser.wait(says("Can't reach the server. Check the connection, then try again."));
+				await w.shot("offline");
+				assert.equal(await browser.evaluate(middles), were);
+				// The sign is in the middle of all its lines, with nothing that moves it from there.
+				const note = `document.querySelector("[data-tung-done] [data-error-line]")`;
+				assert.equal(
+					await browser.evaluate(
+						`getComputedStyle(${note}).alignItems + " " + getComputedStyle(${note}, "::before").marginBlock`,
+					),
+					"center 0px",
+				);
+				await w.git(w.root, "remote", "remove", "origin");
+				// Git's own words are for the agent: the pill says it in two of ours, and a press hands them on.
+				await w.git(w.root, "config", "rebase.backend", "none-such");
+				await w.press(LAND);
+				await w.shows("Couldn't pushFix it");
+				await w.shot("failed");
+				assert.equal(await browser.evaluate(middles), were);
 				await w.git(w.root, "config", "--unset", "rebase.backend");
+				await browser.click("[data-tung-replies] fieldset button");
+				await browser.wait(says("Unknown rebase backend: none-such"));
+				await w.shows("Push and archive");
 				// Both sides changed the same file: the pill says so, and a press on it asks the agent.
 				for (const [folder, words] of [
 					[w.root, "theirs"],

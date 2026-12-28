@@ -31,10 +31,19 @@ function useTree(session: SessionId) {
 	return hold.kind !== "ready" || base === undefined ? undefined : { base, tree: hold.held.plain };
 }
 
+/** What git or GitHub itself said no with is for the agent to read; what Pi says in plain words is for the person. */
+const forAgent = (error: unknown, base: string) => {
+	const said = (error as { details?: { message?: MessageData } } | undefined)?.details?.message;
+	const words = said?.key === "git" || said?.key === "github" ? said.params?.[0] : undefined;
+	if (words === undefined) throw error;
+	return { stuck: messages.message("cantPush"), ask: messages.message("askPush", base, String(words)) };
+};
+
 type Land = NonNullable<Exclude<ReturnType<typeof useTree>, "wait">>["tree"]["land"];
 /** Puts the commits on the branch they came from, and answers `said`; where both sides changed, the agent can sort it out. */
 const landing = async (land: Land, base: string, said: MessageData, context: Context) => {
-	const done = await land({}, context);
+	const done = await land({}, context).catch((error: unknown) => forAgent(error, base));
+	if ("stuck" in done) return done;
 	if (done.kind === "conflict")
 		return {
 			stuck: messages.message("conflicts", base),
@@ -102,7 +111,8 @@ const useEnding: PillAction["use"] = ({ session }) => {
 				icon: CallSplitIcon,
 				// Not away yet: its checks and comments are to come, and the pill says where it is from then on.
 				run: async (context) => {
-					await tree.publish({}, context);
+					const sent = await tree.publish({}, context).catch((error: unknown) => forAgent(error, base));
+					if ("stuck" in sent) return sent;
 					stirred();
 					return undefined;
 				},

@@ -31,7 +31,7 @@ import { MachineConnections } from "@earendil-works/pi-roam/v1/server/environmen
 import { nearestDefaults, SessionRemoved } from "@earendil-works/pi-roam/v1/server/sessions";
 import { MovesFirst, Worktrees } from "./contract.server.ts";
 import { Ending, LandAnswer, Look, Merged, Moved, Published, type Pull, PullLook, UpdateAnswer } from "./contract.ts";
-import { type Repo, Repositories, type Taken } from "./git.ts";
+import { OFFLINE, type Repo, Repositories, type Taken } from "./git.ts";
 import { GitHub, HubError } from "./github.ts";
 import { placeOf } from "./layout.ts";
 import { inEnglish, messages } from "./messages.ts";
@@ -640,6 +640,8 @@ async function inWords<T>(work: Promise<T>): Promise<T> {
 	try {
 		return await work;
 	} catch (error) {
+		if ((error instanceof ProgramError || error instanceof HubError) && OFFLINE.test(error.message))
+			throw refused(messages.message("offline"));
 		if (error instanceof ProgramError) throw refused(messages.message("git", error.message));
 		if (error instanceof PullError) throw refused(messages.message(error.why));
 		if (!(error instanceof HubError)) throw error;

@@ -58,6 +58,7 @@ const en = {
 	pillPull: (n: number) => (n === 0 ? "Open pull request" : `Open #${n}`),
 	conflict: (names: string) => `Nothing changed. Both sides changed the same lines in ${names}.`,
 	resolve: "Ask the agent to fix it",
+	cantPush: "Couldn't push",
 	// How finished work goes out, for the whole project.
 	goes: "Finished work",
 	goesFor: "For the whole project",
@@ -110,6 +111,8 @@ const en = {
 	askCommit: "Commit your work on this branch.",
 	askResolve: (base: string, names: string) =>
 		`Rebase this branch onto the newest ${base} and resolve the conflicts in ${names}. Keep what both sides meant to do, then check that it still works.`,
+	askPush: (base: string, words: string) =>
+		`I couldn't push your work to ${base}. ${words}\n\nFind out why and fix it, then I push again. Force nothing. If only I can fix it, tell me what to do in plain words.`,
 	askChecks: (n: number, checks: string) =>
 		`These checks failed on pull request #${n}:\n\n${checks}\n\nFind out why (\`gh run view <run> --log-failed\` shows a GitHub Actions run), fix it and commit. I push it.`,
 	askSetUp:
@@ -126,6 +129,7 @@ const en = {
 	moved: "Not merged: the pull request has changed. Look again.",
 	notMergeable: "GitHub doesn't allow this merge now.",
 	git: (words: string) => `Git: ${words}`,
+	offline: "Can't reach the server. Check the connection, then try again.",
 	unreachable: "This session's machine can't be reached, or doesn't support worktrees (Windows).",
 	noRepository: "This session's folder isn't in a git repository with a commit.",
 	noBranch: "The project's folder isn't on a branch. Check one out there first.",

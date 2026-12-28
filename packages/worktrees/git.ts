@@ -550,8 +550,15 @@ export function topmost(listed: readonly string[]): string[] {
 }
 
 /** Git's own words, without its prefixes and hints. */
+/** What git, ssh and gh say when the server can't be reached: nothing is wrong with the work. */
+export const OFFLINE =
+	/could not resolve (host|proxy)|(failed|couldn't|could not) (to )?connect to|connection (timed out|refused)|operation timed out|network is (down|unreachable)|error connecting to/i;
+
 function said({ err, out }: Out): ProgramError {
 	const lines = `${err}\n${out}`.split("\n").map((line) => line.trim());
-	const words = lines.find((line) => /^(fatal|error|remote): /.test(line)) ?? lines.find((line) => line !== "");
+	const words =
+		lines.find((line) => OFFLINE.test(line)) ??
+		lines.find((line) => /^(fatal|error|remote): /.test(line)) ??
+		lines.find((line) => line !== "");
 	return new ProgramError((words ?? "Git failed.").replace(/^(fatal|error|remote): /, ""));
 }

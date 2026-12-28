@@ -140,6 +140,8 @@ From `packages/studio/tokens.module.css` unless noted. All **settled**.
 - **An error** is always Pi's `ErrorLine`, which Studio draws the same everywhere: a thin red sign and the words in ink
   (`studio/parts.module.css`). Never style your own. It says what went wrong and what to do, and stands under what failed. Where a new
   line would move things, as above the message box, it goes in the page's bar (`replies/done.tsx`).
+- **A program's own words** (git, gh) are for the agent, never for a person: say it in a few plain ones and let a press send the rest
+  (`worktrees/pill.ts`, `forAgent`).
 - **Stuck, but one press clears it:** no error. The button itself says so in amber, then what a press does: "Conflicts with main | Fix it"
   (`replies/pills.tsx`).
 - **An offer** (**ours**) shows once, where it would have helped: a quiet line under the message box with a cross (`notify/offer.tsx`).
