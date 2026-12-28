@@ -107,6 +107,8 @@
 	--studio-small: 0.75rem;
 	--studio-text: 0.875rem;
 	--studio-work: 1rem;
+	/* What is searched for, as large as the chips before it and what is found. */
+	--semantic-typography-ui-search-dialog-input-font-size: var(--studio-work);
 	/* A row of the sidebar, whoever puts it there, and 4px to the next. */
 	--studio-row: 1rem;
 	--studio-row-high: 38px;
