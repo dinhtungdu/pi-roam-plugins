@@ -1,4 +1,4 @@
-// The machine "Amp orb" as Pi offers it: a new session that is to work there gets an orb of its own.
+// The machine "Amp Orb" as Pi offers it: a new session that is to work there gets an orb of its own.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs";

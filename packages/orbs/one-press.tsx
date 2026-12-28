@@ -1,4 +1,4 @@
-// Choosing "Amp orb" in Pi's picker is the whole choice: an orb is new for each session, so a folder on it means nothing.
+// Choosing "Amp Orb" in Pi's picker is the whole choice: an orb is new for each session, so a folder on it means nothing.
 // Pi asks for one on every machine, and has no way to say otherwise. So once the row is pressed, its next page's "Scratch
 // folder" is pressed too, by the names Pi puts on the menu's rows. Where that finds nothing, the person sees that page.
 

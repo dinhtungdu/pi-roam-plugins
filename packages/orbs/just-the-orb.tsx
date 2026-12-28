@@ -1,4 +1,4 @@
-// The start screen's sentence with Amp orb picked: "in Amp orb", not "in a scratch folder at Amp orb", as there is no folder to
+// The start screen's sentence with Amp Orb picked: "in Amp Orb", not "in a scratch folder at Amp Orb", as there is no folder to
 // speak of. The words are Pi's, so they are marked and their style (`button.module.css`) shows the machine's name in their
 // place. Drawn only where a session is begun.
 import { useEffect } from "react";

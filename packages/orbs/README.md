@@ -1,10 +1,10 @@
 # Orbs
 
-Starts a session in a fresh [Amp orb](https://ampcode.com/docs/orbs). Pi and its agent stay on this Mac. The session's commands, files
+Starts a session in a fresh [Amp Orb](https://ampcode.com/docs/orbs). Pi and its agent stay on this Mac. The session's commands, files
 and terminals are in the orb.
 
-- **Start one:** choose the machine **Amp orb** where a new session works, with **Change folder**. That one press is enough: there is no folder to pick. Each session gets a fresh orb of its own, and each costs money.
-- A place's default location can be **Amp orb** too. Then every new session there starts one, also those an agent makes.
+- **Start one:** choose the machine **Amp Orb** where a new session works, with **Change folder**. That one press is enough: there is no folder to pick. Each session gets a fresh orb of its own, and each costs money.
+- A place's default location can be **Amp Orb** too. Then every new session there starts one, also those an agent makes.
 - The message is sent at once and the agent begins. Its tools wait until the orb is up, about a minute.
 - With no project it is an empty folder in the orb, as a scratch folder is on this Mac.
 - The project is cloned to `~/workspace/<repository>`, as Amp does, from its `origin`, at the branch this Mac has checked out, on a new branch of its own (`pi/orb-…`). What isn't

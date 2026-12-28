@@ -1,4 +1,4 @@
-// As a person does it: one press on Amp orb, a message, and the work is in the orb, not on this Mac.
+// As a person does it: one press on Amp Orb, a message, and the work is in the orb, not on this Mac.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, realpathSync, writeFileSync } from "node:fs";
@@ -22,9 +22,9 @@ import {
 
 const plugin = (folder: string) => fileURLToPath(new URL(`../../${folder}/`, import.meta.url));
 const there = (selector: string) => `(document.querySelector(${JSON.stringify(selector)}) !== null)`;
-const ROW = '[data-command-row="Amp orb"]';
+const ROW = '[data-command-row="Amp Orb"]';
 
-it("starts a session in an orb after one press on Amp orb", { skip: BROWSER_SKIP }, async () => {
+it("starts a session in an orb after one press on Amp Orb", { skip: BROWSER_SKIP }, async () => {
 	const top = realpathSync(mkdtempSync(join(tmpdir(), "orbs-pick-")));
 	const [home, shop] = [join(top, "home"), join(top, "shop")];
 	Object.assign(process.env, {

@@ -65,7 +65,7 @@ export const Keeper = orbsPlugin.local("keeper", {
 	version: 1,
 	params: {},
 	members: {
-		/** Before a session's worker starts: one begun on Amp orb moves to its own, a restored one's is taken out again. Never refuses. */
+		/** Before a session's worker starts: one begun on Amp Orb moves to its own, a restored one's is taken out again. Never refuses. */
 		starting: method(obj({ session: SessionIdSchema })),
 		gone: method(obj({ session: SessionIdSchema })),
 		/** Back to where the session would have worked without an orb. */
@@ -88,7 +88,7 @@ export const NO_ORIGIN = "none";
 const StartingEnv = startingEnvOf({ RemoteExecutionEnv, NodeExecutionEnv });
 const FreshEnv = freshEnvOf({ RemoteExecutionEnv, NodeExecutionEnv });
 /** Why nothing runs on the machine that stands for a fresh orb. */
-const ONLY_NEW = "Only a new session starts in an Amp orb: begin one there";
+const ONLY_NEW = "Only a new session starts in an Amp Orb: begin one there";
 
 /** A folder on a machine. */
 type Place = { readonly machine: MachineId; readonly folder: string } | undefined;

@@ -3,6 +3,6 @@
 	"name": "tung.orbs",
 	"version": "0.1.0",
 	"title": "Orbs",
-	"description": "Starts a session in a fresh Amp orb: Pi stays on this Mac, the work happens there.",
+	"description": "Starts a session in a fresh Amp Orb: Pi stays on this Mac, the work happens there.",
 	"requires": ["pi.environments", "pi.sessions", "pi.transcript"]
 }

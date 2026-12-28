@@ -2,20 +2,20 @@
 import { orbsPlugin } from "./plugin.ts";
 
 const en = {
-	orb: "Orb",
-	starting: "Starting orb…",
-	failed: "No orb",
-	works: "This session's commands, files and terminals are in an Amp orb. It pauses by itself about 20 minutes after the last work, and wakes with the next.",
+	Orb: "Orb",
+	starting: "Starting Orb…",
+	failed: "No Orb",
+	works: "This session's commands, files and terminals are in an Amp Orb. It pauses by itself about 20 minutes after the last work, and wakes with the next.",
 	startsText:
-		"Amp is starting an orb for this session. The agent begins as soon as it is up, usually in about a minute.",
-	failedText: (why: string) => `The orb didn't start, so this session has nowhere to work: ${why}`,
-	leftText: (why: string) => `This session works on this Mac, as its orb didn't start: ${why}`,
-	left: "No orb",
+		"Amp is starting an Orb for this session. The agent begins as soon as it is up, usually in about a minute.",
+	failedText: (why: string) => `The Orb didn't start, so this session has nowhere to work: ${why}`,
+	leftText: (why: string) => `This session works on this Mac, as its Orb didn't start: ${why}`,
+	left: "No Orb",
 	leave: "Work on this Mac instead",
-	noCode: (why: string) => `The project isn't in the orb: ${why}`,
-	noOrigin: "it has no address to clone from. The orb's folder is empty.",
-	keep: "Push what you want to keep: Amp deletes an orb nobody used for 30 days.",
+	noCode: (why: string) => `The project isn't in the Orb: ${why}`,
+	noOrigin: "it has no address to clone from. The Orb's folder is empty.",
+	keep: "Push what you want to keep: Amp deletes an Orb nobody used for 30 days.",
 	open: "Open in Amp",
-	notYours: "Only someone who may start sessions here can use an orb.",
+	notYours: "Only someone who may start sessions here can use an Orb.",
 };
 export const messages = orbsPlugin.messages({ en });
