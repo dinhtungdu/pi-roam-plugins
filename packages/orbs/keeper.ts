@@ -72,7 +72,7 @@ export const Keeper = orbsPlugin.local("keeper", {
 		leave: method(obj({ session: SessionIdSchema })),
 		/** Puts the orbs of archived sessions away. */
 		tidy: method(obj({})),
-		beginning: method(ofOrb, nullable(obj({ folder: str(), from: str() }))),
+		beginning: method(ofOrb, nullable(obj({ folder: str(), home: str(), from: str() }))),
 		cookie: method(obj({ machine: OrbId, fresh: bool() }), obj({ cookie: str() })),
 		ready: method(ofOrb, obj({ url: str(), sha: str() })),
 	},
@@ -80,8 +80,8 @@ export const Keeper = orbsPlugin.local("keeper", {
 
 /** The home of the one account Amp's orbs have. */
 const HOME = process.env.TUNG_ORBS_HOME ?? "/home/user";
-/** Where a session that belongs to no project works: an empty folder. */
-const SCRATCH = `${HOME}/scratch`;
+/** Where Amp itself works in an orb: a project is in a folder below, a session of no project in this one. */
+const SCRATCH = `${HOME}/workspace`;
 /** What a ready orb's `problem` says when the project has no address to clone from. */
 export const NO_ORIGIN = "none";
 
@@ -156,7 +156,7 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 
 		const fresh = (machine: string): MachineConnection => {
 			const connection = new Connection({ transport: () => Promise.reject(new PortalError(ONLY_NEW)) });
-			const never: Starting = { over: false, up: Promise.resolve(), folder: `${HOME}/work`, from: "" };
+			const never: Starting = { over: false, up: Promise.resolve(), folder: SCRATCH, home: HOME, from: "" };
 			return {
 				host: {
 					env: new FreshEnv({ connection, id: filesOf(machine), cwd: "/" }, never),
@@ -177,7 +177,7 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 			const from = await asServer((ctx) => sourceOf(row, ctx), context);
 			const going = row.step === "starting";
 			const start: Starting = {
-				...{ folder, from, over: !going },
+				...{ folder, home: HOME, from, over: !going },
 				up: going ? up(session) : Promise.resolve(),
 			};
 			const over = () => {
@@ -353,7 +353,7 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 				.at(-1)
 				?.replace(/\.git$/, "")
 				.replace(/[^\w.-]/g, "-");
-			const folder = scratch ? SCRATCH : `${HOME}/${name || "work"}`;
+			const folder = scratch ? SCRATCH : `${SCRATCH}/${name || "work"}`;
 			const by = { kind: "person", person: await asServer((ctx) => things.owner({}, ctx), context) } as const;
 			const what = { workspace: session, name: "Orb", input: {}, by, key: session };
 			const { thing } = await asServer((ctx) => makeThing(things, OrbKind, what, ctx), context);
@@ -456,7 +456,7 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 			},
 			beginning: async ({ machine }, ctx) => {
 				const row = await ofThing(machine, ctx);
-				return row.step === "starting" ? { folder: row.folder, from: await sourceOf(row, ctx) } : null;
+				return row.step === "starting" ? { folder: row.folder, home: HOME, from: await sourceOf(row, ctx) } : null;
 			},
 			cookie: async ({ machine, fresh }, ctx) => ({
 				cookie: await cookieOf((await ofThing(machine, ctx)).url, fresh),

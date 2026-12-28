@@ -65,7 +65,7 @@ export const Targets = orbsPlugin.remote("targets", {
 		/** The portal's cookie; `fresh`: the last one was refused. */
 		cookie: method(obj({ fresh: bool() }), obj({ cookie: str() })),
 		/** While it starts: where its project is there, and on this Mac (`""`: nowhere it can be read); `null` once started. */
-		starting: method(obj({}), nullable(obj({ folder: str(), from: str() }))),
+		starting: method(obj({}), nullable(obj({ folder: str(), home: str(), from: str() }))),
 		/** Waits until the orb is up, and answers its portal and pi-env's name there. */
 		ready: method(obj({}), obj({ url: str(), sha: str() })),
 	},

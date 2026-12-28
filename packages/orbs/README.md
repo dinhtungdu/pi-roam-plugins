@@ -7,7 +7,7 @@ and terminals are in the orb.
 - A place's default location can be **Amp orb** too. Then every new session there starts one, also those an agent makes.
 - The message is sent at once and the agent begins. Its tools wait until the orb is up, about a minute.
 - With no project it is an empty folder in the orb, as a scratch folder is on this Mac.
-- The project is cloned there from its `origin`, at the branch this Mac has checked out, on a new branch of its own (`pi/orb-…`). What isn't
+- The project is cloned to `~/workspace/<repository>`, as Amp does, from its `origin`, at the branch this Mac has checked out, on a new branch of its own (`pi/orb-…`). What isn't
   pushed doesn't come along.
 - **In the session**, **Orb** stands under the message box. Press it to read more, or to open the orb at Amp.
 - If the orb doesn't start, it says **No orb** and why. The session never moves to this Mac by itself: you choose that there.

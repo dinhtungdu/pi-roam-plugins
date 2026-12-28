@@ -15,7 +15,13 @@ type Env = RemoteExecutionEnv;
 type Answer<K extends keyof Env> = Env[K] extends (...args: never[]) => infer R ? R : never;
 
 /** The orb's start: over once it is up or failed. `from`: the project's folder on the machine this runs on, `""` for none. */
-export type Starting = { over: boolean; readonly up: Promise<unknown>; readonly folder: string; readonly from: string };
+export type Starting = {
+	over: boolean;
+	readonly up: Promise<unknown>;
+	readonly folder: string;
+	readonly home: string;
+	readonly from: string;
+};
 
 /** The class of such files, of the API's classes given. */
 export const startingEnvOf = ({ RemoteExecutionEnv, NodeExecutionEnv }: Classes) =>
@@ -29,9 +35,9 @@ export const startingEnvOf = ({ RemoteExecutionEnv, NodeExecutionEnv }: Classes)
 			this.#here = new NodeExecutionEnv({ cwd: starting.from || "/" });
 		}
 
-		/** `path` in full; the home is the folder the project is in. */
+		/** `path` in full. */
 		#full(path: string): string {
-			const home = posix.dirname(this.#starting.folder);
+			const { home } = this.#starting;
 			return posix.resolve(this.cwd, path === "~" || path.startsWith("~/") ? `${home}${path.slice(1)}` : path);
 		}
 		/** Reads what `path` names in the project here; what is outside it is missing, as a new orb has nothing for an agent. */

@@ -70,7 +70,7 @@ async function begun(inProject: boolean) {
 			const author = { kind: "plugin", plugin: orbsPlugin.name, name: "Test" } as const;
 			await control.send({ text: "Add Apple Pay", author, requestId: crypto.randomUUID() }, ctx);
 		}, context);
-		const clone = join(home, inProject ? "shared" : "scratch");
+		const clone = join(home, inProject ? "workspace/shared" : "workspace");
 		for (let i = 0; i < 300 && !existsSync(join(clone, "pay.ts")); i++) await new Promise((r) => setTimeout(r, 100));
 		assert.equal(existsSync(join(clone, "pay.ts")), true);
 		if (inProject) assert.match(git(clone, "branch", "--show-current"), /^pi\/orb-/);

@@ -67,7 +67,7 @@ it("starts a session in an orb after one press on Amp orb", { skip: BROWSER_SKIP
 		await browser.click("[data-coding-start-composer] [data-composer-send]");
 		await browser.wait(there('[data-tung-orb="starting"]'));
 		await browser.wait(`document.body.textContent.includes("Apple Pay is in.")`);
-		assert.equal(existsSync(join(home, "shared/pay.ts")), true);
+		assert.equal(existsSync(join(home, "workspace/shared/pay.ts")), true);
 		assert.equal(existsSync(join(shop, "pay.ts")), false);
 	} finally {
 		writeFileSync(join(top, "stop"), "");
