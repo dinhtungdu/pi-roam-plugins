@@ -1,4 +1,4 @@
-// A drawing in the agent's answer: OpenUI's whole chat library over the block's text, and the person's presses sent as
+// A drawing in the agent's answer: OpenUI's library over the block's text, and the person's presses sent as
 // their message.
 import { Button } from "@earendil-works/elanor-react";
 import { type SessionId, type ThingId, uuidv7, type WorkspaceId } from "@earendil-works/pi-roam/v1";
@@ -10,9 +10,9 @@ import { memo, useLayoutEffect, useRef, useState, useSyncExternalStore } from "r
 import { createPortal } from "react-dom";
 import { useFilled, useFilledBefore } from "./filled.ts";
 import { messages } from "./messages.ts";
-import { BuiltinActionType, chatLibrary, Picked, Renderer, ThemeProvider } from "./openui/library.js";
+import { BuiltinActionType, COPY, library, Picked, Renderer, ThemeProvider } from "./openui/library.js";
 import { type Place, usePlaces } from "./places.ts";
-import { choiceIn, inPi, type Reply, replyIn, saidBy, webAddress } from "./source.ts";
+import { choiceIn, fieldsOf, inPi, type Reply, replyIn, saidBy, webAddress } from "./source.ts";
 import { DARK, LIGHT } from "./theme.ts";
 import styles from "./visuals.module.css";
 
@@ -22,16 +22,12 @@ export function Drawings() {
 	const places = usePlaces();
 	const mode = useSyncExternalStore(followScheme, schemeNow);
 	if (places.length === 0) return null;
-	return (
-		<ThemeProvider darkTheme={DARK} lightTheme={LIGHT} mode={mode}>
-			{places.map((place) => createPortal(<Drawing place={place} />, place.host, String(place.key)))}
-		</ThemeProvider>
-	);
+	return places.map((place) => createPortal(<Drawing mode={mode} place={place} />, place.host, String(place.key)));
 }
 
 const NO_READ = [] as const;
 
-const Drawing = memo(function Drawing({ place }: { readonly place: Place }) {
+const Drawing = memo(function Drawing({ mode, place }: { readonly mode: "light" | "dark"; readonly place: Place }) {
 	const { block, code, conversation, session, writing } = place;
 	const { t } = useMessages(messages);
 	const hold = useHeld(
@@ -47,6 +43,8 @@ const Drawing = memo(function Drawing({ place }: { readonly place: Place }) {
 	const [refused, setRefused] = useState(false);
 	const [empty, setEmpty] = useState(false);
 	const drawn = useRef<HTMLDivElement>(null);
+	const parsed = useRef<ParseResult | null>(null);
+	const now = useRef<Record<string, unknown>>({});
 	const key = `${session}/${conversation}/${code}`;
 	const { start, nth, keep } = useFilled(key);
 	// Nothing came of what was written: the block shows as it is.
@@ -80,10 +78,15 @@ const Drawing = memo(function Drawing({ place }: { readonly place: Place }) {
 			if (url !== undefined) window.open(url, "_blank", "noopener,noreferrer");
 			return;
 		}
+		if (event.type === COPY) {
+			await navigator.clipboard.writeText(String(event.params?.text ?? "")).catch(() => {});
+			return;
+		}
 		if (event.type !== BuiltinActionType.ContinueConversation || action.pending) return;
 		setRefused(send === undefined);
 		if (send === undefined) return;
-		const form = event.formName === undefined ? undefined : event.formState?.[event.formName];
+		const state = { ...parsed.current?.stateDeclarations, ...start, ...now.current, ...event.formState };
+		const form = event.formName === undefined ? [] : fieldsOf(parsed.current?.root, event.formName, state);
 		const text = saidBy(event.humanFriendlyMessage, form);
 		const done = await action.run((ctx) =>
 			send.submit({ parts: [text], whenBusy: "steer", requestId: uuidv7() }, ctx),
@@ -101,21 +104,27 @@ const Drawing = memo(function Drawing({ place }: { readonly place: Place }) {
 			ref={drawn}
 		>
 			<Picked value={revising ? undefined : picked}>
-				<Renderer
-					key={nth}
-					isStreaming={writing}
-					library={chatLibrary}
-					onAction={press}
-					// What it couldn't draw it leaves out; with nothing left the source shows.
-					onError={() => {}}
-					onParseResult={(result: ParseResult | null) => setEmpty(result?.root == null)}
-					// While it is written it is another drawing with every line.
-					onStateUpdate={(state) => {
-						if (!writing) keep(state);
-					}}
-					response={code}
-					{...(start === undefined ? {} : { initialState: start })}
-				/>
+				<ThemeProvider darkTheme={DARK} lightTheme={LIGHT} mode={mode}>
+					<Renderer
+						key={nth}
+						isStreaming={writing}
+						library={library}
+						onAction={press}
+						// What it couldn't draw it leaves out; with nothing left the source shows.
+						onError={() => {}}
+						onParseResult={(result: ParseResult | null) => {
+							parsed.current = result;
+							setEmpty(result?.root == null);
+						}}
+						// While it is written it is another drawing with every line.
+						onStateUpdate={(state) => {
+							now.current = state;
+							if (!writing) keep(state);
+						}}
+						response={code}
+						{...(start === undefined ? {} : { initialState: start })}
+					/>
+				</ThemeProvider>
 			</Picked>
 			{folded ? <Sent reply={reply} revise={() => setRevising(true)} /> : null}
 			{revising || (picked !== undefined && !folded) ? (

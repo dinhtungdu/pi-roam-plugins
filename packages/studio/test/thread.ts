@@ -48,8 +48,8 @@ const ASK = "ask";
 const DRAWN = `Six of nine are on main. Nothing waits on you.
 
 \`\`\`openui-lang
-root = Card([facts])
-facts = Facts([Fact("On main", 6, "Two since this morning", "success"), Fact("At work", 2, "Search, receipts", "info"), Fact("Not begun", 1, "Google Pay")])
+root = Col([facts])
+facts = Grid([Card([Caption("On main"), Title("6", "xl"), Badge("Two since this morning", "success")]), Card([Caption("At work"), Title("2", "xl"), Badge("Search, receipts", "info")]), Card([Caption("Not begun"), Title("1", "xl"), Badge("Google Pay")])], 3, 150)
 \`\`\``;
 
 const bash = (command: string) => callAnswer("bash", { command });
@@ -137,7 +137,7 @@ export const WIDE: readonly Step[] = [
 		text: "table",
 		answers: [
 			drawn(
-				`root = Card([t, b])\nt = Table([Col("Automation name", ["Look after", "b"]), Col("When it runs", ["Every day at nine", "x"]), Col("Last result", ["All of it is fine", "y"]), Col("Something", ["All of it is fine", "y"]), Col("Actions here", ["All of it is fine", "y"])])\nb = BarChart(["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], [Series("Search", [1,2,3,4,5,6,7])])`,
+				`root = Col([t, b])\nt = Table(["Automation name", "When it runs", "Last result", "Something", "Actions here"], [["Look after", "Every day at nine", "All of it is fine", "All of it is fine", "All of it is fine"], ["b", "x", "y", "y", "y"]])\nb = Chart("bar", @Each(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], "d", {day: d, Search: 3}), "day", ["Search"])`,
 			),
 		],
 	},
@@ -146,7 +146,7 @@ export const WIDE: readonly Step[] = [
 		text: "ideas",
 		answers: [
 			drawn(
-				`root = Card([i, c, t, ch, car, ask])\ni = Ideas([Idea("Automations", "Prompts that run once, daily, on chosen weekdays or every so often.", "info", "clock")])\nc = Choices(["Setup","Backup","Writers"], [Choice("SQLite","My pick",["None","Copy one file","One at a time"],"database"), Choice("Postgres","When you outgrow",["A server to run","A scheduled dump","Many"],"server")])\nt = TagBlock(["one long tag of words", "another long tag of words", "third"])\nch = ContextCardBlock([ContextCardItem("a", Tag("Worktrees: pull requests"), "Add on to the existing plugin, for projects that don't push straight to main."), ContextCardItem("b", Tag("tung.tour", null, "sm", "info"), "A large change explained as a few steps, in an order that makes sense.")])\ncar = Carousel([[TextContent("one one one")],[TextContent("two")],[TextContent("three")]])\nask = Ask(["Show the yearly price of all of it", "Delete exports after thirty days", "Keep them"])`,
+				`root = Col([i, c, t, car, ask])\ni = Card([Title("Automations", "md"), Text("Prompts that run once, daily, on chosen weekdays or every so often.", "sm")])\nc = Choices(["Setup","Backup","Writers"], [Choice("SQLite","My pick",["None","Copy one file","One at a time"],"database"), Choice("Postgres","When you outgrow",["A server to run","A scheduled dump","Many"],"server")])\nt = Row([Badge("one long tag of words"), Badge("another long tag of words"), Badge("third")], 2, null, null, true)\ncar = Carousel([Card([Text("one one one")]), Card([Text("two")]), Card([Text("three")])])\nask = Ask(["Show the yearly price of all of it", "Delete exports after thirty days", "Keep them"])`,
 			),
 		],
 	},

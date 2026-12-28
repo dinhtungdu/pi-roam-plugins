@@ -1,45 +1,33 @@
 // Every part a drawing has, by kind: what `look.test.ts` draws to be looked at, and measures.
-export const controls = `root = Card([btns, form, seats, alerts])
-alerts = SwitchGroup("Alerts", [SwitchItem("Notify me", "When it is done", "notify", true), SwitchItem("Quiet", "", "quiet")])
-btns = Buttons([Button("Build the export"), Button("You decide", null, "secondary"), Button("Later", null, "tertiary"), Button("Delete all", null, "primary", "destructive")])
-form = Form("f", Buttons([Button("Send")]), [a, b, c, d, e, f, g, h])
-a = FormControl("Name", Input("Name", "Anything"), "Shown to everyone")
-b = FormControl("Note", TextArea("Note", "In your own words", 2))
-c = FormControl("Project", Select("Project", [SelectItem("a", "Plugins"), SelectItem("b", "Tutor")], "Pick one"))
-d = FormControl("Day", DatePicker("Day"))
-e = FormControl("Include", CheckBoxGroup("Include", [CheckBoxItem("Orders", "Paid and open", "o", true), CheckBoxItem("Refunds", "", "r")]))
-f = FormControl("How often", RadioGroup("How often", [RadioItem("Every day", "In the morning", "d"), RadioItem("Every week", "", "w")], "d"))
-g = FormControl("Parts", Chips("Parts", "multiple", [ChipItem("o", "Orders"), ChipItem("p", "Picked"), ChipItem("q", "Customers")], null, ["p"]))
-h = FormControl("Format", OptionCards("Format", "single", [OptionCard("CSV", "CSV", "Opens in a spreadsheet", Icon("table")), OptionCard("PDF", "PDF", "Ready to print", Icon("file-text"))], null, "CSV"))
-$seats = [12]
-seats = FormControl("Seats", Slider("Seats", "discrete", 1, 30, 1, [12], null, null, $seats))`;
-export const containers = `root = Card([facts, longs, choices, ideas, tbl, tabs, acc, call, call2, tc, list, clicks, steps, tags, ents, code, sec])
-facts = Facts([Fact("Tests", 24, "All pass", "success"), Fact("Old exports", "Open", "Kept for now", "warning")])
+export const controls = `root = Col([btns, form, tool])
+btns = Row([Button("Build the export"), Button("You decide", null, "outline"), Button("Later", null, "ghost"), Button("Delete all", null, "solid", "danger"), IconButton("plus", @Set($seats, $seats + 1), "More")], 2, null, null, true)
+$name = ""
+$note = ""
+$project = null
+$day = null
+$orders = true
+$often = "Every day"
+$format = "csv"
+$seats = 12
+$tab = "Week"
+$left = 90
+form = Form([Input($name, "Name", "text", "Anything", {required: true}), TextArea($note, "Note", "In your own words", 2), Select($project, ["Plugins", "Tutor"], "Project", "Pick one"), DatePicker($day, "Day"), Checkbox($orders, "Orders"), RadioGroup($often, ["Every day", "Every week"], "How often"), RadioGroup($often, ["Every day", "Every week"], "As pills", "pills"), RadioGroup($format, [{value: "csv", label: "CSV", description: "Opens in a spreadsheet"}, {value: "pdf", label: "PDF", description: "Ready to print"}], "Format", "cards"), Button("Send")])
+tool = Card([SegmentedControl($tab, ["Week", "Month"]), Slider($seats, 1, 30, 1, "Seats"), Timer($left, "Tea")])`;
+export const containers = `root = Col([Title("What changed", "lg"), facts, choices, tbl, list, steps, Quote("Fewer edges.", "The look"), code, Math("E = mc^2"), pop, cards, flash, draw, Markdown("Some **bold** words and a [link](https://pi.dev).\\n\\n- one\\n- two"), Divider(), Ask(["Show the diff", "Commit it"])])
+facts = Grid([Card([Caption("Tests"), Title("24", "xl"), Badge("All pass", "success")]), Card([Caption("A title that goes on for quite a while in one card"), Title("A value that is long too", "xl"), Badge("Kept for now", "warning")])], 2, 150)
 choices = Choices(["Setup", "Backup"], [Choice("SQLite", "My pick", ["None", "Copy a file"], "database"), Choice("Postgres", "When you outgrow it", ["A server", "A dump"], "server")])
-longs = Facts([Fact("A title that goes on for quite a while in one card", "A value that is long too", "And a note under it that says more than fits on a line of a phone", "info"), Fact("Short", 1)])
-ideas = Ideas([Idea("Morning", "Get daylight soon after waking.", "info", "sun"), Idea("Evening", "Dim the lights.", "neutral", "moon")])
-tbl = Table([Col("Browser", ["Safari", "Chrome", "Firefox"]), Col("Before", ["48 ms", "16 ms", "20 ms"]), Col("After", [0, 0, 1], "number")])
-tabs = Tabs([TabItem("a", "What changed", [TextContent("The words of it.")]), TabItem("b", "What is left", [TextContent("More.")])])
-acc = Accordion([AccordionItem("a", "What about old links?", [TextContent("They stop working.")]), AccordionItem("b", "Can I undo it?", [TextContent("Yes.")])])
-call = Callout("info", "Changes take a while", "Each record may be cached for an hour.")
-call2 = Callout("warning", "Old exports are kept", "Deleting them frees space.")
-tc = TextCallout("danger", "Two tests fail", "Both on a phone.")
-list = ListBlock([ListItem("Export button", "On the Orders page"), ListItem("Rows as they are read", "Memory stays flat")], "number")
-clicks = ListBlock([ListItem("Open the export", "It downloads", null, null, @ToAssistant("Open")), ListItem("Show the diff", "Three files", null, null, @ToAssistant("Diff"))])
-steps = Steps([StepsItem("Find the colours", "In every file."), StepsItem("Move them", "Into variables.")])
-tags = TagBlock(["Quick start", "No server"])
-ents = EntityList([{left: "Main agent", right: "$31.20"}, {left: "Subagents", right: "$10.50"}])
-code = CodeBlock("ts", "const open = true;\\nrun(open);")
-sec = SectionBlock([SectionItem("s", "When I would switch", [TextContent("When a second machine has to write.")])], true)`;
-export const charts = `root = Card([bar, line, area, hbar, pie, radar, stack, scat])
-days = ["Mon", "Tue", "Wed", "Thu", "Fri"]
-x = [3.1, 2.9, 3.4, 7.2, 6.8]
-y = [1.2, 1.1, 0.9, 1.4, 1.3]
-bar = BarChart(days, [Series("Search", x), Series("Images", y)], "stacked", null, "USD")
-line = LineChart(days, [Series("Search", x), Series("Images", y)], "natural", "Day", "USD")
-area = AreaChart(days, [Series("Search", x)], "natural")
-hbar = HorizontalBarChart(["Studio", "Tutor", "Replies"], [Series("Lines", [5658, 2576, 1325])])
-pie = PieChart(["Main", "Sub", "Other"], [31, 10, 5], "donut")
-radar = RadarChart(["Speed", "Cost", "Ease", "Look"], [Series("Ours", [8, 6, 7, 9]), Series("Theirs", [6, 7, 8, 5])])
-stack = SingleStackedBarChart(["Used", "Left"], [225, 75])
-scat = ScatterChart([ScatterSeries("Runs", [Point(1, 2), Point(2, 4), Point(3, 3), Point(4, 6)])], "Size", "Time")`;
+tbl = Table(["Browser", "Before", "After", "State"], [["Safari", "48 ms", 0, Badge("ok", "success")], ["Chrome", "16 ms", 0, Badge("ok", "success")], ["Firefox", "20 ms", 1, Badge("slow", "warning")]])
+list = List([ListItem("Export button", "On the Orders page"), ListItem("Rows as they are read", "Memory stays flat")], "number")
+steps = List([ListItem("Find the colours", "In every file.", "9:00"), ListItem("Move them", "Into variables.", "9:30")], "number", true)
+code = Code("const open = true;\\nrun(open);", "ts")
+pop = Row([Text("What it means"), Popover([Icon("info", "sm")], "A word or two.")], 1)
+cards = Carousel([Card([Title("One", "md")]), Card([Title("Two", "md")]), Card([Title("Three", "md")])], 200)
+flash = Flashcard("What is 7 × 8?", "56", "Tap")
+draw = Svg([Rect(20, 20, 60, 40, "surface", "ink", 2), Line(80, 40, 140, 40, "info", 2), Polygon("148,40 138,35 138,45", "info"), Rect(150, 20, 60, 40, "surface", "ink", 2), SvgText("Page", 50, 78, 11, "muted", "middle"), SvgText("Server", 180, 78, 11, "muted", "middle")], "0 0 240 90", "The page asks the server")`;
+export const charts = `root = Col([bar, line, area, donut, scat])
+days = [{day: "Mon", Search: 3.1, Images: 1.2}, {day: "Tue", Search: 2.9, Images: 1.1}, {day: "Wed", Search: 3.4, Images: 0.9}, {day: "Thu", Search: 7.2, Images: 1.4}]
+bar = Chart("bar", days, "day", ["Search", "Images"], null, true)
+line = Chart("line", days, "day", ["Search", "Images"])
+area = Chart("area", days, "day", ["Search"])
+donut = Chart("donut", [{who: "Main", part: 31}, {who: "Sub", part: 10}, {who: "Other", part: 5}], "who", ["part"], "percent")
+scat = Chart("scatter", [{size: 1, time: 2}, {size: 2, time: 4}, {size: 3, time: 3}], "size", ["time"])`;

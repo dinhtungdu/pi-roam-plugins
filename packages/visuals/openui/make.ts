@@ -1,12 +1,10 @@
-// Makes what the plugin ships of OpenUI (`npm run openui`): the page's `library.js` and `library.css`, all of its chat
-// library in one file each, and `prompt.ts`, what the agent is told about it. Shipped made, so installing the plugin
-// installs none of OpenUI's packages; React stays the page's own.
+// Makes what the plugin ships of OpenUI (`npm run openui`): the page's `library.js`, all of its Intelligent UI library in one
+// file, and `prompt.ts`, what the agent is told about it. Shipped made, so installing the plugin installs none of OpenUI's
+// packages; React stays the page's own.
 import { readFileSync, writeFileSync } from "node:fs";
-import { defaultDarkTheme, defaultLightTheme } from "@openuidev/react-ui";
 import { build, type Plugin } from "esbuild";
 import { guide } from "../guide.ts";
-import { THEME } from "../theme.ts";
-import { chatLibrary } from "./chat.ts";
+import { library } from "./own.ts";
 
 const here = (name: string) => new URL(name, import.meta.url);
 
@@ -33,6 +31,47 @@ const pageReact: Plugin = {
 	},
 };
 
+/** What of the library's own code is another here. Each is looked for, so a newer library that has it no more says so. */
+const CHANGES: readonly (readonly [file: RegExp, from: string, to: string])[] = [
+	// Its styles, which the page's rules refuse in a `<style>` (`sheet.ts`).
+	[/react-components\/dist\/styles\/styleTag\.mjs$/, 'createElement("style")', 'createElement("tung-style")'],
+	[
+		/library\/dist\/components\/ThemeProvider\/ThemeProvider\.mjs$/,
+		'createElement("style")',
+		'createElement("tung-style")',
+	],
+	// A formula by the browser itself, without KaTeX's fonts, which the page's rules refuse as well.
+	[/components\/Math\/Math\.mjs$/, 'output: "htmlAndMathml"', 'output: "mathml"'],
+	[/components\/Math\/Math\.mjs$/, 'import("katex/dist/katex.min.css")', "Promise.resolve()"],
+	[/mathRenderer\.mjs$/, 'import "katex/dist/katex.min.css";', ""],
+	[
+		/mathRenderer\.mjs$/,
+		"export { rehype_katex_default as default }",
+		'export default (options) => rehype_katex_default({ ...options, output: "mathml" })',
+	],
+];
+const changed = new Set<string>();
+const changes: Plugin = {
+	name: "changes",
+	setup({ onLoad, onResolve }) {
+		onLoad({ filter: /@openuidev\/.*\.mjs$/ }, ({ path }) => {
+			let contents = readFileSync(path, "utf8");
+			for (const [file, from, to] of CHANGES)
+				if (file.test(path) && contents.includes(from)) {
+					contents = contents.replaceAll(from, to);
+					changed.add(`${file} ${from}`);
+				}
+			return { contents, loader: "js" };
+		});
+		// The button is Pi's, but for a segment of a control, which is the library's own shaped anew.
+		onResolve({ filter: /\/Button\/Button\.mjs$/ }, ({ importer }) => {
+			if (!/library\/dist\/(lib\/Button|components\/Timer)\//.test(importer)) return undefined;
+			changed.add("button");
+			return { path: here("button.tsx").pathname };
+		});
+	},
+};
+
 const { metafile } = await build({
 	entryPoints: { library: here("library.ts").pathname },
 	outdir: here(".").pathname,
@@ -41,12 +80,15 @@ const { metafile } = await build({
 	minify: true,
 	format: "esm",
 	target: "es2023",
+	jsx: "automatic",
 	charset: "utf8",
 	legalComments: "none",
 	define: { "process.env.NODE_ENV": '"production"', "import.meta.env": '{"MODE":"production"}' },
-	plugins: [pageParts, pageReact],
+	plugins: [pageParts, pageReact, changes],
 	banner: { js: "/* OpenUI (MIT, Thesys Inc.) and what it uses, bundled by make.ts: see ../THIRD_PARTY.md. */" },
 });
+for (const name of [...CHANGES.map(([file, from]) => `${file} ${from}`), "button"])
+	if (!changed.has(name)) throw new Error(`The library is another now: nothing to change at ${name}`);
 
 // Whose code that is.
 const packages = new Map<string, string>();
@@ -58,41 +100,29 @@ for (const input of Object.keys(metafile.inputs)) {
 }
 writeFileSync(
 	here("../THIRD_PARTY.md"),
-	`# Third-party code\n\n\`openui/library.js\` and \`openui/library.css\` hold [OpenUI](https://github.com/thesysdev/openui) (MIT, Copyright\nThesys Inc.) and what it uses, bundled by \`openui/make.ts\`. \`openui/prompt.ts\` is made from OpenUI's own text.\n\n| Package | Version | License |\n| --- | --- | --- |\n${[...new Set(packages.values())].sort().join("\n")}\n`,
+	`# Third-party code\n\n\`openui/library.js\` holds [OpenUI](https://github.com/thesysdev/openui) (MIT, Copyright Thesys Inc.) and what it\nuses, bundled by \`openui/make.ts\`. \`openui/prompt.ts\` is made from OpenUI's own text.\n\n| Package | Version | License |\n| --- | --- | --- |\n${[...new Set(packages.values())].sort().join("\n")}\n`,
 );
 
-// The theme as a style sheet: the page's rules let no script add styles, which is how OpenUI brings its own.
-const kebab = (key: string) =>
-	key.replace(/([a-z])([0-9])/g, "$1-$2").replace(/[A-Z]/g, (one) => `-${one.toLowerCase()}`);
-const known = new Set(readFileSync(here("library.css"), "utf8").match(/--openui-[a-z0-9-]+/g));
-const tokens: string[] = [];
-for (const [key, value] of Object.entries({ ...defaultLightTheme, ...THEME })) {
-	const night = { ...defaultDarkTheme, ...THEME }[key as keyof typeof THEME];
-	if (typeof value !== "string" || typeof night !== "string") continue;
-	const name = `--openui-${kebab(key)}`;
-	if (!known.has(name)) console.warn(`${name}: not in the style sheet`);
-	const own = (text: string) =>
-		text
-			.replace(/"Inter", sans-serif/g, THEME.fontBody as string)
-			.replace(/"SFMono-Regular", Menlo, monospace/g, THEME.fontCode as string);
-	if (value === night) tokens.push(`${name}:${own(value)}`);
-	else if (/^(oklch|rgb|#)[^,]*$/.test(value)) tokens.push(`${name}:light-dark(${value},${night})`);
-	else console.warn(`${name}: light only`);
-}
-writeFileSync(here("library.css"), `:root:root{${tokens.join(";")}}\n`, { flag: "a" });
-
-// The signatures alone, each type that is long and said often under a name of its own.
-const { components } = chatLibrary.toSpec();
+// The signatures alone, what is long and said often under a name of its own.
+const { components, functions = {} } = library.toSpec();
+const ALIGN = '"start" | "center" | "end" | "stretch"';
 const parts = Object.values(components)
 	.map(({ signature }) =>
 		signature
-			.replace(/\((?:\w+ \| )*TextContent \| MarkDownRenderer[^)]*\)/g, "Part")
-			.replace(/\{required\?: boolean[^}]*\}/g, "Rules")
-			.replace(/\$binding<[^<>]*(?:<[^<>]*>)?[^<>]*>/g, "$x")
-			.replace(/ActionExpression/g, "Action"),
+			.replace(/\$binding<[^<>]*>/g, "$x")
+			.replace(/ActionExpression/g, "Action")
+			.replaceAll("(Circle | Ellipse | Rect | Line | Path | Polyline | Polygon | SvgText | G)[]", "Shape[]")
+			.replaceAll("(Circle | Ellipse | Rect | Line | Path | Polyline | Polygon | SvgText)[]", "Shape[]")
+			.replaceAll("(string | {value: string, label: string})[]", "Option[]")
+			.replaceAll(ALIGN, "Align")
+			.replaceAll("string | number | Node[]", "string | Node[]")
+			.replaceAll("text: string | number", "text: string"),
 	)
+	.join("\n");
+const calls = Object.values(functions)
+	.map(({ signature }) => `@${signature.replace(/ → .*/, "")}`)
 	.join("\n");
 writeFileSync(
 	here("prompt.ts"),
-	`// Made by make.ts: never edited by hand.\nexport const PROMPT = ${JSON.stringify(guide(parts))};\n`,
+	`// Made by make.ts: never edited by hand.\nexport const PROMPT = ${JSON.stringify(guide(parts, calls))};\n`,
 );

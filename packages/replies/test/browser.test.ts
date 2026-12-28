@@ -300,16 +300,16 @@ it(
 			// No request of the replies' own takes a turn of the script: each answer says itself what is next.
 			const script = [
 				drawn(
-					'root = Card([facts, Ask(["Commit it", "Show what changed"])])\nfacts = Facts([Fact("Tests", 24, "All pass", "success")])',
+					'root = Col([facts, Ask(["Commit it", "Show what changed"])])\nfacts = Card([Caption("Tests"), Title("24", "xl"), Badge("All pass", "success")])',
 				),
 				drawn(
-					'root = Card([c])\nc = Choices(["Setup"], [Choice("SQLite", "My pick", ["None"]), Choice("Postgres", "Later", ["A server"])])',
+					'root = Col([c])\nc = Choices(["Setup"], [Choice("SQLite", "My pick", ["None"]), Choice("Postgres", "Later", ["A server"])])',
 				),
 				drawn(
-					'root = Card([f])\nf = Form("f", Buttons([Button("Build it")]), [FormControl("Note", Input("Note", "Anything"))])',
+					'root = Col([f])\n$note = ""\nf = Form([Input($note, "Note", "text", "Anything"), Button("Build it")])',
 				),
-				drawn('root = Card([Ask(rows.name)])\nrows = [{name: "Ship it"}, {name: "Wait a day"}]'),
-				drawn('root = Card([Ask(["Ship it now"])])'),
+				drawn('root = Col([Ask(rows.name)])\nrows = [{name: "Ship it"}, {name: "Wait a day"}]'),
+				drawn('root = Col([Ask(["Ship it now"])])'),
 			];
 			const provider = await testModelProvider(server, { workspace: root, by: page.as, script }, context);
 			const session = await server.host.root(async (ctx) => {

@@ -1,6 +1,6 @@
 # Visual answers
 
-The agent answers with tables, charts, cards, tabs, forms and buttons drawn in its reply, with the whole OpenUI library. What you press or fill in goes back to it as your message. It also shows pictures and short films right in its answer.
+The agent answers with tables, charts, drawings, forms and small tools that work right in its reply, with OpenUI's Intelligent UI. What you send with a button goes back to it as your message. It also shows pictures and short films right in its answer.
 
 There is nothing to press to start: ask as you always do. An answer begins with its words, and what has a shape (a comparison, results, figures, a plan, what the agent needs to know from you) is drawn below them while it is written.
 Short replies stay words; ask for plain text to have any other answer in words too.
@@ -12,8 +12,9 @@ Short replies stay words; ask for plain text to have any other answer in words t
 - **A choice** made stands alone; **Revise** brings the others back.
 - **Next steps** show above the message box while [`tung.replies`](../replies) has them there, where one can be edited first;
   else as buttons in the answer.
-- **A calculator** follows as you change its numbers.
-- **Search, filters and tabs** work in the drawing itself, without asking the agent.
+- **A tool** works in the drawing itself, without asking the agent: a calculator follows its numbers, a list is ticked off, a
+  guide goes on step by step, a timer runs, a text is copied.
+- **A drawing** shows what is hard to picture in words: parts, steps, how something works.
 - **Copy** under an answer copies it as it was written, the drawing as its source.
 
 - **A picture**, such as a screenshot of what it just built, stands in the answer, two or three side by side. A press shows it as
@@ -46,7 +47,7 @@ A line in a list, a table or a sentence stays as it is.
 
 ## What it costs
 
-The agent is told about every component the library has: about 3,000 tokens, and 150 for pictures, at the start of each session's prompt, read
+The agent is told about every component and function the library has: about 3,500 tokens, and 150 for pictures, at the start of each session's prompt, read
 from the provider's cache after the first request. Only the session's main conversation gets them; a subagent answers in words.
 
 The library is part of the page's script, about 1 MB more to load the first time.
@@ -57,14 +58,18 @@ The library is part of the page's script, about 1 MB more to load the first time
 like, and the language, then the signature of every part. It is short on purpose. The model lays out an answer well by
 itself, and rules make it literal: before adding one, try it without. `npm run openui` makes the prompt anew.
 
-Pi gives a plugin no part inside an answer. The page finds the answers' code blocks that begin with `root = Card(`
+Pi gives a plugin no part inside an answer. The page finds the answers' code blocks that begin with `root = Col(`
 (`places.ts`) and draws each inside its own block, so nothing in Pi is replaced: with the plugin off, the block is there
-as code. A change in how Pi marks its answers would do the same.
+as code. A change in how Pi marks its answers would do the same. Drawings from before 28 December 2026 begin with `root = Card(`, in
+the words of OpenUI's older library, and show as code.
 
 A drawing looks as if Pi had drawn it, with whatever theme is on. `theme.ts` gives OpenUI Pi's tokens: colours, type,
-corners, edges. `parts.module.css` has what no token says, each measure one of Elanor's. The button is Pi's own
-(`openui/button.ts`), since a theme such as [`tung.studio`](../studio) draws buttons by what they are. After a change here,
-look at every part, light and dark: `VISUALS_SHOTS=<folder>`, and once more with `VISUALS_BESIDE=studio`.
+corners, edges. `parts.module.css` has the little no token says. The button is Pi's own (`openui/button.tsx`), since a theme such
+as [`tung.studio`](../studio) draws buttons by what they are. After a change here, look at every part, light and dark:
+`VISUALS_SHOTS=<folder>`, and once more with `VISUALS_BESIDE=studio`.
+
+A form is said by the names over its fields, read from the parsed drawing (`fieldsOf` in `source.ts`): the library itself tells
+them by their names in the source.
 
 Pictures are found the same way (`shown-places.ts`): a paragraph whose every line `shown.ts` takes for one, with its pictures inside it
 (`shown.tsx`). They build on Pi's Files for the rights and the addresses, on its viewer, its sheets and where it says a conversation
@@ -76,15 +81,15 @@ What a drawing offers is told to `tung.replies` by its `AnswerOffers` (`offers.t
 rule for what a drawing is as the page's. Where the page says by that plugin's `data-tung-next-steps` that it has them, the
 drawing leaves them out (`visuals.module.css`).
 
-The library itself is in `openui/`: `make.ts` bundles all of it into `library.js` and `library.css`, with that
-theme, so installing the plugin installs no packages. To take a newer OpenUI, change its version in
-`package.json`, install, and run `npm run openui`.
+The library itself is in `openui/`: `make.ts` bundles it into `library.js`, so installing the plugin installs no packages. It
+changes a few places on the way, each named there: Pi's page refuses styles written in a `<style>`, so they go into style sheets of
+the page's (`sheet.ts`), and formulas are drawn by the browser, as KaTeX's fonts are refused too. `own.ts` takes out what the page
+doesn't load (`Image`, `YouTube`, `HtmlView`) and adds `Choices`, `Ask` and copying. To take a newer OpenUI, change its version in
+`package.json`, install, and run `npm run openui`: it stops where a place to change is no longer there.
 
-An answer is drawn as fast as the model writes it, so what it writes is kept short: `openui/short.ts` adds parts that draw
-whole cards from one line.
-
-Drawings are the library's components only, never the agent's own HTML or scripts. They open web addresses, and what is in Pi by its ids (`pi:<place>/<thing>`), as far as whoever presses may see it.
-Pictures from the web don't show, as Pi's page loads none, so OpenUI's picture parts are left out: a file has a line of its own.
+Drawings are the library's components only, never the agent's own HTML or scripts: a game is a widget of Pi's. They open web
+addresses, and what is in Pi by its ids (`pi:<place>/<thing>`), as far as whoever presses may see it. Pictures from the web don't
+show, as Pi's page loads none: a file has a line of its own.
 
 To stop it, turn the plugin off on the Plugins page.
 
@@ -98,4 +103,4 @@ Pictures in an answer are an idea of Son's [GenUI](https://github.com/sonlndv/pi
 
 From the repository's top: `npm install --ignore-scripts`, then `npm run format`, `npm run check` and `npm test`.
 `VISUALS_SHOTS=<folder>` keeps the browser test's screenshots. `VISUALS_REAL=1` has a real model asked to show something
-(`test/shown-real.test.ts`), on your own Claude plan.
+(`test/shown-real.test.ts`) and to draw (`test/drawn-real.test.ts`), on your own Claude plan.

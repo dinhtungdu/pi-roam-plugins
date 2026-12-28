@@ -3,6 +3,6 @@
 	"name": "tung.visuals",
 	"version": "0.1.0",
 	"title": "Visual answers",
-	"description": "The agent answers with tables, charts, cards, forms and buttons drawn in its reply, with the whole OpenUI library. What you press or fill in goes back to it as your message.",
+	"description": "The agent answers with tables, charts, drawings, forms and small tools that work right in its reply. What you send with a button goes back to it as your message.",
 	"requires": ["pi.harness", "pi.sessions", "pi.transcript"]
 }

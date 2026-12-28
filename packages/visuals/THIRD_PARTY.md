@@ -1,40 +1,34 @@
 # Third-party code
 
-`openui/library.js` and `openui/library.css` hold [OpenUI](https://github.com/thesysdev/openui) (MIT, Copyright
-Thesys Inc.) and what it uses, bundled by `openui/make.ts`. `openui/prompt.ts` is made from OpenUI's own text.
+`openui/library.js` holds [OpenUI](https://github.com/thesysdev/openui) (MIT, Copyright Thesys Inc.) and what it
+uses, bundled by `openui/make.ts`. `openui/prompt.ts` is made from OpenUI's own text.
 
 | Package | Version | License |
 | --- | --- | --- |
-| @ag-ui/core | 0.0.53 | see its repository |
 | @babel/runtime | 7.29.20 | MIT |
 | @date-fns/tz | 1.5.0 | MIT |
 | @floating-ui/core | 1.8.1 | MIT |
 | @floating-ui/dom | 1.8.1 | MIT |
 | @floating-ui/react-dom | 2.1.10 | MIT |
 | @floating-ui/utils | 0.2.13 | MIT |
+| @openuidev/intelligent-ui-library | 0.0.7 | MIT |
 | @openuidev/lang-core | 1.4.2 | MIT |
 | @openuidev/observability | 0.0.4 | MIT |
 | @openuidev/react-components | 0.0.9 | MIT |
-| @openuidev/react-headless | 0.20.8 | MIT |
 | @openuidev/react-lang | 1.4.2 | MIT |
-| @openuidev/react-ui | 0.20.8 | MIT |
 | @radix-ui/react-accordion | 1.3.6 | MIT |
 | @radix-ui/react-arrow | 1.1.21 | MIT |
-| @radix-ui/react-aspect-ratio | 1.2.4 | MIT |
 | @radix-ui/react-checkbox | 1.4.6 | MIT |
 | @radix-ui/react-collapsible | 1.2.6 | MIT |
 | @radix-ui/react-collection | 1.2.4 | MIT |
 | @radix-ui/react-compose-refs | 1.1.7 | MIT |
 | @radix-ui/react-context | 1.3.2 | MIT |
-| @radix-ui/react-dialog | 1.3.6 | MIT |
 | @radix-ui/react-direction | 1.2.2 | MIT |
 | @radix-ui/react-dismissable-layer | 1.2.5 | MIT |
-| @radix-ui/react-dropdown-menu | 2.3.1 | MIT |
 | @radix-ui/react-focus-guards | 1.2.2 | MIT |
 | @radix-ui/react-focus-scope | 1.3.5 | MIT |
 | @radix-ui/react-id | 1.1.7 | MIT |
 | @radix-ui/react-label | 2.1.21 | MIT |
-| @radix-ui/react-menu | 2.3.1 | MIT |
 | @radix-ui/react-popper | 1.5.1 | MIT |
 | @radix-ui/react-portal | 1.3.1 | MIT |
 | @radix-ui/react-presence | 1.1.15 | MIT |
@@ -47,6 +41,8 @@ Thesys Inc.) and what it uses, bundled by `openui/make.ts`. `openui/prompt.ts` i
 | @radix-ui/react-slot | 1.5.4 | MIT |
 | @radix-ui/react-switch | 1.4.6 | MIT |
 | @radix-ui/react-tabs | 1.2.6 | MIT |
+| @radix-ui/react-toggle | 1.2.5 | MIT |
+| @radix-ui/react-toggle-group | 1.2.6 | MIT |
 | @radix-ui/react-tooltip | 1.5.1 | MIT |
 | @radix-ui/react-use-callback-ref | 1.1.7 | MIT |
 | @radix-ui/react-use-controllable-state | 1.3.4 | MIT |
@@ -180,7 +176,6 @@ Thesys Inc.) and what it uses, bundled by `openui/make.ts`. `openui/prompt.ts` i
 | vfile | 6.0.3 | MIT |
 | vfile-message | 4.0.4 | MIT |
 | web-namespaces | 2.0.1 | MIT |
-| zod | 3.25.76 | MIT |
 | zod | 4.6.7 | MIT |
 | zustand | 4.5.7 | MIT |
 | zwitch | 2.0.4 | MIT |

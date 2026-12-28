@@ -2,6 +2,10 @@
 
 ## [0.1.0]
 
+### Changed
+
+- Answers are drawn with OpenUI's Intelligent UI library: lists to tick off, steps, timers, flashcards, drawings of how something works, and 59 functions to work things out with, right in the answer. Drawings from before show as code.
+
 ### Added
 
 - A press in a drawing can open a note, a document or a session in Pi.

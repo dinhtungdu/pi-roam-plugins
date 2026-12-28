@@ -1,6 +1,6 @@
 // What the page takes from OpenUI: `make.ts` bundles it into `library.js`.
+import "./sheet.ts";
+
+export { ThemeProvider } from "@openuidev/intelligent-ui-library";
 export { BuiltinActionType, Renderer } from "@openuidev/react-lang";
-export { ThemeProvider } from "@openuidev/react-ui";
-export { chatLibrary } from "./chat.ts";
-export { Picked } from "./short.ts";
-import "@openuidev/react-ui/components.css";
+export { COPY, library, Picked } from "./own.ts";

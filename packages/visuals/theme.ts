@@ -1,7 +1,6 @@
 // OpenUI's look taken from the page's own tokens (Elanor's), so a drawing has the colours, type, corners and edges of
-// whatever theme Pi wears. `openui/make.ts` writes it into `openui/library.css`; what no token says is in
-// `visuals.module.css`.
-import type { ThemeProps } from "@openuidev/react-ui";
+// whatever theme Pi wears; what no token says is in `parts.module.css`.
+import type { ThemeProviderProps } from "@openuidev/intelligent-ui-library";
 
 const color = (name: string) => `var(--semantic-color-${name})`;
 const type = (name: string) => `var(--semantic-typography-${name})`;
@@ -18,7 +17,7 @@ const SMALL = `400 var(--primitive-dimension-font-size-200)/1.35 ${SANS}`;
 const SECOND = `400 var(--semantic-typography-ui-secondary-font-size)/var(--semantic-typography-ui-secondary-line-height) ${SANS}`;
 const SECOND_NAMED = `var(--semantic-font-weight-ui-selected) var(--semantic-typography-ui-secondary-font-size)/var(--semantic-typography-ui-secondary-line-height) ${SANS}`;
 
-export const THEME: NonNullable<ThemeProps["lightTheme"]> = {
+const THEME: NonNullable<ThemeProviderProps["lightTheme"]> = {
 	background: color("background-canvas"),
 	foreground: color("background-canvas"),
 	popoverBackground: color("background-surface"),
@@ -103,12 +102,25 @@ export const THEME: NonNullable<ThemeProps["lightTheme"]> = {
 	textHeadingXl: type("heading-app-3"),
 	textCodeSm: "400 var(--primitive-dimension-font-size-200)/1.5 var(--primitive-font-family-mono)",
 	textCodeDefault: type("code-primary"),
+
+	// The library's own, beside its parts'.
+	intelligentMono: "var(--primitive-font-family-mono)",
+	intelligentInfo: color("text-on-secondary-fill-information"),
+	intelligentInfoSoft: color("background-fill-secondary-information"),
+	intelligentBorder: color("border-secondary"),
+	intelligentFocus: color("focus-ring"),
+	intelligentRadiusSm: CORNER,
+	intelligentRadiusMd: CORNER,
+	intelligentRadiusLg: CORNER,
+	intelligentRadiusXl: SURFACE,
+	intelligentFieldGap: "16px",
+	intelligentActionGap: "16px",
 };
 
-/**
- * A chart's colours, Pi's and three beside them. A chart takes them from the middle outwards: one series is the fourth,
- * two are the third and the fifth.
- */
-const charts = (colors: string[]) => ({ ...THEME, defaultChartPalette: colors });
-export const LIGHT = charts(["#26a9d6", "#27ad82", "#8a6bf0", "#3a7bf0", "#f2b33d", "#f0705c", "#8b93a1"]);
-export const DARK = charts(["#58c8ee", "#4fd0a5", "#a68dff", "#6b9dff", "#ffc857", "#ff8571", "#9aa1ad"]);
+/** A chart's colours: Pi's blue first, and others that stand apart from it. */
+const charts = (colors: readonly string[]) => ({
+	...THEME,
+	...Object.fromEntries(colors.map((one, at) => [`intelligentChart${at + 1}`, one])),
+});
+export const LIGHT = charts(["#3a7bf0", "#27ad82", "#8a6bf0", "#f2b33d", "#f0705c", "#26a9d6"]);
+export const DARK = charts(["#6b9dff", "#4fd0a5", "#a68dff", "#ffc857", "#ff8571", "#58c8ee"]);

@@ -13,12 +13,11 @@
 		"@biomejs/biome": "2.3.5",
 		"@types/node": "22.19.19",
 		"typescript": "7.1.1-rc",
+		"@openuidev/intelligent-ui-library": "0.0.7",
 		"@openuidev/lang-core": "1.4.2",
-		"@openuidev/react-headless": "0.20.8",
+		"@openuidev/react-components": "0.0.9",
 		"@openuidev/react-lang": "1.4.2",
-		"@openuidev/react-ui": "0.20.8",
 		"zod": "^4.0.0",
-		"zustand": "^4.5.5",
 		"esbuild": "0.28.2"
 	},
 	"scripts": {

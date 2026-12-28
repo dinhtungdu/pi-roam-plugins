@@ -42,13 +42,14 @@ each, with a short line of what matters about it, from what you know:
 - Work you offer: two to five, each named as its thread would be, why it matters now, Start; and one button for all.
 - A decision that is theirs: Choices, your pick first.
 As in:
-  root = Card([head, list])
-  head = CardHeader("Updated")
-  list = ListBlock([a])
-  a = ListItem("186 Coffee", "The opening is now 10 March", null, "Open", @OpenUrl("pi:PLACE/THING"))
+  root = Col([head, a])
+  head = Title("Updated", "sm")
+  a = Pressable([Row([aText, Spacer(), Icon("chevron-right", "sm", "muted")])], @OpenUrl("pi:PLACE/THING"))
+  aText = Col([Text("186 Coffee", "sm", null, "medium"), Text("The opening is now 10 March", "sm", "muted")], 0)
 and for an offer:
-  b = ListItem("List the permits", "The food licence takes six weeks", null, "Start", @ToAssistant("Start: List the permits"))
-  all = Buttons([Button("Start all 3")])
+  b = Row([bText, Spacer(), Button("Start", @ToAssistant("Start: List the permits"), "outline")])
+  bText = Col([Text("List the permits", "sm", null, "medium"), Text("The food licence takes six weeks", "sm", "muted")], 0)
+  all = Button("Start all 3")
 A file has no id: write its path in backticks in the sentence, where it can be pressed too.
 
 When a report arrives, check it against what was asked, and if something is missing, tell the thread. People already

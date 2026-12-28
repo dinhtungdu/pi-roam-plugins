@@ -23,34 +23,34 @@ it("reads every step the example answers bring", () => {
 
 it("leaves next steps it can't read in the drawing", () => {
 	const none = { steps: [], asks: false };
-	assert.deepEqual(offeredIn(drawn('root = Card([Ask(["One"]), Ask(@Each(rows, "r", r.name))])')), none);
-	assert.deepEqual(offeredIn(drawn("root = Card([Ask(steps)])\nsteps = rows.name")), none);
-	assert.deepEqual(offeredIn(drawn('root = Card([Ask(["One", "Two " + n])])')), none);
+	assert.deepEqual(offeredIn(drawn('root = Col([Ask(["One"]), Ask(@Each(rows, "r", r.name))])')), none);
+	assert.deepEqual(offeredIn(drawn("root = Col([Ask(steps)])\nsteps = rows.name")), none);
+	assert.deepEqual(offeredIn(drawn('root = Col([Ask(["One", "Two " + n])])')), none);
 });
 
 it("reads a drawing whatever its block is called", () => {
-	const answer = 'Here.\n\n```\nroot = Card([Ask(["One"])])\n```\n\n```ts\nAsk(["Two"])\n```';
+	const answer = 'Here.\n\n```\nroot = Col([Ask(["One"])])\n```\n\n```ts\nAsk(["Two"])\n```';
 	assert.deepEqual(offeredIn(answer), { steps: ["One"], asks: false });
 });
 
 it("reads the next steps an answer brings", () => {
-	assert.deepEqual(offeredIn(drawn('root = Card([Ask(["Commit it", "Say \\"hi\\"", "Commit it"])])')), {
+	assert.deepEqual(offeredIn(drawn('root = Col([Ask(["Commit it", "Say \\"hi\\"", "Commit it"])])')), {
 		steps: ["Commit it", 'Say "hi"'],
 		asks: false,
 	});
-	assert.deepEqual(offeredIn(drawn('root = Card([next])\nnext = Ask(steps)\nsteps = ["One", "Two"]')), {
+	assert.deepEqual(offeredIn(drawn('root = Col([next])\nnext = Ask(steps)\nsteps = ["One", "Two"]')), {
 		steps: ["One", "Two"],
 		asks: false,
 	});
 });
 
 it("knows an answer that waits for the person", () => {
-	assert.deepEqual(offeredIn(drawn('root = Card([Form("f", b)])')), { steps: [], asks: true });
-	assert.deepEqual(offeredIn(drawn('root = Card([Choices(["A"], [c]), Ask(["Why?"])])')), {
+	assert.deepEqual(offeredIn(drawn("root = Col([Form([b])])")), { steps: [], asks: true });
+	assert.deepEqual(offeredIn(drawn('root = Col([Choices(["A"], [c]), Ask(["Why?"])])')), {
 		steps: ["Why?"],
 		asks: true,
 	});
-	assert.deepEqual(offeredIn(drawn('root = Card([TextContent("A Form(s) and Ask([])")])')), {
+	assert.deepEqual(offeredIn(drawn('root = Col([Text("A Form(s) and Ask([])")])')), {
 		steps: [],
 		asks: false,
 	});

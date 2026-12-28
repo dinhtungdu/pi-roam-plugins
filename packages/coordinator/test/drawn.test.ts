@@ -15,15 +15,16 @@ const SHOTS = process.env.COORDINATOR_SHOTS;
 const drawn = (note: string) => `The opening has moved. The menu and the permits don't depend on the day.
 
 \`\`\`openui-lang
-root = Card([head, list, offer, more, all])
-head = CardHeader("Updated")
-list = ListBlock([a])
-a = ListItem("186 Coffee notes", "The opening is now 10 March", null, "Open", @OpenUrl("${note}"))
-offer = CardHeader("Suggested threads")
-more = ListBlock([b, c])
-b = ListItem("Move the first delivery", "Dalat Farm still has 1 March", null, "Start", @ToAssistant("Start: Move the first delivery"))
-c = ListItem("Tell the sign painter", "He planned for the end of February", null, "Start", @ToAssistant("Start: Tell the sign painter"))
-all = Buttons([Button("Start both")])
+root = Col([head, a, offer, b, c, all])
+head = Title("Updated", "sm")
+a = Pressable([Row([aText, Spacer(), Icon("chevron-right", "sm", "muted")])], @OpenUrl("${note}"))
+aText = Col([Text("186 Coffee notes", "sm", null, "medium"), Text("The opening is now 10 March", "sm", "muted")], 0)
+offer = Title("Suggested threads", "sm")
+b = Row([bText, Spacer(), Button("Start", @ToAssistant("Start: Move the first delivery"), "outline")])
+bText = Col([Text("Move the first delivery", "sm", null, "medium"), Text("Dalat Farm still has 1 March", "sm", "muted")], 0)
+c = Row([cText, Spacer(), Button("Start", @ToAssistant("Start: Tell the sign painter"), "outline")])
+cText = Col([Text("Tell the sign painter", "sm", null, "medium"), Text("He planned for the end of February", "sm", "muted")], 0)
+all = Button("Start both")
 \`\`\``;
 
 for (const viewport of [PHONE, DESKTOP])
@@ -70,9 +71,11 @@ for (const viewport of [PHONE, DESKTOP])
 				});
 				await say(world, at.session, "We open on 10 March instead");
 				await page.open(`/at/w/${at.place}`);
-				await b.wait(`document.querySelector("[data-tung-drawing='done'] .openui-list-item") !== null`);
+				await b.wait(`document.querySelector("[data-tung-drawing='done'] .openui-intelligent-pressable") !== null`);
 				await shot("drawn");
-				await b.evaluate(`document.querySelector("[data-tung-drawing='done'] .openui-list-item").click()`);
+				await b.evaluate(
+					`document.querySelector("[data-tung-drawing='done'] .openui-intelligent-pressable").click()`,
+				);
 				await b.wait(`location.pathname.includes(${JSON.stringify(note)})`);
 				await b.wait(`document.body.textContent.includes("Opens on 10 March.")`);
 				await b.wait(`document.querySelector("[data-coordinator-screen]") !== null`);

@@ -19,7 +19,7 @@ changelog and tests.
 | [`tung.studio`](packages/studio) | A simpler way around Pi and a calmer look: the apps on every page, a Home of what needs you, a creature for every session |
 | [`tung.titles`](packages/titles) | Short session titles, written by a cheap model after the first answer and checked after the second |
 | [`tung.tutor`](packages/tutor) | A Socratic tutor with skill levels worked out from graded answers, and spaced review |
-| [`tung.visuals`](packages/visuals) | Answers drawn in the reply: tables, charts, cards, tabs and forms, with the whole OpenUI library, and pictures and films |
+| [`tung.visuals`](packages/visuals) | Answers drawn in the reply: tables, charts, drawings, forms and small tools, with OpenUI's Intelligent UI, and pictures and films |
 | [`tung.web`](packages/web) | Agents search the web, open pages, PDFs and GitHub addresses as clean text and check claims against sources: at once, without a key, and with Google where Antigravity is signed in |
 | [`tung.worktrees`](packages/worktrees) | A copy of the project for each session, ready at once with its dependencies, and one press to put its work on main or in a pull request |
 

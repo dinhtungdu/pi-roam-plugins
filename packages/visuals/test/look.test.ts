@@ -30,26 +30,18 @@ const drawing = (at: number) => `document.querySelectorAll("[data-tung-drawing='
 /** What is measured of the drawn controls, in the page. */
 const MEASURED = `(() => {
 	const one = ${drawing(0)};
-	const box = (element) => { const { x, y, width, height } = element.getBoundingClientRect(); return { x, y, width, height, middle: y + height / 2 }; };
-	const firstLine = (element) => { const range = document.createRange(); range.selectNodeContents(element); const { y, height } = range.getClientRects()[0]; return { middle: y + height / 2, bottom: y + height }; };
-	// The form's: one at the very top of a message is cut off where the message ends.
+	const box = (element) => element.getBoundingClientRect();
 	const button = one.querySelector("[role='form'] [data-tung-button]");
-	const buttonBox = box(button);
-	const tick = one.querySelector(".openui-checkbox-item-container");
-	const label = tick.querySelector(".openui-checkbox-item-label");
-	const hit = document.elementFromPoint(buttonBox.x + 20, buttonBox.y - 3);
+	const { x, y, height } = box(button);
+	const hit = document.elementFromPoint(x + 20, y - 3);
 	return {
 		pis: [...button.classList].some((name) => name.startsWith("button-module_root")),
-		button: buttonBox.height,
+		button: height,
 		field: box(one.querySelector(".openui-input")).height,
 		menu: box(one.querySelector(".openui-select-trigger")).height,
-		chip: box(one.querySelector(".openui-chip-item")).height,
-		uneven: (() => { const row = [...one.querySelectorAll(".openui-buttons")][0]; const middles = [...row.querySelectorAll("button")].slice(0, 3).map((each) => firstLine(each).middle); return Math.max(...middles) - Math.min(...middles); })(),
-		offMiddle: Math.abs(box(tick.querySelector("button")).middle - firstLine(label).middle),
-		underLabel: firstLine(tick.querySelector("p")).middle - firstLine(label).middle,
+		date: box(one.querySelector(".openui-date-picker-trigger")).height,
 		overButton: button.contains(hit),
 		wide: document.documentElement.scrollWidth > innerWidth,
-		cut: [...${drawing(1)}.querySelectorAll(".openui-value-card .openui-text-block__primary")].filter((element) => element.scrollWidth > element.clientWidth + 1).length,
 	};
 })()`;
 
@@ -58,14 +50,9 @@ type Measured = {
 	readonly button: number;
 	readonly field: number;
 	readonly menu: number;
-	readonly chip: number;
-	/** How far apart the middles of the words on the buttons of a row are. */
-	readonly uneven: number;
-	readonly offMiddle: number;
-	readonly underLabel: number;
+	readonly date: number;
 	readonly overButton: boolean;
 	readonly wide: boolean;
-	readonly cut: number;
 };
 
 /** Draws every part in a session at `size`, keeps pictures where asked, and says what the controls measure. */
@@ -121,28 +108,19 @@ async function look(name: string, size: typeof DESKTOP): Promise<Measured> {
 }
 
 describe("a drawing's controls are Pi's", { concurrency: 2 }, () => {
-	it(
-		"on a desktop: one height, ticks in the middle of their line",
-		{ skip: BROWSER_SKIP, timeout: 45_000 },
-		async () => {
-			const { pis, button, field, menu, chip, offMiddle, underLabel, cut } = await look("desktop", DESKTOP);
-			assert.ok(pis, "the button is Pi's own");
-			assert.deepEqual([button, chip], [32, 32]);
-			// A field is as high as its line and its room, which a theme's type changes by a pixel or two.
-			assert.ok(Math.abs(field - button) <= 2 && menu === field, `${field} and ${menu} beside ${button}`);
-			assert.ok(offMiddle <= 1, `the tick is ${offMiddle}px off`);
-			// Pi's room between paragraphs stays out of a drawing.
-			assert.ok(underLabel < 30, `its note stands ${underLabel}px under it`);
-			assert.equal(cut, 0, "no fact is cut short");
-		},
-	);
+	it("on a desktop: one height", { skip: BROWSER_SKIP, timeout: 45_000 }, async () => {
+		const { pis, button, field, menu, date, wide } = await look("desktop", DESKTOP);
+		assert.ok(pis, "the button is Pi's own");
+		assert.equal(button, 32);
+		// A field is as high as its line and its room, which a theme's type changes by a pixel or two.
+		for (const each of [field, menu, date]) assert.ok(Math.abs(each - button) <= 2, `${each} beside ${button}`);
+		assert.equal(wide, false);
+	});
 
 	it("on a phone: 36 high, 44 to a finger", { skip: BROWSER_SKIP, timeout: 45_000 }, async () => {
-		const { button, field, menu, chip, overButton, wide, offMiddle, uneven } = await look("phone", PHONE);
-		assert.deepEqual([button, field, menu, chip], [36, 36, 36, 36]);
+		const { button, field, menu, date, overButton, wide } = await look("phone", PHONE);
+		assert.deepEqual([button, field, menu, date], [36, 36, 36, 36]);
 		assert.ok(overButton, "a finger just over the button is on it");
-		assert.ok(offMiddle <= 1, `the tick is ${offMiddle}px off`);
-		assert.ok(uneven < 1, `the words on the buttons are ${uneven}px apart`);
 		assert.equal(wide, false, "nothing is wider than the screen");
 	});
 });

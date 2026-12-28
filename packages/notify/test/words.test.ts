@@ -8,7 +8,7 @@ it("says the first plain sentence of an answer", () => {
 		lineOf("## Result\n\nThe `cart` now has [Apple Pay](https://x.dev/a?b=c), as you asked. More below.\n\n- one"),
 		"The cart now has Apple Pay, as you asked.",
 	);
-	assert.equal(lineOf("```openui-lang\nroot = Card([a])\n```\n\nAll three are done."), "All three are done.");
+	assert.equal(lineOf("```openui-lang\nroot = Col([a])\n```\n\nAll three are done."), "All three are done.");
 	assert.equal(lineOf("| a | b |\n| --- | --- |\n| 1 | 2 |\n\n1. Version 1.2 is out."), "Version 1.2 is out.");
 	assert.equal(lineOf("# Only a title"), "Only a title");
 	assert.equal(lineOf(""), "");

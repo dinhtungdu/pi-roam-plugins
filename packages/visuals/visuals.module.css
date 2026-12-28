@@ -32,16 +32,6 @@
 	user-select: text;
 }
 
-/* The parts of a drawing stand further apart than what is inside them. */
-.drawing > div > div > [class~="openui-card"] {
-	gap: 16px;
-}
-
-/* A button as wide as its card has its words in the middle. */
-.drawing [class~="openui-composite-card__footer"] button {
-	justify-content: center;
-}
-
 /* A form that was sent folds to what it said. */
 .drawing[data-tung-folded] [role="form"] {
 	/* biome-ignore lint/complexity/noImportantStyles: over the form's own inline display. */
@@ -62,7 +52,7 @@
 }
 
 .sent header svg {
-	color: var(--openui-text-success-primary);
+	color: var(--semantic-color-text-on-secondary-fill-positive);
 	flex: none;
 }
 
@@ -115,12 +105,12 @@
 /* A drawing of nothing else has no room then either. */
 :root:root
 	[data-tung-next-steps="taken"]
-	[data-tung-visual="drawn"]:has(.drawing > div > div > [class~="openui-card"] > [data-tung-ask]:only-child) {
+	[data-tung-visual="drawn"]:has(.drawing [class~="openui-intelligent-col"] > [data-tung-ask]:only-child) {
 	display: none;
 }
 
 :root:root
 	[data-tung-next-steps="left"]
-	[data-tung-visual="drawn"]:has(.drawing > div > div > [class~="openui-card"] > [data-tung-ask]:only-child) {
+	[data-tung-visual="drawn"]:has(.drawing [class~="openui-intelligent-col"] > [data-tung-ask]:only-child) {
 	display: block;
 }

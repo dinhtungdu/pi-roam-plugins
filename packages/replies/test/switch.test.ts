@@ -31,7 +31,7 @@ const SCRIPT = [
 	// Every plugin's own request gets this one: what to press next is the arrow's (`packages/next`).
 	JSON.stringify({ key: KEY, replies: REPLIES, press: "Commit it" }),
 	`The cart drawer no longer flickers: its height was measured before the font had loaded.\n\nThe tests pass on this machine. ${KEY}`,
-	'Here is what changed.\n\n```openui-lang\nroot = Card([facts, Ask(["Show the diff", "Commit both"])])\nfacts = Facts([Fact("Tests", 24, "All pass", "success")])\n```',
+	'Here is what changed.\n\n```openui-lang\nroot = Col([facts, Ask(["Show the diff", "Commit both"])])\nfacts = Card([Caption("Tests"), Title("24", "xl"), Badge("All pass", "success")])\n```',
 	"Committed as 3f2a91c.",
 ];
 
