@@ -49,7 +49,7 @@ export async function readyOrb(
 			method: "PUT",
 			body: daemon.subarray(from, from + PART),
 		});
-		if (!sent.ok) throw new PortalError(`The orb didn't take Pi's program: ${await sent.text()}`);
+		if (!sent.ok) throw new PortalError(`Copying to the Orb failed: ${await sent.text()}`);
 		await sent.body?.cancel();
 	}
 	return { sha, state };

@@ -73,7 +73,7 @@ export async function askPortal(portal: Portal, path: string, ask: Ask = {}): Pr
 					? String((error.cause as Error | undefined)?.message ?? error.message)
 					: String(error);
 		}
-		if (Date.now() > until) throw new PortalError(`The orb didn't answer: ${last}`);
+		if (Date.now() > until) throw new PortalError(`The Orb didn't answer: ${last}`);
 		await wait(Math.min(200 * 2 ** turn, 3000), ask.signal);
 	}
 }

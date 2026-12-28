@@ -302,7 +302,7 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 						return undefined;
 					});
 					if (url !== undefined) await put({ url });
-					else if (Date.now() > until) throw new PortalError("Amp's agent didn't open its portal");
+					else if (Date.now() > until) throw new PortalError("Amp took too long");
 				}
 				const portal = portalAt(now.url);
 				const sha = await shaOf(now.url);
@@ -338,8 +338,8 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 				await begin(row);
 				row = await now();
 			}
-			if (row === undefined) throw new PortalError("This orb is gone");
-			if (row.step !== "ready") throw new PortalError(`The orb didn't start: ${row.problem}`);
+			if (row === undefined) throw new PortalError("The Orb is gone");
+			if (row.step !== "ready") throw new PortalError(`The Orb didn't start: ${row.problem}`);
 			return { url: row.url, sha: await shaOf(row.url) };
 		};
 

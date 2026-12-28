@@ -55,7 +55,7 @@ export async function startOrb(
 		signal,
 	);
 	const thread = THREAD.exec(said)?.[0];
-	if (thread === undefined) throw new PortalError(`Amp started no thread: ${said.trim().slice(0, 300)}`);
+	if (thread === undefined) throw new PortalError(`Amp started no Orb: ${said.trim().slice(0, 300)}`);
 	return thread;
 }
 
@@ -78,7 +78,7 @@ export async function signIn(url: string, signal?: AbortSignal): Promise<string>
 		.getSetCookie()
 		.map((each) => each.split(";", 1)[0])
 		.join("; ");
-	if (cookie === "") throw new PortalError(`Amp's portal gave no sign-in (${answer.status})`);
+	if (cookie === "") throw new PortalError(`Amp refused the sign-in (${answer.status})`);
 	return cookie;
 }
 
