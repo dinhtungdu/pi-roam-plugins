@@ -252,6 +252,33 @@ describe("taking along what isn't committed", () => {
 	});
 });
 
+it("brings the project's folder up to origin, but never over what is only here", async () => {
+	await share();
+	const other = join(top, "other");
+	await git(top, "clone", "-q", join(top, "shared.git"), other);
+	const newest = async (text: string) => {
+		await commit(other, "src/tea.ts", text);
+		await git(other, "push", "-q");
+		return git(other, "rev-parse", "HEAD");
+	};
+	const head = () => git(root, "rev-parse", "HEAD");
+	await writeFile(join(root, "note.txt"), "mine alone");
+	const first = await newest("1");
+	assert.equal(await repos.freshen(root, context), true);
+	assert.equal(await head(), first);
+	await newest("2");
+	await writeFile(join(root, "src/cart.ts"), "mine");
+	assert.equal(await repos.freshen(root, context), false);
+	assert.equal(await head(), first);
+	assert.equal(await readFile(join(root, "src/cart.ts"), "utf8"), "mine");
+	await commit(root, "src/cart.ts", "mine");
+	const mine = await head();
+	assert.equal(await repos.freshen(root, context), false);
+	assert.equal(await head(), mine);
+	await git(root, "remote", "set-url", "origin", join(top, "nowhere"));
+	assert.equal(await repos.freshen(root, context), false);
+});
+
 it("names a worktree by two words not taken, and tells the agent where it is", () => {
 	const name = newName(new Set());
 	assert.match(name, /^[a-z]+-[a-z]+$/);

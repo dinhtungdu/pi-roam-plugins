@@ -39,6 +39,8 @@ without one ready and 14 s for `cp -Rc`. Measure yours with `node test/bench.ts 
 ## What goes where
 
 - Copies are in `.worktrees/<project>/` beside the project's folder. Branches are `pi/<name>`.
+- A new session first brings the project's folder up to `origin`'s newest, with or without a copy. The folder is left alone if it has
+  uncommitted changes or unpushed commits, or if `origin` doesn't answer within 10 seconds.
 - A copy starts from what is **committed** in the project's folder.
 - Files git ignores come along, except logs and other tools' worktrees. After that each copy has its own, including any local
   database. A Python `.venv` still points to the original folder: make a new one before you change what is installed.

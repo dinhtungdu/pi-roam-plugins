@@ -2,6 +2,7 @@
 
 ### Added
 
+- New sessions start from the newest of the project's branch on `origin`.
 - Where finished work goes, and the question before a copy is deleted, open once the copy's sheet has gone, never over it. The two ways say what they do in their names alone.
 - A copy of the project for a session of its own, ready at once with its dependencies.
 - A switch where a session is begun: new sessions of that project start in one.

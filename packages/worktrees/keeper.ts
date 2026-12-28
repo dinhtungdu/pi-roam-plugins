@@ -363,7 +363,6 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 					await inLine(tree.machine, tree.root, () => git.restore(tree.root, tree.path, tree.branch, ctx));
 				return;
 			}
-			if (!(await settingsOf(session, ctx)).on) return;
 			const fresh = await asServer(async (server) => {
 				const conversations = await (await agentOf(session, server)).conversations.watch(server);
 				const { rows } = conversations.value;
@@ -376,6 +375,12 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 			if (at !== null && (await sleeps({ session, machine: at.machine }, ctx))) return;
 			const found = await find(session, at, ctx);
 			if (found === undefined || found.repo.linked) return;
+			const { git, repo } = found;
+			// Not to start on old code. Whatever comes of it, the session starts.
+			await inLine(found.at.machine, repo.root, () => git.freshen(repo.root, ctx)).catch((error: unknown) =>
+				reportError(`worktrees: the newest of ${repo.root}`, error),
+			);
+			if (!(await settingsOf(session, ctx)).on) return;
 			try {
 				await begin(session, found, ctx);
 			} catch (error) {

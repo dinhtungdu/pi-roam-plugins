@@ -50,6 +50,8 @@ export type Said = { readonly subject: string; readonly body: string };
 /** In seconds; the long one also for the hooks a repository runs before a push. */
 export const QUICK = 30;
 export const SLOW = 10 * 60;
+/** A session waits for this at its start: without a network it goes on with what is here. */
+const START = 10;
 const ENV = { GIT_TERMINAL_PROMPT: "0", GIT_EDITOR: "true", GIT_PAGER: "cat", LC_ALL: "C" };
 
 /** Clones each pair of arguments, from and to: whole folders at once where the disk can (APFS), else file by file. */
@@ -392,6 +394,22 @@ export class Repositories {
 		const found = refs.filter((_, at) => there[at]);
 		if (found.length === 0) throw new ProgramError(`The branch ${base} is gone.`);
 		return found;
+	}
+
+	/**
+	 * Brings the main folder up to what `origin` has of its branch, and answers whether it did. Left as it is with anything
+	 * uncommitted, or with commits that aren't pushed.
+	 */
+	async freshen(root: string, context: Context): Promise<boolean> {
+		const branch = await this.branch(root, context);
+		if (branch === undefined || !(await this.shared(root, context))) return false;
+		const theirs = `refs/remotes/origin/${branch}`;
+		const from = ["fetch", "--quiet", "origin", `+refs/heads/${branch}:${theirs}`];
+		if ((await this.#git(root, from, context, START)).code !== 0) return false;
+		// A file git doesn't know is no hindrance: it is never written over.
+		const changed = ["--no-optional-locks", "status", "--porcelain", "--untracked-files=no"];
+		if ((await this.#must(root, changed, context)).trim() !== "") return false;
+		return (await this.#git(root, ["merge", "--quiet", "--ff-only", theirs], context, SLOW)).code === 0;
 	}
 
 	/** Whether the repository has a server it is pushed to. */
