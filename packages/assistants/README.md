@@ -5,7 +5,8 @@ Personal assistants you can call from any page. For now there is one: Alfred, a 
 - **Call him** by pressing his face, or Cmd+I (Ctrl+I). His face is beside your name, or at the end of the bottom bar on a phone. He
   opens as a popup over the page. Press outside, on him, Back or Escape to close. It is one conversation that never ends, made at
   the first press.
-- **He sees what you see:** the page, its session and any text you had selected.
+- **He knows what you have open:** any screen of Pi (a session and the pane in front, a project, a document, a board, an app, the Inbox) and any
+  text you had selected. He is told its name and place with each question, and reads what is in it when he needs to.
 - **He looks after sessions.** Ask for something and he gives a session the job, checks the result and tells you when it is done or
   needs you. He sends work back at most three times by himself. He stays out of what you write there.
 - **He remembers** things on one page, "What Alfred remembers". You can edit it under Memory.

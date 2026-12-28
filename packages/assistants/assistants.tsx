@@ -19,7 +19,6 @@ import {
 	useNarrowViewport,
 	usePageView,
 	useSheet,
-	useWorkspace,
 } from "@earendil-works/pi-roam/v1/web";
 import { TitleBarItem } from "@earendil-works/pi-roam/v1/web/chrome";
 import { SessionFrame } from "@earendil-works/pi-roam/v1/web/coding";
@@ -37,7 +36,7 @@ import { useHouse, useMine, useMood, useWords } from "./mine.ts";
 import type { OwnFaceProps } from "./own-face.ts";
 import { EDGE, usePlace, useSide, useThere } from "./place.ts";
 import { assistantsPlugin } from "./plugin.ts";
-import { useShown } from "./shown.ts";
+import { useScreen, useShown } from "./shown.ts";
 import { useReadyToWrite } from "./to-write.ts";
 import styles from "./window.module.css";
 
@@ -266,8 +265,7 @@ function Looks({
 	const look = mine?.plain.look;
 	const { overlap } = useAction(mine);
 	const page = usePageView();
-	const place = useWorkspace((shown || undefined) as WorkspaceId | undefined, INFO);
-	const name = place.kind === "ready" ? place.held.data.info.name : "";
+	const name = useScreen();
 	const told = useRef("");
 	// biome-ignore lint/correctness/useExhaustiveDependencies: `page` is what changes the address.
 	useEffect(() => {
@@ -285,8 +283,6 @@ function Looks({
 	}, [look, him, open, atHis, shown, name, selected, page, overlap]);
 	return null;
 }
-
-const INFO = ["info"] as const;
 
 function Panel({
 	him,
