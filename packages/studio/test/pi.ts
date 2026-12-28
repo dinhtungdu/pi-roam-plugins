@@ -94,7 +94,7 @@ export async function write({ browser }: OpenedPage) {
 	await browser.click((await browser.evaluate(small)) ? "[data-studio-write]" : FIELD);
 }
 
-/** Has the line under the message box on a phone or not, by its switch in Preferences, and goes back to the chat. */
+/** Has the line under the message box, on a phone and outside Coding, or not, by its switch in Preferences, and goes back to the chat. */
 export async function showLine({ browser, open }: Pick<OpenedPage, "browser" | "open">, shown = true) {
 	const at = "[data-studio-line-shown]";
 	const chat = await browser.evaluate<string>("location.pathname + location.search");
@@ -106,7 +106,9 @@ export async function showLine({ browser, open }: Pick<OpenedPage, "browser" | "
 	await browser.wait(`document.querySelector("${at}").ariaChecked === "${shown}"`);
 	if (process.env.STUDIO_SHOTS !== undefined) await browser.screenshot(`${process.env.STUDIO_SHOTS}/preferences.png`);
 	await open(chat);
-	await browser.wait(`document.querySelector("[data-studio-chat]") !== null`);
+	await browser.wait(
+		`document.querySelector("[data-studio-chat]") !== null || !matchMedia("(width < 48rem)").matches`,
+	);
 }
 
 export const appNow = (page: OpenedPage) =>

@@ -34,7 +34,7 @@ export const messages = studioPlugin.messages({
 		write: "Write a message",
 		attachesNothing: "Studio attaches nothing",
 		lineShown: "Show model, branch and cost",
-		lineShownHint: "On a phone, under the message",
+		lineShownHint: "Always there in Coding on a desktop",
 		thinking: "Thinking",
 		reading: (what: string) => `Reading ${what}`,
 		editing: (what: string) => `Editing ${what}`,

@@ -14,6 +14,7 @@ A simpler Pi to go around in, and a calmer one to look at.
   the agent works, and left of it the way to the chat's end while there is more below. The chat fades out under it. The keyboard opens the message box, which goes again once you leave it empty, by a press
   in the chat, scrolling, putting the keyboard down or Back; with something written it stays, whole. The line under the box (model,
   place, figures) is left out there: "Show model, branch and cost", in Preferences beside Detail level, has it back in every chat.
+  On a desktop Coding always has that line; the chats of other apps and an assistant's popup follow the same switch.
 - **The Inbox and Settings are no app's**: they stand after the apps, each a place of its own from wherever you are.
 - **The session's name stands at the top** and stays there, however the views below it are opened, split and dragged.
   Those have tabs that say what they are: Chat, Files. A conversation alone has none.

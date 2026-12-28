@@ -168,7 +168,7 @@
 
 /* The line under the box is there when it is wanted, and while something stands on it. What went wrong there and a context
  * that is nearly full are said without it. */
-:root [data-studio-chat]:not([data-studio-line]) [data-composer-footer] {
+:root :is([data-studio-chat]:not([data-studio-line]), [data-studio-lineless]) [data-composer-footer] {
 	&
 		> [class*="_composer_footer_"]:not(
 			:has([data-error-line], [data-figure="context"] :is([data-semantic="warning"], [data-semantic="negative"]))
@@ -179,7 +179,13 @@
 	}
 }
 
-:root [data-studio-chat="open"]:not([data-studio-line]) [data-composer-footer] {
+:root [data-studio-chat="open"]:not([data-studio-line]) [data-composer-footer],
+:root [data-studio-lineless] [data-composer-footer] > [class*="_composer_entry"],
+:root
+	[data-studio-lineless]
+	[data-composer-footer]:not(
+		:has([data-error-line], [data-figure="context"] :is([data-semantic="warning"], [data-semantic="negative"]))
+	) {
 	display: none;
 }
 
@@ -191,6 +197,11 @@
 	& > [class*="_composer_footer_"] {
 		display: flex;
 	}
+}
+
+/* Without the line the box has room under it, more like that at its sides. */
+:root [data-studio-lineless] [data-main-foot] {
+	padding-block-end: 16px;
 }
 
 /* In little room their names come before how many of them run, which the mark says too. */

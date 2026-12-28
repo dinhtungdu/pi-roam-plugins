@@ -1,4 +1,4 @@
-// The line under a phone's message box, on or off, among what a person has set in Pi for all chats alike.
+// The line under the message box, on a phone and outside Coding, on or off, among what a person has set in Pi for all chats alike.
 import { ErrorLine, SwitchRow, useAction } from "@earendil-works/pi-roam/v1/web";
 import { type PreferenceControlProps, usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
 import { LineShown } from "./line-shown.ts";

@@ -3,9 +3,10 @@
 // STUDIO_SHOTS=<folder> keeps pictures.
 import assert from "node:assert/strict";
 import { join } from "node:path";
+import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
 import { BROWSER_SKIP, callAnswer, DESKTOP, PHONE } from "@earendil-works/pi-roam/v1/testing";
 import { chat } from "./chat-foot-world.ts";
-import { showLine } from "./pi.ts";
+import { open, showLine, TUTOR } from "./pi.ts";
 import { openThread } from "./thread.ts";
 import { together } from "./together.ts";
 
@@ -436,5 +437,37 @@ it("leaves the box as it is under a mouse, however narrow the window", { skip: B
 		await close();
 	}
 });
+
+it(
+	"has the line on a desktop always in Coding, and in another app's chat for whoever wants it",
+	{ skip: BROWSER_SKIP },
+	async () => {
+		const { page, made } = await open(DESKTOP);
+		const { browser } = page;
+		const line = seen("[data-main-foot] [data-providers-model-trigger]");
+		const lesson = `/at/w/${made.lesson}?app=${TUTOR}`;
+		try {
+			assert.equal(await browser.evaluate(line), true);
+			await page.open(lesson);
+			await browser.wait(`document.querySelector("[data-studio-lineless]") !== null && ${seen(TEXT)}`);
+			assert.equal(await browser.evaluate(line), false);
+			await shoot(browser, "other-app");
+			// What a command opens on it has it to stand on.
+			await browser.evaluate(`document.querySelector("[data-main-foot] [data-providers-model-trigger]").click()`);
+			await browser.wait(`${line} && ${anySeen("[data-main-foot] [aria-expanded='true']")}`);
+			await shoot(browser, "other-app-leant");
+			await page.open(lesson);
+			await browser.wait(`document.querySelector("[data-studio-lineless]") !== null`);
+			await showLine(page);
+			await browser.wait(line);
+			await shoot(browser, "other-app-line");
+			await page.open(`/at/w/${made.quiet}`);
+			await browser.wait(line);
+			assert.deepEqual(browser.errors, []);
+		} finally {
+			await page.close(context);
+		}
+	},
+);
 
 run();

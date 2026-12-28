@@ -3,7 +3,8 @@
 // once a person leaves it; with something written it stays as it is. Nothing is a second box or draft: it is Pi's
 // that is shown so, by one mark on the conversation (`data-studio-chat`), and all else is style (`chat-foot.module.css`).
 // The line under it (model, place, figures) is seen when the person wants it (`line-switch.tsx`), or while something it
-// opened stands on it, as Choose model does.
+// opened stands on it, as Choose model does. On a desktop the box is Pi's own, and that line always there in Coding; in a chat
+// another app shows, or a popup, it is as on a phone.
 import { Composer, IconButton } from "@earendil-works/elanor-react";
 import { createPortal, KeyboardIcon, useMessages, useSheet } from "@earendil-works/pi-roam/v1/web";
 import { usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
@@ -45,9 +46,28 @@ export function ChatFoot({ report }: AttacherProps) {
 	return (
 		<>
 			<span hidden ref={find} />
-			{phone && foot !== undefined ? <Foot foot={foot} /> : null}
+			{foot === undefined ? null : phone ? (
+				<Foot foot={foot} />
+			) : foot.closest("[data-coding-app]") === null ? (
+				<Line foot={foot} />
+			) : null}
 		</>
 	);
+}
+
+const chatOf = (foot: HTMLElement) => foot.closest<HTMLElement>("[data-attach-drop] > *") ?? undefined;
+const nothing = () => {};
+
+/** The line of a desktop's chat outside Coding: marked where it is left out. */
+function Line({ foot }: { readonly foot: HTMLElement }) {
+	const [wanted] = usePreference(LineShown);
+	const leant = useLeantOn(foot, nothing);
+	useLayoutEffect(() => {
+		const chat = chatOf(foot);
+		chat?.toggleAttribute("data-studio-lineless", !wanted && !leant);
+		return () => chat?.removeAttribute("data-studio-lineless");
+	}, [foot, wanted, leant]);
+	return null;
 }
 
 function Foot({ foot }: { readonly foot: HTMLElement }) {
@@ -61,7 +81,7 @@ function Foot({ foot }: { readonly foot: HTMLElement }) {
 	const enter = useEffectEvent(() => sheet.open("box", { ended: () => close() }));
 	const leant = useLeantOn(foot, () => enter());
 	const keys = useKeysPlace(foot);
-	const chat = foot.closest<HTMLElement>("[data-attach-drop] > *") ?? undefined;
+	const chat = chatOf(foot);
 	const state = open ? "open" : "rest";
 	const unread = useUnread(foot.closest<HTMLElement>("[data-coding-session]")?.dataset.codingSession);
 	useToEnd(foot, chat);
