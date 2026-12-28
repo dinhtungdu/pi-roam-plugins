@@ -1,7 +1,8 @@
 # pi-speech
 
-Speech to text and text to speech on this machine, as one executable: no Python, no libraries, no GPU. The voice plugin
-(the folder above) ships it for six systems and runs it.
+Voice mode's speech server, as one executable: no Python, no libraries, no GPU. Mario Zechner's, from
+[pi-roam-voice](https://github.com/badlogic/pi-roam-voice) at `73ac44f`; changed here is only who writes whole utterances down. Dictation (the
+folder above) builds it by `build.sh` and runs it.
 
 - **Speech to text:** Silero VAD 6.3 and Parakeet TDT 0.6B v3 (25 European languages).
 - **Text to speech:** Supertonic 3 (10 voices, 31 languages).
@@ -19,24 +20,11 @@ It listens on 127.0.0.1 unless `HOST` says otherwise. `PORT=0` takes a free port
 which: `{"listening": 43127}`. With `--with-parent` it ends when its standard input closes, so it never outlives the
 program that started it, however that one ended.
 
-## On another machine
+## Who writes it down
 
-A Pi on a small machine can use a pi-speech elsewhere. Take [the file for that
-machine](https://github.com/badlogic/pi-roam-voice/tree/release/bin), and start it there:
-
-```sh
-export VOICE_TOKEN=$(openssl rand -hex 32); echo "$VOICE_TOKEN"   # the Pi needs it
-HOST=0.0.0.0 PORT=8000 ./pi-speech-linux-x64 serve --download --data ~/.cache/pi-speech
-curl http://127.0.0.1:8000/health   # {"ok":true,"server":"pi-speech","version":"0.2.0","api":1}
-```
-
-Then, in the Pi: Global's Settings → Speech service → On another machine, with its address and that token.
-
-- **Put https before it** when anything but a network you trust lies between the two: the token and what people say pass
-  as they are. With Caddy: `voice.example.com { reverse_proxy 127.0.0.1:8000 }`, and leave `HOST` out.
-- `--download` fetches the models at the first start, 1.1 GB; until they are there the Pi says so.
-- Keep it running with what that machine has for it: a systemd unit, launchd, a Windows service.
-- After an update of the plugin, replace the file too. The Pi says when it is too old.
+With `VOICE_WRITER` and `VOICE_WRITER_TOKEN` a whole utterance is posted there, 16 kHz PCM16LE, and the answer is its text
+(`crates/server/src/plugin.rs`): the plugin's own ears, Cohere Transcribe 2, which knows Vietnamese. Where that fails, and without them,
+Parakeet writes it down. Interims are always Parakeet's.
 
 ## How it stays quick
 
@@ -147,11 +135,7 @@ probabilities in ONNX Runtime, and the utterances sherpa-onnx's rules make of th
 ## Building
 
 `cargo build --release` for this machine; it needs Rust and a C compiler (for `ring`, the download's TLS). The output goes
-to `../node_modules/.cache/pi-speech`, where a Pi that has the plugin's folder as a source doesn't watch it.
-
-`scripts/cross.sh` builds all six systems on one Linux machine into the plugin's `bin/`, with zig. What people get is
-built by `.github/workflows/speech.yml` instead, on machines of each kind, tried there, and put into the plugin's package
-(`npm run package`, `scripts/package.mjs`). [TRYING.md](TRYING.md): how to try a file on a Mac or a Windows PC.
+to the repository's `node_modules/.cache/pi-speech`, where a Pi that has the plugin's folder as a source doesn't watch it.
 
 After a change of dependencies: `node scripts/notices.mjs` (the crates' licences, `../licenses/rust-crates.txt`).
 

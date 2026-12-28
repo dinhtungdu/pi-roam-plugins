@@ -18,3 +18,5 @@
 - What you say goes after what is already written, wherever the cursor was left. It could end up in front of it.
 - The microphone is in every field for longer words, too: a comment, an answer, what a coordinator is for.
 - A short one after a while is there up to three seconds sooner: the model loads as you press the microphone, and stays for ten minutes, not five.
+- Voice mode, in the same microphone: hold it to talk with the agent. What you say is sent at each pause and the answers are read aloud, each sentence in its own language, English or Vietnamese. A thin waveform stands where the microphone was, and you can write and send meanwhile. It is Mario Zechner's, made for one person, with Cohere Transcribe 2 for what you say.
+- Voice mode leaves out noise, "um", "okay" to yourself and voices further away, and waits 1.5 seconds before it sends, not 0.8.

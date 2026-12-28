@@ -1,6 +1,9 @@
 # Dictation
 
-A microphone beside Send, in every message box, that writes down what you say and sends it if asked. Press it and speak; the
+A microphone beside Send, for all speaking with Pi. **Press it** to dictate a message. **Hold it** to talk with the agent: that is
+[voice mode](#voice-mode).
+
+Dictation is in every message box, writes down what you say and sends it if asked. Press the microphone and speak; the
 row it stands in shows how loud and how long it hears you. **Send**, where it always is, sends what you said with what is typed
 around it. **Stop**, the square beside it, writes your words into the message, after what is there, for you to look over. The cross at
 the other end drops them, with Undo beside the microphone for a few seconds. On a desktop Enter is Send.
@@ -31,6 +34,23 @@ the other end drops them, with Undo beside the microphone for a few seconds. On 
   has, and at the first press what isn't installed where Pi runs.
 - **A long one is written down while you speak**, so at its end only the last of it is waited for.
 
+## Voice mode
+
+Hold the microphone for half a second, in a chat. It becomes a waveform, which moves a little with what it hears and says.
+
+- **Talk.** At each pause of 1.5 seconds what you said is sent as your message, and the answer is read aloud as it comes. English and
+  Vietnamese may be mixed: you are written down by the same model as a dictation, and each sentence is read in its own language.
+- **Write meanwhile**, and send: the message box stays as it is.
+- **Talk over an answer** to stop it, and the agent's run with it. "Stop" stops both and sends nothing.
+- **Press the waveform** to end it; while an answer is read, the first press ends only the reading.
+- **What isn't meant for the agent isn't sent:** noise, "um" and "mm"; "okay" and "yeah" alone, but where the agent just asked
+  something; and a voice much quieter than yours has been, as a television's. That one is a guess by loudness: from the far end of the
+  room you may have to come closer. What is dropped is gone, as nothing said in voice mode is kept: for what must not be lost, dictate.
+- Another chat turns it off, and it goes on when you are back. A dictation begun anywhere ends it: one microphone at a time.
+- **Its first time** it says what the voices' licence asks. Only a person's press accepts that, once for this Pi; then its models are
+  downloaded, 1.1 GB. Those Mario Zechner's voice mode has downloaded already are taken from there.
+- **Preferences > Voice mode** has the voice, its speed and the pause.
+
 ## On a phone
 
 | | |
@@ -42,6 +62,10 @@ the other end drops them, with Undo beside the microphone for a few seconds. On 
 Going to another session in Pi turns the microphone off, so none is ever on unseen; what you said waits where you said it.
 
 ## Set up
+
+For voice mode its speech server is built once, from `speech/`, with Rust (`brew install rustup && rustup default stable`):
+`packages/dictation/speech/build.sh`. It takes a minute or two and puts `bin/pi-speech` there, 5 MB, which Git leaves out; run it again after a
+change in `speech/`. Without it dictation works, and voice mode says what is missing.
 
 The machine Pi runs on needs ffmpeg, llama.cpp 1.2 or newer and the model, 2.3 GB:
 
@@ -125,6 +149,27 @@ takes it once, however often it is tried.
 - **What only the page can send, it does**, as in a box that starts a session: with a file still uploading, `/compact`, or in
   an archived subagent.
 
+Voice mode is Mario Zechner's, [badlogic/pi-roam-voice](https://github.com/badlogic/pi-roam-voice) at 73ac44f (MIT), made for one
+person: without other machines, guests, German and the agents' tools for its server. In `voice/`:
+
+| File | |
+| --- | --- |
+| `hold.ts`, `wave-button.tsx`, `line.tsx`, `setup.tsx`, `settings.tsx` | What a person sees and presses |
+| `use-voice.ts`, `engine.ts` | Voice mode in a conversation: microphone, room, messages, reading aloud |
+| `interruption.ts`, `near.ts`, `barge-in.ts` | What counts as words, whose, and when they stop the agent |
+| `playback.ts`, `speech-text.ts`, `answers.ts`, `transcripts.ts`, `protocol.ts`, `policy.ts` | The engine's parts |
+| `one-microphone.ts` | One microphone at a time in a page |
+| `server.ts`, `process.ts`, `bridge.ts` | The speech server's process, and the page's way to it through Pi, as its person |
+| `writer.ts` | Where the speech server has what was said written down: by dictation's own ears, so Cohere is in memory once |
+| `mode.ts` | What the agent is asked for meanwhile: short answers, to be heard |
+| `../speech/` | The speech server, in Rust: where speech begins and ends, quick interim words (Parakeet), the voices (Supertonic) |
+
+- **Speech** is what its detector is 70% sure of for a quarter of a second, not 50% for 0.15, and the browser takes noise out first. On
+  made-up sounds typing, a fan, wind and humming began nothing with either; "yes", "no", "stop" and "không" were heard with both, also 22 dB
+  quieter and over noise. A sentence with breaths of a second stayed one, which 0.8 seconds of pause cut in two.
+- **The page writes what happened to Pi's log**, `[tung.dictation voice …]`: when speech began, how long a text was and why one was dropped,
+  never what it said.
+
 ## For other plugins
 
 `BeginDictation` (`begin.ts`), a component for the page: a button of yours that begins a dictation in the message box of a conversation,
@@ -142,7 +187,7 @@ dictate: without this plugin, without a message box to write in, or without a mi
 
 ## What it doesn't do
 
-Show words while you speak, begin a session with the page closed, or keep a person's own vocabulary: names of files and tools come out as they
+Tell your voice from another as near as you, or keep what was said in voice mode, which wasn't tried on a real iPhone yet. Show words while you speak, begin a session with the page closed, or keep a person's own vocabulary: names of files and tools come out as they
 sound ("work tree", "package JSON"). A few words or a short sentence in another language beside a long one may still be left out, and
 Vietnamese sometimes comes without commas and full stops.
 
@@ -151,4 +196,7 @@ Vietnamese sometimes comes without commas and full stops.
 `npm run format`, `npm run check` and `npm test` here. The browser test speaks into Chromium's pretended microphone and needs
 macOS' `say` and the set-up above; without them it is skipped. `test/states.test.ts` pretends both, `test/sent.test.ts` and
 `test/server.test.ts` only the ears (`test/ears.ts`), behind Pi's real server. `DICTATION_SHOTS=<folder>` keeps pictures,
-`DICTATION_BESIDE=studio,replies` runs it with other plugins on.
+`DICTATION_BESIDE=studio,replies` runs it with other plugins on. `test/voice.test.ts` talks with the real speech server, built before, and
+its models in `~/.cache/pi-speech-dev` or `DICTATION_VOICE_MODELS`.
+
+Licences of what voice mode brings along: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

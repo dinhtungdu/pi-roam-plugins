@@ -1,11 +1,11 @@
 # Third-party notices
 
-The plugin and its speech server are under the [MIT licence](LICENSE). It covers none of what follows, which keeps its own
-licences.
+Voice mode (`voice/`, `speech/`) is Mario Zechner's [pi-roam-voice](https://github.com/badlogic/pi-roam-voice), commit `73ac44f`, changed here, under the
+[MIT licence](licenses/pi-roam-voice-MIT.txt). It covers none of what follows, which keeps its own licences.
 
-The plugin's own speech server (`bin/pi-speech-*`, source in `speech/`) uses the models and software below. The two
-large models are not part of this package: the server downloads them from Hugging Face, unchanged, when somebody chooses
-"On this machine". It converts them only in memory (most of the voice model to 8 bits, on processors fast at that).
+Its speech server (`bin/pi-speech`, built from `speech/`) uses the models and software below. The two large models are not part of
+this package: the server downloads them from Hugging Face, unchanged, once a person has accepted the voices' licence. It
+converts them only in memory (most of the voice model to 8 bits, on processors fast at that).
 
 ## Supertonic 3: the voices
 

@@ -174,6 +174,8 @@ From `packages/studio/tokens.module.css` unless said. **Settled**, all of it.
   So the send button should be the primary action … just send it, and the server will process it … a stop button and a send button
   next to each other on the right. That will be faster." What he does most is the one ink button, where Send always is, and
   nothing is waited for after it.
+- **Tung**, 28 December, of voice mode: one microphone, "tap" dictates and "hold" talks. It must not look like a microphone, so it is a waveform, thin, in
+  ink, that moves a little and only with sound; no glow or colour of its own. It never takes the message box: he writes and sends meanwhile.
 - **Tung**, of the menu at selected words: "Reply with Dictation: having the dictation turned on right away, it will be quicker.
   Dictation is the main way of input we have while working with the agent, so we need to prioritize that." Speaking comes first
   wherever a person answers. **Tung, over the list:** that menu has five signs at most on a phone, and only the first has a word.

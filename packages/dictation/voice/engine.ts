@@ -170,7 +170,7 @@ const messageOf = (error: unknown): string => (error instanceof Error ? error.me
 export function microphoneError(error: unknown): string {
 	const name = error instanceof Error || error instanceof DOMException ? error.name : "";
 	if (name === "NotAllowedError" || name === "SecurityError")
-		return "The microphone is not allowed: allow it for this site in the browser's settings, then tap again";
+		return "The microphone is not allowed: allow it for this site in the browser's settings, then hold it again";
 	if (name === "NotFoundError" || name === "OverconstrainedError") return "No microphone found";
 	if (name === "NotReadableError") return "The microphone is in use by another app";
 	if (typeof navigator !== "undefined" && navigator.mediaDevices === undefined)
