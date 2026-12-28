@@ -171,9 +171,9 @@ describe("Alfred", { concurrency: 3 }, () => {
 					assert.ok(him.top >= dock.top - 1 && him.right <= 390, "in the bar");
 					assert.ok(panel.top > 100, "the page is still seen");
 					assert.equal(
-						await browser.evaluate(`document.querySelector("[data-assistant] [data-assistant-face]")`),
-						null,
-						"a bell in the bar",
+						await browser.evaluate(`document.querySelector("[data-assistant] [data-assistant-face]") !== null`),
+						true,
+						"his face in the bar",
 					);
 					const colour = (of: string) =>
 						browser.evaluate<string>(`getComputedStyle(document.querySelector("${of}")).color`);

@@ -28,13 +28,25 @@ function drawn(look: Look) {
 	return one;
 }
 
-export function Face({ look, mood, size }: { readonly look: Look; readonly mood: Mood; readonly size: number }) {
+export function Face({
+	look,
+	mood,
+	size,
+	inBar = false,
+}: {
+	readonly look: Look;
+	readonly mood: Mood;
+	readonly size: number;
+	/** Grey at rest, and in colour only while he works, has something or failed. */
+	readonly inBar?: boolean;
+}) {
 	const { dots, stand, steps } = drawn(look);
 	return (
 		<svg
 			aria-hidden="true"
 			className={styles.face}
 			data-assistant-face={mood}
+			data-in-bar={inBar ? "" : undefined}
 			// Of its own: what it stands in sizes its icons.
 			style={{ inlineSize: size, blockSize: size }}
 			viewBox="0 0 16 16"

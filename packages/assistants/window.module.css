@@ -17,6 +17,10 @@
 	background: var(--semantic-color-text-link, #3a7bf0);
 }
 
+.dot[data-mood="failed"] {
+	background: light-dark(#e0523f, #ff7a66);
+}
+
 .calls {
 	position: fixed;
 	z-index: 1;

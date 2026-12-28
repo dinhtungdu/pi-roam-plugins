@@ -23,7 +23,6 @@ import {
 import { TitleBarItem } from "@earendil-works/pi-roam/v1/web/chrome";
 import { SessionFrame } from "@earendil-works/pi-roam/v1/web/coding";
 import { type CSSProperties, type RefObject, useEffect, useRef, useState } from "react";
-import { Bell } from "./bell.tsx";
 import { Bubble } from "./bubble.tsx";
 import { CAST } from "./cast.ts";
 import type { Character } from "./character.ts";
@@ -122,8 +121,6 @@ function Assistant({
 					<span
 						className={styles.stand}
 						data-side={side}
-						// In a phone's bar of Studio's his bell is as quiet as what isn't shown, until he is called or has something.
-						data-studio-up={mood === "wants" || mood === "failed" ? "" : undefined}
 						data-takes={there && !shows ? "" : undefined}
 						ref={stand}
 					>
@@ -139,9 +136,11 @@ function Assistant({
 							onPointerDown={(event) => event.preventDefault()}
 							title={t("open", him.name)}
 						>
-							{/* A phone's bar has icons alone, and he is in his window. */}
-							{narrow ? <Bell /> : <Face look={him.look} mood={mood} size={24} />}
-							{mood === "wants" ? <span aria-hidden="true" className={styles.dot} /> : null}
+							{/* Among a phone's line icons a little smaller: four of its pixels to a dot, so he stays sharp. */}
+							<Face inBar look={him.look} mood={mood} size={narrow ? 64 / 3 : 24} />
+							{mood === "wants" || mood === "failed" ? (
+								<span aria-hidden="true" className={styles.dot} data-mood={mood} />
+							) : null}
 						</IconButton>
 						{open || atHis ? null : (
 							<Calls
