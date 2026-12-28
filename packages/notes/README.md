@@ -1,28 +1,28 @@
 # Notes
 
-A note of your Obsidian vault, put where work happens in Pi: in a coordinator, a project or a session. It is the file itself, never a copy.
+Links a note from your Obsidian vault to a coordinator, project or session. It is the real file, never a copy.
 
-- **Add it:** Context → Add → **Note** in a coordinator, **+ New** elsewhere. The notes last changed come first; a word finds one without its
-  accents ("mo quan" finds "Mở quán").
-- **Read it in Pi:** a press shows it as it is now, and the page follows the file. **Edit in Obsidian** and its links to other notes open
-  Obsidian on the device you are on. A vault needs the same name on each.
-- **Agents there know of it** from then on, and in every session below. They read the file when they need it, follow your vault's own
-  `AGENTS.md`, and change the note where you ask them to or where keeping it current is their part, as a coordinator's is.
-- **`@` in a message** names a note put there or above.
-- **Renamed or moved,** it says so and lets you choose it again.
+- **Add one:** Context → Add → **Note** in a coordinator, **+ New** elsewhere. Search ignores accents: "mo quan" finds
+  "Mở quán".
+- **Read it in Pi.** The page updates when the file changes. **Edit in Obsidian** opens it there, and so do its links to other
+  notes. The vault needs the same name on each device.
+- **Agents know about it**, there and in every session below. They follow the vault's `AGENTS.md`. They change the note only
+  when you ask, or when keeping it current is their job, as it is for a coordinator.
+- **`@`** in a message can name the note.
+- **If the file is renamed or moved**, Pi says so and lets you pick it again.
 
 ## How it works
 
-Pi keeps where the note is (`NoteAt`: machine, vault, path) and none of its words.
+Pi stores only where the note is (`NoteAt`: machine, vault, path), not its text.
 
-- People read it by Pi's own `Files`, agents by their own tools. So a note put in a place shared with others shows them nothing they couldn't
-  read before, and it is no lock either: an agent that may work on this machine may read the whole vault, and is only told to leave it alone.
-- The vaults are those in Obsidian's own list (`vaults.ts`); there is no setting. Only a person who may use the machine sees their notes.
-- What agents are told is in `told.ts`: they commit the note as it is before they change it, where the vault is a Git repository, and write
-  with the `markup` command where that is there. These are words they are given, not something Pi enforces.
+- People read it through Pi's `Files`, agents through their own tools, so adding a note gives nobody new access. It doesn't
+  block access either: an agent that can use this machine can read the whole vault. It is only told not to.
+- Vaults come from Obsidian's own list (`vaults.ts`). Only people who may use the machine see them.
+- `told.ts` has the agents' instructions: commit the note before changing it if the vault is a Git repository, and use the
+  `markup` command if it is there. Pi doesn't enforce these.
 
 ## Limits
 
-- It is written in Obsidian, not in Pi. Pictures in a note show as their description.
-- Vaults on This device only, on a Mac or Linux.
-- A note chosen again after a rename keeps its old name in Pi until you rename it there.
+- You can't edit a note in Pi. Pictures show as their description.
+- Only vaults on This device, on a Mac or Linux.
+- After you pick a renamed note again, it keeps its old name in Pi until you rename it there.

@@ -1,46 +1,53 @@
 # Assistants
 
-Your assistants, a press away on every page. Alfred, a butler, is the first and for now the only one.
+Personal assistants you can call from any page. For now there is one: Alfred, a butler.
 
-- **Press his face**, beside your name, on a phone at the end of the bar at its foot, or Cmd+I (Ctrl+I). He opens over what you are doing, as a popup that grows out
-  of him and shrinks back into him; on a phone the bar stays in use under it. A press beside it, on him, Back or Escape closes him, and so does going to another app. The first press makes his session; it is one conversation that goes on for good.
-- **He knows what you look at:** the page, the session on it, and the words you had selected when you called him.
-- **You say what he may do**, under **Permissions** in his menu: give sessions work, write in other sessions, change settings, delete, write to other people. Each is Free, Ask me
-  or Never; at first the last two are Ask me. A call that needs your yes stops and waits for it, by Pi's own card, which only an Admin answers. It is judged by Pi's own tools and the usual commands
-  (`abilities.ts`). Whatever no rule can see, such as a button he presses in a browser, he is told (`persona.ts`): that is his word, not a lock. In Pi he is an agent with a role as any,
-  Admin at first, which you can see and take back in Pi's Share.
-- **He looks after sessions for you.** Ask him to have something done: he gives a session the job under his name and hears when it has answered, failed or asked something. He checks it, answers it, sends it back
-  (three times at most by himself), and tells you once it is done or he needs you. What you write there yourself he stays out of. His room says how many he looks after.
-- **He remembers** on one page, "What Alfred remembers" (Memory, in his window and his menu). It is in all he does; you can change it.
-- **He reminds you** by the Automation plugin, where it is on. With Notify, what he says then reaches your phone.
-- **He has a room at the top of Coding's sidebar**, with what he does or says in a bubble beside him, and in his hand how things stand: tea while he
-  is free, a covered tray while he works, the cover up and a letter on it once he has an answer you haven't seen, the cover on the floor when something failed. At night (23 to 6) he
-  dozes. Where the sidebar isn't in sight the bubble comes out of his face in the bar for a moment. With less motion asked for he stands still.
-- **His menu has Memory, Permissions and Settings alone.** He isn't finished with, renamed, moved or handed on, so nothing offers it (`its-acts.tsx`). Pi itself still allows it: were he
-  archived by some other way, his face brings him back.
+- **Call him** by pressing his face, or Cmd+I (Ctrl+I). His face is beside your name, or at the end of the bottom bar on a phone. He
+  opens as a popup over the page. Press outside, on him, Back or Escape to close. It is one conversation that never ends, made at
+  the first press.
+- **He sees what you see:** the page, its session and any text you had selected.
+- **He looks after sessions.** Ask for something and he gives a session the job, checks the result and tells you when it is done or
+  needs you. He sends work back at most three times by himself. He stays out of what you write there.
+- **He remembers** things on one page, "What Alfred remembers". You can edit it under Memory.
+- **He reminds you**, if the Automation plugin is on. With Notify, reminders reach your phone.
+- **He has a room** at the top of Coding's sidebar that shows how things are: tea when free, a covered tray while working, a letter
+  for an unseen answer, the cover on the floor after a failure. He dozes from 23 to 6. If the sidebar is hidden, his speech bubble
+  shows at his face in the bar.
 
-## Another assistant
+## Permissions
 
-A file like `alfred.ts` (`character.ts` says what is in it: an id, a name, who he is, his lines, his look in rows of letters) and a line in `cast.ts`. He gets
-a session, a memory, a room and a face in the bar of his own. All else is the same for each, and nothing else names one of them.
+Open **Permissions** in his menu. You choose Free, Ask me or Never for each: give sessions work, write in other sessions, change
+settings, delete, write to other people. The last two start as Ask me.
+
+A call that needs your yes waits on Pi's approval card, which only an Admin can answer. `abilities.ts` recognises calls by Pi's tools
+and common commands. Anything it can't recognise, such as a button he presses in a browser, is only covered by his instructions
+(`persona.ts`), so it isn't enforced. In Pi he is an agent with the Admin role at first. You can change that in Share.
+
+His menu has only Memory, Permissions and Settings (`its-acts.tsx`). If he gets archived some other way, press his face to bring him back.
+
+## Add another assistant
+
+Copy `alfred.ts` (`character.ts` describes the fields: id, name, personality, lines and drawing) and add a line to `cast.ts`. The new one
+gets its own session, memory, room and face.
 
 ## How it works
 
-Each is an ordinary session of Pi's at its top, Private to you. Nothing of the plugin's stands in it but his memory: his agent asks the server whose session it is (`Whose`). So saving, going on after a restart and summarizing what is long ago are Pi's (Durable), as are his
-tools, his model (that of new sessions; change it under his message box) and his rights as an agent of his own.
+Each assistant is a normal Pi session at the top level, Private to you. Pi handles saving, restarts, summaries, tools, model and rights.
+The plugin stores only his memory. His model is the default for new sessions; change it under his message box.
 
-| File | |
+| File | Job |
 | --- | --- |
-| `character.ts`, `alfred.ts`, `cast.ts` | What makes one assistant another, and who there is |
-| `server.ts`, `store.ts` | Makes his session, his memory and his rights, once for each owner; finds one that is his already |
-| `worker.ts`, `persona.ts` | What his agent is told, what you look at, and the calls that wait for a yes; each session's word of how a run ended |
-| `abilities.ts`, `permissions.tsx` | What a call is, by the kinds you have a say in, and the sheet you say it on |
-| `caring.ts`, `caring-tools.ts` | The sessions he looks after: what he gives them, and what he hears. What ended while Pi was off he hears as it starts |
-| `assistants.tsx`, `place.ts`, `to-write.ts`, `looking.ts` | The faces in the bar, the window, what he is told of the page |
-| `room.tsx`, `figure.tsx`, `face.tsx`, `props.ts`, `bubble.tsx`, `mine.ts` | The rooms, the drawings, what he says |
-| `its-acts.tsx` | What can be done with him |
-| `own-face.ts`, `own-acts.ts`, `speaks-to.ts`, `archive-holds.ts` | Copies of what Studio, Notify and Replies offer |
+| `character.ts`, `alfred.ts`, `cast.ts` | Define each assistant |
+| `server.ts`, `store.ts` | Make his session, memory and rights once per owner. The worker asks here whose session it is (`Whose`) |
+| `worker.ts`, `persona.ts` | His instructions, what you are looking at, calls that wait for a yes, and how each session's run ended |
+| `abilities.ts`, `permissions.tsx` | Sort calls by permission, and the sheet to set them |
+| `caring.ts`, `caring-tools.ts` | The sessions he looks after. He catches up on what ended while Pi was off |
+| `assistants.tsx`, `place.ts`, `to-write.ts`, `looking.ts` | The face in the bar, the popup and what he is told about the page |
+| `room.tsx`, `figure.tsx`, `face.tsx`, `props.ts`, `bubble.tsx`, `mine.ts` | His room, drawings and speech |
+| `its-acts.tsx` | His menu |
+| `own-face.ts`, `own-acts.ts`, `speaks-to.ts`, `archive-holds.ts` | Copies of contracts from Studio, Notify and Replies |
 
-Without Studio he has his face in the bar, his room and his window alone, and Pi's whole menu; without Notify no reminder leaves the page. Only the owner of a Pi has assistants.
+Without Studio he still has his face, room and popup, but Pi's full menu. Without Notify, reminders stay on the page. Only the owner of a
+Pi has assistants.
 
 `ALFRED_SHOTS=<folder>` keeps the browser test's screenshots.

@@ -1,41 +1,36 @@
 # Next step
 
-Draws an arrow, as with a felt pen, at the best thing to press next, anywhere in Pi: any plugin's button beside an agent's answer, or the session that has waited longest for you.
+Draws a hand-drawn arrow at the best thing to press next.
 
-- **In a session**, once the agent has answered: from the words that matter to the button that moves things on. That can
-  be a suggested reply, a link in the answer, a card's Open, or any other plugin's button on the page.
-- **Anywhere else**: at the session that has waited longest for you, where the page shows it.
+- **In a session**, after an answer, it points from the key words to the button that moves things on: a suggested reply, a
+  link, or any plugin's button.
+- **Elsewhere**, it points at the session that has waited longest for you, if the page shows it.
 
-It is drawn once and keeps its shape and place as you scroll: it moves only when what it points at does. It goes as soon
-as you press or type anything, and hides while what it points at is out of sight or under a dialog. When
-nothing stands out there is no arrow, and it never points into a request of Pi's (an approval, a question), and is told never to point at what allows, pays or deletes: that is yours to weigh. It takes no presses, so what lies under it works as before.
+It goes away when you press or type, and hides when its target is out of sight. If nothing stands out, there is no arrow. It
+never points into a Pi request, such as an approval or question, and the model is told not to pick buttons that allow, pay or
+delete. You can click through it.
 
 ## How it works
 
-Nothing here knows another plugin. The page is read as a person sees it: the buttons and links in sight, by their
-words, without sidebars, tabs and the message box's own controls.
+It reads the visible buttons and links on the page, without the sidebar, tabs and message box. It knows no other plugin.
 
-In a session, those words and the end of the conversation (your last messages and the agent's answers, up to about 8,000
-characters) go to the **cheapest model** of the provider the session itself uses, or the session's own when none is
-cheaper, which names one or none.
+In a session, those labels and the end of the chat (up to about 8,000 characters) go to the **cheapest model** from the
+session's own provider, or the session's model if none is cheaper. The model picks one target or none.
 
-- That is one small request per answer you look at, up to three when new buttons come in after it, on however many pages
-  and however often you come back. Its cost is counted
-  in the session's figures. Once there is an arrow, nothing more is asked about that answer. Nothing is asked for sessions you don't open.
-- With a provider that has a configuration of its own (an address, headers or models you set), there is no arrow in
-  sessions.
-- Only people who may write in the session get one there. Elsewhere it needs no model.
-
-It starts under the words marked in the answer, else where the answer ends.
+- This is one small request per answer you look at, and up to three if new buttons appear. The cost is added to the session's
+  total. Sessions you don't open cost nothing.
+- No arrow in sessions whose provider has custom settings (address, headers or models).
+- In a session, only people who may write there see it.
+- Outside sessions it uses no model.
 
 To stop it, turn the plugin off on the Plugins page.
 
 ## For other plugins
 
-The arrow starts under the last words marked in an answer: a `<mark>`, or, for a plugin that marks them without changing the
-answer, an element with **`data-next-from`** inside it whose children lie over the marked lines, one each.
+The arrow starts under the last marked words in an answer. Mark them with `<mark>`, or, to leave the answer unchanged, add an
+element with **`data-next-from`** inside it, with one child over each marked line. With no mark, it starts at the answer's end.
 
 ## Develop
 
-From the repository's top: `npm install --ignore-scripts`, then `npm run format`, `npm run check` and `npm test`.
+From the repository's top: `npm install --ignore-scripts`, `npm run format`, `npm run check`, `npm test`.
 `NEXT_SHOTS=<folder>` keeps the browser test's screenshots.

@@ -1,212 +1,177 @@
 # Studio
 
-A simpler Pi to go around in, and a calmer one to look at.
+Makes Pi simpler to get around and calmer to look at.
 
-- **The apps are always there**, by name, at the top right of every page. One press goes to an app, back to where you
-  left it.
-- **A phone goes between them at its foot**, on every page: Home under the Pi mark at one end, the Inbox with how many wait
-  in it at the other, the apps between, which go along under the finger once there are many. Without words and low, as it
-  is for going quickly between what matters; what is seldom needed (the profile, Settings) is under the person at the head.
-  Each is a thin icon, quiet, and the one shown is in ink: nothing else tells it, and nothing there moves. An assistant is a butler's bell, in ink
-  once he is called or has something.
-  An app's own stays in it: a press on Coding when it is shown already opens its list. It makes room for a keyboard.
-- **On a phone a chat ends in one row**: suggested replies, then a small pill with the keyboard and the microphone, and Stop while
-  the agent works, and left of it the way to the chat's end while there is more below. The chat fades out under it. The keyboard opens the message box, which goes again once you leave it empty, by a press
-  in the chat, scrolling, putting the keyboard down or Back; with something written it stays, whole. The line under the box (model,
-  place, figures) is left out there: "Show model, branch and cost", in Preferences beside Detail level, has it back in every chat.
-  On a desktop Coding always has that line; the chats of other apps and an assistant's popup follow the same switch.
-- **The Inbox and Settings are no app's**: they stand after the apps, each a place of its own from wherever you are.
-- **The session's name stands at the top** and stays there, however the views below it are opened, split and dragged.
-  Those have tabs that say what they are: Chat, Files. A conversation alone has none.
-- **What can be done with a session is done from its name.** On a phone a press on it has Archive, Rename and Pin under the name and
-  the rest behind More, over the views; on a desktop it opens the same menu as a right click on the session's row. It is
-  Pi's own menu of that row, with your rights, its questions and what other plugins add. Archive leaves you at the place the session was in,
-  with Undo for a moment. A session in the Archive can't be opened, so it comes back from the Archive in the sidebar. In another
-  app's page (Tutor's) that app has the bar, and there is no such menu.
-- **Home** is the message box and, under it, what is there for you in all of Pi: what needs you, what is at work, what comes up
-  today, and a few last things of every kind, each opening where it belongs. What is empty
-  doesn't show. Cmd+J (Ctrl+J) goes there from anywhere, and back.
-- **A picture you send is seen**, by itself over the bubble of your words, where Pi shows its file's name; a press shows it
-  full screen.
-- **A web address you send is a link**, as in an answer, unless you wrote it as code.
-- **A session is put away with one press**: pointing at it shows Archive. Its whole menu is a right click away, and a
-  phone keeps its button.
-- **The sidebar's foot is about the sidebar**: how much of a place it shows, a layer more at each press (sessions only,
-  with documents, everything), and hiding it.
-- **Needs you** shows at the top while a session has an answer you haven't seen, or failed. A press goes to the one that
-  has waited longest (Cmd+Shift+J); it is gone once you have been to all of them.
-- **Every session is a creature**, drawn from its id, the same everywhere it shows: grey and asleep, walking while its
-  agent works, lit on its own colour when it needs you. A folded project shows who is awake in it. With the sidebar
-  hidden, its sessions stay beside the page as their creatures: the same ones, in the same order.
-- **And it is one creature.** Going from Home to a session and back, it goes from its row to the title bar and back to
-  that row, with its name. With less motion asked for, it is simply there.
-- **One thing moves, the one that was used.** A message that begins a session takes its field along, from the middle of the
-  page down to the conversation, and the creature stays put.
-- **The chat is calm.** It holds what people wrote and the answers. Messages of other sessions' agents, subagents' reports,
-  plugins' news and wake-ups take no room, and Copy, Quote and the time under an answer come under the pointer, or at a press on
-  the answer. What a session was begun with stays as one line at its top. A person's message, a question, an approval and a
-  failure always show. Pi's own **Detail level** (Settings, Preferences, Transcript, or "Detail level…" in the command menu)
-  decides: Answers only and Standard are calm; With thinking and Every step show each as a grey line, "Message from Polish ·
-  14:02". A press unfolds the whole of it where it stands, with Open, the way to its session; several in a row are one line,
-  "4 updates". A link or a search hit in one that isn't shown shows it. Pi keeps that level for all chats together, so it can't
-  be another one in a single chat.
-- **New session is the next of them**: the first row, with a creature's tile that is still empty.
-- **Going somewhere is quick.** The app pressed is lit from the finger's first touch, and nothing waits for a movement. Home and the
-  three chats last shown are kept ready for as long as the page is open, and a session's row has its chat asked for as it is
-  touched, so a phone far from Pi doesn't wait for one answer after another.
-- **Coming back to Coding on a phone is quicker still.** Its page stays, out of sight, while another app is shown: the chat is there at once, at
-  the line it was left, with what came meanwhile. Until then nothing in it counts as seen, and a reload lets it go.
-- **What lies over the page moves**, any plugin's too: a sheet comes up from the edge and goes back down, a dialog comes
-  out of the page.
-- **What you work in lies as panes on a quiet ground.** Any plugin's view or app gets a pane, colours and corners.
+## What you get
 
-Another app's sessions stay in that app: those in a place made by a plugin with an app of its own (Tutor's) are on Home only
-while they ask you something, and the bar's "Needs you" leaves them out.
+**Getting around**
 
-A document, board or widget stands at Home by when it was made: Pi doesn't note when one was changed.
+- **Desktop:** all apps are at the top right of every page. An app reopens where you left it.
+- **Phone:** a bar at the bottom has Home, your apps and the Inbox with its count. Profile and Settings are under your
+  initial at the top. Press Coding while it is open to show its list.
+- **Home** has the message box, then what needs you, what is running, what is due today and what you used last. It covers
+  all of Pi, not only sessions. Cmd+J (Ctrl+J) goes there and back.
+- **Needs you** shows in the bar when a session failed or has an answer you haven't seen. Press it, or Cmd+Shift+J, to
+  open the one that has waited longest.
+- **The session's name** stays at the top. Press it on a phone for Archive, Rename, Pin and More. On a desktop it opens
+  the same menu as a right click in the sidebar. Archive has an Undo for a few seconds.
+- **The sidebar:** point at a session to archive it with one press. The button at the bottom switches between sessions
+  only, sessions with documents, and everything.
+- **It is quick:** Home and the last three chats stay loaded. On a phone, Coding also keeps its place while you use
+  another app.
 
-Pi's own Home shows until there is a first session, as it sets a new Pi up; then this one stands in for it. Turning the
-plugin off gives Pi's own everything back: it stores nothing but, on each device, where each app was left.
+**Chat**
+
+- **Calm by default.** You see what people wrote and the answers. Messages from other agents, subagent reports and plugin
+  news are hidden. Questions, approvals and failures always show.
+- Pi's **Detail level** (Preferences, Transcript) controls this. "Answers only" and "Standard" are calm. "With thinking" and
+  "Every step" show each hidden message as a grey line that you can unfold. The level applies to all chats.
+- Pictures you send show as pictures, and web addresses as links.
+- On a phone the message box shrinks to a small row. See [below](#the-foot-of-a-phones-chat).
+
+**Look**
+
+- **Every session has a creature**, drawn from its id. It sleeps when idle, walks while the agent works and lights up when
+  it needs you.
+- Views are panes on a quiet background. Sheets and dialogs slide in and out. Reduced motion is respected.
+
+## Good to know
+
+- Sessions of a plugin with its own app, such as Tutor, show on Home only when they ask you something.
+- Documents, boards and widgets are sorted by when they were made. Pi doesn't record when they changed.
+- Until there is a first session, you see Pi's own Home.
+- A session in the Archive can't be opened. Restore it from the Archive in the sidebar.
+- Turn the plugin off to get Pi's own look back. It only stores where you left each app, per device.
 
 ## The foot of a phone's chat
 
-Everything that stood there, and how many presses it is from the chat now. Back closes each before it leaves the chat.
+At rest, a chat ends in one row: suggested replies, then a pill with the keyboard and the microphone. Stop shows while the
+agent works, and a button to jump to the end shows while there is more below. The keyboard opens the full message box. It
+closes again when you leave it empty.
 
-| What stood at a chat's foot | From the chat, on a phone |
+| What | How to reach it from the chat |
 | --- | --- |
-| Speak; stop the agent; a suggested reply | the row, 1 press |
-| Write | the keyboard, 1 |
-| Files, commands, `@`, `/compact`, Send's menu with Queue | the keyboard, then in the box as ever, 2 |
-| Model, thinking, worktree, computer, context, cost | in the line under the box, once "Show model, branch and cost" is on in Preferences, under Transcript. It is there in every chat then, also with the box closed, and each is 1 press |
-| Who may come in, what agents may | the session's name, More, Share… |
-| Who is here, agents at work, a way back to a decision | beside the pill, 1 |
-| No model, not signed in, a machine that is away | a line of its own over the row, as each needs the person; a context nearly full its figures in amber, unless agents are at work |
+| Speak, stop, send a suggested reply | 1 press, in the row |
+| Write | 1 press, the keyboard |
+| Files, commands, `@`, `/compact`, Queue | 2 presses: the keyboard, then the box |
+| Model, thinking, worktree, computer, context, cost | 1 press, once "Show model, branch and cost" is on in Preferences, Transcript |
+| Sharing and what agents may do | the session's name, More, Share… |
+| People here, running agents, an open decision | 1 press, beside the pill |
+| No model, not signed in, machine offline | a line above the row |
 
-On a phone turned on its side, on a tablet and in a narrow window with a mouse, the message box is Pi's own as ever, and so are those of
-Home and New session.
+Back closes whatever is open before it leaves the chat. The switch covers every chat. On a desktop, Coding always shows the
+model line; other apps' chats and an assistant's popup follow the switch. Phones on their side, tablets, narrow desktop
+windows, Home and New session keep Pi's normal message box.
 
-## How it is made
+## How it works
 
-Nothing here is written for another person's plugin by name, and nothing should be; Pi's own parts are what it is for.
+Studio replaces or restyles Pi's own parts. It names no other plugin.
 
 | Part | How |
 | --- | --- |
-| Title bar, sidebar, its foot, the tabs over panes, a phone's tabs, the working mark | Pi's component tokens, replaced (`web.tsx`). The sidebar is Pi's model with another look: its sections, menus, folds and drags are untouched |
-| What the session's name offers | The sidebar's model, which `rail.tsx` gives to `acts.tsx`: its row, its menu, and Pi's dialogs. Pin's call is the one thing a row brings itself, Pi's own mark |
-| A phone's bar | Drawn beside Pi's title bar by what replaces it (`dock.tsx`), so it is wherever that bar is |
-| A chat's foot on a phone | Pi's own message box, drawn small by one mark on the conversation (`chat-foot.tsx`, `chat-foot.module.css`), with a button of ours in it. Whether the line shows is one of Pi's preferences, for each person, its switch beside Detail level (`line-switch.tsx`). |
-| Coding's page, kept on a phone | Pi's component for the page, replaced (`page-kept.tsx`), as Pi hands no built-in for it: it follows two files of Pi's by hand, which `test/names.test.ts` holds. What is hidden comes last on the page, so that who looks for a chat finds the one shown |
-| Home | An app of its own (`home.tsx`) around Pi's start composer, its mark and headline left out while there is something to list. The list is worked out in `agenda.ts` from Pi's lists of sessions, documents, boards and widgets, the requests in the person's Inbox, and what other plugins give (`home-rows.ts`); while a person points at it or scrolls, what changes waits (`home-still.ts`) |
-| How Home looks | One row for one thing, at most three of a kind among the five last ones while there are others. A session is its creature, all else its icon, 18 in a tile as large, amber where it waits. A group has its name only beside another. On a phone signs, headings and times begin and end at the field's own edge, on a desktop at that of the words in it. The message box stays on top: at the foot it didn't look good to Tung, but its two buttons there, a keyboard and a microphone, looked "kind of better", to be tried again some day |
-| The acts under a phone's name | Three, each a sign over a word, 58 high in the rows' box, and More |
-| Icons | Pi's are Google's Material Symbols: each one's drawing gives way, before it is painted, to the same icon's in weight 300 (`thin.ts`, `thin-drawings.ts`, made by `thin.mjs`), known by how it begins. `test/thin.test.ts` names one that has none, as after an update |
-| Colours, type, corners, shadows | Elanor's tokens (`tokens.module.css`), which every plugin draws with |
-| Quiet lines | Pi's part for who sent a message, replaced (`quiet.tsx`; `sender.tsx` is Pi's line once more, where it stays): it stands in the message, so a few rules make its bubble a line. Which rows take no room and which lines stand together are rules of their own (`quiet-rules.ts`), over what is read from the rows on the page (`quiet-rows.ts`), as only the page knows what every plugin drew in them.  Pi exports its Detail level to no plugin: `detail.ts` names it, and a test holds it to Pi's |
-| The row a person reads | Held in its place in Safari as older rows come over it (`kept-row.ts`). An iPhone undoes a move of the list under a finger or a flick, so what came stays out of reach over the list's start, by a margin, until the list rests. It goes once Safari and Pi keep the row there |
-| Sheets and dialogs that come and go in a frame | Found as they are put on the page open, and as they are taken off it (`sheets.ts`); one that moves by itself is left to it |
-| Ground and panes, Elanor's parts, the places | Style sheets (`ground`, `parts`, `places`), found by data attributes and by the component's name in a class |
+| Title bar, sidebar, tabs, phone tabs, working mark | Replace Pi's component tokens (`web.tsx`). The sidebar keeps Pi's model, menus and drags |
+| Menu under a session's name | `rail.tsx` passes the sidebar's model to `acts.tsx` |
+| Phone bar | `dock.tsx`, drawn beside Pi's title bar |
+| Phone chat row | Pi's own message box, made small (`chat-foot.tsx`, `chat-foot.module.css`). Its preference is in `line-switch.tsx` |
+| Keeping Coding loaded on a phone | `page-kept.tsx` replaces Pi's page component. It copies two Pi files by hand; `test/names.test.ts` checks them |
+| Home | `home.tsx` is an app around Pi's start composer. `agenda.ts` builds the list, `home-rows.ts` takes rows from other plugins, `home-still.ts` holds the list still while you point or scroll |
+| Quiet chat | `quiet.tsx` replaces Pi's sender line. `quiet-rules.ts` decides what to hide, from what `quiet-rows.ts` reads on the page. `detail.ts` copies Pi's Detail level, which Pi doesn't export; a test compares them |
+| Scroll position in Safari | `kept-row.ts` holds the row you are reading while older rows load above it |
+| Sheets and dialogs | `sheets.ts` animates them as they open and close, unless they already animate |
+| Thin icons | `thin.ts` swaps Pi's icons for weight 300 ones (`thin-drawings.ts`, made by `thin.mjs`). `test/thin.test.ts` lists any that are missing |
+| Colours, type, corners, shadows | Elanor's tokens, set in `tokens.module.css` |
+| Everything else | Style sheets `ground`, `parts` and `places`, which find Pi's parts by data attribute or class name |
 
-The scale (`tokens.module.css`) is small on purpose; anything new takes its sizes from it:
+Pi doesn't promise its class names or data attributes. `test/names.test.ts` fails and says which one an update renamed.
+Until it is fixed, that part looks like plain Pi. To test another version, set
+`PI_ROAM_AT=<folder of @earendil-works/pi-roam>`.
+
+Replaced parts must offer everything Pi's do, in Pi's own translated words. Pi's page addresses are only in `addresses.ts`.
+
+### Sizes
+
+New parts use these sizes, from `tokens.module.css`:
 
 | | Desktop | Phone |
 | --- | --- | --- |
-| Type | 12 a time, 13 around the work, 15 the work, 17 and 20 titles | 12, 14, 16 and Pi's titles |
-| Weight | 400, 500 what is named or pressed, 600 a title | the same |
-| Corners | 8 a control or a row, 14 a surface, 20 the field a person writes in | the same |
-| Controls | 28 or 32 high, their icons 16 | 36 or 44 |
-| A sidebar's row | 30 high and 4 to the next, 13, its last mark in one column | 38 high, 16, the same |
-| A field in a row | its value, at the row's end; a field once pointed at or written in, a quiet slot while empty | the same, 16 |
-| What stands round rows | starts where their words do, 12 from their edge | the same |
-| Focus | one ring, 2px, just inside the edge | the same |
+| Type | 12 times, 13 around the work, 15 the work, 17 and 20 titles | 12, 14, 16 and Pi's titles |
+| Weight | 400 text, 500 names and buttons, 600 titles | the same |
+| Corners | 8 controls and rows, 14 surfaces, 20 the message field | the same |
+| Controls | 28 or 32 high, icons 16 | 36 or 44 high |
+| Sidebar row | 30 high, 4 apart, type 13 | 38 high, type 16 |
+| Field in a row | shows its value at the row's end; looks like a field only when pointed at or in use | the same, type 16 |
+| Text around rows | lines up with the rows' text, 12 from their edge | the same |
+| Focus | one 2px ring, just inside the edge | the same |
 
-A class name is no promised API, nor is a data attribute: `test/names.test.ts` fails, by the name, when an update renames one the
-look leans on (`PI_ROAM_AT=<folder of @earendil-works/pi-roam>` asks another Pi). Until it is fixed, that part looks as Pi draws it.
-
-What is drawn in place of Pi's offers what Pi's does, in Pi's words where Pi has them, so it follows the person's language: New's
-menu has every kind a plugin has Pi recommend (`Recommended`), and a phone's tabs are tabs to a keyboard and a screen reader. Pi's
-own addresses are in `addresses.ts` alone.
+On Home, each thing is one row, with at most three of a kind among the last five. Tung tried the message box at the bottom
+and didn't like it, though he may want its keyboard and microphone buttons there some day.
 
 ## For other plugins
 
-Colours, type and corners come by Elanor's tokens, without asking. A plugin that lists sessions can also show each as its
-creature: `SessionFace` (`session-face.ts`), `{ session, mood, size? }`. Name it by a copy of its one line and ask `useComponent`
-for it: while Studio is off it is `undefined`.
+Elanor's tokens give you the colours, type and corners for free. To use the parts below, copy the declaration from the named
+file. While Studio is off, nothing reads what you contribute.
 
-**A face of its own.** A plugin that keeps a session for one thing gives it a face: its web facet collects `ownFace("<its name>", face)`
-(`own-face.ts`) into Pi's `Components`. It stands wherever the session's creature would, and over what its agent writes into other sessions, which
-is then seen at every Detail level, as a person's message is. The bar's Needs you leaves it out, as its plugin says so by itself. `face` hands its children the face, or `undefined` where another is asked for.
+"Collect" means: your web facet adds it to Pi's `Components`.
 
-**What can be done with it.** Of a session a plugin keeps for one thing, that plugin says which acts of its menu fit, and the menu has those alone:
-its web facet collects `ownActs("<its name>", source)` (`own-acts.ts`) into Pi's `Components`, and `source` draws nothing and tells
-`onSessions` each session with the ids. So one that is there for good needn't offer Archive. Pi itself still allows what it allows.
-
-**A sign after a session's name.** A plugin that knows how a session's work stands has its web facet collect
-`sessionSign("<its name>", sign)` (`session-sign.ts`) into Pi's `Components`. In the sidebar `sign` stands right after the name, small and grey, and
-its words are what it says under the pointer. Not while the session works, waits for the person or failed: then its creature says so.
-
-**Icons.** Those of `/v1/web` are drawn thin here, wherever they stand, without asking. One of your own fits by the same line: 24 by 24, lines of 1.35 with
-round ends, `currentColor`, nothing filled (`packages/tutor/icon.tsx`).
-
-**Tabs.** Elanor's `Tabs` in an element with `data-studio-tabs=""` look like the tabs of a session's views, not like the lists of a page.
-
-**Panes.** An app that has several things side by side marks what holds them, a row of columns, with `data-studio-panes=""`, and in each
-column what is worked in with `data-studio-pane=""` (`"scrolls"` where it scrolls itself). On a desktop these are panes on the ground
-like Coding's, and what stands over one in its column, its name or its tabs, is on the ground.
-
-**A question outside a chat.** Pi's own request card (`RequestCard`) in an element with `data-studio-asks=""` is the same amber card
-as in a chat.
-
-**A page's one action.** What is begun on an app's page is a `TitleBarItem` of Pi's whose `id` ends in `.page-act`: on a phone Studio puts it at
-the bar's end, beside the person. The page's name is Pi's `TitleBarTitle`. `packages/tutor/page-head.tsx` does both.
-
-**Something on every page.** A `TitleBarItem` that a page hold draws, whose `id` ends in `.every-page`, stands beside the person on a desktop, and on a phone
-at the end of the bar at its foot, as wide as a place there: a button of 48 by 46. There its
-button is as quiet as what isn't shown until its button is `aria-expanded` or `aria-current`, or what it is in has `data-studio-up=""`.
-
-**Something for Home.** Home is one list of what is there for a person, and a plugin gives it its rows: its web facet collects
-`homeRows("<its name>", source)` (`home-rows.ts`) into Pi's `Components`. `source` is a component that draws nothing and tells `onRows` what
-it has, `[]` for nothing, again at each change. A row says its name, one quiet line, `when` it counts, `at` what moment, its icon and where it opens:
-
-| `when` | Is |
+| You want | Use |
 | --- | --- |
-| `now` | It is at work, whoever does it |
-| `next` | It comes up today; with an `at` to come its time shows |
-| `last` | It stands among what was last touched, and shows while it is among the newest |
+| A session's creature | `SessionFace` (`session-face.ts`): `{ session, mood, size? }`. Get it with `useComponent`; it is `undefined` while Studio is off |
+| Your own face for a session you keep | Collect `ownFace("<its name>", face)` (`own-face.ts`) |
+| Only some acts in a session's menu | Collect `ownActs("<its name>", source)` (`own-acts.ts`) |
+| A sign after a session's name | Collect `sessionSign("<its name>", sign)` (`session-sign.ts`) |
+| Rows on Home | Collect `homeRows("<its name>", source)` (`home-rows.ts`) |
+| Session-style tabs | Put Elanor's `Tabs` in an element with `data-studio-tabs=""` |
+| Panes side by side | `data-studio-panes=""` on the row of columns, `data-studio-pane=""` on the working part of each. Use `"scrolls"` if it scrolls itself. Desktop only |
+| An amber question card outside a chat | Put Pi's `RequestCard` in an element with `data-studio-asks=""` |
+| A page's main action | A `TitleBarItem` whose `id` ends in `.page-act`. On a phone it goes at the end of the bar. The page's name is Pi's `TitleBarTitle`. Example: `packages/tutor/page-head.tsx` |
+| A button on every page | A `TitleBarItem` from a page hold whose `id` ends in `.every-page`. On a phone it is 48 by 46, in the bottom bar |
+| A 44px button on a phone | `data-studio-ends=""` on the button. For the one that ends a sheet or page; others are 36 |
+| An icon that fits | 24 by 24, lines of 1.35 with round ends, `currentColor`, no fill. Icons from `/v1/web` are made thin for you |
 
-Home alone decides order, look and how many fit. Name it by a copy
-of that file; while Studio is off, nobody reads it.
+Details:
 
-**The row at a chat's foot, on a phone.** There the message box of a conversation is a small pill at rest: the keyboard, and what is
-for talking. `data-studio-chat` on what holds the chat and its message box says how the box is: `rest`,
-empty and left, or `open`, as Pi has it. While Studio is off, and on anything but a phone, it isn't there. What a plugin has in the box,
-over or under it, says by `data-studio-rests` on its own element whether it is in that row too. Without the mark it waits until the
-box is open, but for what stands over the field, which has a line of its own.
+- **`ownFace`:** the face replaces the creature everywhere. What this session's agent writes in other sessions shows at every
+  Detail level. "Needs you" skips the session. `face` hands its children the face, or `undefined` for other sessions.
+- **`ownActs`:** `source` draws nothing and calls `onSessions` with each session and the act ids to show. This only changes
+  the menu, not what Pi allows.
+- **`sessionSign`:** small and grey, with its text on hover. Hidden while the session works, waits or failed.
+- **`.every-page` buttons** look quiet until the button is `aria-expanded` or `aria-current`, or its parent has
+  `data-studio-up=""`.
+- **`homeRows`:** `source` draws nothing and calls `onRows` with its rows on each change, `[]` for none. A row has a name, one
+  quiet line, an icon, a link, `at` (a time) and `when`. Home decides the order, the look and how many fit.
 
-| `data-studio-rests` | Where it is while the box is small |
+| `when` | Meaning |
 | --- | --- |
-| `""` | In the pill, for a button beside Send. Else beside the pill, in what room is left, on one line. What stands over the field in the open box opens that by a press on none of its own buttons |
-| `"line"` | On a line of its own over the row: only what needs the person |
-| `"row"` | In place of all of the row, for something in the box that goes on for a moment |
+| `now` | It is running |
+| `next` | It is due today. A future `at` shows its time |
+| `last` | It was used recently. Shows while it is among the newest |
 
-Words put into the box, or the cursor, open it.
+**The row at a chat's foot, on a phone.** `data-studio-chat` on the chat's container is `rest` (small) or `open`. Put
+`data-studio-rests` on your element in, over or under the message box to say where it goes while the box is small:
 
-**A large button on a phone.** There a button looks 36 high in a card or a form. The one that ends a sheet or a page, from edge
-to edge, is 44 and says so by `data-studio-ends=""` on the button itself. Pi's own are found without it.
+| `data-studio-rests` | Where it goes |
+| --- | --- |
+| `""` | In the pill, if it is a button beside Send. Otherwise beside the pill, on one line |
+| `"line"` | On its own line above the row. Only for what needs the person |
+| `"row"` | In place of the whole row, for something short like a recording |
 
-**A place of a plugin with an app of its own** (one that is listed) is that app's: its sessions are on Home only while they ask
-the person something, and never the one that needs them in the bar. A plugin without an app leaves its places' sessions to Coding, and so to Home.
+Without the mark it stays hidden until the box opens, except what stands above the field: that gets its own line. Adding text
+to the box, or focusing it, opens it.
 
-**How calm a chat is, is Studio's to say.** What a plugin draws in a message stays as it draws it. An answer that is "✓" alone, an
-agent's way to say that it has nothing to add, takes no room at Answers only and Standard.
+**Sessions of a plugin with its own app** show on Home only when they ask something, and never in "Needs you". Without an app,
+they belong to Coding and show as usual.
 
-## Changing it
+**Quiet chat is Studio's decision.** What you draw in a message stays as it is. An answer that is only "✓" means "nothing to
+add" and is hidden at the two calm levels.
+
+## Develop
 
 ```sh
 npm run format && npm run check
 PI_ROAM_BROWSER_TESTS=1 CHROMIUM_BIN=<Chromium> npm test
-PI_ROAM_BROWSER_TESTS=1 CHROMIUM_BIN=<Chromium> test/only.sh "phone's foot"   # the tests with these words in their name
-node aurora.mjs   # draws the start screen's aurora again
+PI_ROAM_BROWSER_TESTS=1 CHROMIUM_BIN=<Chromium> test/only.sh "phone's foot"   # only tests with these words in their name
+node aurora.mjs   # redraws the start screen's aurora
 ```
 
-`test/rig.ts` holds a Pi with work in it open to look at, driven over HTTP. `test/home-world.ts` makes one with something of every app
-in it for Home; `HOME_SHOTS=<folder>` keeps the pictures of `test/home.test.ts`.
+`test/rig.ts` runs a Pi with sample work that you control over HTTP. `test/home-world.ts` makes one with something from every
+app, for Home. `HOME_SHOTS=<folder>` keeps the pictures from `test/home.test.ts`.

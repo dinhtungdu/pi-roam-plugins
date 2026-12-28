@@ -1,109 +1,88 @@
 # Coordinator
 
-An app for work of any kind, a café to open, a trip to plan, a text to write: one conversation that never ends for each, where you
-write everything. It answers quick things itself and starts a thread for each piece of work, several at once. You see which threads
-work, which are done and which wait for you, answer a thread's question in the chat or the list, and find what they made beside them.
+One ongoing chat for a piece of work of any kind: opening a café, planning a trip, writing a text. It answers quick things itself
+and starts a thread for each bigger task. You see which threads are working, done or waiting for you.
 
-Mario Zechner's plugin (MIT, `LICENSE`), copied from https://github.com/badlogic/pi-roam-coordinator at 88d1c89 (0.2.0) and renamed
-`tung.coordinator`. To see what he changed since: `git diff 88d1c89 origin/main` in a clone of his. The commit that added this folder has
-his code as it was, but for names. Ours since then is what a person sees (`app.module.css` and the `.tsx` files), the folder a new one gets
-(`making` in `server.ts`), and a few sentences in `prompts.ts`; his server, store, reports and rights are as he wrote them.
-
-What you made with his plugin stays with his: the two know nothing of each other's coordinators.
+This is Mario Zechner's plugin (MIT, `LICENSE`), copied from https://github.com/badlogic/pi-roam-coordinator at 88d1c89 (0.2.0) and
+renamed. We changed the screens (`app.module.css` and the `.tsx` files), the folder a new one gets (`making` in `server.ts`) and a
+few sentences in `prompts.ts`. The server, store, reports and rights are his. To see what he changed since, run
+`git diff 88d1c89 origin/main` in a clone of his. Coordinators made with his plugin don't show up in this one.
 
 ## Begin
 
-Open **Coordinator** in the bar (without Studio its tile on Home), press **New**, and say its name, what it is for, what it builds on (**Add context**: files,
-folders, a note) and the folder its threads work in: a new one of its own unless you pick another. Its Settings change that later. **+ New** in a project makes one that works in the project's folder. An agent makes
-one when asked to, where it may make places; **Coordinator tools** in the Global settings switch that off.
+Open **Coordinator** in the bar (or its tile on Home without Studio) and press **New**. Give it a name, a goal, any context (files,
+folders, a note) and a folder to work in. It gets a new folder unless you pick one. You can change all this in its Settings.
+
+**+ New** in a project makes one that uses the project's folder. Agents can make one when asked, unless **Coordinator tools** is off
+in the Global settings.
 
 ## On screen
 
-- **The app's page** lists all you can open, what waits for you first, with one line: the question, what is at work, or the place it is in.
-- **Context** can be added to before a word is said: a file or a folder on the machine, a document, a board, what other
-  plugins recommend for a project (Pi's `Recommended`; a note, with [Notes](../notes)), and under **More…** all that Pi can add to a place (an MCP server, instructions, skills).
-- **A phone** has Chat, Threads and Context one press apart; the chat keeps its place and your draft meanwhile. A desktop has the chat beside
-  the other two.
-- **What waits for you** is an amber card with its answers: in the chat over the message box, the longest waiting first, and in the list
-  under its thread. Where a desktop shows both, it stands in the list alone.
-- **A report** is one line in the chat, which unfolds to all of it, with what it made and the way to the thread.
-- **With [Visuals](../visuals)** its answers are drawn: a note it changed or a thread it started with **Open**, which shows it in Pi, and work
-  it came upon, which it offers and doesn't start, with **Start** at each and one button for all.
-- **Behind the name**, of a coordinator or a thread, is what can be done with it: a new thread, goal and limit, Settings; Resolve,
-  Open in Coding; Share, Rename, Archive.
-- Coding's sidebar doesn't list them a second time.
-- **With [Studio](../studio)** a thread is its session's creature, a coordinator is on Home among what is at work, and an answer that is only
-  "✓", the coordinator's way to say it has nothing to add to a report, takes no room. Without it all looks like Pi.
+- **The list** shows every coordinator you can open. What waits for you comes first.
+- **Chat, Threads and Context** are tabs on a phone. On a desktop the chat is beside the other two.
+- **A question for you** is an amber card you can answer in the chat or the list. A desktop shows it in the list only.
+- **A report** from a thread is one line in the chat. Unfold it to read it all and open the thread.
+- **Context** takes files, folders, documents, boards and, with [Notes](../notes), notes. **More…** has MCP servers, instructions
+  and skills.
+- **Press the name** of a coordinator or thread for what you can do with it: new thread, goal and limit, Resolve, Open in Coding,
+  Share, Rename, Archive.
+- With [Visuals](../visuals), answers can have **Open** and **Start** buttons for notes, threads and suggested work.
+- With [Studio](../studio), threads show as creatures, coordinators show on Home, and answers of only "✓" (nothing to add) are hidden.
+- Coding's sidebar doesn't list coordinators.
 
 ## How it works
 
-- **A coordinator** is a place. It holds the coordinator's own session, the chat, and its threads: ordinary sessions
-  right beside it. So a thread can be opened, written to (also while it works), stopped, given another model or machine,
-  renamed, moved, shared and archived as any session. You can start one yourself; the coordinator knows of it.
-- **Threads** is the list, by what each needs from you: waiting for you (it asks you something, or it failed), working,
-  new for you, idle, and resolved (marked so by you or the coordinator, or quiet for a week). A row says in a sentence
-  where the thread stands.
-- **Context** lists what was put in the place, the files and folders the work builds on first of all, and the documents, widgets and boards made here and in the threads.
-- **A file or folder in Context** (a project's note, a folder reports arrive in) is Pi's own Instructions in the place, which name its
-  path (`sources.ts`): nothing is copied, so what changes there counts at once. The coordinator looks for what is new in a folder
-  whenever someone writes about the work, and keeps the notes up to date itself; threads only read. A press on it opens its
-  words, to say otherwise ("Only read it"), or to remove it, which leaves the file as it is.
-- **Reports:** when a thread's run ends, the coordinator reads its answer and checks it against what was asked. A thread that only answered you in itself reports nothing,
-  but the next report says what people wrote and answered there.
-  A report comes once per run and waits while it can't be told: the coordinator's session is archived or elsewhere, or
-  the thread is Private.
-- **The limit:** how many threads work at once (4 at first) is kept by the server. Every working thread counts, one with
-  a busy subagent too, but only what the coordinator starts or wakes is held back; what people start or write to always
-  runs. Refused for want of room, the coordinator is told once there is some. The goal is what every thread reads.
+- **A coordinator** is a place with its own session (the chat) and its threads, which are normal sessions. You can open, message,
+  stop, move, share or archive a thread like any other, or start one yourself.
+- **Threads** are grouped by state: waiting for you, working, new for you, idle, resolved. A thread is resolved when you or the
+  coordinator say so, or after a quiet week.
+- **Context** lists what you added, and the documents, widgets and boards made here and in the threads.
+- **Files and folders in Context** are stored as Pi Instructions that name the path (`sources.ts`), so nothing is copied. The
+  coordinator looks for new files whenever someone writes about the work, and keeps notes up to date. Threads only read. Press one
+  to change its instructions or remove it; the file itself stays.
+- **Reports:** when a thread finishes, the coordinator reads its answer and checks it against the task. If a thread only answered
+  you, there is no report, but the next one mentions it. Reports wait while the coordinator is archived or the thread is Private.
+- **The limit** is how many threads run at once, 4 at first. Every running thread counts, but only those the coordinator starts are
+  held back. The coordinator is told when there is room again.
+- **The goal** is read by every thread.
 
-## Who sees and does what
+## Who can do what
 
-Everybody in the place shares one coordinator. Who may read the chat reads the reports of all threads there, also
-someone the chat's session alone was shared with. Their role in the place decides:
+Everyone in the place shares one coordinator. Anyone who can read its chat can read all reports.
 
-| Role | May |
+| Role | Can |
 | --- | --- |
-| Viewer | read the chat, the threads and the list |
-| Participant | also write in the chat and the threads, answer questions, resolve threads |
-| Editor | also change the goal and the limit, start threads, change models and machines |
+| Viewer | read the chat, threads and list |
+| Participant | also write, answer questions and resolve threads |
+| Editor | also change the goal and limit, start threads, change models and machines |
 
-- **Waiting for you** is each person's own: the questions they may answer. Someone who joins after a question was asked
-  isn't asked that one.
-- Threads the coordinator starts belong to nobody: everybody in the place uses them by their role there.
-- **A session made Private** is its people's alone while it is: the coordinator doesn't see it and hears nothing from it.
-  Those who do see it find it in the list with a lock. Shared again, all of it can be read by everyone here, as in any
-  session, and what it had to report is reported. A thread the coordinator started still counts for the
-  limit while Private; any other Private session doesn't, as being held back by it would tell that it is there.
-- **Sharing one thread** shows someone that thread and nothing else of the place. Its agent knows the place's goal,
-  though, and may repeat it: share a thread only with people who may know it.
-- The app's list on Home shows every coordinator you can open, wherever it is.
+- **Waiting for you** shows only questions you may answer. If you join after a question was asked, you don't get it.
+- Threads the coordinator starts belong to nobody. Everyone uses them by their role.
+- **A Private session** is hidden from the coordinator. When it is shared again, everyone here can read all of it, and its
+  waiting reports arrive. While Private, a thread counts towards the limit only if the coordinator started it.
+- **Sharing one thread** shows only that thread. But its agent knows the coordinator's goal and may repeat it.
 
 ## Limits
 
-- Threads share the place's folder. A thread that changes code is told to work in a git worktree of its own; the plugin
-  makes none and cleans none up.
-- A new file in a Context folder wakes nobody: it is read at the next message or report. A file or folder is looked for on the machine
-  the place works on.
-- It knows nothing of pull requests, and it sends no notifications. ([Notify](../notify) tells of a thread's question.)
-- A picture or another file a thread made is in its folder; Context lists it only as part of a document, a board or a widget.
-- Work beyond the limit waits in the coordinator's head, not in the list.
-- What the coordinator and the threads do well depends on the model: they are told how to work, not made to.
-- Only a run whose end the plugin saw is reported. What a thread did while the plugin was off, or in another place, isn't
-  pieced together: within about a minute the coordinator gets one line saying when it missed something, and is told to
-  read the thread before acting on it. A thread it never heard of gets no such line; `look` lists it.
-- When an update falls between a long question and its answer, a report may know only the question's start. It says so,
-  and the coordinator is told to read the thread first.
-- The list shows lines and marks for the newest 5,000 live threads.
-- The coordinator's session keeps the folder it was made with when the place's default folder changes: change it below
-  its message box.
-- A coordinator's session deleted for good is made anew, empty. In the Archive it stays the coordinator's: restore it.
+- Threads share one folder. A thread that changes code is told to use its own git worktree. The plugin doesn't make or clean these.
+- A new file in a Context folder doesn't wake the coordinator. It looks at the next message or report, on the machine the place
+  works on.
+- It doesn't handle pull requests or notifications. ([Notify](../notify) tells you about a thread's question.)
+- Files a thread made are in its folder. Context shows them only if they are in a document, board or widget.
+- Work beyond the limit isn't shown in the list. The coordinator has to remember it.
+- Results depend on the model. The instructions aren't enforced.
+- Runs that end while the plugin is off, or in another place, aren't reported. Within about a minute the coordinator is told it
+  missed something and to read the thread. For threads it never knew about, only `look` finds them.
+- If an update lands between a long question and its answer, the report may have only the start of the question. It says so.
+- The list shows details for the newest 5,000 live threads.
+- If the place's default folder changes, the coordinator's session keeps its old one. Change it under its message box.
+- If you delete the coordinator's session for good, it is made again, empty. If you archive it, restore it.
 
 ## For agents
 
-`tung__coordinator__workspace__make({ workspace, name, goal?, location?, private? })` makes a coordinator, from any
-session; a place's **Coordinator tools** switch it off for the agents there. A coordinator's own session has `start`,
-`tell`, `look`, `answers`, `read`, `message`, `stop` and `resolve` in `tung__coordinator__coordinator`, a thread
-has `note`; `api("tung__coordinator__coordinator")` describes them.
+`tung__coordinator__workspace__make({ workspace, name, goal?, location?, private? })` makes a coordinator from any session. The
+**Coordinator tools** setting turns it off. A coordinator has `start`, `tell`, `look`, `answers`, `read`, `message`, `stop` and
+`resolve` in `tung__coordinator__coordinator`. A thread has `note`. See `api("tung__coordinator__coordinator")`.
 
 ## Develop
 
@@ -111,6 +90,6 @@ has `note`; `api("tung__coordinator__coordinator")` describes them.
 npm run format
 npm run check
 npm test
-# the app in a real browser (a Chromium at CHROMIUM_BIN), leaving screenshots in a folder:
+# in a real browser, keeping screenshots:
 PI_ROAM_BROWSER_TESTS=1 CHROMIUM_BIN=<chromium> COORDINATOR_SHOTS=<folder> npm test
 ```

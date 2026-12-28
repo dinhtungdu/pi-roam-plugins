@@ -1,32 +1,29 @@
 # Selection
 
-Select text in a conversation and a small menu comes at it:
+Select text in a conversation to get a small menu:
 
 | | |
 | --- | --- |
-| **Reply with dictation** | One press: the text stands in your message as a quote, after what you had written, and the microphone listens. Send sends both. |
-| **Quote in message** | Puts the text in your message as a quote, the cursor under it. |
-| **Discuss in new session** | Opens a new session in the same place, its message begun with the quote and a mention of the session it is from. Nothing is sent until you do. |
-| **Copy** | Markdown, and formatted text for what takes it (a mail, a document). |
-| **Copy as plain text** | Only the words. A file is its full path. With a mouse only: a phone's own menu copies too, and five signs are what it has room for. |
-| **Copy link to message** | A link that opens the session at the message the selection starts in. |
+| **Reply with dictation** | Adds the text to your message as a quote and starts the microphone. Send sends both |
+| **Quote in message** | Adds the text to your message as a quote |
+| **Discuss in new session** | Opens a new session in the same place, with the quote and a mention of this session. Nothing is sent yet |
+| **Copy** | Copies as Markdown, and as formatted text for apps that take it |
+| **Copy as plain text** | Only the words, with full file paths. Mouse only |
+| **Copy link to message** | A link to the message where the selection starts |
 
-With a mouse it comes above the selection as you let go; by touch below it, as the phone's own menu comes above. Where there is
-no room below, it stands over the phone's, and in a long selection on its words, clear of the handle at its end. Escape or
-a click elsewhere closes it. It is there for what you, others and the agent said, in subagents' conversations too, not in
-the steps of the agent's work.
+With a mouse the menu is above the selection. On a phone it is below, because the phone's own menu is above. Escape or a click elsewhere
+closes it. It works on messages from people and agents, also in subagents' conversations, but not on the agent's work steps.
 
 ## How it works
 
-- Quotes and Copy are made from what the page shows, so bold, code, lists, tables and links in the selection come along.
-  A file's chip says its whole path, which the page doesn't show.
-- Reply with dictation is [Dictation](../dictation)'s, asked for by what that offers (`dictation.ts`, a copy): not there while that is
-  off, where you may not write, or in a browser without a microphone.
-- Without the right to write in a session there is no Quote; where you may not see the place around it, no new session.
-- What isn't a message yet (an answer still being written) has no link.
-- It runs in the page alone: no model is asked, nothing is stored.
+- Quotes and copies are made from the page, so bold, code, lists, tables and links are kept. File chips become full paths.
+- Reply with dictation comes from [Dictation](../dictation) (`dictation.ts` is a copy of its contract). It is hidden if that plugin is
+  off, you can't write there, or the browser has no microphone.
+- Quote needs the right to write in the session. New session needs access to the place around it.
+- An answer still being written has no link yet.
+- Everything runs in the page. No model, nothing stored.
 
 ## Develop
 
-From the repository's top: `npm install --ignore-scripts`, then `npm run format`, `npm run check` and `npm test`.
+From the repository's top: `npm install --ignore-scripts`, `npm run format`, `npm run check`, `npm test`.
 `SELECTION_SHOTS=<folder>` keeps the browser test's screenshots.

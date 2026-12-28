@@ -1,74 +1,71 @@
 # Notify
 
-Tells your phone when something needs you or is done, so you never have to check in. A press opens the place.
+Sends a notification to your phone when something needs you or is done. Press it to open the right place.
 
-- **What it tells:** a question or an approval, a session that stopped and can't go on, and an answer you wait
-  for. Never another agent's message or progress; of what a plugin asked by itself only that it failed.
-- **Never while you look at it**, on any of your devices. What you have seen elsewhere goes from the phone (see below).
-- **Several within a short while are one:** "3 finished". Those that need you are kept apart from those that are done, so no
-  question hides among them. A session that asks again replaces its own.
-- **What it says** is the session's name and one plain line of it, without what looks like a password or a key. Or only
-  "Something needs you", if you like that better.
+- **What you get:** questions, approvals, sessions that stopped, and answers you are waiting for. Not progress or messages between
+  agents. For work a plugin started, only failures.
+- **Not while you are looking at it** on any device.
+- **Grouped:** several at once become one ("3 finished"). What needs you stays separate from what is done.
+- **Text:** the session's name and one plain line, with likely passwords and keys removed. You can choose "Something needs you"
+  instead.
 
-Turn it on where Pi offers it, once, after something came while you were away; or under your settings, **Preferences,
-Notifications**. There are also: only what needs you, quiet hours (what came then is told as they end), and what the lock
-screen says. A session's or a project's own menu in the sidebar has **Mute notifications**.
+Turn it on when Pi offers it, or under **Preferences, Notifications**. There you can also choose only what needs you, quiet hours (you
+get the rest when they end) and the lock screen text. To mute a session or project, use **Mute notifications** in its sidebar menu.
 
 ## On a phone
 
 | | |
 | --- | --- |
-| iPhone (Safari) | Only an app on the Home Screen may notify. Pi shows the way: copy the sign-in link, add Pi to the Home Screen, open it there, paste the link. |
-| Android (Chrome) | Turn on, and allow. |
-| Both | Needs an https address. The first notification comes at once and says that it works. |
+| iPhone (Safari) | Only works as a Home Screen app. Pi shows the steps: copy the sign-in link, add Pi to the Home Screen, open it there, paste the link |
+| Android (Chrome) | Turn on and allow |
+| Both | Needs an https address. A test notification comes at once |
 
-What you have seen elsewhere is taken away on Android by a word from Pi. An iPhone allows no word without a notification, so
-there it goes with the next one, or once you open Pi.
+When you see something on another device, its notification goes away on Android. On an iPhone it goes with the next notification or when
+you open Pi, because iPhones don't allow silent messages.
 
 ## For other plugins
 
-`SpeaksTo` (`speaks-to.ts`), a registry on the server: sessions whose agent speaks to a person by itself, each with that person. An answer
-there that nobody asked for, as when a reminder comes due, is told as one they wait for; "✓" alone is not. Name it by a copy of that file.
+`SpeaksTo` (`speaks-to.ts`) is a server registry of sessions whose agent speaks to a person on its own, each with that person. Unprompted
+answers there, such as reminders, are sent as if the person were waiting for them. An answer of only "✓" isn't. Copy the declaration to
+use it.
 
 ## How it works
 
-It is Web Push: free, and no account with anyone. The browser's maker (Apple, Google, Mozilla) carries each message, encrypted
-for that one browser, so it reads neither words nor names. Pi signs with a key of its own.
+It uses Web Push: free, with no account. The browser's maker (Apple, Google or Mozilla) delivers each message, encrypted for that browser,
+so they can't read it.
 
-It builds on what Pi has and adds only what was missing:
-
-| Pi's own | What for |
+| From Pi | Used for |
 | --- | --- |
-| A session's state and your read mark, its Inbox | What waits for you: read as you, so only what you may see is told |
-| Preferences | The settings |
-| Marks, the menu of a sidebar's row | Mute |
-| Secrets | The private half of the key, under the thing "Notification keys" |
-| Sign-ins | A device hears of nothing once it is signed out |
-| Manifest, icon, service worker (`/sw.js`) | Untouched. Notifications have a small worker of their own, for `/x/tung.notify/` alone |
+| Session state, your read marks, the Inbox | What is waiting for you, read with your own rights |
+| Preferences | Settings |
+| Marks and the sidebar menu | Mute |
+| Secrets | The private signing key, under "Notification keys" |
+| Sign-ins | A signed-out device gets nothing |
+| Manifest, icon, service worker (`/sw.js`) | Unchanged. We have our own small worker for `/x/tung.notify/` |
 
-| File | |
+| File | Job |
 | --- | --- |
-| `watch.ts`, `rules.ts` | What waits for a person, and what is told of it, when and as what |
-| `worker.ts` | What a session answered last, and whom: read in the session, as only it knows |
-| `words.ts` | An answer as one line, without secrets |
-| `push.ts`, `deliver.ts`, `keys.ts` | Encrypts and signs (RFC 8291, 8292), sends, forgets devices that are gone |
-| `service.ts` | The service worker: shows, takes away, follows a press |
-| `here.tsx`, `browser.ts`, `turned.ts` | The page: says what is in front of you, keeps the browser subscribed |
-| `offer.tsx`, `steps.tsx`, `settings.tsx`, `mute.tsx` | What there is to see |
-| `sign-in-here.ts` | A field for the sign-in link on Pi's signed-out page, in an app on the Home Screen, which has no address bar |
+| `watch.ts`, `rules.ts` | Decide what to send, when and how |
+| `worker.ts` | Reads a session's last answer and who it was for |
+| `words.ts` | Turns an answer into one line without secrets |
+| `push.ts`, `deliver.ts`, `keys.ts` | Encrypt and sign (RFC 8291, 8292), send, forget old devices |
+| `service.ts` | The service worker: shows and removes notifications, handles presses |
+| `here.tsx`, `browser.ts`, `turned.ts` | Say what you are looking at, keep the browser subscribed |
+| `offer.tsx`, `steps.tsx`, `settings.tsx`, `mute.tsx` | The screens |
+| `sign-in-here.ts` | A field for the sign-in link in the Home Screen app, which has no address bar |
 
-## What it doesn't do
+## Limits
 
-- Answer from the lock screen, make a sound of its own, or count on the icon.
-- Tell guests who are let in on a project or a session, but not on Pi itself. The switch in Preferences says so to them.
-- Know that you left: a page open and in front on a session counts as you looking at it.
-- Speak other languages than English on the lock screen.
+- No replies from the lock screen, own sound, or count on the icon.
+- Doesn't work for guests invited only to a project or session. Preferences tells them so.
+- An open page in front counts as you looking at it, even if you walked away.
+- The lock screen text is English only.
 
 ## Develop
 
-The lock screen has the session's name and one plain sentence, never a plugin's name or "New message from". The iPhone's steps are
-rows with a number for the icon, so words stand under the title's; the one button is what has to be pressed here (`steps.tsx`).
+On the lock screen, use the session's name and one plain sentence. Never a plugin's name or "New message from". In the iPhone steps
+(`steps.tsx`), the only button is the one to press here.
 
-`npm run format`, `npm run check` and `npm test` here. The tests send to a push service on this machine
-(`TUNG_NOTIFY_PUSH` names one); what a windowless browser hasn't, the permission and the lock screen, is stood in for
-(`test/device.ts`). `NOTIFY_SHOTS=<folder>` keeps pictures, `NOTIFY_BESIDE=studio,replies` runs it with other plugins on.
+Run `npm run format`, `npm run check` and `npm test` here. Tests send to a local push service (`TUNG_NOTIFY_PUSH` names one), and
+`test/device.ts` fakes the permission and lock screen. `NOTIFY_SHOTS=<folder>` keeps pictures, `NOTIFY_BESIDE=studio,replies` runs other
+plugins alongside.
