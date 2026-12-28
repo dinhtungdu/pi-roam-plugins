@@ -135,8 +135,8 @@ From `packages/studio/tokens.module.css` unless noted. All **settled**.
 - **List:** no sheet over a sheet. Close the first, then open the next in `onClose`, also for a question (`worktrees/goes.tsx`). `RowSheet` and
   `ConfirmSheet` work with Back by themselves; `SheetFrame` needs `useSheet`.
 - **A form** is Pi's rows (`SwitchRow`, `ValueRow`), with at most one short line under a label. Save shows once something changed.
-- **Done** (**ours**): if a press leaves nothing to see, show a word and **Undo** in the page's bar for seven seconds. On a phone the page's
-  name makes way for it (`replies/done.tsx`).
+- **Done** (**ours**): if a press leaves nothing to see, show a word and **Undo** in the page's bar for seven seconds. On a phone the bar
+  itself says it, flat, where the page's name was: **Tung** found a floating box there ugly (`replies/done.tsx`).
 - **An error** is always Pi's `ErrorLine`, which Studio draws the same everywhere: a thin red sign and the words in ink
   (`studio/parts.module.css`). Never style your own. It says what went wrong and what to do, and stands under what failed. Where a new
   line would move things, as above the message box, it goes in the page's bar (`replies/done.tsx`).
