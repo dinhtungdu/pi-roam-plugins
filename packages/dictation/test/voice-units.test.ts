@@ -4,6 +4,7 @@ import { it } from "node:test";
 import { isCommand, roomOf } from "../voice/bridge.ts";
 import { microphoneError } from "../voice/engine.ts";
 import { setVoice, VOICE_PROMPT, voiceSection } from "../voice/mode.ts";
+import { Near } from "../voice/near.ts";
 import { OFF } from "../voice/process.ts";
 import { setupOf } from "../voice/server.ts";
 import { startWriter } from "../voice/writer.ts";
@@ -76,4 +77,26 @@ it("writes down for the speech server alone, and says so when it can't", async (
 	} finally {
 		await writer.close();
 	}
+});
+
+it("knows a voice further away by how loud the person is, once they have spoken", () => {
+	const near = new Near();
+	/** Words between breaths. */
+	const say = (loud: number, words = true) => {
+		near.begin();
+		for (let n = 0; n < 40; n++) near.hear(n % 4 === 0 ? 0.001 : loud);
+		const far = near.far;
+		near.end();
+		return [far, near.written(words)];
+	};
+	assert.deepEqual(say(0.01), [false, false], "nobody was heard before");
+	const quiet = new Near();
+	quiet.begin();
+	quiet.end();
+	assert.equal(quiet.written(true), false);
+	for (const loud of [0.1, 0.12, 0.08]) assert.deepEqual(say(loud), [false, false]);
+	assert.deepEqual(say(0.03), [false, false], "they lean back");
+	assert.deepEqual(say(0.004), [true, true], "a television");
+	assert.deepEqual(say(0.004), [true, true], "it never becomes what is usual");
+	assert.deepEqual(say(0.1), [false, false]);
 });

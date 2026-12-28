@@ -32,7 +32,8 @@ import { type Watchable, withAbortSignal } from "@earendil-works/pi-roam/v1";
 import type { Action, ConversationView } from "@earendil-works/pi-roam/v1/web";
 import { responses } from "./answers.ts";
 import { BargeInDetector, type BargeInPhase, Pcm16kResampler } from "./barge-in.ts";
-import { ECHO_TAIL_MS, Interruption } from "./interruption.ts";
+import { ECHO_TAIL_MS, Interruption, meaningful } from "./interruption.ts";
+import { Near } from "./near.ts";
 import { SpeechPlayback } from "./playback.ts";
 import { bargeInPhase, echoCancellationFor } from "./policy.ts";
 import {
@@ -258,6 +259,7 @@ export class VoiceEngine {
 	readonly #spoken: { text: string; at: number }[] = [];
 	/** pibot's `ignoreMicUntil`. */
 	#ignoreMicUntil = 0;
+	readonly #near = new Near();
 	#busy = false;
 	/** A tool runs now (`pi.live`'s tool round): the face works. */
 	#working = false;
@@ -734,14 +736,16 @@ export class VoiceEngine {
 		} else if (event.type === "speech_start") {
 			this.#log(`speech_start${this.#speaking() ? " (while speaking)" : ""}`);
 			this.#userSpeaking = true;
+			this.#near.begin();
 			this.#interruption.speechStart();
 		} else if (event.type === "speech_end") {
 			// The next utterance may start before this one's final arrives: speaking follows the VAD, not the finals.
 			this.#log("speech_end");
+			this.#near.end();
 			this.#userSpeaking = false;
 		} else if (event.type === "interim") {
 			this.#log(`interim: ${event.text.length} chars, decoded in ${event.ms} ms`);
-			this.#interruption.interim(event.text);
+			if (!this.#near.far) this.#interruption.interim(event.text);
 		} else if (event.type === "error") {
 			if (event.id !== undefined) this.#onSpeechEnd(event.id, "failed");
 			// Frames over the room's rate are dropped there; worth a log line, not an alarm.
@@ -752,7 +756,9 @@ export class VoiceEngine {
 			this.#log(`final: ${text.length} chars, decoded in ${event.ms} ms`);
 			// Words, or nothing: noise and the agent's own speech heard back are never sent; a final the next utterance
 			// already follows waits for it (interruption.ts).
-			const message = this.#interruption.final(text);
+			const far = this.#near.written(meaningful(text));
+			if (far) this.#log("final dropped: a voice further away");
+			const message = this.#interruption.final(far ? "" : text);
 			if (message.text) this.#deliver(message.text, message.stopped);
 		}
 		this.#update();
@@ -760,6 +766,7 @@ export class VoiceEngine {
 
 	/** Forgets the utterances in progress; what was held of them is still this person's message. */
 	#forgetUtterances(): void {
+		this.#near.forget();
 		const held = this.#interruption.reset();
 		if (held.text) this.#deliver(held.text, held.stopped);
 	}
@@ -808,11 +815,11 @@ export class VoiceEngine {
 
 	/** pibot's sendMicAudio. */
 	#microphone(input: Float32Array, sampleRate: number): void {
-		if (!this.#playback.speaking) {
-			let sum = 0;
-			for (const sample of input) sum += sample * sample;
-			this.level = Math.min(1, Math.sqrt(sum / input.length) * 8);
-		}
+		let sum = 0;
+		for (const sample of input) sum += sample * sample;
+		const loud = Math.sqrt(sum / input.length);
+		this.#near.hear(loud);
+		if (!this.#playback.speaking) this.level = Math.min(1, loud * 8);
 		const socket = this.#socket;
 		if (!this.#running || socket?.readyState !== WebSocket.OPEN) return;
 		const pcm = this.#resampler.push(input, sampleRate);

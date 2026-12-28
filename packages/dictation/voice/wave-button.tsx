@@ -9,14 +9,12 @@ import styles from "./voice.module.css";
 
 /** Its five lines from the middle outwards: where, how long at rest and how much a sound adds, of 24. */
 const LINES = [
-	{ x: 4, rest: 2, more: 5 },
-	{ x: 8, rest: 5, more: 8 },
-	{ x: 12, rest: 3, more: 12 },
-	{ x: 16, rest: 5, more: 9 },
-	{ x: 20, rest: 2, more: 5 },
+	{ x: 4, rest: 3, more: 4 },
+	{ x: 8, rest: 7, more: 6 },
+	{ x: 12, rest: 11, more: 8 },
+	{ x: 16, rest: 6, more: 7 },
+	{ x: 20, rest: 3, more: 4 },
 ] as const;
-/** The sign itself, where nothing is heard: voice mode's in the settings and under a held finger. */
-const SIGN = [4, 11, 17, 9, 4] as const;
 /** How quickly a line follows the sound, of 1 a frame: up at once, down slowly. */
 const [UP, DOWN] = [0.35, 0.12];
 
@@ -34,8 +32,8 @@ export function WaveIcon() {
 			viewBox="0 0 24 24"
 			width="1.25em"
 		>
-			{LINES.map(({ x }, n) => (
-				<line key={x} x1={x} x2={x} {...ends(SIGN[n] ?? 0)} />
+			{LINES.map(({ x, rest, more }) => (
+				<line key={x} x1={x} x2={x} {...ends(rest + more / 2)} />
 			))}
 		</svg>
 	);
