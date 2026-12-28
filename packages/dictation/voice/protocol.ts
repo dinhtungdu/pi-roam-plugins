@@ -1,0 +1,65 @@
+// The voice room's wire, as the page speaks it (all of it: speech/README.md). From Mario Zechner's voice mode.
+
+/** What the page sends the room as text (`bridge.ts` drops anything else). */
+export type RoomCommand =
+	| { type: "reset" }
+	| { type: "vad"; silence: number }
+	| { type: "config"; voice?: string; speed?: number; language?: string }
+	| { type: "speak"; id: string; text: string }
+	| { type: "cancel"; id?: string };
+
+/** The longest text one speech request synthesizes. */
+export const MAX_SPEAK_TEXT = 2000;
+
+/** A batch of the browser's voice diagnostics for the server's log. */
+export type LogBatch = { client: string; events: { t: number; message: string }[] };
+export const MAX_LOG_EVENTS = 100;
+export const MAX_LOG_MESSAGE = 500;
+
+export type RoomMember = { id: string; name: string; role: "owner" | "guest"; connections: number };
+
+/** What the room sends as text (the parts the page reads; speech/README.md has all). */
+export type RoomEvent =
+	| {
+			type: "welcome";
+			room: string;
+			you: RoomMember & { connectionId: string };
+			members: RoomMember[];
+			/** `speed` is null until the owner set one (the server's default). */
+			tts: { voice: string; speed: number | null; language?: string };
+			current: { id: string; voice: string; sampleRate: number } | null;
+			micSampleRate: number;
+	  }
+	| { type: "member_joined" | "member_updated" | "member_left"; member: RoomMember }
+	| { type: "config"; voice: string; speed: number | null; language?: string }
+	| { type: "speak_ack"; id: string; duplicate: boolean }
+	/** This connection's pause was set (from its next utterance on). */
+	| { type: "vad"; silence: number }
+	| { type: "tts_start"; id: string; voice: string; sampleRate: number; language?: string }
+	| { type: "tts_done"; id: string; cancelled: boolean }
+	| { type: "tts_error"; id: string; code: string; message: string }
+	| { type: "talking"; participant: string; on: boolean }
+	| { type: "speech_start" }
+	| { type: "speech_end" }
+	| { type: "final"; text: string; ms: number }
+	/** The utterance in progress so far, decoded (never after its final). */
+	| { type: "interim"; text: string; ms: number }
+	| { type: "error"; code: string; message: string; id?: string };
+
+/** The kind of a binary frame with the agent's speech (ID = utterance, rate from `tts_start`). */
+export const AGENT_AUDIO = 1;
+
+/**
+ * A binary room frame: kind (byte 0), ID length n (byte 1), the ID (ASCII), a zero byte if 2 + n is odd, then PCM16LE
+ * mono. The PCM is copied out (a buffer of its own, at offset 0).
+ */
+export function parseRoomFrame(frame: Uint8Array): { kind: number; id: string; pcm: Uint8Array } | undefined {
+	const kind = frame[0];
+	const length = frame[1];
+	if (kind === undefined || length === undefined) return undefined;
+	const offset = 2 + length + ((2 + length) & 1);
+	if (frame.byteLength < offset) return undefined;
+	let id = "";
+	for (let index = 2; index < 2 + length; index++) id += String.fromCharCode(frame[index] ?? 0);
+	return { kind, id, pcm: frame.slice(offset) };
+}

@@ -1,5 +1,5 @@
 // The sound a page sends, for whoever is signed in, each person's their own, and what is sent from here once it is
-// written down.
+// written down. Voice mode is served from `voice/server.ts`, its words written down by the same ears.
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -28,6 +28,7 @@ import { type By, type Message, Outbox } from "./outbox.ts";
 import { dictationPlugin } from "./plugin.ts";
 import { Recordings } from "./recordings.ts";
 import { type Item, ORDER_MAX, Order, Outgoing, PATH, PIECE_MAX } from "./route.ts";
+import { serveVoice } from "./voice/server.ts";
 
 const ID = /^[0-9a-f-]{36}$/;
 const NUMBER = /^\d{1,6}$/;
@@ -55,6 +56,7 @@ export default defineFacet((host) => {
 			const { id } = request.params;
 			return id !== undefined && !ID.test(id) ? BAD : run(principal, request);
 		};
+	serveVoice(host, hearing);
 	contribute(host, dictationPlugin.id("sound"), (self) => {
 		const runtime = self.registry(ServerRuntime);
 		const recordings = new Recordings(root, hearing);

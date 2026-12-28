@@ -4,6 +4,7 @@
 // next part of the same recording.
 import { PAGE_SIGN_IN_STORAGE } from "@earendil-works/pi-roam/v1";
 import { type Item, type Left, type Order, PATH, type Ready, type Returned, type Why, type Written } from "./route.ts";
+import { lendMicrophone, takeMicrophone } from "./voice/one-microphone.ts";
 
 /** Every so often a piece goes out. */
 const PIECE_MS = 3000;
@@ -52,16 +53,19 @@ export const NEVER = { read: (): State => OVER, subscribe: () => () => {} };
 
 /** The one that has the microphone, or had it last. */
 let live: Recording | undefined;
+lendMicrophone(() => void live?.leave());
 
 type Piece = { readonly part: number; readonly n: number; readonly sound: Blob };
 /** Safari's say in how a page's sound goes with the phone's. */
 type AudioSession = { type: string };
 
-/** Asks the server as the person of this page, whose requests carry their sign-in; `undefined`: no answer came. */
+/** What a request of this page carries, to be its person's. */
+export const signedIn = () => ({ Authorization: `Bearer ${sessionStorage.getItem(PAGE_SIGN_IN_STORAGE)}` });
+/** Asks the server as the person of this page; `undefined`: no answer came. */
 const ask = (path: string, how: RequestInit = {}): Promise<Response | undefined> =>
 	fetch(`${PATH}${path}`, {
 		...how,
-		headers: { Authorization: `Bearer ${sessionStorage.getItem(PAGE_SIGN_IN_STORAGE)}` },
+		headers: signedIn(),
 	}).catch(() => undefined);
 /** Asked again it would say the same. */
 const refused = (answer: Response | undefined) => answer !== undefined && answer.status >= 400 && answer.status < 500;
@@ -170,8 +174,8 @@ export class Recording {
 	}
 
 	async start(): Promise<void> {
-		// Begun somewhere else in Pi: that one waits there.
-		void live?.leave();
+		// Begun somewhere else in Pi: that one waits there. Voice mode ends.
+		takeMicrophone();
 		live = this;
 		if (navigator.mediaDevices === undefined) return this.#fail("insecure");
 		document.addEventListener("visibilitychange", this.#looked);

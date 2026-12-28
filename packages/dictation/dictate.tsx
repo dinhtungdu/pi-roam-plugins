@@ -4,7 +4,7 @@
 
 import { Button, IconButton } from "@earendil-works/elanor-react";
 import { ConversationChoice } from "@earendil-works/pi-roam/v1/sessions";
-import { CloseIcon, useHeld, useHost, useMessages } from "@earendil-works/pi-roam/v1/web";
+import { CloseIcon, useHeld, useHost, useMessages, useSheet } from "@earendil-works/pi-roam/v1/web";
 import type { ComposerButtonProps } from "@earendil-works/pi-roam/v1/web/transcript";
 import { type ReactNode, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Bar } from "./bar.tsx";
@@ -17,6 +17,11 @@ import { NEVER, Recording, SAID_MS, takeBack, UNDO_MS, undo, WORTH_S } from "./r
 import { Outgoing } from "./route.ts";
 import { leaving, resend, send as sendIt } from "./sending.ts";
 import { Sent } from "./sent.tsx";
+import { useHold } from "./voice/hold.ts";
+import { VoiceLine } from "./voice/line.tsx";
+import { SetupSheet } from "./voice/setup.tsx";
+import { useVoice } from "./voice/use-voice.ts";
+import { WaveButton, WaveIcon } from "./voice/wave-button.tsx";
 import { clock } from "./wave.tsx";
 
 type Box = {
@@ -50,6 +55,8 @@ const forget = (recording: Recording) => {
 };
 const ITEMS = ["items"] as const;
 const ARCHIVED = ["archived"] as const;
+/** What voice mode shows before it is set up. */
+const SETUP = "tung.dictation.voice";
 
 /** `BeginDictation`, as Dictation draws it: where a message box has the microphone, and the browser can record. */
 export function Begin({ children, ...where }: BeginProps): ReactNode {
@@ -64,6 +71,8 @@ export function Dictate({ where, focus }: ComposerButtonProps) {
 	const host = useHost();
 	const field = useField();
 	const root = useRef<HTMLSpanElement>(null);
+	const voice = useVoice(session, conversation);
+	const sheet = useSheet();
 	const [recording, setRecording] = useState(() => kept.get(place));
 	const [nothing, setNothing] = useState(false);
 	const [spent, setSpent] = useState(false);
@@ -257,14 +266,38 @@ export function Dictate({ where, focus }: ComposerButtonProps) {
 		if (box === undefined) kept.set(place, recording);
 		else box.back(recording, around);
 	};
+	const talk =
+		voice &&
+		(() => {
+			voice.begin();
+			if (voice.setup.state !== "ready") sheet.open(SETUP);
+		});
+	// Set up with the sheet open: there is nothing more for it to say.
+	const talks = voice?.on === true && sheet.isOpen(SETUP);
+	useEffect(() => {
+		if (talks) sheet.close();
+	}, [talks, sheet.close]);
 	const shell = (inside: ReactNode) => (
 		<>
 			{inside}
 			<span hidden ref={root} />
+			{voice === undefined ? null : <VoiceLine near={root} voice={voice} />}
+			{voice !== undefined && sheet.isOpen(SETUP) ? (
+				<SetupSheet
+					close={() => {
+						// Not accepted: it doesn't begin by itself one day.
+						if (voice.setup.state === "unasked") voice.end();
+						sheet.close();
+					}}
+					voice={voice}
+				/>
+			) : null}
 			<Sent back={state.kind === "left" ? state : undefined} here={only} items={going} near={root} undo={undo} />
 		</>
 	);
 
+	// Voice mode leaves the message box as it is, to write in meanwhile.
+	if (voice?.on) return shell(<WaveButton voice={voice} />);
 	if (recording !== undefined && state.kind === "left")
 		return shell(<Left discard={discard} seconds={state.seconds} use={() => void use()} />);
 	if (recording !== undefined && state.kind !== "over" && state.kind !== "discarded" && state.kind !== "handed")
@@ -281,7 +314,7 @@ export function Dictate({ where, focus }: ComposerButtonProps) {
 	return shell(
 		<>
 			{state.kind === "discarded" ? <Dropped undo={regret} /> : nothing ? <Nothing /> : null}
-			<Microphone label={t("dictate")} start={start} />
+			<Microphone hold={talk} label={t(talk === undefined ? "dictate" : "dictateOrTalk")} start={start} />
 			{spent ? <span className={styles.spent} data-studio-rests="" /> : null}
 		</>,
 	);
@@ -343,7 +376,17 @@ export function Nothing() {
 	);
 }
 
-export function Microphone({ label, start }: { readonly label: string; readonly start: () => void }) {
+export function Microphone({
+	label,
+	start,
+	hold,
+}: {
+	readonly label: string;
+	readonly start: () => void;
+	/** What it does held down, where it does something else then. */
+	readonly hold?: (() => void) | undefined;
+}) {
+	const { pressed, ...presses } = useHold(start, hold);
 	return (
 		<IconButton
 			aria-label={label}
@@ -352,10 +395,10 @@ export function Microphone({ label, start }: { readonly label: string; readonly 
 			data-tung-dictate=""
 			density="default"
 			hierarchy="tertiary"
-			onClick={start}
 			title={label}
+			{...presses}
 		>
-			<MicIcon />
+			{pressed ? <WaveIcon /> : <MicIcon />}
 		</IconButton>
 	);
 }

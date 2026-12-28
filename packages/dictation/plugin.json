@@ -3,6 +3,6 @@
 	"name": "tung.dictation",
 	"version": "0.1.0",
 	"title": "Dictation",
-	"description": "Speak your message instead of typing it: a microphone beside Send. It goes on while a phone is locked or in another app, where the phone allows it, and the machine Pi runs on writes it down itself.",
-	"requires": ["pi.transcript"]
+	"description": "One microphone beside Send. Press it to speak a message: it goes on while a phone is locked, where the phone allows it, and the machine Pi runs on writes it down. Hold it to talk with the agent: what you say is sent at each pause, and the answers are read aloud.",
+	"requires": ["pi.harness", "pi.preferences", "pi.sessions", "pi.sign-in", "pi.transcript"]
 }

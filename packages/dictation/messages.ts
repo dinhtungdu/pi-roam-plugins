@@ -4,6 +4,7 @@ import { dictationPlugin } from "./plugin.ts";
 export const messages = dictationPlugin.messages({
 	en: {
 		dictate: "Dictate",
+		dictateOrTalk: "Dictate. Hold for voice mode",
 		discard: "Discard",
 		stop: "Stop, and look it over",
 		send: "Send",
@@ -38,5 +39,42 @@ export const messages = dictationPlugin.messages({
 		gone: "The recording is gone",
 		broken: "It couldn't be written down.",
 		kept: "What you said is kept.",
+		// Voice mode: what it is at, and what a press does then.
+		voiceMode: "Voice mode",
+		connecting: "Connecting",
+		listening: "Listening",
+		hearing: "Hearing you",
+		thinking: "Working",
+		working: "Working",
+		preparing: "About to speak",
+		speaking: "Speaking",
+		voiceEnd: "End voice mode",
+		voiceQuiet: "Stop reading",
+		// Its first time.
+		setupWhat:
+			"Its voices and its recognizer are downloaded once, 1.1 GB. What you say stays on the machine Pi runs on.",
+		setupLicence:
+			"The voices are Supertonic 3 by Supertone, under the OpenRAIL-M licence. For everyone on this Pi, among other things, they are not to be used to:",
+		// One use a line.
+		setupRestrictions: [
+			"break the law, or harm, exploit or harass anyone",
+			"spread falsehoods, or imitate a person without their consent",
+			"publish speech without saying that a machine made it",
+			"give medical advice or interpret medical results",
+			"discriminate, decide about people's rights, or serve justice, police, immigration or asylum work",
+		].join("\n"),
+		setupFullLicence: "Read the licence",
+		setupAccept: "Accept and set up",
+		setupStarting: "Starting…",
+		setupDownloading: (percent: number) => `Downloading… ${percent}%`,
+		setupThen: "Voice mode begins here once it is ready. You can close this.",
+		// Its settings.
+		voiceHow: "Hold the microphone in a chat to talk. A press on the waveform ends it.",
+		voice: "Voice",
+		woman: (number: string) => `Woman ${number}`,
+		man: (number: string) => `Man ${number}`,
+		speed: "Speed",
+		pause: "Pause before sending",
+		pauseHint: "A shorter one answers sooner, but may cut a thought in two.",
 	},
 });

@@ -1,0 +1,41 @@
+/* On, it is ink as what is shown in the bar; quiet while nothing is heard or said. No ground, colour or glow of its own. */
+.wave[class] {
+	color: var(--semantic-color-text-primary);
+}
+
+.wave[class]:is(
+		[data-tung-voice="connecting"],
+		[data-tung-voice="thinking"],
+		[data-tung-voice="working"],
+		[data-tung-voice="preparing"]
+	) {
+	color: var(--semantic-color-icon-secondary);
+}
+
+.terms {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-medium);
+}
+
+.terms ul {
+	margin: 0;
+	padding-inline-start: 24px;
+}
+
+.terms > button {
+	min-block-size: 44px;
+}
+
+@media (width < 48rem), (pointer: coarse) {
+	/* As the microphone, in whose place it stands. */
+	.wave {
+		margin-inline-end: 8px;
+	}
+
+	.wave::after {
+		content: "";
+		position: absolute;
+		inset: -6px;
+	}
+}

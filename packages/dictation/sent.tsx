@@ -104,7 +104,7 @@ function Why({ back: { why, missing = "" } }: { readonly back: Back }) {
 }
 
 /** An element of ours over the field, while there is something to say: Pi has no slot there, and draws around it. */
-function usePlace(near: RefObject<HTMLElement | null>, wanted: boolean): HTMLElement | undefined {
+export function usePlace(near: RefObject<HTMLElement | null>, wanted: boolean): HTMLElement | undefined {
 	const [place, setPlace] = useState<HTMLElement>();
 	useEffect(() => {
 		const field = wanted ? near.current?.closest("[data-composer-field]") : undefined;
