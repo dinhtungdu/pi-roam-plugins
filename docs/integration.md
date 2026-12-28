@@ -22,7 +22,7 @@ One concern each. Build a feature in the plugin that owns it.
 | Replies | The best next step: words or an action | What a session is; plugins that know tell it |
 | Selection | What you can do with selected chat text | |
 | Studio | The look, navigation, Home's list, and how calm a chat is | What other plugins' lines or Home rows mean |
-| Titles | A session's name | |
+| Titles | Short words for the agent's work: a session's name, and what each run of steps did | How a chat's rows look (Studio) |
 | Tutor | Topics, levels and lessons | |
 | Visuals | Drawn answers | Where next steps go |
 | Web | Searching and reading the web, and whose words those are | Multi-step research; what an answer does with it |
@@ -68,6 +68,8 @@ These copy or work against Pi on purpose. Check them again when Pi changes.
 - **Tutor's and Coordinator's places are hidden from the sidebar with CSS.** Pi has no "don't list".
 - **Who turned Replies off is in a table**, not a Pi mark, because marks are private and the server needs to know.
 - **Titles copies Pi's rule for default names**, to recognise them. A test compares the two.
+- **Titles puts its words over Pi's in a run's line** (`titles/doings.tsx`), by `data-scroll-anchor`, `data-transcript-activity` and the Ticker's
+  class, because Pi lets no plugin draw that line. If one changes, Pi's words show.
 - **Small models are chosen by price.** Pi has no setting for one.
 - **Web uses `node:child_process`**, not `ExecutionEnv`. Its processes are part of the plugin, not a session's commands, and need an empty
   environment and Node's permission flags.

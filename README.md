@@ -18,7 +18,7 @@ version, changelog and tests.
 | [`replies`](packages/replies) | Suggested replies and actions above the message box |
 | [`selection`](packages/selection) | A menu on selected chat text: reply, quote, discuss, copy, link |
 | [`studio`](packages/studio) | Simpler navigation, a calmer look, a new Home, and a creature for every session |
-| [`titles`](packages/titles) | Short session titles, written by a cheap model |
+| [`titles`](packages/titles) | Short titles for sessions and for each run of steps, written by a cheap model |
 | [`tutor`](packages/tutor) | A Socratic tutor with skill levels and spaced review |
 | [`visuals`](packages/visuals) | Tables, charts, forms, small tools, pictures and films inside answers |
 | [`web`](packages/web) | Web search, page reading and claim checks for agents. No key needed |

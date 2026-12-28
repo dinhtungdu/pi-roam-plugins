@@ -37,6 +37,7 @@ import {
 } from "@earendil-works/pi-roam/v1/worker/harness";
 import { ModelProviderCode } from "@earendil-works/pi-roam/v1/worker/providers";
 import { cheapModel } from "./cheap.ts";
+import { serveDoings } from "./doings.ts";
 import { titlesPlugin } from "./plugin.ts";
 import { INSTRUCTIONS, isDue, quoted, RECENT_MAX, titleIn } from "./title.ts";
 import { saidIn, type Turn, textOf, turnOf } from "./turns.ts";
@@ -68,6 +69,8 @@ const Store = titlesPlugin.local("store", {
 });
 
 export default defineFacet((host) => {
+	let held: readonly InterfaceHeld<typeof ModelProvider>[] = [];
+	serveDoings(host, () => held);
 	host.serve(Store, (_params, self) => {
 		const kept = self.document(KeptTitle);
 		return {
@@ -84,7 +87,6 @@ export default defineFacet((host) => {
 		const settings = self.registry(SessionSettings);
 		const runtime = self.registry(WorkerRuntime);
 		const code = self.registry(ModelProviderCode);
-		let held: readonly InterfaceHeld<typeof ModelProvider>[] = [];
 		thingHarness(self, ModelProvider, (things) => {
 			held = things;
 			return {};

@@ -1,0 +1,40 @@
+/* A run's line says what was done there: over Pi's own words ("Ran 3 commands · 5 steps"), which stay for the line's
+   width and height, so nothing moves. What failed is still said. */
+:root [data-titles-doing] [data-transcript-activity] > [class*="ticker-module_viewport"] {
+	display: flex;
+	align-items: center;
+	mask-image: none;
+
+	& > * {
+		visibility: hidden;
+	}
+
+	&::before {
+		content: var(--titles-doing);
+		flex: 0 1 auto;
+		min-inline-size: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		animation: arrive 240ms ease-out;
+	}
+
+	&::after {
+		content: var(--titles-failed, "");
+		flex: none;
+		white-space: pre;
+		color: var(--semantic-color-text-negative);
+	}
+}
+
+@keyframes arrive {
+	from {
+		opacity: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root [data-titles-doing] [data-transcript-activity] > [class*="ticker-module_viewport"]::before {
+		animation: none;
+	}
+}
