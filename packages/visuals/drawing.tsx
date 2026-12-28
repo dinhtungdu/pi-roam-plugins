@@ -2,6 +2,7 @@
 // their message.
 import { Button } from "@earendil-works/elanor-react";
 import { type SessionId, type ThingId, uuidv7, type WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { CodingApp } from "@earendil-works/pi-roam/v1/coding";
 import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
 import { AgentConversation } from "@earendil-works/pi-roam/v1/sessions";
 import { CheckIcon, ErrorLine, useAction, useHeld, useLinks, useMessages } from "@earendil-works/pi-roam/v1/web";
@@ -71,7 +72,9 @@ const Drawing = memo(function Drawing({ mode, place }: { readonly mode: "light" 
 			if (there !== undefined) {
 				const workspace = there.workspace as WorkspaceId;
 				const thing = there.thing as ThingId | undefined;
-				links.open(thing === undefined ? { kind: "workspace", workspace } : { kind: "thing", workspace, thing });
+				// A session alone opens on its own page in Coding: from Home it would only be marked there.
+				if (thing === undefined) links.open({ kind: "workspace", workspace }, { kind: "app", app: CodingApp });
+				else links.open({ kind: "thing", workspace, thing });
 				return;
 			}
 			const url = webAddress(event.params?.url);
