@@ -66,3 +66,57 @@ for (const [device, viewport] of [
 			await it.close();
 		}
 	});
+
+it("lets go of the microphone where it isn't seen, and leaves it to a dictation", options, async (t) => {
+	const it = await chat(DESKTOP, t.signal, ["selection"]);
+	const { browser } = it;
+	const tracks = (state: string) => `window.given.at(-1).getTracks().every((each) => each.readyState === "${state}")`;
+	try {
+		await browser.evaluate(
+			`(() => { window.given = []; const media = navigator.mediaDevices; const ask = media.getUserMedia.bind(media); media.getUserMedia = async (what) => { if (window.blocked) throw new DOMException("", "NotAllowedError"); const stream = await ask(what); window.given.push(stream); return stream; }; })()`,
+		);
+		// Released in time it is a tap, though the waveform was there already.
+		await it.press(it.MIC, 280);
+		await it.until('document.querySelector("[data-tung-dictating=recording]") !== null');
+		await browser.click('[data-tung-dictation="discard"]');
+		await it.until(`document.querySelector(${JSON.stringify(it.MIC)}) !== null`);
+
+		await it.press(it.MIC, 600);
+		await it.until('document.querySelector("[data-tung-voice-accept]") !== null');
+		await browser.click("[data-tung-voice-accept]");
+		await it.until(ON);
+		await it.said(HEARD, 1);
+		await it.said(/làm ngay/, 1);
+
+		// Elsewhere it is off; back again it goes on.
+		await it.go("other");
+		await it.until(tracks("ended"));
+		assert.equal(await browser.evaluate(ON), false);
+		await it.go("first");
+		await it.until(ON);
+		await it.until(tracks("live"));
+
+		// "Reply with dictation" at selected words: one microphone, and it is the dictation's.
+		await browser.evaluate(
+			`(() => { const range = document.createRange(); range.selectNodeContents(document.querySelector("[data-transcript-markdown] p")); getSelection().removeAllRanges(); getSelection().addRange(range); })()`,
+		);
+		await it.until(`document.querySelector('[data-tung-selection][data-placed="true"]') !== null`);
+		await browser.click('[data-tung-selection-way="dictate"]');
+		await it.until('document.querySelector("[data-tung-dictating=recording]") !== null');
+		assert.equal(await browser.evaluate(ON), false);
+		await browser.click('[data-tung-dictation="discard"]');
+		await it.until(`document.querySelector(${JSON.stringify(it.MIC)}) !== null`);
+
+		// Not allowed, it says so, and the microphone is there to try again.
+		await browser.evaluate("window.blocked = true");
+		await it.press(it.MIC, 600);
+		await it.until('document.querySelector("[data-tung-voice-line=error]") !== null');
+		await it.until(`document.querySelector(${JSON.stringify(it.MIC)}) !== null`);
+		await it.shoot("desktop-blocked");
+		await browser.evaluate("window.blocked = false");
+		await it.press(it.MIC, 600);
+		await it.until(`${ON} && document.querySelector("[data-tung-voice-line=error]") === null`);
+	} finally {
+		await it.close();
+	}
+});

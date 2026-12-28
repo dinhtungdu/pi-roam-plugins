@@ -217,6 +217,18 @@
 
 /* A thumb's size, and a thumb's room to Send: a press beside the microphone must not send. Where another's mark stands
  * before it, nothing is taken from that. A turned phone and a tablet are a thumb's too, however wide. */
+/* Held for voice mode, it is no text to select and has no menu of the phone's. */
+.mic {
+	-webkit-touch-callout: none;
+	user-select: none;
+	touch-action: manipulation;
+}
+
+/* Its sign changes while it is held: a press begun on the old one would be no click on the button. */
+.mic > svg {
+	pointer-events: none;
+}
+
 @media (width < 48rem), (pointer: coarse) {
 	.mic,
 	.left {

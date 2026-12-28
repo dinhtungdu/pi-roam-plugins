@@ -204,6 +204,7 @@ export function Dictate({ where, focus }: ComposerButtonProps) {
 		if (!matchMedia("(pointer: coarse)").matches) focus();
 	};
 	const start = () => {
+		voice?.end();
 		const next = new Recording(place);
 		const before = recording?.read();
 		// Tried again it is for the same quote.

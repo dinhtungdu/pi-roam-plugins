@@ -21,10 +21,10 @@ const MIC = "[data-tung-dictate]";
 const FIELD = "[data-composer-field] [data-message]";
 const rest = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
-export async function chat(viewport: Viewport, signal: AbortSignal) {
+export async function chat(viewport: Viewport, signal: AbortSignal, beside: readonly string[] = BESIDE) {
 	const page = await openPage(
 		{
-			plugins: [at("../"), ...BESIDE.map((name) => at(`../../${name}/`)), TEST_MODEL_PROVIDER],
+			plugins: [at("../"), ...beside.map((name) => at(`../../${name}/`)), TEST_MODEL_PROVIDER],
 			leaveOut: ["onboarding"],
 			as: owner,
 			viewport,
@@ -39,7 +39,7 @@ export async function chat(viewport: Viewport, signal: AbortSignal) {
 	};
 	signal.addEventListener("abort", () => void close());
 	const { browser, server } = page;
-	const session = await server.host.root(async (ctx) => {
+	const [session, other] = await server.host.root(async (ctx) => {
 		const things = await ctx.get(Things, {});
 		const pi = await things.pi({}, ctx);
 		const answer =
@@ -48,14 +48,9 @@ export async function chat(viewport: Viewport, signal: AbortSignal) {
 		const provider = await testModelProvider(server, { workspace: pi, by: page.as, script }, context);
 		const model = { provider, model: ids.model("faux-1"), thinking: "off" } as const;
 		const by = { kind: "person", person: page.as.person } as const;
-		return (
-			await makeWorkspace(
-				things,
-				SessionWorkspace,
-				{ workspace: pi, name: "The settings", input: { model }, by },
-				ctx,
-			)
-		).workspace;
+		const make = async (name: string) =>
+			(await makeWorkspace(things, SessionWorkspace, { workspace: pi, name, input: { model }, by }, ctx)).workspace;
+		return [await make("The settings"), await make("Another")] as const;
 	}, context);
 	await page.open(`/at/w/${session}?app=${CodingApp}`);
 	const until = async (what: string) => {
@@ -67,6 +62,12 @@ export async function chat(viewport: Viewport, signal: AbortSignal) {
 	return {
 		MIC,
 		browser,
+		/** By Coding's sidebar. */
+		go: async (to: "first" | "other") => {
+			const id = to === "first" ? session : other;
+			await browser.evaluate(`document.querySelector('[data-coding-sidebar] a[href*="${id}"]').click()`);
+			await until(`location.pathname.includes("${id}")`);
+		},
 		close,
 		rest,
 		until,

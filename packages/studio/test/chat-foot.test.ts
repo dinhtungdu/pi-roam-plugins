@@ -88,7 +88,7 @@ it("is one row at rest, and the whole box at the first press", { skip: BROWSER_S
 		}
 		for (const [button, name] of [
 			[WRITE, "Write a message"],
-			[MIC, "Dictate"],
+			[MIC, "Dictate. Hold for voice mode"],
 		] as const) {
 			assert.equal(await browser.evaluate(`document.querySelector("${button}").ariaLabel`), name);
 			assert.equal(await browser.evaluate(reach(button)), true, name);

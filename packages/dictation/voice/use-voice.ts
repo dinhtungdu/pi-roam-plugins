@@ -104,6 +104,8 @@ export function useVoice(session: SessionId | undefined, conversation: Conversat
 	const end = () => {
 		wanted.delete(key);
 		engine.stop();
+		// What went wrong is no news any more.
+		engine.error = undefined;
 		changed();
 	};
 	useEffect(() => () => engine.stop(), [engine]);
