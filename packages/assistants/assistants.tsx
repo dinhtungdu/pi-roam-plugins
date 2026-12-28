@@ -271,7 +271,12 @@ function Looks({
 	const told = useRef("");
 	// biome-ignore lint/correctness/useExhaustiveDependencies: `page` is what changes the address.
 	useEffect(() => {
-		if (look === undefined || (!open && !atHis)) return;
+		if (look === undefined) return;
+		// Told anew at each call: another device may have told him of its page meanwhile.
+		if (!open && !atHis) {
+			told.current = "";
+			return;
+		}
 		const looking = atHis ? null : lookingNow(shown, name, selected);
 		const now = JSON.stringify(looking);
 		if (now === told.current) return;

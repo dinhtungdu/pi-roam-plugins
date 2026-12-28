@@ -67,6 +67,7 @@ before(async () => {
 	const script = [
 		callAnswer("codemode", { code: remember }),
 		"Noted.",
+		"That one.",
 		callAnswer("bash", { command: `rm ${doomed}` }),
 		"Gone.",
 	];
@@ -158,6 +159,14 @@ it("keeps his memory where the person reads it, and is told what they look at", 
 		});
 		assert.equal(withTicks(ref, "read")!.text.value, "He likes tea.");
 	});
+});
+
+it("is told the page with each question, also when it is the same page as before", async () => {
+	const session = await call();
+	const times = (all: string) => all.split("The person has this page open").length - 1;
+	const before = times(await heard(session, "Noted."));
+	await say(session, "What is this thread?");
+	assert.equal(times(await heard(session, "That one.")), before + 1);
 });
 
 it("waits for a yes before he deletes", async () => {

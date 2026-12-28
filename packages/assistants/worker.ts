@@ -29,7 +29,7 @@ import {
 } from "@earendil-works/pi-roam/v1/worker";
 import { HarnessPlugins, SessionHarness, SessionSettings, shownText } from "@earendil-works/pi-roam/v1/worker/harness";
 import { type Ability, type May, needOf } from "./abilities.ts";
-import { caringTools } from "./caring-tools.ts";
+import { caringTools, personWroteAt } from "./caring-tools.ts";
 import { characterOf } from "./cast.ts";
 import { type Ended, MayI, Whose } from "./contract.ts";
 import { lookedAfter, lookingAt, persona } from "./persona.ts";
@@ -43,13 +43,19 @@ export default defineFacet((host) => {
 		const whose = (context: Context) =>
 			chord(async (ctx) => (await ctx.get(Whose, { session: runtime.value.session })).now({}, ctx), context);
 		/** `text` of whose it is, for the main conversation: a subagent of his is not him. */
-		const told = (key: string, text: (now: Awaited<ReturnType<typeof whose>>) => string | undefined) =>
+		const told = (
+			key: string,
+			text: (
+				now: Awaited<ReturnType<typeof whose>>,
+				wrote: () => Promise<number | undefined>,
+			) => string | undefined | Promise<string | undefined>,
+		) =>
 			section(key, async ({ conversationId, shown }, context) => {
 				const now = settings.value;
 				if (!now?.known) return shownText(shown, key);
 				if (now.main !== conversationKey(conversationId)) return undefined;
 				try {
-					return text(await whose(context));
+					return await text(await whose(context), () => personWroteAt(harness.value, conversationId, context));
 				} catch (error) {
 					// Not heard now: what was said last stands.
 					reportError("assistants: whose session it is", error);
@@ -85,7 +91,10 @@ export default defineFacet((host) => {
 					return him === undefined ? undefined : persona(him, may);
 				}),
 				told("looking_after", ({ character, cares }) => (character === "" ? undefined : lookedAfter(cares))),
-				told("looking_at", ({ looking }) => (looking === null ? undefined : lookingAt(looking))),
+				// Told anew with each question: a section is said only as it changes, and one said long ago is overlooked.
+				told("looking_at", async ({ looking }, wrote) =>
+					looking === null ? undefined : lookingAt(looking, await wrote()),
+				),
 			],
 			hooks: [
 				asksIn(whose),
