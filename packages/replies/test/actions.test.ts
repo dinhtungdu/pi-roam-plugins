@@ -257,11 +257,27 @@ describe("a press on a pill", { concurrency: 2, skip: BROWSER_SKIP }, () => {
 						"[true,0]",
 						"the keyboard's sign is in the middle of its circle",
 					);
-				await w.git(w.root, "config", "rebase.backend", "none-such");
-				await w.press(LAND);
-				await browser.wait(there("[data-tung-done] [data-error-line]"));
-				await w.shot("failed");
-				assert.equal(await browser.evaluate(middles), were);
+				const long = "none-such, whose name goes on for as long as it takes to need line after line";
+				for (const [lines, backend] of [
+					["one", "x"],
+					["two", "none-such"],
+					["more", long],
+					["many", `${long}, ${long}, ${long}`],
+				] as const) {
+					await w.git(w.root, "config", "rebase.backend", backend);
+					await w.press(LAND);
+					const shown = `document.querySelector("[data-tung-done] [data-error-line]")`;
+					await browser.wait(`${shown}?.textContent.endsWith(${JSON.stringify(backend)}) === true`);
+					await w.shot(`failed-${lines}`);
+					// In the middle of all its lines, with nothing that moves it from there.
+					assert.equal(
+						await browser.evaluate(
+							`getComputedStyle(${shown}).alignItems + " " + getComputedStyle(${shown}, "::before").marginBlock`,
+						),
+						"center 0px",
+					);
+					assert.equal(await browser.evaluate(middles), were);
+				}
 				await w.git(w.root, "config", "--unset", "rebase.backend");
 				// Both sides changed the same file: the pill says so, and a press on it asks the agent.
 				for (const [folder, words] of [
