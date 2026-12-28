@@ -17,6 +17,13 @@ const en = {
 	noOrigin: "it has no address to clone from. The Orb's folder is empty.",
 	keep: "Push what you want to keep: Amp deletes an Orb nobody used for 30 days.",
 	open: "Open in Amp",
+	size: "Size of new Orbs",
+	sizeName: (cpus: number, memory: number) => `${cpus} ${cpus === 1 ? "CPU" : "CPUs"}, ${memory} GB`,
+	sizePrice: (size: string, price: string) => `${size}, ${price} an hour at list price`,
+	sizeNext: "Size of this Orb",
+	sizeNextNote:
+		"For the session you are about to start. The one after it has your usual size again, which is in Amp Orb's Settings.",
+	sizeNote: "Every new session in Amp Orb gets an Orb of this size. Larger ones use up your Amp plan faster.",
 	notYours: "Only someone who may start sessions here can use an Orb.",
 };
 export const messages = orbsPlugin.messages({ en });

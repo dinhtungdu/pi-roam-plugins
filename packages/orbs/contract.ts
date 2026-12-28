@@ -6,6 +6,7 @@ import {
 	method,
 	nullable,
 	obj,
+	oneOf,
 	Server,
 	SessionId,
 	type Static,
@@ -44,6 +45,40 @@ export const Now = obj({
 	page: str(),
 });
 export type Now = Static<typeof Now>;
+
+/**
+ * Amp's sizes with their list price an hour, the smallest first. The largest is left out: Amp has it for few plans only.
+ */
+export const SIZES = [
+	{ size: "a1.tiny", cpus: 1, memory: 2, price: "$0.08" },
+	{ size: "a1.small", cpus: 2, memory: 4, price: "$0.17" },
+	{ size: "a1.medium", cpus: 4, memory: 8, price: "$0.33" },
+	{ size: "a1.large", cpus: 8, memory: 16, price: "$0.66" },
+	{ size: "a1.xxlarge", cpus: 16, memory: 32, price: "$1.32" },
+] as const;
+export const Size = oneOf("a1.tiny", "a1.small", "a1.medium", "a1.large", "a1.xxlarge");
+export type Size = Static<typeof Size>;
+export const FIRST_SIZE: Size = "a1.small";
+
+/** How large new orbs are, for Pi's owner, who pays for them. `size` is `null` on a session's own orb: it is as it is. */
+export const OrbSize = orbsPlugin.remote("size", {
+	version: 1,
+	params: { machine: OrbId },
+	hostAddress: () => Server(),
+	admission: obj({}),
+	state: { size: nullable(Size) },
+	methods: { choose: method(obj({ size: Size })) },
+});
+
+/** How large the orb of the next session begun in `workspace` is, for Pi's owner: chosen for that one, else as for all. */
+export const NextSize = orbsPlugin.remote("next-size", {
+	version: 1,
+	params: { workspace: WorkspaceId },
+	hostAddress: () => Server(),
+	admission: obj({}),
+	state: { size: Size },
+	methods: { choose: method(obj({ size: Size })) },
+});
 
 /** A session's orb, for whoever is in the session. */
 export const SessionOrb = orbsPlugin.remote("session", {

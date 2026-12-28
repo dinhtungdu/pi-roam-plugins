@@ -22,6 +22,7 @@ import {
 } from "@earendil-works/pi-roam/v1/testing";
 import { OrbKind } from "../contract.ts";
 import { orbsPlugin } from "../plugin.ts";
+import { OrbStore } from "../store.ts";
 
 const plugin = (folder: string) => fileURLToPath(new URL(`../../${folder}/`, import.meta.url));
 
@@ -30,6 +31,7 @@ for (const inProject of [true, false])
 		begun(inProject));
 
 async function begun(inProject: boolean) {
+	const size = inProject ? "a1.medium" : "a1.small";
 	const top = realpathSync(mkdtempSync(join(tmpdir(), "orbs-machine-")));
 	const home = join(top, "home");
 	Object.assign(process.env, {
@@ -59,6 +61,7 @@ async function begun(inProject: boolean) {
 		const provider = await testModelProvider(t, { workspace: pi, by: owner, script }, context);
 		const model = { provider, model: ids.model("faux-1"), thinking: "off" } as const;
 		await t.host.root(async (ctx) => {
+			if (inProject) await (await ctx.get(OrbStore, {})).choose({ size: "a1.medium" }, ctx);
 			const things = await ctx.get(Things, {});
 			const orbs = await ctx.get(ThingsList, { workspace: pi, kind: OrbKind.name, from: "" });
 			const { rows } = await until(orbs.list, (now) => now.rows.length > 0, within("the machine", ctx));
@@ -83,7 +86,12 @@ async function begun(inProject: boolean) {
 		if (inProject) assert.match(git(clone, "branch", "--show-current"), /^pi\/orb-/);
 		assert.equal(existsSync(join(home, ".worktrees")), false);
 		assert.equal(existsSync(join(shop, "pay.ts")), false);
-		assert.equal(readFileSync(join(top, "calls"), "utf8").match(/^start$/gm)?.length, 1);
+		assert.equal(
+			readFileSync(join(top, "calls"), "utf8")
+				.match(/^start .*$/gm)
+				?.join(),
+			`start ${size}`,
+		);
 	} finally {
 		writeFileSync(join(top, "stop"), "");
 		await t.close(context);

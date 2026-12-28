@@ -7,10 +7,17 @@ import { OrbKind } from "./contract.ts";
 import { messages } from "./messages.ts";
 import { OnePress } from "./one-press.tsx";
 import { orbsPlugin } from "./plugin.ts";
+import { OrbSettings } from "./settings.tsx";
 
 export default defineFacet((_host, self) => {
 	pageHold(self, OnePress);
 	composerPart(self, { slot: "footer", part: orbsPlugin.id("button"), component: OrbButton });
-	thingPage(self, OrbKind, { title: messages.message("orb"), icon: CloudIcon, views: [], configuration: true });
+	thingPage(self, OrbKind, {
+		title: messages.message("orb"),
+		icon: CloudIcon,
+		views: [],
+		configuration: true,
+		settings: { component: OrbSettings },
+	});
 	self.contribute(Translations, messages.translations);
 });

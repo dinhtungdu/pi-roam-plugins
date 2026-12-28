@@ -1,7 +1,7 @@
 // As a person does it: one press on Amp Orb, a message, and the work is in the orb, not on this Mac.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, realpathSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it } from "node:test";
@@ -63,12 +63,19 @@ it("starts a session in an orb after one press on Amp Orb", { skip: BROWSER_SKIP
 		assert.equal(await browser.evaluate(shown), "none");
 		await browser.wait(there("[data-tung-just-orb]"));
 		if (process.env.ORBS_SHOTS) await browser.screenshot(join(process.env.ORBS_SHOTS, "picked.png"));
+		await browser.click("[data-tung-orb-next]");
+		await browser.wait(there('[data-tung-orb-sizes] [data-tung-orb-size="a1.medium"]'));
+		if (process.env.ORBS_SHOTS) await browser.screenshot(join(process.env.ORBS_SHOTS, "sizes.png"));
+		await browser.click('[data-tung-orb-sizes] [data-tung-orb-size="a1.medium"]');
+		await browser.wait(`${there('[data-tung-orb-next="a1.medium"]')} && !${there("[data-tung-orb-sizes]")}`);
+		if (process.env.ORBS_SHOTS) await browser.screenshot(join(process.env.ORBS_SHOTS, "sized.png"));
 		await browser.type("[data-coding-start-composer] [data-message]", "Add Apple Pay");
 		await browser.click("[data-coding-start-composer] [data-composer-send]");
 		await browser.wait(there('[data-tung-orb="starting"]'));
 		await browser.wait(`document.body.textContent.includes("Apple Pay is in.")`);
 		assert.equal(existsSync(join(home, "workspace/repo/pay.ts")), true);
 		assert.equal(existsSync(join(shop, "pay.ts")), false);
+		assert.match(readFileSync(join(top, "calls"), "utf8"), /^start a1\.medium$/m);
 	} finally {
 		writeFileSync(join(top, "stop"), "");
 		await page.close(context);

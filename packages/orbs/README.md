@@ -26,7 +26,9 @@ An orb can't reach your devices: it isn't on your tailnet, and every connection 
 
 ## What it costs
 
-- An `a1.small` orb: $0.17 an hour at list price, by the minute, only while it is awake. Amp's plans include some hours.
+- An `a1.small` Orb: $0.17 an hour at list price, by the minute, only while it is awake. Amp's plans include some hours.
+- **Settings → Things → Amp Orb** has other sizes, for new Orbs. With Amp Orb picked for a session, the size after the model is for that one
+  session alone. Only Pi's owner can change either.
 - One short turn of Amp's own agent for each orb, as Amp starts none without a message: about $0.12 of the plan's agent usage when tried.
 - `amp usage` shows what is left.
 

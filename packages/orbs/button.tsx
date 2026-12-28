@@ -21,8 +21,8 @@ import { type Now, SETUP, SessionOrb } from "./contract.ts";
 import { JustTheOrb } from "./just-the-orb.tsx";
 import { messages } from "./messages.ts";
 
-export function OrbButton({ where: { session } }: ComposerButtonProps) {
-	return session === undefined ? <JustTheOrb /> : <InSession key={session} session={session} />;
+export function OrbButton({ where: { workspace, session } }: ComposerButtonProps) {
+	return session === undefined ? <JustTheOrb workspace={workspace} /> : <InSession key={session} session={session} />;
 }
 
 const NOW = ["now"] as const;

@@ -10,12 +10,12 @@ import {
 	type Watchable,
 	type WorkspaceId,
 } from "@earendil-works/pi-roam/v1";
-import { callerOfPrincipal, givesTo, thingServer } from "@earendil-works/pi-roam/v1/server";
+import { admitOwner, callerOfPrincipal, givesTo, thingServer } from "@earendil-works/pi-roam/v1/server";
 import { machineAvailable, machineGone, machineStatus } from "@earendil-works/pi-roam/v1/server/environments";
 import { AgentKind } from "@earendil-works/pi-roam/v1/sessions";
 import { threadPage } from "./amp.ts";
-import { OrbKind, SessionOrb, Targets } from "./contract.ts";
-import { Keeper, serveHooks, serveKeeper } from "./keeper.ts";
+import { FIRST_SIZE, NextSize, OrbKind, OrbSize, SessionOrb, Targets } from "./contract.ts";
+import { Keeper, NEXT_MS, serveHooks, serveKeeper } from "./keeper.ts";
 import { messages } from "./messages.ts";
 import { OrbStore, serveStore } from "./store.ts";
 import { tellWorktrees } from "./worktrees.ts";
@@ -50,6 +50,38 @@ export default defineFacet((host) => {
 					Object.values(answers).some(({ kind, ticks }) => kind === AgentKind.name && ticks.includes("configure")),
 				),
 		},
+	);
+	host.serve(
+		OrbSize,
+		({ machine }, _principal, _admitted, self) => {
+			const store = self.get(OrbStore, {});
+			const own = self.liveQuery(store.orbs.of, { thing: machine }, { first: 1 });
+			const chosen = self.liveQuery(store.chosen.all, {}, { first: 1 });
+			return {
+				size: self.derive([own, chosen], ([own, chosen]) =>
+					own.rows.length > 0 ? null : (chosen.rows[0]?.size ?? FIRST_SIZE),
+				),
+				choose: ({ size }, ctx) => store.choose({ size }, ctx),
+			};
+		},
+		{ admit: admitOwner },
+	);
+	host.serve(
+		NextSize,
+		({ workspace }, _principal, _admitted, self) => {
+			const store = self.get(OrbStore, {});
+			const next = self.liveQuery(store.next.one, { workspace }, { first: 1 });
+			const chosen = self.liveQuery(store.chosen.all, {}, { first: 1 });
+			return {
+				size: self.derive([next, chosen], ([next, chosen]) => {
+					const [one] = next.rows;
+					if (one !== undefined && Date.now() - one.at < NEXT_MS) return one.size;
+					return chosen.rows[0]?.size ?? FIRST_SIZE;
+				}),
+				choose: ({ size }, ctx) => store.chooseNext({ workspace, size, at: Date.now() }, ctx),
+			};
+		},
+		{ admit: admitOwner },
 	);
 	host.serve(
 		Targets,

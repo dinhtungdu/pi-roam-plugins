@@ -44,7 +44,7 @@ import {
 } from "@earendil-works/pi-roam/v1/server/environments";
 import { nearestDefaults, SessionRemoved } from "@earendil-works/pi-roam/v1/server/sessions";
 import { archiveOrb, portalOf, signIn, startOrb } from "./amp.ts";
-import { OrbId, OrbKind, SETUP } from "./contract.ts";
+import { FIRST_SIZE, OrbId, OrbKind, SETUP, type Size } from "./contract.ts";
 import { openLink, type Portal, PortalError } from "./link.ts";
 import { readyOrb } from "./orb.ts";
 import { orbsPlugin } from "./plugin.ts";
@@ -52,8 +52,8 @@ import { freshEnvOf, type Starting, startingEnvOf } from "./starting-env.ts";
 import { type OrbRow, OrbStore } from "./store.ts";
 import { agentOf, locationOf, reached, run } from "./where.ts";
 
-/** Amp's plan counts in this size; a larger one takes more of it. */
-const SIZE = "a1.small";
+/** A size chosen for a session nobody then began is forgotten. */
+export const NEXT_MS = 60 * 60_000;
 const START_MS = 5 * 60_000;
 /** Amp refuses more than about ten reads of a thread a minute. */
 const READ_MS = 8000;
@@ -272,6 +272,17 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 			return folder === SCRATCH ? "" : NO_ORIGIN;
 		};
 
+		/** What was chosen for this session where it was begun, once; else for all. */
+		const sizeFor = async (session: SessionId, ctx: Ctx<PiRoamPrincipal>): Promise<Size> => {
+			const { parent } = (await ctx.get(Workspace, { workspace: session })).info.value;
+			if (parent !== null && parent !== undefined) {
+				const [next] = (await store.next.one.page({ workspace: parent }, 1, ctx)).items;
+				if (next !== undefined) await store.forgetNext({ workspace: parent }, ctx);
+				if (next !== undefined && Date.now() - next.at < NEXT_MS) return next.size;
+			}
+			return (await store.chosen.all.page({}, 1, ctx)).items[0]?.size ?? FIRST_SIZE;
+		};
+
 		const start = async (row: OrbRow): Promise<void> => {
 			const context = BACKGROUND_CONTEXT;
 			let now = row;
@@ -280,7 +291,10 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 				return asServer((ctx) => store.put(now, ctx), context);
 			};
 			try {
-				if (now.thread === "") await put({ thread: await startOrb({ size: SIZE, title: "Pi" }) });
+				if (now.thread === "") {
+					const size = await asServer((ctx) => sizeFor(now.session, ctx), context);
+					await put({ thread: await startOrb({ size, title: "Pi" }) });
+				}
 				for (const until = Date.now() + START_MS; now.url === ""; ) {
 					await wait(READ_MS);
 					const url = await portalOf(now.thread).catch((error) => {

@@ -13,7 +13,7 @@ import {
 	str,
 	WorkspaceId,
 } from "@earendil-works/pi-roam/v1";
-import type { Now } from "./contract.ts";
+import { type Now, Size } from "./contract.ts";
 import { orbsPlugin } from "./plugin.ts";
 
 const ROW = {
@@ -40,6 +40,14 @@ export type OrbRow = Static<typeof OrbRow>;
 /** A place's own folder on this Mac, as last seen: its sessions may start in an orb by default, which names no folder. */
 const SOURCE = { workspace: WorkspaceId, machine: str(), folder: str() };
 
+/** One row: how large new orbs are. */
+const CHOSEN = { id: str(), size: str<Size>() };
+const Chosen = orbsPlugin.table("chosen", { version: 1, columns: CHOSEN, key: ["id"] });
+
+/** The size chosen for the next session of a place, and when: it is for that one alone. */
+const NEXT = { workspace: WorkspaceId, size: str<Size>(), at: int() };
+const Next = orbsPlugin.table("next", { version: 1, columns: NEXT, key: ["workspace"] });
+
 const Orbs = orbsPlugin.table("orbs", { version: 1, columns: ROW, key: ["session"] });
 const Sources = orbsPlugin.table("sources", { version: 1, columns: SOURCE, key: ["workspace"] });
 
@@ -50,6 +58,11 @@ export const OrbStore = orbsPlugin.local("store", {
 		orbs: queries(OrbRow, { one: obj({ session: SessionId }), of: obj({ thing: str() }), all: obj({}) }),
 		sources: queries(obj(SOURCE), { one: obj({ workspace: WorkspaceId }) }),
 		remember: method(obj(SOURCE)),
+		chosen: queries(obj(CHOSEN), { all: obj({}) }),
+		choose: method(obj({ size: Size })),
+		next: queries(obj(NEXT), { one: obj({ workspace: WorkspaceId }) }),
+		chooseNext: method(obj(NEXT)),
+		forgetNext: method(obj({ workspace: WorkspaceId })),
 		put: method(OrbRow),
 		drop: method(obj({ session: SessionId })),
 	},
@@ -59,6 +72,8 @@ export function serveStore(host: FacetHost<PiRoamPrincipal>): void {
 	host.serve(OrbStore, (_params, self) => {
 		const orbs = self.table(Orbs);
 		const sources = self.table(Sources);
+		const chosen = self.table(Chosen);
+		const next = self.table(Next);
 		return {
 			orbs: self.queries(
 				orbs,
@@ -69,6 +84,34 @@ export function serveStore(host: FacetHost<PiRoamPrincipal>): void {
 					all: (_params: Record<string, never>) => query(Orbs).orderBy((row) => row.session, "asc"),
 				},
 			),
+			chosen: self.queries(
+				chosen,
+				{ map: (row) => ({ ...row }) },
+				{ all: (_params: Record<string, never>) => query(Chosen) },
+			),
+			choose: ({ size }, ctx) =>
+				self.tx(async (tx) => {
+					tx.put(chosen, { id: "size", size });
+					return null;
+				}, ctx),
+			next: self.queries(
+				next,
+				{ map: (row) => ({ ...row }) },
+				{
+					one: ({ workspace }: { workspace: WorkspaceId }) =>
+						query(Next).where((row) => eq(row.workspace, workspace)),
+				},
+			),
+			chooseNext: (row, ctx) =>
+				self.tx(async (tx) => {
+					tx.put(next, row);
+					return null;
+				}, ctx),
+			forgetNext: (key, ctx) =>
+				self.tx(async (tx) => {
+					tx.delete(next, key);
+					return null;
+				}, ctx),
 			sources: self.queries(
 				sources,
 				{ map: (row) => ({ ...row }) },

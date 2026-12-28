@@ -8,7 +8,10 @@ import { fileURLToPath } from "node:url";
 const at = (name) => join(process.env.ORBS_FAKE, name);
 const args = process.argv.slice(2);
 const THREAD = "T-00000000-0000-7000-8000-000000000001";
-appendFileSync(at("calls"), `${args[0] === "-ox" ? "start" : args.join(" ")}\n`);
+appendFileSync(
+	at("calls"),
+	`${args[0] === "-ox" ? `start ${args[args.indexOf("--orb-size") + 1]}` : args.join(" ")}\n`,
+);
 if (existsSync(at("broken"))) {
 	console.error("Error: Out of credits");
 	process.exit(1);
