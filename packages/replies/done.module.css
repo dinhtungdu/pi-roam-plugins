@@ -48,6 +48,12 @@
 	padding-inline-end: 16px;
 }
 
+/* A failure takes the words' room and size, not its own. */
+.said > [data-error-line] {
+	padding: 0;
+	font: inherit;
+}
+
 /* All of the pill from the hairline on is the press, and lights up as one. Over what a look gives every button. */
 :root:root:root .undo.undo {
 	position: relative;

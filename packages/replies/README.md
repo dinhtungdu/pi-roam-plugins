@@ -72,7 +72,7 @@ Copy the declaration you need. While this plugin is off, nothing reads it.
 
 - **`PillAction.use`** is a hook. It returns `run`, or an `href` for a page outside Pi. Return `undefined` if it can't be done, or
   "wait" until you know. `run` may return words to show and an Undo, or, where
-  something is in the way, `stuck` with `ask`: the words over the row, and what one press then asks the agent. `archives` means the session goes to the Archive afterwards.
+  something is in the way, `stuck` with `ask`: the pill then says that and Fix it, and a press asks the agent. `archives` means the session goes to the Archive afterwards.
 - **Actions must be safe:** nothing that can't be undone, costs money or reaches other people, unless it opens something that
   asks first.
 - **`data-tung-next-steps`** says where an answer's own next steps show. Only this plugin sets it, and the nearest one counts.

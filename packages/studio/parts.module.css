@@ -539,6 +539,32 @@
 	border-radius: var(--studio-corner);
 }
 
+/* What went wrong, wherever Pi or a plugin says it (`ErrorLine`): a thin red sign by the first line, and the words in ink,
+ * whole. */
+:root [data-error-line] {
+	display: flex;
+	gap: 6px;
+	color: var(--semantic-color-text-primary);
+	text-align: start;
+}
+
+/* A ring with a stroke and a dot in it: a plugin's CSS holds no picture. 14 in the 16 an icon has. */
+:root [data-error-line]::before {
+	--sign: var(--semantic-color-icon-negative);
+	content: "";
+	flex: none;
+	box-sizing: border-box;
+	inline-size: 14px;
+	block-size: 14px;
+	margin-block-start: calc((1lh - 14px) / 2);
+	margin-inline: 1px;
+	border: 1.25px solid var(--sign);
+	border-radius: var(--semantic-dimension-radius-full);
+	background:
+		linear-gradient(var(--sign), var(--sign)) center 2.5px / 1.25px 4px no-repeat,
+		linear-gradient(var(--sign), var(--sign)) center 7.75px / 1.25px 1.25px no-repeat;
+}
+
 /* A switch answers the pointer as everything else does. */
 :root [class*="switch-module_root"]:not([data-disabled]):hover::before {
 	filter: brightness(0.93);

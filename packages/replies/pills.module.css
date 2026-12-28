@@ -325,55 +325,40 @@ a.pill.pill {
 	color: inherit;
 }
 
-/* What went wrong, over the pills: its sign stands over theirs. */
-.trouble {
-	display: flex;
-	align-items: flex-start;
-	gap: 6px;
-	max-inline-size: 100%;
-	/* 4 as in a pill, before its sign. */
-	padding: 0 0 6px 4px;
-	color: var(--semantic-color-text-primary);
-	font: var(--semantic-typography-ui-secondary);
-	line-height: 20px;
-}
-
-.trouble .sign {
-	block-size: 20px;
+/* What stops an action, in its pill's place, and past a hairline what a press does about it: as a note's words and Undo. */
+.stuck {
+	display: grid;
+	flex: none;
+	place-items: center;
+	inline-size: 1rem;
+	block-size: 1rem;
 	color: var(--semantic-color-icon-warning);
 }
 
-.trouble[data-failed] .sign {
-	color: var(--semantic-color-icon-negative);
+.stuck svg {
+	inline-size: 1rem;
+	block-size: 1rem;
+	color: inherit;
 }
 
-.says {
-	min-inline-size: 0;
-	overflow-wrap: anywhere;
+.stuck + * {
+	color: var(--semantic-color-text-secondary);
 }
 
-/* A small cross right after the words, with a finger's room around it. */
-.close.close {
-	position: relative;
-	flex: none;
-	inline-size: 20px;
-	block-size: 20px;
-	min-inline-size: 0;
-	min-block-size: 0;
-	padding: 0;
-	color: var(--semantic-color-icon-secondary);
+.fix {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-inline-start: 2px;
+	color: var(--semantic-color-text-primary);
+	font-weight: 500;
 }
 
-.close.close::after {
+.fix::before {
 	content: "";
-	position: absolute;
-	/* Less below: the pills are there. */
-	inset: -12px -12px -4px;
-}
-
-.close.close svg {
-	inline-size: 14px;
-	block-size: 14px;
+	inline-size: 1px;
+	block-size: 12px;
+	background: var(--semantic-color-border-secondary);
 }
 
 /* A finger needs more height. */

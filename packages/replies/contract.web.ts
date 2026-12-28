@@ -31,7 +31,7 @@ export type Press = {
 	readonly icon?: ComponentType;
 } & (
 	| {
-			/** Answers what to say of it, or nothing where the result shows by itself. What it throws is said over the row. */
+			/** Answers what to say of it, or nothing where the result shows by itself. What it throws is said in the page's bar. */
 			readonly run: (context: Context) => Promise<Done | Stuck | undefined>;
 	  }
 	/** A page outside Pi, opened beside it. */

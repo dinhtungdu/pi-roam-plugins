@@ -1,14 +1,13 @@
 // The next steps above the message box, in one row. Words: a press sends them as the pill says them, a hold writes them
 // into the box to edit, and so does a mouse's press on the arrow, a pencil while the mouse is on it. An action, with its
 // own icon and no arrow: a press does it, and there is nothing to edit.
-import { Chip, IconButton } from "@earendil-works/elanor-react";
+import { Chip } from "@earendil-works/elanor-react";
 import { BACKGROUND_CONTEXT, type Context, type SessionId, uuidv7 } from "@earendil-works/pi-roam/v1";
 import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
 import { AgentConversation } from "@earendil-works/pi-roam/v1/sessions";
 import {
 	type Access,
 	ArrowUpwardIcon,
-	CloseIcon,
 	Components,
 	EditIcon,
 	useAction,
@@ -109,6 +108,7 @@ function Pills({
 			send.submit({ parts: [reply], whenBusy: "steer", requestId: uuidv7() }, ctx),
 		);
 		if (done.kind === "done") setSent(true);
+		else if (done.kind === "failed") say({ failed: done.error });
 	};
 	const mark = words === null ? null : <KeyMark conversation={conversation} words={words} />;
 	const shown = steps.flatMap((step): Step[] => {
@@ -124,16 +124,6 @@ function Pills({
 	return (
 		<div className={styles.replies} data-studio-rests="" data-tung-replies="" ref={row}>
 			{mark}
-			<Trouble
-				close={() => {
-					setHeld(undefined);
-					// A run that does nothing takes the last one's failure away.
-					void action.run(() => {});
-					void doing.run(() => {});
-				}}
-				failed={action.error ?? doing.error}
-				stuck={held && text(held.stuck)}
-			/>
 			<FileLinks session={session}>
 				<fieldset
 					aria-label={t("suggested")}
@@ -160,9 +150,9 @@ function Pills({
 								focus={focus}
 								focusByTouch={focusByTouch}
 								key={`fix ${step.action}`}
-								label={t("fix")}
 								reply={text(held.ask)}
 								send={() => submit(text(held.ask))}
+								stuck={text(held.stuck)}
 								write={() => insert(text(held.ask))}
 							/>
 						) : (
@@ -348,7 +338,7 @@ function Doing({
 				say({ done: typeof archive === "function" ? await archive(done.said, context) : done });
 				if (there.current) setSpent(true);
 			} catch (error) {
-				if (there.current) throw error;
+				// In the page's bar: a line of its own here would move the row away from what stands beside it.
 				say({ failed: error });
 			}
 		});
@@ -364,48 +354,17 @@ function Doing({
 	);
 }
 
-/** What went wrong, over the row: one line in ink with a sign, amber where a press on the row clears it, else red. */
-function Trouble({
-	failed,
-	stuck,
-	close,
-}: {
-	readonly failed: string | undefined;
-	readonly stuck: string | undefined;
-	readonly close: () => void;
-}) {
-	const { t } = useMessages(messages);
-	const says = failed ?? stuck;
-	if (says === undefined) return null;
-	return (
-		<div
-			className={styles.trouble}
-			data-failed={failed === undefined ? undefined : ""}
-			data-tung-trouble=""
-			role="alert"
-		>
-			<span className={styles.sign}>
-				<WarningIcon />
-			</span>
-			<span className={styles.says}>{says}</span>
-			<IconButton aria-label={t("dismiss")} className={styles.close} hierarchy="tertiary" onClick={close}>
-				<CloseIcon />
-			</IconButton>
-		</div>
-	);
-}
-
 function Pill({
 	reply,
-	label = reply,
+	stuck,
 	send,
 	write,
 	focus,
 	focusByTouch,
 }: {
 	readonly reply: string;
-	/** What the pill says, where the reply is too long for it. */
-	readonly label?: string;
+	/** What the reply is to fix: the pill says that, and Fix it, in place of the reply. */
+	readonly stuck?: string;
 	readonly send: () => void;
 	/** Writes the reply into the box, which leaves the focus where it is. */
 	readonly write: () => void;
@@ -434,16 +393,28 @@ function Pill({
 			render={<button title={t("hint")} type="button" {...hold} />}
 			variant="soft"
 		>
-			<span
-				className={styles.arrow}
-				data-tung-reply-arrow={onArrow ? "edit" : "send"}
-				onPointerEnter={(event) => setOnArrow(event.pointerType === "mouse")}
-				onPointerLeave={() => setOnArrow(false)}
-				title={onArrow ? t("edit") : undefined}
-			>
-				{onArrow ? <EditIcon /> : <ArrowUpwardIcon />}
-			</span>
-			<Chip.Label>{label}</Chip.Label>
+			{stuck === undefined ? (
+				<>
+					<span
+						className={styles.arrow}
+						data-tung-reply-arrow={onArrow ? "edit" : "send"}
+						onPointerEnter={(event) => setOnArrow(event.pointerType === "mouse")}
+						onPointerLeave={() => setOnArrow(false)}
+						title={onArrow ? t("edit") : undefined}
+					>
+						{onArrow ? <EditIcon /> : <ArrowUpwardIcon />}
+					</span>
+					<Chip.Label>{reply}</Chip.Label>
+				</>
+			) : (
+				<>
+					<span className={styles.stuck}>
+						<WarningIcon />
+					</span>
+					<Chip.Label>{stuck}</Chip.Label>
+					<span className={styles.fix}>{t("fix")}</span>
+				</>
+			)}
 		</Chip.Root>
 	);
 }

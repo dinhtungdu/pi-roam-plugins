@@ -64,7 +64,11 @@ async function world(phone: boolean, signal: AbortSignal) {
 	const plugins = ["../", "../../worktrees/"].map(at);
 	const page = await openPage(
 		{
-			plugins: [...plugins, ...(phone ? [at("../../studio/")] : []), TEST_MODEL_PROVIDER],
+			plugins: [
+				...plugins,
+				...(phone || process.env.REPLIES_BESIDE === "studio" ? [at("../../studio/")] : []),
+				TEST_MODEL_PROVIDER,
+			],
 			leaveOut: ["onboarding"],
 			as: owner,
 			viewport: phone ? PHONE : DESKTOP,
@@ -238,9 +242,17 @@ describe("a press on a pill", { concurrency: 2, skip: BROWSER_SKIP }, () => {
 				await w.tell(own, 1);
 				await w.shows("Push and archive");
 				await w.shot("land");
-				// Both sides changed the same file: one line says so over the row, and the agent can be asked in the pill's place.
-				const height = `document.querySelector("[data-tung-replies] fieldset").getBoundingClientRect().height`;
-				const was = await browser.evaluate(height);
+				// What fails is said in the page's bar, whole, and moves nothing.
+				const middles = `JSON.stringify([...document.querySelectorAll("[data-tung-replies] fieldset button, [data-studio-write]")].map((one) => { const { top, height } = one.getBoundingClientRect(); return top + height / 2; }))`;
+				const were = await browser.evaluate<string>(middles);
+				assert.equal(new Set(JSON.parse(were)).size, 1, "the pill and the keyboard's button stand on one line");
+				await w.git(w.root, "config", "rebase.backend", "none-such");
+				await w.press(LAND);
+				await browser.wait(there("[data-tung-done] [data-error-line]"));
+				await w.shot("failed");
+				assert.equal(await browser.evaluate(middles), were);
+				await w.git(w.root, "config", "--unset", "rebase.backend");
+				// Both sides changed the same file: the pill says so, and a press on it asks the agent.
 				for (const [folder, words] of [
 					[w.root, "theirs"],
 					[copy, "ours"],
@@ -250,26 +262,15 @@ describe("a press on a pill", { concurrency: 2, skip: BROWSER_SKIP }, () => {
 					await w.git(folder, "commit", "-qm", `In ${words}`);
 				}
 				await w.press(LAND);
-				await w.shows("Ask the agent to fix it");
-				assert.equal(
-					await browser.evaluate(`document.querySelector("[data-tung-trouble]").textContent`),
-					"Conflicts with main",
-				);
-				assert.equal(await browser.evaluate(height), was);
+				await w.shows("Conflicts with mainFix it");
 				await w.shot("conflict");
-				await browser.click("[data-tung-trouble] button");
-				await w.shows("Push and archive");
-				// Anything else that fails is said there too, whole.
-				await w.git(w.root, "config", "rebase.backend", "none-such");
-				await w.press(LAND);
-				await browser.wait(there("[data-tung-trouble][data-failed]"));
-				assert.equal(await browser.evaluate(height), was);
-				await w.shot("failed");
-				await w.git(w.root, "config", "--unset", "rebase.backend");
-				await browser.click("[data-tung-trouble] button");
-				await browser.wait(`!${there("[data-tung-trouble]")}`);
+				assert.equal(await browser.evaluate(middles), were);
+				await browser.click("[data-tung-replies] fieldset button");
+				await browser.wait(says("resolve the conflicts in drawer.ts"));
+				await w.shot("asked");
 				await w.git(w.root, "reset", "-q", "--hard", "HEAD~1");
 				await w.git(copy, "reset", "-q", "--hard", "HEAD~1");
+				await w.shows("Push and archive");
 				const before = await w.answersOf(own);
 				await w.press(LAND);
 				await browser.wait(there("[data-tung-done-undo]"));
