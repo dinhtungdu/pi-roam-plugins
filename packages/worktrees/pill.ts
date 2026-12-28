@@ -8,16 +8,15 @@ import {
 	withAbortSignal,
 } from "@earendil-works/pi-roam/v1";
 import { CallSplitIcon, PublishedWithChangesIcon, useHeld } from "@earendil-works/pi-roam/v1/web";
-import { type ComponentType, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { type Ending, Worktree } from "./contract.ts";
-import { MergedSign, PullSign } from "./git-signs.tsx";
 import { messages } from "./messages.ts";
 import type { PillAction } from "./pills.web.ts";
-import { LAND, LAND_AWAY, PULL } from "./plugin.ts";
+import { LAND, LAND_AWAY, PULL, SEND } from "./plugin.ts";
 
 const NOW = ["now"] as const;
 
-/** Who shows how a session's work ends, to look again once a press changed that. */
+/** The pills that go by how a session's work ends, to look again once a press changed that. */
 const lookers = new Set<() => void>();
 export const stirred = () => {
 	for (const look of lookers) look();
@@ -49,7 +48,6 @@ const landing = async (land: Land, base: string, said: MessageData, context: Con
 			stuck: messages.message("conflicts", base),
 			ask: messages.message("askResolve", base, done.files.join(", ")),
 		};
-	stirred();
 	return { said };
 };
 
@@ -57,12 +55,16 @@ const useLand: PillAction["use"] = ({ session }) => {
 	const own = useTree(session);
 	if (own === "wait" || own === undefined) return own;
 	return {
-		run: (context) => landing(own.tree.land, own.base, messages.message("pillLanded", own.base), context),
+		run: async (context) => {
+			const done = await landing(own.tree.land, own.base, messages.message("pillLanded", own.base), context);
+			stirred();
+			return done;
+		},
 	};
 };
 
-/** How the session's work ends: the step still to do, or where it is, with git's sign for it, and the Archive. */
-const useEnding: PillAction["use"] = ({ session }) => {
+/** The session's worktree while its work ends with the step `at`, looked at again when something here changed that. */
+function useEnding(session: SessionId, at: Ending["at"]) {
 	const own = useTree(session);
 	const ending = own === "wait" ? undefined : own?.tree.ending;
 	const [found, setFound] = useState<Ending | null>();
@@ -77,53 +79,40 @@ const useEnding: PillAction["use"] = ({ session }) => {
 			};
 			ending({}, withAbortSignal(gone.signal, BACKGROUND_CONTEXT)).then(tell, () => tell(null));
 		};
-		const back = () => {
-			if (document.visibilityState === "visible") look();
-		};
 		look();
 		lookers.add(look);
-		document.addEventListener("visibilitychange", back);
 		return () => {
 			gone.abort();
 			lookers.delete(look);
-			document.removeEventListener("visibilitychange", back);
 		};
 	}, [ending]);
 	if (own === "wait" || (own !== undefined && found === undefined)) return "wait";
-	if (own === undefined || !found) return undefined;
-	const { base, tree } = own;
-	const { number } = found;
-	const done = (icon: ComponentType, title: MessageData, said: MessageData) => ({
-		title,
-		icon,
-		run: async () => ({ said }),
-	});
-	switch (found.at) {
-		case "none":
-			return undefined;
-		case "land":
-			return {
-				run: (context) => landing(tree.land, base, messages.message("pillLandedAway", base), context),
-			};
-		case "open":
-			return {
-				title: messages.message("pillOpen", number),
-				icon: CallSplitIcon,
-				// Not away yet: its checks and comments are to come, and the pill says where it is from then on.
-				run: async (context) => {
-					const sent = await tree.publish({}, context).catch((error: unknown) => forAgent(error, base));
-					if ("stuck" in sent) return sent;
-					stirred();
-					return undefined;
-				},
-			};
-		case "landed":
-			return done(MergedSign, messages.message("pillDone", base), messages.message("pillLandedAway", base));
-		case "sent":
-			return done(PullSign, messages.message("pillSent", number), messages.message("pillSentAway", number));
-		case "merged":
-			return done(MergedSign, messages.message("pillMerged", number), messages.message("pillMergedAway", number));
-	}
+	return own === undefined || found?.at !== at ? undefined : { ...own, number: found.number };
+}
+
+const useLandAway: PillAction["use"] = ({ session }) => {
+	const own = useEnding(session, "land");
+	if (own === "wait" || own === undefined) return own;
+	return {
+		// Nothing looks again here: the pill has to stay until Replies has put the session away.
+		run: (context) => landing(own.tree.land, own.base, messages.message("pillLandedAway", own.base), context),
+	};
+};
+
+/** The session stays: its checks and comments are to come. */
+const useSend: PillAction["use"] = ({ session }) => {
+	const own = useEnding(session, "open");
+	if (own === "wait" || own === undefined) return own;
+	const { base, number, tree } = own;
+	return {
+		title: messages.message("pillOpen", number),
+		run: async (context) => {
+			const sent = await tree.publish({}, context).catch((error: unknown) => forAgent(error, base));
+			if ("stuck" in sent) return sent;
+			stirred();
+			return { said: messages.message("signSent", sent.number) };
+		},
+	};
 };
 
 /** Its pull request's page, once GitHub said which: looked up as the pill comes, as a link has to be there at the press. */
@@ -150,8 +139,9 @@ export const PILLS: readonly PillAction[] = [
 		title: messages.message("pillLandAway"),
 		icon: PublishedWithChangesIcon,
 		archives: true,
-		use: useEnding,
+		use: useLandAway,
 	},
+	{ id: SEND, title: messages.message("pillOpen", 0), icon: CallSplitIcon, use: useSend },
 	{
 		id: LAND,
 		title: messages.message("pillLand"),

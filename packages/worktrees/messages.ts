@@ -45,16 +45,11 @@ const en = {
 	pillLand: "Push to main",
 	pillLanded: (base: string) => `On ${base}`,
 	pillLandedAway: (base: string) => `On ${base} and archived`,
-	// The end of the session's work: what is still to do, and where it is once that is done.
+	// The last step of the session's work.
 	pillOpen: (n: number) => (n === 0 ? "Open pull request" : `Push to #${n}`),
-	pillDone: (base: string) => `On ${base} · Archive`,
-	pillSent: (n: number) => `In #${n} · Archive`,
-	pillMerged: (n: number) => `#${n} merged · Archive`,
 	signLanded: (base: string) => `On ${base}`,
 	signSent: (n: number) => `In pull request #${n}`,
 	signMerged: (n: number) => `Pull request #${n} merged`,
-	pillSentAway: (n: number) => `In #${n} and archived`,
-	pillMergedAway: (n: number) => `#${n} merged and archived`,
 	pillPull: (n: number) => (n === 0 ? "Open pull request" : `Open #${n}`),
 	conflict: (names: string) => `Nothing changed. Both sides changed the same lines in ${names}.`,
 	resolve: "Ask the agent to fix it",

@@ -101,17 +101,19 @@ doesn't. It doesn't check who calls.
 `MovesFirst`, a registry in the same file: a plugin that moves a new session to a machine of its own says so here. That happens before
 a copy would be made, so the session gets none at its start. Such a machine sleeps, so the hourly check leaves it alone.
 
-With [`tung.replies`](../replies), a finished session's last pill shows how its work ends:
+With [`tung.replies`](../replies), a finished session shows its last step above the message box:
 
 | Its commits | Pill |
 | --- | --- |
 | Not out yet | **Push and archive**, or **Open pull request**, which doesn't archive |
-| Out | **On main · Archive**, **#12 merged · Archive** (purple) or **In #12 · Archive** (green) |
+| In an open pull request | none, and no Archive: the session stays until it is merged |
+| On main, or merged | Replies' own **Archive** |
 
-The second row shows only if the session made commits, has nothing uncommitted, and everything is out. That comes from git and
-GitHub, not a model. A session that only talked gets plain **Archive**.
+That comes from git and GitHub, not a model. It uses two of Replies' registries: `SessionActions` for the steps, `ArchiveHolds` to keep
+the session.
 
-With [`tung.studio`](../studio), the same sign follows the session's name in the sidebar. The server checks after each run, after each
+With [`tung.studio`](../studio), git's sign follows the session's name in the sidebar: purple for on main or merged, green for an open
+pull request. The server checks after each run, after each
 push or merge from here, and once an hour. Only people who may start sessions in all of this Pi see it.
 
 ## Develop

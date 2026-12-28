@@ -14,7 +14,7 @@ type Where = {
 type Run = (context: Context) => Promise<unknown>;
 type Done = { readonly said: MessageData; readonly useUndo?: () => Run | undefined };
 type Stuck = { readonly stuck: MessageData; readonly ask: MessageData };
-type Press = { readonly title?: MessageData; readonly icon?: ComponentType } & (
+type Press = { readonly title?: MessageData } & (
 	| { readonly run: (context: Context) => Promise<Done | Stuck | undefined> }
 	| { readonly href: string }
 );

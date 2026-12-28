@@ -57,8 +57,6 @@ export const Keeper = worktreesPlugin.local("keeper", {
 	params: {},
 	members: {
 		look: method(ofSession, Look),
-		/** Whether something was made in the session's worktree and all of it is committed: then there is an `ending`. */
-		worked: method(ofSession, bool()),
 		/** How the session's work ends, or that it did, wherever it was pushed from. */
 		ending: method(ofSession, Ending),
 		begin: method(ofSession),
@@ -425,7 +423,6 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 				const own = (await found.git.branch(found.repo.root, ctx))?.startsWith("pi/") === true;
 				return { ...NOTHING, repository: !own };
 			},
-			worked: async ({ session }, ctx) => (await workOf(session, ctx)) !== undefined,
 			ending: ({ session }, ctx) => inWords(endingOf(session, ctx)),
 			begin: async ({ session }, ctx) => {
 				await idle(session, ctx);

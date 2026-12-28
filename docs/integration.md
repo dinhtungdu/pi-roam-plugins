@@ -50,6 +50,9 @@ Only what the owner's README lists under "For other plugins". `test/apart.ts` ch
 **The plugin that needs information owns the registry. Plugins that have it contribute.** Nobody checks whether another plugin is there. If
 the owner is off, contributions are just not read.
 
+So for Archive: Replies decides when it shows, and asks its `ArchiveHolds`. Worktrees says there that a pull request is open, Assistants and
+Coordinator what they look after. A new plugin with a reason to keep a session adds its own, and nothing else changes.
+
 **Shared files are copied**, because a plugin's build can't use files outside it: `cheap.ts` and `turns.ts` (Replies, Titles, Next), `where.ts`
 (Worktrees, Drive, Orbs), `done.tsx` (Replies, Studio, Coordinator). Change every copy; a test compares them.
 

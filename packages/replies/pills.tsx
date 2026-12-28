@@ -113,7 +113,7 @@ function Pills({
 	const mark = words === null ? null : <KeyMark conversation={conversation} words={words} />;
 	const shown = steps.flatMap((step): Step[] => {
 		if (step.kind === "say") return [step];
-		// Suggested as Archive, and by now a plugin knows better how the session ends.
+		// Archive stands for the last step, whichever plugin has it now.
 		const action = step.action === ARCHIVE ? (fitting.ending ?? ARCHIVE) : step.action;
 		return fitting.ids?.includes(action) && actions?.has(action) ? [{ ...step, action }] : [];
 	});
@@ -293,9 +293,16 @@ function Doing({
 	const [spent, setSpent] = useState(false);
 	const there = useRef(true);
 	const waits = press === "wait";
+	const can = !waits && press !== undefined;
+	const could = useRef(false);
 	useEffect(() => {
 		if (!waits) onKnown(id);
 	}, [waits, onKnown, id]);
+	// Done elsewhere, such as in the plugin's own panel: another may have its place now, as Archive has a last step's.
+	useEffect(() => {
+		if (could.current && !can) stillFits(BACKGROUND_CONTEXT).catch(() => {});
+		could.current = can;
+	}, [can, stillFits]);
 	useEffect(() => {
 		there.current = true;
 		return () => {
@@ -303,11 +310,10 @@ function Doing({
 		};
 	}, []);
 	if (press === undefined || press === "wait" || spent) return null;
-	const Sign = press.icon ?? Icon;
 	const look = (
 		<>
 			<span className={styles.sign}>
-				<Sign />
+				<Icon />
 			</span>
 			<Chip.Label>{text(press.title ?? title)}</Chip.Label>
 		</>

@@ -48,6 +48,7 @@ const pill = (id: string) => `[data-tung-action="${id}"]`;
 const PILLS = `JSON.stringify([...document.querySelectorAll("[data-tung-replies] fieldset:not([data-waits]) :is(button, a)")].map((one) => one.textContent))`;
 const [CHANGES, FILE, NEXT] = ["tung.replies.changes", "tung.replies.file", "tung.replies.next"] as const;
 const LAND = "tung.worktrees.land-away";
+const SEND = "tung.worktrees.send";
 
 async function world(phone: boolean, signal: AbortSignal) {
 	const top = await realpath(await mkdtemp(join(tmpdir(), "replies-shop-")));
@@ -314,8 +315,8 @@ describe("a press on a pill", { concurrency: 2, skip: BROWSER_SKIP }, () => {
 				await browser.click("[data-tung-done-undo]");
 				await browser.wait(there(`[data-coding-session="${own}"]`));
 				assert.equal(await w.answersOf(own), before);
-				// Back, it says that its work is out, as no session does that had none.
-				await w.shows("On main · Archive");
+				// Back, its work is out: only the Archive is left.
+				await w.shows("Archive");
 				await w.shot("done");
 				w.well();
 			} finally {
@@ -325,7 +326,7 @@ describe("a press on a pill", { concurrency: 2, skip: BROWSER_SKIP }, () => {
 	}
 
 	it(
-		"opens the pull request where work goes out by one, then says so and puts the session away",
+		"opens the pull request where work goes out by one, and offers the Archive only once it is merged",
 		{ timeout },
 		async ({ signal }) => {
 			const w = await world(true, signal);
@@ -361,15 +362,22 @@ describe("a press on a pill", { concurrency: 2, skip: BROWSER_SKIP }, () => {
 				await w.open(own);
 				// Suggested as Archive while there was nothing to ship.
 				await w.shows("Open pull request");
-				await w.press(LAND);
-				await w.shows("In #12 · Archive");
+				await w.press(SEND);
+				await browser.wait(says("In pull request #12"));
+				await browser.wait(`!${there(`[data-tung-action="${SEND}"]`)}`);
 				await w.shot("sent");
-				await w.press(LAND);
-				await browser.wait(there("[data-tung-done-undo]"));
-				assert.match(
-					await browser.evaluate(`document.querySelector("[data-tung-done]").textContent`),
-					/^In #12 and archived\s*Undo$/,
+				// Its review can still bring it work: no way into the Archive until it is merged.
+				await w.open(own);
+				await pause(2_000);
+				assert.equal(await browser.evaluate(there("[data-tung-action]")), false);
+				const head = await w.git(copy, "rev-parse", "HEAD");
+				await server.host.root(
+					async (ctx) => (await ctx.get(Keeper, {})).merge({ session: own, number: 12, head }, ctx),
+					context,
 				);
+				await w.open(own);
+				await w.shows("Archive");
+				await w.shot("merged");
 				w.well();
 			} finally {
 				await w.close();

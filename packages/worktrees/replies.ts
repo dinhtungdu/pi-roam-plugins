@@ -13,7 +13,7 @@ import {
 } from "@earendil-works/pi-roam/v1";
 import { Worktrees } from "./contract.server.ts";
 import { Keeper } from "./keeper.ts";
-import { LAND, LAND_AWAY, PULL, worktreesPlugin } from "./plugin.ts";
+import { LAND, LAND_AWAY, PULL, SEND, worktreesPlugin } from "./plugin.ts";
 import { TreeStore } from "./store.ts";
 
 const replies = plugin("tung.replies");
@@ -44,6 +44,10 @@ export const leftBehind = (
 				pulls ? " In this project finished work goes out in a pull request, never straight to the main branch." : ""
 			}`;
 
+/** That the session's work is in a pull request nobody merged yet. */
+export const inReview = (number: number): string =>
+	`All its work is in pull request #${number}, which is still open: the session stays until that is merged, so nothing suggests to end or archive it.`;
+
 export function tellReplies(host: FacetHost<PiRoamPrincipal>): void {
 	contribute(host, worktreesPlugin.id("replies"), (self) => {
 		const worktrees = self.get(Worktrees, {});
@@ -57,10 +61,17 @@ export function tellReplies(host: FacetHost<PiRoamPrincipal>): void {
 		self.contribute(SessionActions, [
 			{
 				id: LAND_AWAY,
-				says: "Ends this session: its commits go where finished work goes in this project, unless they are there already, and the session into the Archive. For work that is finished.",
+				says: "Ends this session: its commits go on the main branch, and the session into the Archive. For work that is finished.",
 				ends: true,
 				idle: true,
-				fits: (session, ctx) => keeper.worked({ session }, ctx),
+				fits: async (session, ctx) => (await keeper.ending({ session }, ctx)).at === "land",
+			},
+			{
+				id: SEND,
+				says: "Shares this session's commits in a pull request, as finished work goes out in this project. The session stays until that is merged.",
+				ends: true,
+				idle: true,
+				fits: async (session, ctx) => (await keeper.ending({ session }, ctx)).at === "open",
 			},
 			{
 				id: LAND,
@@ -70,12 +81,16 @@ export function tellReplies(host: FacetHost<PiRoamPrincipal>): void {
 			},
 			{
 				id: PULL,
-				says: "Opens this session's pull request on GitHub.",
+				says: "Opens this session's pull request on GitHub, where the user looks at finished work and merges it.",
 				fits: async (session, ctx) => (await store.requests.one.page({ session }, 1, ctx)).items.length > 0,
 			},
 		]);
 		self.contribute(SessionLines, {
 			lines: async (session, ctx) => {
+				const { at, number } = await keeper.ending({ session }, ctx);
+				if (at === "sent") return [inReview(number)];
+				// Merged as one commit, its own are nowhere on the base.
+				if (at === "landed" || at === "merged") return [leftBehind({ dirty: 0, ahead: 0 })];
 				const standing = await worktrees.standing({ session }, ctx);
 				const left = standing.dirty > 0 || standing.ahead > 0;
 				return [leftBehind(standing, left && (await keeper.look({ session }, ctx)).pulls)];
@@ -83,8 +98,10 @@ export function tellReplies(host: FacetHost<PiRoamPrincipal>): void {
 		});
 		self.contribute(ArchiveHolds, {
 			holds: async (session, ctx) => {
-				const { dirty, ahead } = await worktrees.standing({ session }, ctx);
-				return dirty > 0 || ahead > 0;
+				const { at } = await keeper.ending({ session }, ctx);
+				// A pull request that is open can still bring the session work.
+				if (at !== "none") return at !== "landed" && at !== "merged";
+				return (await worktrees.standing({ session }, ctx)).dirty > 0;
 			},
 		});
 	});

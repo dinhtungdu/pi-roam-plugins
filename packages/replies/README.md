@@ -16,9 +16,11 @@ The best pill comes first. The row scrolls sideways and goes away when the agent
 | Open Report.md | opens the file the answer names | Pi |
 | Next: Export | opens your session that has waited longest: a question or failure first, then an unseen answer | Pi |
 | Push and archive, Push to main | puts the commits on the main branch; the first also archives | [Worktrees](../worktrees) |
-| Open pull request | opens one, in projects that work that way | [Worktrees](../worktrees) |
-| On main · Archive, In #12 · Archive | says the work is out, and archives the session | [Worktrees](../worktrees) |
+| Open pull request | opens one, in projects that work that way. The session stays | [Worktrees](../worktrees) |
 | Open #12 | opens the pull request on GitHub | [Worktrees](../worktrees) |
+
+A finished session has one last step: a plugin's while it has one, else Archive. Archive shows unless a plugin holds the session, as
+Worktrees does while a pull request is open.
 
 An action shows only when it can be done now. Nothing offers to end a session while a question, request or failure is open.
 
@@ -64,9 +66,9 @@ Copy the declaration you need. While this plugin is off, nothing reads it.
 | | File | What to contribute |
 | --- | --- | --- |
 | `SessionLines` | `contract.server.ts`, server | `{ lines(session, ctx) }`: plain sentences about where a session stands, for the model |
-| `SessionActions` | `contract.server.ts`, server | A list of `{ id, says, ends?, idle?, fits(session, ctx) }`. `says` tells the model when it is the next step, `fits` whether it can be done now. `ends`: it ends the session and replaces Archive. `idle`: only while nothing works there |
+| `SessionActions` | `contract.server.ts`, server | A list of `{ id, says, ends?, idle?, fits(session, ctx) }`. `says` tells the model when it is the next step, `fits` whether it can be done now. `ends`: the last step of finished work, in place of Archive while it fits. `idle`: only while nothing works there |
 | `PillAction` | `contract.web.ts`, page | The button for the same `id`: `{ id, title, icon, use(where) }`. Add it to Pi's `Components` with `offered` |
-| `ArchiveHolds` | `contract.server.ts`, server | `{ holds(session, ctx) }`: whether the session must stay out of the Archive |
+| `ArchiveHolds` | `contract.server.ts`, server | `{ holds(session, ctx) }`: whether the session must stay out of the Archive: work left behind, or not over yet. Archive asks everyone and knows no one |
 | `OffAtFirst` | `contract.server.ts`, server | A live list of `{ session }` where replies start off |
 | `AnswerOffers` | `contract.worker.ts`, session worker | `{ offers(answer) }`: an answer's own next steps (`steps`), and whether it waits for the person (`asks`) |
 

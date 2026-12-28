@@ -27,8 +27,6 @@ export type Stuck = { readonly stuck: MessageData; readonly ask: MessageData };
 export type Press = {
 	/** In place of the action's own title, such as with a name in it. */
 	readonly title?: MessageData;
-	/** In place of the action's own sign, such as git's for work that is merged. */
-	readonly icon?: ComponentType;
 } & (
 	| {
 			/** Answers what to say of it, or nothing where the result shows by itself. What it throws is said in the page's bar. */

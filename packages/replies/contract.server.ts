@@ -27,7 +27,10 @@ export type SessionAction = {
 	readonly id: string;
 	/** What it does and when it is the next step, a sentence for the model that suggests: it picks by that. */
 	readonly says: string;
-	/** It ends the session: left out while anything is open there, and there whenever nothing is, in place of Archive. */
+	/**
+	 * It is the last step of finished work: left out while anything is open there, and there whenever nothing is, in place
+	 * of Archive. Archive itself comes back once it no longer fits and nothing holds the session (`ArchiveHolds`).
+	 */
 	readonly ends?: true;
 	/** It is done only while nothing works in the session. */
 	readonly idle?: true;
@@ -42,7 +45,10 @@ export const SessionActions = repliesPlugin.registry<readonly SessionAction[], r
 	{ version: 1 },
 );
 
-/** Says whether something keeps `session` out of the Archive: work that would be left behind. */
+/**
+ * Says whether something keeps `session` out of the Archive: work that would be left behind, or that isn't over, such as an
+ * open pull request. One is enough. Whoever knows says so here; Archive asks them all and knows none.
+ */
 export type ArchiveHolds = { holds(session: SessionId, ctx: Ctx<PiRoamPrincipal>): Promise<boolean> };
 export const ArchiveHolds = repliesPlugin.registry<ArchiveHolds, readonly ArchiveHolds[]>("archive-holds", {
 	version: 1,

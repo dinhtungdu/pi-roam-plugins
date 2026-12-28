@@ -32,20 +32,19 @@ it("says what is left to do, and that it is done, on main or in a pull request",
 				await git(path, "commit", "-qm", `Add ${file}`);
 			};
 			const ending = () => keeper((one, ctx) => one.ending({ session }, ctx));
-			const worked = () => keeper((one, ctx) => one.worked({ session }, ctx));
-			return { session, path, keeper, commit, ending, worked };
+			return { session, path, keeper, commit, ending };
 		};
 		type Ctx = Parameters<Parameters<typeof asServer>[0]>[0];
 		const held = (ctx: Ctx) => ctx.get(Keeper, {});
 
 		const one = await begun();
-		assert.deepEqual([await one.ending(), await one.worked()], [{ at: "none", number: 0 }, false], "only talked");
+		assert.deepEqual(await one.ending(), { at: "none", number: 0 }, "only talked");
 		await writeFile(join(one.path, "pay.ts"), "pay\n");
 		assert.equal((await one.ending()).at, "none", "not committed");
 		await one.commit("pay.ts");
-		assert.deepEqual([await one.ending(), await one.worked()], [{ at: "land", number: 0 }, true]);
+		assert.deepEqual(await one.ending(), { at: "land", number: 0 });
 		await one.keeper((keeper, ctx) => keeper.land({ session: one.session }, ctx));
-		assert.deepEqual([await one.ending(), await one.worked()], [{ at: "landed", number: 0 }, true]);
+		assert.deepEqual(await one.ending(), { at: "landed", number: 0 });
 		await one.commit("tea.ts");
 		assert.equal((await one.ending()).at, "land", "something new since");
 		await git(one.path, "push", "-q", "origin", "HEAD:main");

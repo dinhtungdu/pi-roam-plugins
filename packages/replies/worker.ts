@@ -41,7 +41,7 @@ import { abilities } from "./can.ts";
 import { type Callable, cheapModel } from "./cheap.ts";
 import { Fitting, Replies, SessionChoice, type Suggested, Thread } from "./contract.ts";
 import { AnswerOffers, type Offered, offeredIn } from "./contract.worker.ts";
-import { FILE } from "./ids.ts";
+import { ARCHIVE, FILE } from "./ids.ts";
 import { fileIn } from "./names.ts";
 import { repliesPlugin } from "./plugin.ts";
 import { Store, serveStore } from "./store.ts";
@@ -154,13 +154,12 @@ export default defineFacet((host) => {
 				const { models, model } = asked;
 				// Which file is the answer's to say.
 				const file = fileIn(turns.at(-1)?.text ?? "");
-				const press = (await pressable).flatMap((one) =>
-					one.id !== FILE
-						? [one]
-						: file === undefined
-							? []
-							: [{ ...one, says: `${one.says} It is ${file}.`, of: file }],
-				);
+				const press = (await pressable).flatMap((one) => {
+					// Kept as Archive, whichever plugin has the last step now: the page shows the one that fits by then.
+					if (one.ends) return [{ ...one, id: ARCHIVE }];
+					if (one.id !== FILE) return [one];
+					return file === undefined ? [] : [{ ...one, says: `${one.says} It is ${file}.`, of: file }];
+				});
 				const around = { thread: await standing, can: abilities(agent), press };
 				const message = await models.completeSimple(
 					model,
