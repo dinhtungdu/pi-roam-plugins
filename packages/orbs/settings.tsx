@@ -6,7 +6,6 @@ import {
 	ErrorLine,
 	RowHeading,
 	RowList,
-	RowNote,
 	type ThingSettingsProps,
 	useAction,
 	useHeld,
@@ -38,7 +37,6 @@ export function OrbSettings({ workspace, thing, readOnly }: ThingSettingsProps<t
 						: (size) => void action.run((ctx) => held.plain.choose({ size }, ctx))
 				}
 			/>
-			<RowNote>{t("sizeNote")}</RowNote>
 			<ErrorLine text={action.error} />
 		</>
 	);

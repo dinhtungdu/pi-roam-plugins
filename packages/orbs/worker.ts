@@ -39,7 +39,7 @@ type Kept = {
 const StartingEnv = startingEnvOf({ RemoteExecutionEnv, NodeExecutionEnv });
 
 const told = (folder: string) =>
-	`This session has a throwaway machine of its own, an Amp Orb. ${!/\/workspace\/[^/]+$/.test(folder) ? "It belongs to no project: its folder there is an empty one to work in." : "The project is cloned there on a new branch of its own (pi/orb-…), so it needs no worktree or other copy."} What isn't pushed is lost with the orb: when work is finished, push the branch, or do with it what the person or the project's instructions say. The person's own amp and gh sign-ins are in there: use them only for what was asked.`;
+	`You work in an Amp Orb, a throwaway machine for this session alone. ${/\/workspace\/[^/]+$/.test(folder) ? "The project is cloned here on its own branch (pi/orb-…), so don't make a worktree. Push the branch when the work is done and the person or the project wants that: what isn't pushed is lost with the Orb." : "It has no project: work in its folder."} The person's amp and gh are signed in here. Use them only for what was asked.`;
 
 type Ask = <T>(does: (ctx: Ctx<PiRoamPrincipal>) => Promise<T>, context: Context) => Promise<T>;
 

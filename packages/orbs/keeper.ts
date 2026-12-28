@@ -90,7 +90,7 @@ export const NO_ORIGIN = "none";
 const StartingEnv = startingEnvOf({ RemoteExecutionEnv, NodeExecutionEnv });
 const FreshEnv = freshEnvOf({ RemoteExecutionEnv, NodeExecutionEnv });
 /** Why nothing runs on the machine that stands for a fresh orb. */
-const ONLY_NEW = "Only a new session starts in an Amp Orb: begin one there";
+const ONLY_NEW = "Start a new session to use an Orb";
 
 /** A folder on a machine. */
 type Place = { readonly machine: MachineId; readonly folder: string } | undefined;
