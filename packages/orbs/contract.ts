@@ -16,6 +16,9 @@ import {
 import { Machine } from "@earendil-works/pi-roam/v1/environments";
 import { orbsPlugin } from "./plugin.ts";
 
+/** How a ready Orb's `problem` begins when its project is there and only its setup script failed. */
+export const SETUP = "setup: ";
+
 /** What the machine that stands for a fresh orb is called. */
 export const MACHINE = "Amp Orb";
 

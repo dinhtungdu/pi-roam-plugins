@@ -6,6 +6,8 @@ and terminals are in the orb.
 - **Start one:** choose the machine **Amp Orb** where a new session works, with **Change folder**. That one press is enough: there is no folder to pick. Each session gets a fresh orb of its own, and each costs money.
 - A place's default location can be **Amp Orb** too. Then every new session there starts one, also those an agent makes.
 - The message is sent at once and the agent begins. Its tools wait until the orb is up, about a minute.
+- If the project has an executable `.agents/setup`, as Amp's own projects may, it runs before the agent's first command, for 10 minutes at most.
+  It runs in every new Orb: Amp's snapshots, which would save that, are only for Amp's projects. `.agents/resume` isn't run.
 - With no project it is an empty folder in the orb, as a scratch folder is on this Mac.
 - The project is cloned to `~/workspace/repo`, as Amp does, from its `origin`, at the branch this Mac has checked out, on a new branch of its own (`pi/orb-…`). What isn't
   pushed doesn't come along.

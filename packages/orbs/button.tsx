@@ -17,7 +17,7 @@ import {
 import type { ComposerButtonProps } from "@earendil-works/pi-roam/v1/web/transcript";
 import { useState } from "react";
 import styles from "./button.module.css";
-import { type Now, SessionOrb } from "./contract.ts";
+import { type Now, SETUP, SessionOrb } from "./contract.ts";
 import { JustTheOrb } from "./just-the-orb.tsx";
 import { messages } from "./messages.ts";
 
@@ -98,7 +98,11 @@ function OrbSheet({
 					{step !== "ready" ? null : (
 						<>
 							{problem === "" ? null : (
-								<RowNote>{t("noCode", problem === "none" ? t("noOrigin") : problem)}</RowNote>
+								<RowNote>
+									{problem.startsWith(SETUP)
+										? t("noSetup", problem.slice(SETUP.length))
+										: t("noCode", problem === "none" ? t("noOrigin") : problem)}
+								</RowNote>
 							)}
 							<RowNote>{t("keep")}</RowNote>
 						</>

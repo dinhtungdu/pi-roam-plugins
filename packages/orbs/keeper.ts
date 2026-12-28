@@ -44,7 +44,7 @@ import {
 } from "@earendil-works/pi-roam/v1/server/environments";
 import { nearestDefaults, SessionRemoved } from "@earendil-works/pi-roam/v1/server/sessions";
 import { archiveOrb, portalOf, signIn, startOrb } from "./amp.ts";
-import { OrbId, OrbKind } from "./contract.ts";
+import { OrbId, OrbKind, SETUP } from "./contract.ts";
 import { openLink, type Portal, PortalError } from "./link.ts";
 import { readyOrb } from "./orb.ts";
 import { orbsPlugin } from "./plugin.ts";
@@ -57,6 +57,8 @@ const SIZE = "a1.small";
 const START_MS = 5 * 60_000;
 /** Amp refuses more than about ten reads of a thread a minute. */
 const READ_MS = 8000;
+/** How long a project's setup script may take, in seconds: a waiting command is given up after 15 minutes (`tung.limits`). */
+const SETUP_S = 10 * 60;
 const TIDY_MS = 10 * 60_000;
 
 const ofOrb = obj({ machine: OrbId });
@@ -225,6 +227,18 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 				branch: await git("branch", "--show-current"),
 			};
 		};
+		/** Runs the project's `.agents/setup` as Amp does in its own projects' orbs, if there is one: answers what went wrong. */
+		const setUp = async (env: ExecutionEnv, folder: string, ctx: Context): Promise<string> => {
+			// Through a login shell, for the PATH the orb's tools are on; what it leaves running is ended with it.
+			const script = "[ -x .agents/setup ] || exit 0; exec ./.agents/setup";
+			try {
+				const done = await run(env, ["bash", "-lc", script], { cwd: folder, timeout: SETUP_S, env: {} }, ctx);
+				if (done.code === 0) return "";
+				return `${SETUP}${done.err.trim().split("\n").at(-1) || `it ended with ${done.code}`}`;
+			} catch (error) {
+				return `${SETUP}${wordsOf(error)}`;
+			}
+		};
 		/** The project cloned into the orb's `folder`, or an empty one: answers what went wrong. */
 		const clone = async (env: ExecutionEnv, { from, branch, folder }: OrbRow, ctx: Context): Promise<string> => {
 			const git = (...more: string[]) =>
@@ -249,7 +263,7 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 						{ cwd: folder, timeout: 60, env: {} },
 						ctx,
 					);
-					return made.code === 0 ? "" : made.err.trim();
+					return made.code === 0 ? setUp(env, folder, ctx) : made.err.trim();
 				}
 				await env.createDir(folder, { recursive: true }, ctx);
 				return done.err.trim().split("\n").at(-1) || "git clone failed";

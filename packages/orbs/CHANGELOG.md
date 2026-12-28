@@ -7,3 +7,4 @@
 - The agent begins at once, and only its tools wait for the orb.
 - The orb stays awake while a command runs, sleeps when nothing happens, and wakes with the next command.
 - Archiving a session puts its orb away.
+- A project's `.agents/setup` runs before the agent's first command.

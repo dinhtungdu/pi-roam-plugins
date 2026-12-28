@@ -1,7 +1,7 @@
 // The machine "Amp Orb" as Pi offers it: a new session that is to work there gets an orb of its own.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it } from "node:test";
@@ -44,6 +44,8 @@ async function begun(inProject: boolean) {
 			.trim();
 	git(top, "init", "-q", "-b", "main", shop);
 	writeFileSync(join(shop, "cart.ts"), "1\n");
+	mkdirSync(join(shop, ".agents"));
+	writeFileSync(join(shop, ".agents/setup"), "#!/bin/sh\necho ready > set-up\n", { mode: 0o755 });
 	git(shop, "add", ".");
 	git(shop, "-c", "user.name=Ann", "-c", "user.email=ann@example.com", "commit", "-qm", "The shop");
 	git(top, "clone", "-q", "--bare", shop, "shared.git");
@@ -73,6 +75,11 @@ async function begun(inProject: boolean) {
 		const clone = join(home, inProject ? "workspace/repo" : "workspace");
 		for (let i = 0; i < 300 && !existsSync(join(clone, "pay.ts")); i++) await new Promise((r) => setTimeout(r, 100));
 		assert.equal(existsSync(join(clone, "pay.ts")), true);
+		assert.equal(
+			existsSync(join(clone, "set-up")),
+			inProject,
+			"the project's setup ran before the agent did anything",
+		);
 		if (inProject) assert.match(git(clone, "branch", "--show-current"), /^pi\/orb-/);
 		assert.equal(existsSync(join(home, ".worktrees")), false);
 		assert.equal(existsSync(join(shop, "pay.ts")), false);

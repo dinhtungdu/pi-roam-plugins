@@ -13,6 +13,7 @@ const en = {
 	left: "No Orb",
 	leave: "Work on this Mac instead",
 	noCode: (why: string) => `The project isn't in the Orb: ${why}`,
+	noSetup: (why: string) => `The project is there, but its setup script (.agents/setup) failed: ${why}`,
 	noOrigin: "it has no address to clone from. The Orb's folder is empty.",
 	keep: "Push what you want to keep: Amp deletes an Orb nobody used for 30 days.",
 	open: "Open in Amp",
