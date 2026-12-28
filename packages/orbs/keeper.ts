@@ -17,7 +17,6 @@ import {
 	type SessionId,
 	SessionId as SessionIdSchema,
 	str,
-	ThingsList,
 	Workspace,
 	type WorkspaceId,
 	withTicks,
@@ -45,7 +44,7 @@ import {
 } from "@earendil-works/pi-roam/v1/server/environments";
 import { nearestDefaults, SessionRemoved } from "@earendil-works/pi-roam/v1/server/sessions";
 import { archiveOrb, portalOf, signIn, startOrb } from "./amp.ts";
-import { MACHINE, OrbId, OrbKind } from "./contract.ts";
+import { OrbId, OrbKind } from "./contract.ts";
 import { openLink, type Portal, PortalError } from "./link.ts";
 import { readyOrb } from "./orb.ts";
 import { orbsPlugin } from "./plugin.ts";
@@ -412,28 +411,15 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 					await store.put({ ...row, away: 1 }, ctx);
 				}
 			}, context);
-		/** The machine in Pi has the name the page looks for: it was "Amp orb" at first. */
-		const named = (context: Context) =>
-			asServer(async (ctx) => {
-				const listed = await ctx.get(ThingsList, {
-					workspace: await things.pi({}, ctx),
-					kind: OrbKind.name,
-					from: "",
-				});
-				const now = await listed.list.watch(ctx);
-				const { rows } = now.value;
-				await now.stop();
-				for (const { thing, name } of rows)
-					if (name === "Amp orb") await things.rename({ thing, name: MACHINE }, ctx);
-			}, context);
 		self.open(
 			async (context) => {
-				const reported = (what: string, work: Promise<unknown>) =>
-					void work.catch((error: unknown) => {
-						if (!context.abortSignal?.aborted) reportError(`orbs: ${what}`, error);
-					});
-				reported("the machine's name", named(context));
-				return setInterval(() => reported("putting away", tidy(context)), TIDY_MS);
+				return setInterval(
+					() =>
+						void tidy(context).catch((error: unknown) => {
+							if (!context.abortSignal?.aborted) reportError("orbs: putting away", error);
+						}),
+					TIDY_MS,
+				);
 			},
 			(timer) => clearInterval(timer),
 		);
