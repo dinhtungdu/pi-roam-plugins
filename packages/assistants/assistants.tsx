@@ -115,7 +115,7 @@ function Assistant({
 	if (mine === undefined) return null;
 	return (
 		<>
-			{house === undefined ? null : <Looks atHis={atHis} him={him} open={open} selected={selected} shown={shown} />}
+			{house === undefined ? null : <Looks atHis={atHis} him={him} open={open} selected={selected} />}
 			{/* A phone's bar keeps him: its places stay where they are. */}
 			{atHis && side === "under" ? null : (
 				<TitleBarItem id={`${assistantsPlugin.id(him.id)}.every-page`}>
@@ -250,13 +250,11 @@ function Calls({
 /** Tells him what the person looks at, for as long as he is open; on his own page, nothing. */
 function Looks({
 	him,
-	shown,
 	atHis,
 	open,
 	selected,
 }: {
 	readonly him: Character;
-	readonly shown: string;
 	readonly atHis: boolean;
 	readonly open: boolean;
 	readonly selected: string;
@@ -265,7 +263,7 @@ function Looks({
 	const look = mine?.plain.look;
 	const { overlap } = useAction(mine);
 	const page = usePageView();
-	const name = useScreen();
+	const { title, session } = useScreen();
 	const told = useRef("");
 	// biome-ignore lint/correctness/useExhaustiveDependencies: `page` is what changes the address.
 	useEffect(() => {
@@ -275,12 +273,12 @@ function Looks({
 			told.current = "";
 			return;
 		}
-		const looking = atHis ? null : lookingNow(shown, name, selected);
+		const looking = atHis ? null : lookingNow(session, title, selected);
 		const now = JSON.stringify(looking);
 		if (now === told.current) return;
 		told.current = now;
 		void overlap((ctx) => look({ character: him.id, looking }, ctx));
-	}, [look, him, open, atHis, shown, name, selected, page, overlap]);
+	}, [look, him, open, atHis, session, title, selected, page, overlap]);
 	return null;
 }
 

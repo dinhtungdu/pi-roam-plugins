@@ -1,5 +1,5 @@
 // The screen the page shows, whichever app draws it: the session on it, and all of it in words.
-import type { ThingId } from "@earendil-works/pi-roam/v1";
+import type { ThingId, WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { type Target, useLocate, useMessageText, useNames, usePageView } from "@earendil-works/pi-roam/v1/web";
 
@@ -10,8 +10,12 @@ export function useShown(): string {
 	return last?.kind === SessionWorkspace.name ? last.workspace : "";
 }
 
-/** What is on the screen, the nearest first: the document, board or person, the place it is in, and the app; `""`: not known yet. */
-export function useScreen(): string {
+/**
+ * What is on the screen. `title`: in words, the nearest first: the document, board or person, the place it is in, and the app; `""`: not
+ * known yet. `session`: the one shown, also inside an app's own screen, as a lesson is in its topic's; `""`: none.
+ */
+export function useScreen(): { readonly title: string; readonly session: string } {
+	const shown = useShown();
 	const page = usePageView();
 	const names = useNames();
 	const text = useMessageText();
@@ -25,15 +29,20 @@ export function useScreen(): string {
 			: undefined;
 	const thing = beside ?? (at?.target?.kind === "thing" ? at.target : undefined);
 	const located = useLocate(thing);
-	if (at === undefined) return "";
+	const inside = shown === "" ? piece.find((part) => AN_ID.test(part) && part !== beside?.thing) : undefined;
+	const held = useLocate(inside === undefined ? undefined : { kind: "workspace", workspace: inside as WorkspaceId });
+	const last = held.kind === "ready" ? held.path.at(-1) : undefined;
+	const within = last?.kind === SessionWorkspace.name ? last : undefined;
+	if (at === undefined) return { title: "", session: "" };
 	const row = located.kind === "ready" && "row" in located && "thing" in located.row ? located.row : undefined;
 	const called = (kind: string, name: string) => `${kind} "${name.slice(0, 80)}"`;
-	return [
+	const title = [
+		within === undefined ? "" : called(names.kind(within.kind), within.name),
 		row === undefined ? "" : `${called(names.kind(row.kind), row.name)} (${row.kind})`,
 		thing === undefined && at.target !== undefined && at.target.kind !== "workspace"
 			? called(at.target.kind, at.end ?? "")
 			: "",
-		at.kind === "target" && at.face.kind === "settings" ? "its settings" : partOf(piece),
+		at.kind === "target" && at.face.kind === "settings" ? "its settings" : within === undefined ? partOf(piece) : "",
 		// The nearest two places: a session and its project. The last above them all is Pi itself.
 		...at.path
 			.slice(1)
@@ -44,7 +53,10 @@ export function useScreen(): string {
 	]
 		.filter((part) => part !== "")
 		.join(", ");
+	return { title, session: shown || (within?.workspace ?? "") };
 }
+
+const AN_ID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 /** The part of an app or view that is in front; Coding's own (`~…`) by what they are, others as their address has them. */
 function partOf([first, ...rest]: readonly string[]): string {

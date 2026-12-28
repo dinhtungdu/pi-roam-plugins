@@ -7,6 +7,8 @@ Personal assistants you can call from any page. For now there is one: Alfred, a 
   the first press.
 - **He knows what you have open:** any screen of Pi (a session and the pane in front, a project, a document, a board, an app, the Inbox) and any
   text you had selected. He is told its name and place with each question, and reads what is in it when he needs to.
+- **He helps with what you are at.** With a topic of the Tutor open he reads your goal, progress and latest answers, and helps at your level.
+  The tutor still does the teaching and grading.
 - **He looks after sessions.** Ask for something and he gives a session the job, checks the result and tells you when it is done or
   needs you. He sends work back at most three times by himself. He stays out of what you write there.
 - **He remembers** things on one page, "What Alfred remembers". You can edit it under Memory.
