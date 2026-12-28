@@ -3,7 +3,7 @@
 	"name": "tung.studio",
 	"version": "0.1.0",
 	"title": "Studio",
-	"description": "A simpler Pi: your apps one press away on every page, a Home that shows what needs you and what is working, and a calm look in which every session is a pixel creature that walks while its agent works.",
+	"description": "Simpler navigation, a calmer look, a Home that shows what needs you, and a creature for every session.",
 	"requires": [
 		"pi.chrome",
 		"pi.coding",

@@ -17,6 +17,6 @@ const DOES: Readonly<Record<About, string>> = {
 export const messages = limitsPlugin.messages({
 	en: {
 		runs: (about: About, minutes: number) => `${DOES[about]}, ${minutes} min`,
-		gaveUp: "The model didn't answer, twice in a row. Write something to go on.",
+		gaveUp: "The model didn't answer twice. Send a message to go on.",
 	},
 });

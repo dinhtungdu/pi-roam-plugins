@@ -10,29 +10,27 @@ const en = {
 	settings: "Worktrees",
 	tickRead: "See how sessions use worktrees",
 	tickEdit: "Change how sessions use worktrees",
-	hiddenLine:
-		"Disabled here: new sessions work in the project's folder, and finished work goes straight to the main branch.",
+	hiddenLine: "Disabled here: sessions use the project's folder, and finished work goes straight to the main branch.",
 	starts: "New sessions start in a copy",
 	startsHint: "So they never edit the same files.",
 	// The switch on the start screen.
-	startOn: "New sessions here start in a copy of their own. Press to work in the project's folder.",
-	startOff: "New sessions here work in the project's folder. Press to give each a copy of its own.",
+	startOn: "New sessions get their own copy. Press to use the project's folder.",
+	startOff: "New sessions use the project's folder. Press to give each its own copy.",
 	// The button in a session.
 	move: "Work in a copy of the project",
 	failed: "No worktree",
 	moveTitle: "Work in a copy",
-	moveText:
-		"This session then never edits the files another one is editing. What isn't committed in the project's folder stays there.",
+	moveText: "Sessions then never edit the same files. Uncommitted changes stay in the project's folder.",
 	moveAct: "Move to a copy",
-	problem: (why: string) => `This session was to start in a worktree, but it works in the project's folder: ${why}`,
+	problem: (why: string) => `Couldn't start in a worktree, so this session uses the project's folder: ${why}`,
 	// The sheet.
 	line: (branch: string, base: string) => `${branch}, from ${base}`,
 	copyOf: (base: string) => `A copy of ${base}`,
 	looking: "Looking…",
-	clean: (base: string) => `Nothing here that ${base} doesn't have.`,
+	clean: (base: string) => `No changes beyond ${base}.`,
 	uncommitted: (n: number) => `${files(n)} not committed.`,
-	ahead: (n: number, base: string) => `${commits(n)} that ${base} doesn't have.`,
-	behind: (n: number, base: string) => `${base} has ${commits(n)} this copy doesn't.`,
+	ahead: (n: number, base: string) => `${commits(n)} not on ${base}.`,
+	behind: (n: number, base: string) => `${commits(n)} behind ${base}.`,
 	commit: "Ask the agent to commit",
 	push: (base: string) => `Push to ${base}`,
 	merge: (base: string) => `Merge into ${base}`,
@@ -42,7 +40,7 @@ const en = {
 	landed: (n: number, base: string) => `${commits(n)} on ${base}, pushed.`,
 	landedHere: (n: number, base: string) => `${commits(n)} on ${base}, on this machine.`,
 	landedApart: (n: number, base: string) =>
-		`${commits(n)} on ${base}, pushed. The project's folder doesn't have them yet: something there is in the way. Pull there when it's free.`,
+		`${commits(n)} on ${base}, pushed. The project's folder wasn't updated: something there is in the way. Pull there later.`,
 	pillLandAway: "Push and archive",
 	pillLand: "Push to main",
 	pillLanded: (base: string) => `On ${base}`,
@@ -59,10 +57,10 @@ const en = {
 	pillMergedAway: (n: number) => `#${n} merged and archived`,
 	pillPull: (n: number) => (n === 0 ? "Open pull request" : `Open #${n}`),
 	conflict: (names: string) => `Nothing changed. Both sides changed the same lines in ${names}.`,
-	resolve: "Ask the agent to sort it out",
+	resolve: "Ask the agent to fix it",
 	// How finished work goes out, for the whole project.
 	goes: "Finished work",
-	goesFor: "In every session of this project",
+	goesFor: "For the whole project",
 	goesMain: (base: string) => `To ${base}`,
 	toMain: "Push to the main branch",
 	goesPull: "Pull request",
@@ -95,11 +93,11 @@ const en = {
 	sendComments: (n: number) => (n === 1 ? "Send the comment to the agent" : `Send ${n} comments to the agent`),
 	mergeAnyway: "Merge anyway",
 	mergedApart: (n: number, base: string) =>
-		`The project's folder doesn't have #${n} yet: something there is in the way. Pull ${base} there when it's free.`,
-	queued: (n: number) => `GitHub merges #${n} when its turn comes.`,
+		`The project's folder doesn't have #${n} yet: something there is in the way. Pull ${base} there later.`,
+	queued: (n: number) => `#${n} is in GitHub's merge queue.`,
 	// What pull requests need first.
-	needsGh: "Pull requests need gh, GitHub's program, and this machine doesn't have it.",
-	needsSignIn: "Pull requests need gh signed in to GitHub on this machine.",
+	needsGh: "Pull requests need GitHub's gh tool, which isn't on this machine.",
+	needsSignIn: "gh isn't signed in to GitHub on this machine.",
 	needsGitHub: (host: string) =>
 		`Pull requests need GitHub, and this repository is ${host === "" ? "not on it" : `on ${host}`}.`,
 	setUp: "Ask the agent to set it up",
@@ -107,7 +105,7 @@ const en = {
 	leave: "Delete this copy",
 	leaveTitle: "Delete this copy?",
 	leaveClean: "The session goes back to the project's folder.",
-	leaveLoses: (what: string) => `This is lost: ${what} The session goes back to the project's folder.`,
+	leaveLoses: (what: string) => `You will lose: ${what} The session goes back to the project's folder.`,
 	// What is sent to the agent.
 	askCommit: "Commit your work on this branch.",
 	askResolve: (base: string, names: string) =>
@@ -119,24 +117,23 @@ const en = {
 	askComments: (n: number, written: string) =>
 		`New comments on pull request #${n}:\n\n${written}\n\nChange what they are right about and commit; I push it. Tell me where you see it differently, and why.`,
 	// Refusals.
-	ghMissing:
-		"Pull requests need GitHub's program gh on this session's machine, and it isn't there. Install it from cli.github.com.",
+	ghMissing: "Pull requests need GitHub's gh tool on this session's machine. Install it from cli.github.com.",
 	ghSignedOut: "gh isn't signed in to GitHub on this session's machine. Run gh auth login in a terminal there.",
 	notGitHub: (host: string) =>
-		`${host === "" ? "This repository has no remote named origin on GitHub" : `This repository is on ${host}, and gh knows no GitHub there`}. Pull requests work with GitHub only: choose to push instead.`,
+		`${host === "" ? "This repository's origin isn't on GitHub" : `This repository is on ${host}, and gh knows no GitHub there`}. Pull requests only work with GitHub: choose to push instead.`,
 	github: (words: string) => `GitHub: ${words}`,
-	theirs: "Nothing pushed: someone else added commits to this branch on GitHub. Ask the agent to bring them in first.",
-	moved: "Nothing merged: the pull request isn't as you saw it any more. Look again.",
+	theirs: "Not pushed: someone else added commits to this branch on GitHub. Ask the agent to bring them in first.",
+	moved: "Not merged: the pull request has changed. Look again.",
 	notMergeable: "GitHub doesn't allow this merge now.",
 	git: (words: string) => `Git: ${words}`,
-	unreachable: "The machine this session works on can't be reached, or has no worktrees (Windows).",
-	noRepository: "This session's folder is in no git repository with a commit.",
-	noBranch: "The project's folder is on no branch. Check one out there first.",
-	already: "This session's folder is a worktree already.",
+	unreachable: "This session's machine can't be reached, or doesn't support worktrees (Windows).",
+	noRepository: "This session's folder isn't in a git repository with a commit.",
+	noBranch: "The project's folder isn't on a branch. Check one out there first.",
+	already: "This session already has a worktree.",
 	none: "This session has no worktree.",
-	working: "The agent is still working. Wait until it is done, or stop it.",
+	working: "The agent is still working. Wait, or stop it first.",
 	dirty: (n: number) => `${files(n)} not committed. Commit first.`,
-	nothing: "There is nothing new to push.",
+	nothing: "Nothing new to push.",
 };
 export const messages = worktreesPlugin.messages({ en });
 

@@ -106,7 +106,7 @@ it("says nothing of copies where there is no repository", async () => {
 		]);
 		await h.ask("Look around.", context);
 		assert.equal(h.sections().has("worktree"), false);
-		assert.match(heard[0] ?? "", /in no git repository/);
+		assert.match(heard[0] ?? "", /isn't in a git repository/);
 	} finally {
 		await h.close(context);
 		await close();

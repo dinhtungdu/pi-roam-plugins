@@ -10,7 +10,7 @@ export const messages = studioPlugin.messages({
 		goTo: "Go to",
 		you: (name: string) => `${name}: profile and settings`,
 		profile: "Profile",
-		nextWaiting: "Go to the next session that needs you",
+		nextWaiting: "Next session that needs you",
 		// What the list shows, and what a press on it does.
 		shownNone: "Sessions only",
 		shownContent: "With documents",
@@ -34,7 +34,7 @@ export const messages = studioPlugin.messages({
 		write: "Write a message",
 		attachesNothing: "Studio attaches nothing",
 		lineShown: "Show model, branch and cost",
-		lineShownHint: "Always there in Coding on a desktop",
+		lineShownHint: "Always on in Coding on a desktop",
 		thinking: "Thinking",
 		reading: (what: string) => `Reading ${what}`,
 		editing: (what: string) => `Editing ${what}`,

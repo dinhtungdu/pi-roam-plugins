@@ -3,7 +3,7 @@
 	"name": "tung.claude-agent",
 	"version": "0.1.0",
 	"title": "Claude Agent SDK",
-	"description": "Claude as a model provider through Anthropic's Claude Agent SDK: the Claude Code on this machine answers, with its own sign-in, while Pi carries out the tools. For the owner's own sessions.",
+	"description": "Use Claude in Pi through the Claude Code on this machine, with its own sign-in. For the owner's own sessions.",
 	"icon": "neurology",
 	"requires": ["pi.providers", "pi.harness"]
 }

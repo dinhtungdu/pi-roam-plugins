@@ -25,13 +25,13 @@ export function walk(size: "desktop" | "phone"): void {
 			await browser.wait(there("[data-tung-worktree-land]"));
 			await shot("main");
 			await press('[data-tung-worktree-goes="main"]');
-			await browser.wait(says("In every session of this project"));
+			await browser.wait(says("For the whole project"));
 			await shot("choice");
 			await browser.settled('[data-tung-worktree-sheet="goes"]');
 			await browser.click('[data-pick-option="pull"]');
 			await browser.wait(`!${there('[data-tung-worktree-sheet="goes"]')}`);
 			await browser.wait(there('[data-tung-worktree-goes="pull"]'));
-			await browser.wait(sheetSays("Pull requests need gh, GitHub's program, and this machine doesn't have it."));
+			await browser.wait(sheetSays("Pull requests need GitHub's gh tool, which isn't on this machine."));
 			assert.equal(await browser.evaluate(there("[data-tung-worktree-land]")), false);
 			await shot("no-gh");
 			// Its next step: the agent puts it there, and says what the person has to do.

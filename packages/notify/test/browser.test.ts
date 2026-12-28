@@ -99,7 +99,7 @@ describe("on a phone", { concurrency: 2, skip: BROWSER_SKIP }, () => {
 		await browser.wait(`document.querySelector("${OFFER}") === null`);
 		await until("the first one shows", async () => (await device.shown()).length === 1);
 		assert.deepEqual(await device.shown(), [
-			{ title: "This is how Pi tells you", body: "A press opens the place.", tag: "works" },
+			{ title: "Notifications work", body: "Press one to open it in Pi.", tag: "works" },
 		]);
 
 		// Away again, and another session has something.
@@ -156,7 +156,7 @@ describe("on a phone", { concurrency: 2, skip: BROWSER_SKIP }, () => {
 		assert.ok(room.length === 2 && room.every((high) => high >= 44), `a finger's room: ${room}`);
 		await device.answers("denied");
 		await browser.click(`${OFFER} [data-notify-on]`);
-		await browser.wait(says("This browser blocks them."));
+		await browser.wait(says("Blocked. Allow them"));
 		await narrow();
 		await shot("offer-denied");
 		assert.deepEqual(await devices(), []);
@@ -197,7 +197,7 @@ describe("on a phone", { concurrency: 2, skip: BROWSER_SKIP }, () => {
 		await shot("iphone-signed-out");
 		await browser.type("#tung-sign-in input", "https://elsewhere.example.com/_pi-roam/sign-in/link/#x");
 		await browser.click("#tung-sign-in button");
-		await browser.wait(says("That is no sign-in link of this Pi."));
+		await browser.wait(says("That isn't a sign-in link for this Pi."));
 		await browser.evaluate(
 			`(() => { document.querySelector("#tung-sign-in input").value = ${JSON.stringify(link)}; })()`,
 		);
@@ -289,7 +289,7 @@ it("says to a guest of one project that Pi can't tell them", { skip: BROWSER_SKI
 	);
 	test.after(() => page.close(context));
 	await page.open(SETTINGS);
-	await page.browser.wait(says("you are let in on a part of this Pi"));
+	await page.browser.wait(says("Only for people with access to all of this Pi."));
 	if (process.env.NOTIFY_SHOTS !== undefined) {
 		await pause(700);
 		await page.browser.screenshot(join(process.env.NOTIFY_SHOTS, "guest.png"));

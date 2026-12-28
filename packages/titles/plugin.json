@@ -3,6 +3,6 @@
 	"name": "tung.titles",
 	"version": "0.1.0",
 	"title": "Titles",
-	"description": "Gives each session a short title from its first message and the agent's answer, written by a cheap model, and checks it once more after the second answer. A name you or the agent chose stays.",
+	"description": "Gives each session a short title, written by a cheap model. Names you choose are kept.",
 	"requires": ["pi.harness", "pi.providers", "pi.sessions"]
 }

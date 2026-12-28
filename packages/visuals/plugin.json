@@ -3,6 +3,6 @@
 	"name": "tung.visuals",
 	"version": "0.1.0",
 	"title": "Visual answers",
-	"description": "The agent answers with tables, charts, drawings, forms and small tools that work right in its reply. What you send with a button goes back to it as your message.",
+	"description": "Lets agents answer with tables, charts, drawings, forms and small tools.",
 	"requires": ["pi.harness", "pi.sessions", "pi.transcript"]
 }

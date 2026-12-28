@@ -127,7 +127,7 @@ it("keeps what couldn't be written down, and lets go of what was dropped", optio
 		await pretend({ written: { kind: "failed", why: "setup", missing: "Cohere Transcribe" } });
 		await browser.click(USE);
 		await until("failed");
-		await browser.wait(says("What you said is kept."));
+		await browser.wait(says("Your recording is saved."));
 		await shoot("phone-failed");
 		assert.deepEqual(await browser.evaluate(CUT), []);
 		await browser.click(DISCARD);

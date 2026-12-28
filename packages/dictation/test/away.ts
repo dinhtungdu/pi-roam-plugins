@@ -70,7 +70,7 @@ it(
 			await rename(AWAY, `${AWAY}-gone`);
 			await browser.click(USE);
 			await browser.wait(says("Cohere Transcribe isn't installed where Pi runs."));
-			assert.equal(await browser.evaluate(says("What you said is kept.")), true);
+			assert.equal(await browser.evaluate(says("Your recording is saved.")), true);
 			if (process.env.DICTATION_SHOTS) await browser.screenshot(`${process.env.DICTATION_SHOTS}/phone-taken.png`);
 			await rename(`${AWAY}-gone`, AWAY);
 			await browser.click(USE);

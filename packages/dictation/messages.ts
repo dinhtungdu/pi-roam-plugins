@@ -6,7 +6,7 @@ export const messages = dictationPlugin.messages({
 		dictate: "Dictate",
 		dictateOrTalk: "Dictate. Hold for voice mode",
 		discard: "Discard",
-		stop: "Stop, and look it over",
+		stop: "Stop and review",
 		send: "Send",
 		recording: "Listening",
 		asking: "Allow the microphone",
@@ -26,10 +26,10 @@ export const messages = dictationPlugin.messages({
 		// Why one that was sent came back.
 		notHeard: "Not sent: nothing was heard",
 		notSetup: (missing: string) => `Not sent: ${missing} isn't installed where Pi runs.`,
-		notBroken: "Not sent: it couldn't be written down.",
-		notCut: "Not sent: not all of it arrived.",
+		notBroken: "Not sent: couldn't turn it into text.",
+		notCut: "Not sent: part of it is missing.",
 		notClosed: "Not sent: you can't write here any more.",
-		notUnsent: "Not sent: Pi didn't take it.",
+		notUnsent: "Not sent: Pi didn't accept it.",
 		again: "Try again",
 		nothing: "Nothing was heard",
 		blocked: "Blocked. Allow the microphone in the browser.",
@@ -37,8 +37,8 @@ export const messages = dictationPlugin.messages({
 		insecure: "The microphone needs an https address",
 		setup: (missing: string) => `${missing} isn't installed where Pi runs.`,
 		gone: "The recording is gone",
-		broken: "It couldn't be written down.",
-		kept: "What you said is kept.",
+		broken: "Couldn't turn it into text.",
+		kept: "Your recording is saved.",
 		// Voice mode: what it is at, and what a press does then.
 		voiceMode: "Voice mode",
 		connecting: "Connecting",
@@ -51,10 +51,9 @@ export const messages = dictationPlugin.messages({
 		voiceEnd: "End voice mode",
 		voiceQuiet: "Stop reading",
 		// Its first time.
-		setupWhat:
-			"Its voices and its recognizer are downloaded once, 1.1 GB. What you say stays on the machine Pi runs on.",
+		setupWhat: "This downloads 1.1 GB, once. What you say stays on Pi's machine.",
 		setupLicence:
-			"The voices are Supertonic 3 by Supertone, under the OpenRAIL-M licence. For everyone on this Pi, among other things, they are not to be used to:",
+			"The voices are Supertonic 3 by Supertone (OpenRAIL-M licence). Among other rules, nobody on this Pi may use them to:",
 		// One use a line.
 		setupRestrictions: [
 			"break the law, or harm, exploit or harass anyone",
@@ -67,14 +66,14 @@ export const messages = dictationPlugin.messages({
 		setupAccept: "Accept and set up",
 		setupStarting: "Starting…",
 		setupDownloading: (percent: number) => `Downloading… ${percent}%`,
-		setupThen: "Voice mode begins here once it is ready. You can close this.",
+		setupThen: "Voice mode starts here when it is ready. You can close this.",
 		// Its settings.
-		voiceHow: "Hold the microphone in a chat to talk. A press on the waveform ends it.",
+		voiceHow: "Hold the microphone in a chat to talk. Press the waveform to end.",
 		voice: "Voice",
 		woman: (number: string) => `Woman ${number}`,
 		man: (number: string) => `Man ${number}`,
 		speed: "Speed",
 		pause: "Pause before sending",
-		pauseHint: "A shorter one answers sooner, but may cut a thought in two.",
+		pauseHint: "Shorter is faster, but may cut you off.",
 	},
 });

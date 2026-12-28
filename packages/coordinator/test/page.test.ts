@@ -153,7 +153,7 @@ describe("the app", { concurrency: 2 }, () => {
 			);
 			assert.deepEqual(groups, ["waiting", "working", "unread", "resolved"]);
 			assert.equal(await b.evaluate(NARROW), true);
-			assert.match(await b.text(row(at.reader)), /Failed · Write to it to try again/);
+			assert.match(await b.text(row(at.reader)), /Failed · Send a message to try again/);
 			await shot("4-threads");
 
 			// A thread opens in the app; Resolve is behind its name; its way back leads to the threads.

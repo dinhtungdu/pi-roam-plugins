@@ -3,6 +3,6 @@
 	"name": "tung.assistants",
 	"version": "0.1.0",
 	"title": "Assistants",
-	"description": "Your assistants, a press away on every page: they see what you look at, remember what matters to you, remind you, and work in any session under their own name. Alfred is the first.",
+	"description": "Alfred, an assistant you can call from any page. He sees what you look at, remembers, reminds you and looks after sessions.",
 	"requires": ["pi.coding", "pi.harness", "pi.prompt", "pi.sessions", "pi.transcript"]
 }

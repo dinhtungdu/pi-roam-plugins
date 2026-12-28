@@ -3,6 +3,6 @@
 	"name": "tung.notify",
 	"version": "0.1.0",
 	"title": "Notify",
-	"description": "Tells your phone when something needs you or is done, so you never have to check in. Quiet while you look at it, gone once you have seen it, and one press opens the place.",
+	"description": "Tells your phone when something needs you or is done.",
 	"requires": ["pi.coding", "pi.harness", "pi.preferences", "pi.secrets", "pi.sessions", "pi.sign-in", "pi.transcript"]
 }

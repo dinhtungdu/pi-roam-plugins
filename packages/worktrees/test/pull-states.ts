@@ -71,7 +71,7 @@ export function states(size: "desktop" | "phone"): void {
 			hub.keep({ pulls: [{ ...pull, ...change } as Kept["pulls"][number]] });
 		};
 		try {
-			await look("01-main-ready", "1 commit that main doesn't have.", "Push to main");
+			await look("01-main-ready", "1 commit not on main.", "Push to main");
 			await openSheet();
 			await press('[data-tung-worktree-goes="main"]');
 			await browser.wait(there('[data-pick-option="pull"]'));
@@ -82,14 +82,14 @@ export function states(size: "desktop" | "phone"): void {
 			await browser.wait(there('[data-tung-worktree-goes="pull"]'));
 			await closeSheet();
 			hub.uninstall();
-			await look("03-no-gh", "this machine doesn't have it.", SET_UP);
+			await look("03-no-gh", "which isn't on this machine.", SET_UP);
 			hub.install();
-			await look("04-signed-out", "need gh signed in", SET_UP, { signedIn: false });
+			await look("04-signed-out", "gh isn't signed in", SET_UP, { signedIn: false });
 			await look("05-github-error", "GitHub: Resource not accessible", "Try again", { broken: LONG_ERROR });
 			await git(shop, "remote", "set-url", "origin", "https://gitlab.example-company.com/ann/shop.git");
 			await look("06-not-github", "on gitlab.example-company.com.", "Change where work goes");
 			await git(shop, "remote", "set-url", "origin", "https://github.com/ann/shop.git");
-			await look("07-ready", "1 commit that main doesn't have.", "Open a pull request");
+			await look("07-ready", "1 commit not on main.", "Open a pull request");
 			await openSheet();
 			await press('[data-tung-worktree-step="open"]');
 			await browser.wait(sheetSays("#12"));
@@ -127,7 +127,7 @@ export function states(size: "desktop" | "phone"): void {
 				review: "CHANGES_REQUESTED",
 			});
 			await look("13-blocked", "GitHub doesn't allow the merge yet", "", { status: "BLOCKED", review: "" });
-			await look("14-conflict", "Conflicts with main", "Ask the agent to sort it out", { status: "DIRTY" });
+			await look("14-conflict", "Conflicts with main", "Ask the agent to fix it", { status: "DIRTY" });
 			await look("15-behind", "Needs what's new on main", "Bring in what's new on main", { status: "BEHIND" });
 			await look("16-draft", "A draft", "", { draft: true });
 			await look("17-unknown", "GitHub is still checking it", "", { status: "UNKNOWN" });
@@ -176,7 +176,7 @@ export function states(size: "desktop" | "phone"): void {
 				await git(at, "-c", "user.name=Ben", "-c", "user.email=ben@example.com", "commit", "-qam", `In ${words}`);
 			}
 			await git(other, "push", "-q");
-			await look("26-after-merge", "1 commit that main doesn't have.", "Open a pull request");
+			await look("26-after-merge", "1 commit not on main.", "Open a pull request");
 			await openSheet();
 			await press('[data-tung-worktree-step="open"]');
 			await browser.wait(sheetSays("#13"));

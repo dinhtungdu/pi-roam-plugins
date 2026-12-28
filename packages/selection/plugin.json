@@ -3,6 +3,6 @@
 	"name": "tung.selection",
 	"version": "0.1.0",
 	"title": "Selection",
-	"description": "A small menu at the text you select in a conversation: quote it in your message, take it into a new session, copy it as Markdown or as plain text, or copy a link to the message it is in.",
+	"description": "A small menu on selected chat text: reply, quote, discuss, copy or link.",
 	"requires": ["pi.mentions", "pi.sessions", "pi.transcript"]
 }

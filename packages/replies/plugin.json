@@ -3,6 +3,6 @@
 	"name": "tung.replies",
 	"version": "0.1.0",
 	"title": "Replies",
-	"description": "When the agent has answered, shows what you will likely say next as pills above the message box: answers to its questions, next steps, and earlier requests still open. A press sends one. Marks the words of the answer that matter most.",
+	"description": "Suggests replies and actions above the message box, and marks the words that matter most in an answer.",
 	"requires": ["pi.harness", "pi.providers", "pi.sessions", "pi.transcript"]
 }

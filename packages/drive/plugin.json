@@ -3,6 +3,6 @@
 	"name": "tung.drive",
 	"version": "0.1.0",
 	"title": "Drive",
-	"description": "A session's agent starts the project's own app apart from everything else, uses it as a person does, and keeps a picture of each step and a film of the way.",
+	"description": "Lets an agent run the project's app in isolation and use it like a person, with pictures and a film.",
 	"requires": ["pi.environments", "pi.harness", "pi.sessions", "pi.things"]
 }

@@ -3,6 +3,6 @@
 	"name": "tung.next",
 	"version": "0.1.0",
 	"title": "Next step",
-	"description": "Draws an arrow, as with a felt pen, at the best thing to press next, anywhere in Pi: any plugin's button beside an agent's answer, or the session that has waited longest for you.",
+	"description": "Draws an arrow at the best thing to press next.",
 	"requires": ["pi.harness", "pi.providers", "pi.sessions", "pi.transcript"]
 }

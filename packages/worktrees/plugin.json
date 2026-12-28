@@ -3,6 +3,6 @@
 	"name": "tung.worktrees",
 	"version": "0.1.0",
 	"title": "Worktrees",
-	"description": "Gives a session its own copy of the project, ready at once with its dependencies, so sessions never edit the same files. One press puts the finished work on the main branch.",
+	"description": "Gives each session its own copy of the project, and one button to push the finished work.",
 	"requires": ["pi.environments", "pi.files", "pi.harness", "pi.sessions", "pi.transcript"]
 }

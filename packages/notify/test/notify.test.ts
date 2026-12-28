@@ -126,7 +126,7 @@ describe("a phone hears", { concurrency: 3 }, () => {
 		await pi.withoutModels();
 		await pi.tell(session, "acme.reports");
 		await until("the failure is told", () => pi.cameOn(phone).length > 0);
-		assert.equal(pi.cameOn(phone)[0]?.note?.body, "It stopped and can't go on by itself.");
+		assert.equal(pi.cameOn(phone)[0]?.note?.body, "It stopped and needs you.");
 	});
 
 	it("a question to answer, until it is answered, also when only what needs them is told", async (test) => {
@@ -164,7 +164,7 @@ describe("a phone hears", { concurrency: 3 }, () => {
 		await pi.withoutModels();
 		await pi.ask(session, "Do it");
 		await until("the failure is told", () => pi.cameOn(phone).length > 0);
-		assert.equal(pi.cameOn(phone)[0]?.note?.body, "It stopped and can't go on by itself.");
+		assert.equal(pi.cameOn(phone)[0]?.note?.body, "It stopped and needs you.");
 		await pi.ask(session, "Again");
 		await until("the next one is told", () => pi.cameOn(phone).filter(({ note }) => note !== undefined).length > 1);
 		assert.equal(pi.cameOn(phone).at(-1)?.note?.tag, session, "in place of the first");

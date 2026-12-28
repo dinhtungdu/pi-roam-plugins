@@ -4,8 +4,8 @@ import { drivePlugin } from "./plugin.ts";
 export const messages = drivePlugin.messages({
 	en: {
 		kindTitle: "Use an app",
-		note: "Agents start the project's app in a throwaway copy, with made-up data, and use it as a person does.",
-		hidden: "Disabled here: agents here and below start and use no apps.",
+		note: "Agents run the project's app in a temporary copy, with made-up data.",
+		hidden: "Disabled here: agents can't run apps here or below.",
 		find: "Find out how the project starts",
 		start: "Start its app",
 		use: "Press, type and look",

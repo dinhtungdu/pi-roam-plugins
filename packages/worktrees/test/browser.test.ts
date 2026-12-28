@@ -186,7 +186,7 @@ it("gives a new session a worktree, lands its work, and clears it away", { skip:
 		await lined("a session on a phone");
 		await shot("session-phone");
 		await browser.click(CHIP);
-		await browser.wait(says("Nothing here that main doesn't have."));
+		await browser.wait(says("No changes beyond main."));
 		await shot("sheet-phone");
 
 		const session = await browser.evaluate<SessionId>(`document.querySelector("${SESSION}").dataset.codingSession`);
