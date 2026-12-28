@@ -41,6 +41,12 @@ const MEASURED = `(() => {
 		menu: box(one.querySelector(".openui-select-trigger")).height,
 		date: box(one.querySelector(".openui-date-picker-trigger")).height,
 		overButton: button.contains(hit),
+		spills: [...document.querySelectorAll("[data-tung-button]")].some((each) => {
+			const words = document.createRange();
+			words.selectNodeContents(each);
+			const [inner, outer] = [box(words), box(each)];
+			return inner.left < outer.left || inner.right > outer.right || inner.top < outer.top || inner.bottom > outer.bottom;
+		}),
 		wide: document.documentElement.scrollWidth > innerWidth,
 	};
 })()`;
@@ -52,6 +58,7 @@ type Measured = {
 	readonly menu: number;
 	readonly date: number;
 	readonly overButton: boolean;
+	readonly spills: boolean;
 	readonly wide: boolean;
 };
 
@@ -116,18 +123,20 @@ async function look(name: string, size: typeof DESKTOP): Promise<Measured> {
 
 describe("a drawing's controls are Pi's", { concurrency: 2 }, () => {
 	it("on a desktop: one height", { skip: BROWSER_SKIP, timeout: 45_000 }, async () => {
-		const { pis, button, field, menu, date, wide } = await look("desktop", DESKTOP);
+		const { pis, button, field, menu, date, spills, wide } = await look("desktop", DESKTOP);
 		assert.ok(pis, "the button is Pi's own");
 		assert.equal(button, 32);
 		// A field is as high as its line and its room, which a theme's type changes by a pixel or two.
 		for (const each of [field, menu, date]) assert.ok(Math.abs(each - button) <= 2, `${each} beside ${button}`);
+		assert.equal(spills, false, "a long label stays in its button");
 		assert.equal(wide, false);
 	});
 
 	it("on a phone: 36 high, 44 to a finger", { skip: BROWSER_SKIP, timeout: 45_000 }, async () => {
-		const { button, field, menu, date, overButton, wide } = await look("phone", PHONE);
+		const { button, field, menu, date, overButton, spills, wide } = await look("phone", PHONE);
 		assert.deepEqual([button, field, menu, date], [36, 36, 36, 36]);
 		assert.ok(overButton, "a finger just over the button is on it");
+		assert.equal(spills, false, "a long label stays in its button");
 		assert.equal(wide, false, "nothing is wider than the screen");
 	});
 });

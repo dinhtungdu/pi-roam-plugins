@@ -11,6 +11,11 @@
 	align-self: flex-start;
 	flex: none;
 	max-inline-size: 100%;
+	/* A label longer than its room goes on in a second line. */
+	overflow-wrap: anywhere;
+	text-align: center;
+	text-wrap: balance;
+	white-space: normal;
 }
 
 :root:root [class~="openui-intelligent-row"] > [data-tung-button] {

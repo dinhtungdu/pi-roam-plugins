@@ -15,7 +15,7 @@ form = Form([Input($name, "Name", "text", "Anything", {required: true}), TextAre
 tool = Card([SegmentedControl($tab, ["Week", "Month"]), Slider($seats, 1, 30, 1, "Seats"), Timer($left, "Tea")])`;
 export const containers = `root = Col([Title("What changed", "lg"), facts, choices, tbl, list, steps, Quote("Fewer edges.", "The look"), code, Math("E = mc^2"), pop, cards, flash, draw, Markdown("Some **bold** words and a [link](https://pi.dev).\\n\\n- one\\n- two"), Divider(), Ask(["Show the diff", "Commit it"])])
 facts = Grid([Card([Caption("Tests"), Title("24", "xl"), Badge("All pass", "success")]), Card([Caption("A title that goes on for quite a while in one card"), Title("A value that is long too", "xl"), Badge("Kept for now", "warning")])], 2, 150)
-choices = Choices(["Setup", "Backup"], [Choice("SQLite", "My pick", ["None", "Copy a file"], "database"), Choice("Postgres", "When you outgrow it", ["A server", "A dump"], "server")])
+choices = Choices(["Setup", "Backup"], [Choice("SQLite", "My pick", ["None", "Copy a file"], "database"), Choice("Postgres", "When you outgrow it", ["A server", "A dump"], "server")], "For the orders that wait at night: Use")
 tbl = Table(["Browser", "Before", "After", "State"], [["Safari", "48 ms", 0, Badge("ok", "success")], ["Chrome", "16 ms", 0, Badge("ok", "success")], ["Firefox", "20 ms", 1, Badge("slow", "warning")]])
 list = List([ListItem("Export button", "On the Orders page"), ListItem("Rows as they are read", "Memory stays flat")], "number")
 steps = List([ListItem("Find the colours", "In every file.", "9:00"), ListItem("Move them", "Into variables.", "9:30")], "number", true)
