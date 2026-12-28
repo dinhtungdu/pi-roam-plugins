@@ -5,8 +5,6 @@ const en = {
 	orb: "Orb",
 	starting: "Starting orb…",
 	failed: "No orb",
-	off: "Start the next session in a fresh Amp orb",
-	on: "The next session starts in a fresh Amp orb",
 	works: "This session's commands, files and terminals are in an Amp orb. It pauses by itself about 20 minutes after the last work, and wakes with the next.",
 	startsText:
 		"Amp is starting an orb for this session. The agent begins as soon as it is up, usually in about a minute.",

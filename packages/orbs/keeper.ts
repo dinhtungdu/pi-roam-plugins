@@ -18,7 +18,7 @@ import {
 	SessionId as SessionIdSchema,
 	str,
 	Workspace,
-	WorkspaceId,
+	type WorkspaceId,
 	withTicks,
 } from "@earendil-works/pi-roam/v1";
 import { type MachineId, ThisDevice } from "@earendil-works/pi-roam/v1/environments";
@@ -52,8 +52,6 @@ import { freshEnvOf, type Starting, startingEnvOf } from "./starting-env.ts";
 import { type OrbRow, OrbStore } from "./store.ts";
 import { agentOf, locationOf, reached, run } from "./where.ts";
 
-/** A switch nobody followed with a message is forgotten: an orb costs money. */
-export const ARMED_MS = 60 * 60_000;
 /** Amp's plan counts in this size; a larger one takes more of it. */
 const SIZE = "a1.small";
 const START_MS = 5 * 60_000;
@@ -67,15 +65,13 @@ export const Keeper = orbsPlugin.local("keeper", {
 	version: 1,
 	params: {},
 	members: {
-		/** Before a session's worker starts: an armed one moves to an orb, a restored one's is taken out again. Never refuses. */
+		/** Before a session's worker starts: one begun on Amp orb moves to its own, a restored one's is taken out again. Never refuses. */
 		starting: method(obj({ session: SessionIdSchema })),
 		gone: method(obj({ session: SessionIdSchema })),
 		/** Back to where the session would have worked without an orb. */
 		leave: method(obj({ session: SessionIdSchema })),
 		/** Puts the orbs of archived sessions away. */
 		tidy: method(obj({})),
-		/** Remembers the place's folder, while its sessions still start there. */
-		look: method(obj({ workspace: WorkspaceId })),
 		beginning: method(ofOrb, nullable(obj({ folder: str(), from: str() }))),
 		cookie: method(obj({ machine: OrbId, fresh: bool() }), obj({ cookie: str() })),
 		ready: method(ofOrb, obj({ url: str(), sha: str() })),
@@ -375,20 +371,19 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 				);
 			}, context);
 
-		/** Whether the session is new and the person asked for an orb for it: asked once, for one. */
+		/** Whether the session is new and is to work in a fresh orb. */
 		const wanted = async (session: SessionId, ctx: Ctx<PiRoamPrincipal>) => {
-			const { parent } = (await ctx.get(Workspace, { workspace: session })).info.value;
-			if (parent === null || parent === undefined) return false;
-			const armed = (await store.armed.one.page({ workspace: parent }, 1, ctx)).items[0];
 			const at = await locationOf(session, ctx);
-			const picked = at !== null && (await isFresh(session, at.machine, ctx));
-			if (armed === undefined && !picked) return false;
+			if (at === null || !(await isFresh(session, at.machine, ctx))) {
+				// Its place's folder is remembered for when an orb is made the default there.
+				const { parent } = (await ctx.get(Workspace, { workspace: session })).info.value;
+				if (parent !== null && parent !== undefined) await folderOf(parent, ctx);
+				return false;
+			}
 			const conversations = await (await agentOf(session, ctx)).conversations.watch(ctx);
 			const fresh = conversations.value.rows.length === 0;
 			await conversations.stop();
-			if (!fresh) return false;
-			if (armed !== undefined) await store.disarm({ workspace: parent }, ctx);
-			return picked || (armed !== undefined && Date.now() - armed.at < ARMED_MS);
+			return fresh;
 		};
 		const starting = async (session: SessionId, context: Context) => {
 			const row = await asServer((ctx) => rowOf(session, ctx), context);
@@ -451,10 +446,6 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 			},
 			tidy: async (_args, ctx) => {
 				await tidy(ctx);
-				return null;
-			},
-			look: async ({ workspace }, ctx) => {
-				await folderOf(workspace, ctx);
 				return null;
 			},
 			beginning: async ({ machine }, ctx) => {

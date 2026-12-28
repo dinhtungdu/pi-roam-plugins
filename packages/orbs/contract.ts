@@ -52,16 +52,6 @@ export const SessionOrb = orbsPlugin.remote("session", {
 	},
 });
 
-/** A place where sessions are begun: whether the next one there starts in an orb. For one session: each costs money. */
-export const Start = orbsPlugin.remote("start", {
-	version: 1,
-	params: { workspace: WorkspaceId },
-	hostAddress: () => Server(),
-	admission: obj({}),
-	state: { offered: bool(), on: bool() },
-	methods: { turn: method(obj({ on: bool() })) },
-});
-
 /** How a session's worker reaches the orb its agent works in. */
 export const Targets = orbsPlugin.remote("targets", {
 	version: 1,

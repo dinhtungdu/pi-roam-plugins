@@ -13,9 +13,9 @@ import {
 import { callerOfPrincipal, givesTo, thingServer } from "@earendil-works/pi-roam/v1/server";
 import { machineAvailable, machineGone, machineStatus } from "@earendil-works/pi-roam/v1/server/environments";
 import { AgentKind } from "@earendil-works/pi-roam/v1/sessions";
-import { hasAmp, threadPage } from "./amp.ts";
-import { OrbKind, SessionOrb, Start, Targets } from "./contract.ts";
-import { ARMED_MS, Keeper, serveHooks, serveKeeper } from "./keeper.ts";
+import { threadPage } from "./amp.ts";
+import { OrbKind, SessionOrb, Targets } from "./contract.ts";
+import { Keeper, serveHooks, serveKeeper } from "./keeper.ts";
 import { messages } from "./messages.ts";
 import { OrbStore, serveStore } from "./store.ts";
 import { tellWorktrees } from "./worktrees.ts";
@@ -48,35 +48,6 @@ export default defineFacet((host) => {
 				admitted(self, session, principal, (answers) =>
 					// Whoever may choose where the session works.
 					Object.values(answers).some(({ kind, ticks }) => kind === AgentKind.name && ticks.includes("configure")),
-				),
-		},
-	);
-	host.serve(
-		Start,
-		({ workspace }, _principal, _admitted, self) => {
-			const store = self.get(OrbStore, {});
-			const keeper = self.get(Keeper, {});
-			self.open(
-				async (ctx) => void (await keeper.look({ workspace }, ctx)),
-				() => undefined,
-			);
-			return {
-				offered: constant(hasAmp()),
-				on: self.derive(
-					[self.liveQuery(store.armed.one, { workspace }, { first: 1 })],
-					([{ rows }]) => rows[0] !== undefined && Date.now() - rows[0].at < ARMED_MS,
-				),
-				turn: ({ on }, ctx) =>
-					on ? store.arm({ workspace, at: Date.now() }, ctx) : store.disarm({ workspace }, ctx),
-			};
-		},
-		{
-			admit: ({ workspace }, principal, self) =>
-				admitted(
-					self,
-					workspace,
-					principal,
-					(answers) => Object.hasOwn(answers, workspace) && answers[workspace]?.ticks.includes("make") === true,
 				),
 		},
 	);

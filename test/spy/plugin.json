@@ -1,8 +1,0 @@
-{
-	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
-	"name": "tung.orbs-spy",
-	"version": "0.1.0",
-	"title": "Spy",
-	"description": "Writes down what the agent's model is asked, for tests.",
-	"requires": ["pi.harness"]
-}

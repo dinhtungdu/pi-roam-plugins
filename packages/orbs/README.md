@@ -3,16 +3,15 @@
 Starts a session in a fresh [Amp orb](https://ampcode.com/docs/orbs). Pi and its agent stay on this Mac. The session's commands, files
 and terminals are in the orb.
 
-- **Start one:** choose the machine **Amp orb** where a new session works, as you would choose an SSH host. Or press **Orb** under the
-  message box, for that one session. Each session gets a fresh orb of its own, and each costs money.
+- **Start one:** choose the machine **Amp orb** where a new session works, as you would choose an SSH host. Each session gets a fresh orb of its own, and each costs money.
 - A place's default location can be **Amp orb** too. Then every new session there starts one, also those an agent makes.
 - The message is sent at once and the agent begins. Its tools wait until the orb is up, about a minute.
 - The project is cloned there from its `origin`, at the branch this Mac has checked out, on a new branch of its own (`pi/orb-…`). What isn't
   pushed doesn't come along.
-- **In the session**, the same spot says **Orb**. Press it to read more, or to open the orb at Amp.
+- **In the session**, **Orb** stands under the message box. Press it to read more, or to open the orb at Amp.
 - If the orb doesn't start, it says **No orb** and why. The session never moves to this Mac by itself: you choose that there.
 
-It needs the [`amp`](https://ampcode.com/docs/cli) command on this Mac, signed in. Without it there is no button.
+It needs the [`amp`](https://ampcode.com/docs/cli) command on this Mac, signed in. Without it an orb doesn't start, and the session says so.
 
 ## Whose sign-ins are in an orb
 

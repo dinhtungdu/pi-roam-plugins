@@ -1,7 +1,6 @@
-// The button in the message box's row. Before a session: whether the next one here starts in an orb. In a session that has
-// one: how it is, and the way to it at Amp. Nothing in any other session.
+// The button in the message box's row of a session that has an orb: how it is, and the way to it at Amp.
 import { Button } from "@earendil-works/elanor-react";
-import type { SessionId, WorkspaceId } from "@earendil-works/pi-roam/v1";
+import type { SessionId } from "@earendil-works/pi-roam/v1";
 import {
 	ActionRow,
 	CloudIcon,
@@ -18,43 +17,11 @@ import {
 import type { ComposerButtonProps } from "@earendil-works/pi-roam/v1/web/transcript";
 import { useState } from "react";
 import styles from "./button.module.css";
-import { type Now, SessionOrb, Start } from "./contract.ts";
+import { type Now, SessionOrb } from "./contract.ts";
 import { messages } from "./messages.ts";
 
-export function OrbButton({ where: { workspace, session } }: ComposerButtonProps) {
-	return session === undefined ? (
-		<StartSwitch key={workspace} workspace={workspace} />
-	) : (
-		<InSession key={session} session={session} />
-	);
-}
-
-const START = ["offered", "on"] as const;
-
-function StartSwitch({ workspace }: { readonly workspace: WorkspaceId }) {
-	const { t } = useMessages(messages);
-	const hold = useHeld(Start, { workspace }, START);
-	const start = hold.kind === "ready" ? hold.held : undefined;
-	const action = useAction(start?.plain);
-	if (start?.data.offered !== true) return null;
-	const { on } = start.data;
-	return (
-		<>
-			<Button
-				aria-pressed={on}
-				className={styles.button}
-				data-tung-orb-start={on ? "on" : "off"}
-				density="compact"
-				hierarchy="tertiary"
-				iconStart={<CloudIcon />}
-				onClick={() => void action.run((ctx) => start.plain.turn({ on: !on }, ctx))}
-				title={t(on ? "on" : "off")}
-			>
-				<span className={styles.name}>{t("orb")}</span>
-			</Button>
-			<ErrorLine text={action.error} />
-		</>
-	);
+export function OrbButton({ where: { session } }: ComposerButtonProps) {
+	return session === undefined ? null : <InSession key={session} session={session} />;
 }
 
 const NOW = ["now"] as const;

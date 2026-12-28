@@ -88,6 +88,3 @@ export const archiveOrb = async (thread: string, back = false): Promise<void> =>
 
 /** Where the person sees the orb at Amp. */
 export const threadPage = (thread: string) => `https://ampcode.com/threads/${thread}`;
-
-/** Whether this Mac has the command at all. */
-export const hasAmp = () => process.env.TUNG_ORBS_AMP !== undefined || command() !== "amp";
