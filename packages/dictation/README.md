@@ -3,6 +3,10 @@
 A microphone beside Send, for all speaking with Pi. **Press it** to dictate a message. **Hold it** to talk with the agent: that is
 [voice mode](#voice-mode).
 
+**Voice mode is built on [pi-roam-voice](https://github.com/badlogic/pi-roam-voice) by [Mario Zechner](https://mariozechner.at)**, under the
+MIT licence. The speech server, talking over an answer and reading it aloud are his work; what was changed is under
+[How it works](#how-it-works), the licences are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Thank you, Mario.
+
 Dictation is in every message box, writes down what you say and sends it if asked. Press the microphone and speak; the
 row it stands in shows how loud and how long it hears you. **Send**, where it always is, sends what you said with what is typed
 around it. **Stop**, the square beside it, writes your words into the message, after what is there, for you to look over. The cross at
