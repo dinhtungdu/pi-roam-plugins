@@ -265,6 +265,7 @@
 	flex: none;
 	flex-direction: row;
 	align-items: center;
+	gap: 0;
 	inline-size: auto;
 	min-block-size: var(--rest-high);
 	padding: 0;
@@ -276,6 +277,8 @@
 		position: absolute;
 		inline-size: 1px;
 		block-size: 1px;
+		/* Pi's scroller stays in the row: this takes back its 1, so the buttons stand in the pill's middle. */
+		margin-inline: 0 -1px;
 		overflow: hidden;
 		opacity: 0;
 		pointer-events: none;
@@ -293,7 +296,8 @@
 	}
 
 	& :is([data-studio-write], [data-studio-rests=""], [data-composer-stop], [data-composer-send])[data-icon-button] {
-		inline-size: 48px;
+		/* One alone makes the pill a circle. */
+		inline-size: var(--rest-high);
 		block-size: var(--rest-high);
 		margin: 0;
 		border-radius: calc(var(--rest-high) / 2);

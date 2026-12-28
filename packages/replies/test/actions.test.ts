@@ -87,7 +87,10 @@ async function world(phone: boolean, signal: AbortSignal) {
 	const shot = async (name: string) => {
 		if (process.env.REPLIES_SHOTS === undefined) return;
 		await pause(900);
-		await browser.screenshot(join(process.env.REPLIES_SHOTS, `actions-${phone ? "phone" : "desktop"}-${name}.png`));
+		const clip = await browser.evaluate<object>("({ x: 0, y: 0, width: innerWidth, height: innerHeight, scale: 2 })");
+		const { data } = (await browser.call("Page.captureScreenshot", { format: "png", clip })) as { data: string };
+		const file = `actions-${phone ? "phone" : "desktop"}-${name}.png`;
+		await writeFile(join(process.env.REPLIES_SHOTS, file), Buffer.from(data, "base64"));
 	};
 	/** A session in the shop whose agent answers `script`, the first of which every request for replies gets. */
 	const session = (name: string, script: readonly string[]): Promise<SessionId> =>
@@ -246,6 +249,14 @@ describe("a press on a pill", { concurrency: 2, skip: BROWSER_SKIP }, () => {
 				const middles = `JSON.stringify([...document.querySelectorAll("[data-tung-replies] fieldset button, [data-studio-write]")].map((one) => { const { top, height } = one.getBoundingClientRect(); return top + height / 2; }))`;
 				const were = await browser.evaluate<string>(middles);
 				assert.equal(new Set(JSON.parse(were)).size, 1, "the pill and the keyboard's button stand on one line");
+				if (phone)
+					assert.equal(
+						await browser.evaluate(
+							`JSON.stringify(((of) => { const [a, b] = [of("[data-composer-field]"), of("[data-studio-write] svg")]; return [a.width === a.height, a.left + a.width / 2 - b.left - b.width / 2]; })((one) => document.querySelector(one).getBoundingClientRect()))`,
+						),
+						"[true,0]",
+						"the keyboard's sign is in the middle of its circle",
+					);
 				await w.git(w.root, "config", "rebase.backend", "none-such");
 				await w.press(LAND);
 				await browser.wait(there("[data-tung-done] [data-error-line]"));

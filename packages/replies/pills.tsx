@@ -25,7 +25,7 @@ import { focusAboveKeyboard } from "./above-keyboard.ts";
 import { useArchive } from "./archive.tsx";
 import { Fitting, MyChoice, Replies, type Step, type Suggested } from "./contract.ts";
 import type { Asks, PillAction, Stuck, Where } from "./contract.web.ts";
-import { say } from "./done.tsx";
+import { hush, say } from "./done.tsx";
 import { ARCHIVE } from "./ids.ts";
 import { KeyMark } from "./mark.tsx";
 import { messages } from "./messages.ts";
@@ -329,6 +329,7 @@ function Doing({
 		);
 	const run = () =>
 		doing.run(async (context) => {
+			hush();
 			// It goes by itself where it no longer fits.
 			if (!(await stillFits(context)).includes(id)) return;
 			try {

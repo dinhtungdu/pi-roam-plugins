@@ -361,8 +361,16 @@ a.pill.pill {
 	background: var(--semantic-color-border-secondary);
 }
 
-/* A finger needs more height. */
+/* A finger needs more height, and a higher pill more room at its ends. */
 @media (width < 48rem) {
+	.pill.pill {
+		padding-inline: 12px;
+	}
+
+	.fix::before {
+		block-size: 16px;
+	}
+
 	[data-main-foot] {
 		--replies-row: 2rem;
 	}

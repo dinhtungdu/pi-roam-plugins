@@ -89,6 +89,23 @@
 	background: var(--semantic-color-border-secondary);
 }
 
+/* On a phone it stands in the bar between its two buttons, which stay to be pressed: two lines are as high as one. */
+@media (width < 48rem) {
+	.place {
+		/* The bar's button at each end, 44, with 12 from the edge. */
+		inset-inline: 56px;
+	}
+
+	.notice {
+		font-size: 14px;
+		line-height: 18px;
+	}
+
+	.said {
+		padding: 4px 16px;
+	}
+}
+
 @keyframes come {
 	from {
 		opacity: 0;

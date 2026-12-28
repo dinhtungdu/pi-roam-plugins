@@ -38,6 +38,9 @@ const set = (next: Said | undefined) => {
 export const say = (what: { readonly done: Done } | { readonly failed: unknown }): void =>
 	set({ nth: ++count, ...what });
 
+/** Takes the last words away, as the same is tried again. */
+export const hush = (): void => set(undefined);
+
 export function SaysDone() {
 	const now = useSyncExternalStore(
 		(listener) => {
