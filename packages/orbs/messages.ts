@@ -21,7 +21,6 @@ const en = {
 	sizeName: (cpus: number, memory: number) => `${cpus} ${cpus === 1 ? "CPU" : "CPUs"}, ${memory} GB`,
 	sizePrice: (size: string, price: string) => `${size}, ${price} an hour at list price`,
 	sizeNext: "Size of this Orb",
-		"For the session you are about to start. The one after it has your usual size again, which is in Amp Orb's Settings.",
 	sizeNote: "Every new session in Amp Orb gets an Orb of this size. Larger ones use up your Amp plan faster.",
 	notYours: "Only someone who may start sessions here can use an Orb.",
 };
