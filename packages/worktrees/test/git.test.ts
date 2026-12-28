@@ -159,6 +159,19 @@ describe("putting work on the main branch", () => {
 		assert.equal(await readFile(join(root, "src/cart.ts"), "utf8"), "1\na and b\n3\n");
 	});
 
+	it("has nothing left to land once the same files are on the base in other commits", async () => {
+		await share();
+		await repos.make(root, at("a"), "pi/a", context);
+		await commit(at("a"), "src/cart.ts", "1\ntwo\n3\n");
+		await commit(at("a"), "src/cart.ts", "1\nthree\n3\n");
+		await commit(root, "src/cart.ts", "1\nthree\n3\n");
+		assert.deepEqual(await repos.standing(at("a"), "main", context), { dirty: 0, ahead: 0, behind: 0 });
+		await commit(root, "src/b.ts", "b");
+		assert.deepEqual(await repos.standing(at("a"), "main", context), { dirty: 0, ahead: 0, behind: 1 });
+		await commit(at("a"), "src/c.ts", "c");
+		assert.deepEqual(await repos.standing(at("a"), "main", context), { dirty: 0, ahead: 3, behind: 2 });
+	});
+
 	it("pushes, and leaves someone's unsaved work in the main folder alone", async () => {
 		await share();
 		await repos.make(root, at("a"), "pi/a", context);

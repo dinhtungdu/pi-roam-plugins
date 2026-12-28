@@ -36,8 +36,12 @@ type Land = NonNullable<Exclude<ReturnType<typeof useTree>, "wait">>["tree"]["la
 /** Puts the commits on the branch they came from; fails where both sides changed. */
 const landing = async (land: Land, context: Context) => {
 	const done = await land({}, context);
-	if (done.kind === "conflict")
-		throw invalid("args", "worktrees: conflict", { message: messages.message("conflict", done.files.join(", ")) });
+	if (done.kind === "conflict") {
+		// The sheet names them all.
+		const more = done.files.length - 3;
+		const names = more > 1 ? `${done.files.slice(0, 3).join(", ")} and ${more} more files` : done.files.join(", ");
+		throw invalid("args", "worktrees: conflict", { message: messages.message("conflict", names) });
+	}
 	stirred();
 };
 

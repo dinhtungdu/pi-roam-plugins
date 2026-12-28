@@ -212,7 +212,10 @@ export class Repositories {
 		}
 	}
 
-	/** How the worktree at `path` stands against `base`. */
+	/**
+	 * How the worktree at `path` stands against `base`. Its commits may be there in another form, rebased or made one: when
+	 * a newer commit of the base has the very same files, nothing is ahead.
+	 */
 	async standing(path: string, base: string, context: Context): Promise<Standing> {
 		const bases = await this.#bases(path, base, context);
 		const count = async (...range: string[]) =>
@@ -222,6 +225,14 @@ export class Repositories {
 			count("HEAD", "--not", ...bases),
 			count(...bases, "--not", "HEAD"),
 		]);
+		if (ahead > 0 && behind > 0) {
+			const [own, there] = await Promise.all([
+				this.#must(path, ["rev-parse", "HEAD^{tree}"], context),
+				this.#must(path, ["log", "--format=%T", ...bases, "--not", "HEAD"], context),
+			]);
+			const since = there.trim().split("\n").indexOf(own.trim());
+			if (since !== -1) return { dirty: changed.length, ahead: 0, behind: since };
+		}
 		return { dirty: changed.length, ahead, behind };
 	}
 
