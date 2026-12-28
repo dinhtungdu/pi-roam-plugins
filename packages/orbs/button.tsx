@@ -18,10 +18,11 @@ import type { ComposerButtonProps } from "@earendil-works/pi-roam/v1/web/transcr
 import { useState } from "react";
 import styles from "./button.module.css";
 import { type Now, SessionOrb } from "./contract.ts";
+import { JustTheOrb } from "./just-the-orb.tsx";
 import { messages } from "./messages.ts";
 
 export function OrbButton({ where: { session } }: ComposerButtonProps) {
-	return session === undefined ? null : <InSession key={session} session={session} />;
+	return session === undefined ? <JustTheOrb /> : <InSession key={session} session={session} />;
 }
 
 const NOW = ["now"] as const;

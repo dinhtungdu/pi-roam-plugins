@@ -80,6 +80,8 @@ export const Keeper = orbsPlugin.local("keeper", {
 
 /** The home of the one account Amp's orbs have. */
 const HOME = process.env.TUNG_ORBS_HOME ?? "/home/user";
+/** Where a session that belongs to no project works: an empty folder. */
+const SCRATCH = `${HOME}/scratch`;
 /** What a ready orb's `problem` says when the project has no address to clone from. */
 export const NO_ORIGIN = "none";
 
@@ -253,7 +255,7 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 				return done.err.trim().split("\n").at(-1) || "git clone failed";
 			}
 			await env.createDir(folder, { recursive: true }, ctx);
-			return NO_ORIGIN;
+			return folder === SCRATCH ? "" : NO_ORIGIN;
 		};
 
 		const start = async (row: OrbRow): Promise<void> => {
@@ -340,14 +342,18 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 		/** The session at work in an orb that is only being started: whatever it does there waits. */
 		const place = async (session: SessionId, context: Context) => {
 			const back = await asServer((ctx) => backOf(session, ctx), context);
-			const code = await codeOf(session, back, context);
+			const scratch = await asServer(async (ctx) => {
+				const { parent } = (await ctx.get(Workspace, { workspace: session })).info.value;
+				return parent === (await things.pi({}, ctx));
+			}, context);
+			const code = scratch ? undefined : await codeOf(session, back, context);
 			const name = code?.from
 				.replace(/\/+$/, "")
 				.split(/[/:]/)
 				.at(-1)
 				?.replace(/\.git$/, "")
 				.replace(/[^\w.-]/g, "-");
-			const folder = `${HOME}/${name || "work"}`;
+			const folder = scratch ? SCRATCH : `${HOME}/${name || "work"}`;
 			const by = { kind: "person", person: await asServer((ctx) => things.owner({}, ctx), context) } as const;
 			const what = { workspace: session, name: "Orb", input: {}, by, key: session };
 			const { thing } = await asServer((ctx) => makeThing(things, OrbKind, what, ctx), context);

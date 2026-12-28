@@ -61,6 +61,8 @@ it("starts a session in an orb after one press on Amp orb", { skip: BROWSER_SKIP
 		);
 		const shown = `getComputedStyle(document.querySelector("[data-tung-worktree-start]")).display`;
 		assert.equal(await browser.evaluate(shown), "none");
+		await browser.wait(there("[data-tung-just-orb]"));
+		if (process.env.ORBS_SHOTS) await browser.screenshot(join(process.env.ORBS_SHOTS, "picked.png"));
 		await browser.type("[data-coding-start-composer] [data-message]", "Add Apple Pay");
 		await browser.click("[data-coding-start-composer] [data-composer-send]");
 		await browser.wait(there('[data-tung-orb="starting"]'));

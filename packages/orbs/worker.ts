@@ -38,7 +38,8 @@ type Kept = {
 
 const StartingEnv = startingEnvOf({ RemoteExecutionEnv, NodeExecutionEnv });
 
-const TOLD = `This session has a throwaway machine of its own, an Amp orb. The project is cloned there on a new branch of its own (pi/orb-…), so it needs no worktree or other copy. What isn't pushed is lost with the orb: when work is finished, push the branch, or do with it what the person or the project's instructions say. The person's own amp and gh sign-ins are in there: use them only for what was asked.`;
+const told = (folder: string) =>
+	`This session has a throwaway machine of its own, an Amp orb. ${folder.endsWith("/scratch") ? "It belongs to no project: its folder there is an empty one to work in." : "The project is cloned there on a new branch of its own (pi/orb-…), so it needs no worktree or other copy."} What isn't pushed is lost with the orb: when work is finished, push the branch, or do with it what the person or the project's instructions say. The person's own amp and gh sign-ins are in there: use them only for what was asked.`;
 
 type Ask = <T>(does: (ctx: Ctx<PiRoamPrincipal>) => Promise<T>, context: Context) => Promise<T>;
 
@@ -123,7 +124,9 @@ export default defineFacet((host, self) => {
 		part.contribute(HarnessPlugins, [
 			defineExtension({
 				name: orbsPlugin.id("hold"),
-				sections: [section("orb", ({ env }) => (env?.id.startsWith("tung.orbs:") === true ? TOLD : undefined))],
+				sections: [
+					section("orb", ({ env }) => (env?.id.startsWith("tung.orbs:") === true ? told(env.cwd) : undefined)),
+				],
 				hooks: [
 					hook(ToolTask, {
 						// The agent may think while its orb starts; what it does waits. A failed start is the call's answer.

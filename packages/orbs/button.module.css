@@ -91,3 +91,13 @@
 		display: none;
 	}
 }
+
+/* The start screen's place with Amp orb picked: the machine's name alone, in line with the sentence (`just-the-orb.tsx`). */
+[data-coding-start-places] [data-tung-just-orb] {
+	font-size: 0;
+}
+
+[data-coding-start-places] [data-tung-just-orb]::before {
+	content: attr(data-tung-just-orb);
+	font-size: var(--tung-orb-size);
+}

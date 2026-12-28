@@ -25,7 +25,11 @@ import { orbsPlugin } from "../plugin.ts";
 
 const plugin = (folder: string) => fileURLToPath(new URL(`../../${folder}/`, import.meta.url));
 
-it("gives a session begun on the machine Amp orb a fresh one, on a branch of its own", async () => {
+for (const inProject of [true, false])
+	it(`gives a session a fresh orb, ${inProject ? "its project on a new branch" : "with an empty folder where it has no project"}`, () =>
+		begun(inProject));
+
+async function begun(inProject: boolean) {
 	const top = realpathSync(mkdtempSync(join(tmpdir(), "orbs-machine-")));
 	const home = join(top, "home");
 	Object.assign(process.env, {
@@ -58,17 +62,18 @@ it("gives a session begun on the machine Amp orb a fresh one, on a branch of its
 			const { rows } = await until(orbs.list, (now) => now.rows.length > 0, within("the machine", ctx));
 			const machine = rows[0]?.thing as string as MachineId;
 			const project = { workspace: pi, name: "Shop", input: { folder: shop, model }, by };
-			const { workspace } = await makeWorkspace(things, Project, project, ctx);
+			const made0 = await makeWorkspace(things, Project, project, ctx);
+			const workspace = inProject ? made0.workspace : pi;
 			const input = { location: { kind: "scratch", machine } as const, model };
 			const made = await makeWorkspace(things, SessionWorkspace, { workspace, name: "Pay", input, by }, ctx);
 			const control = await ctx.get(SessionControl, { session: sessionOf(made.workspace) });
 			const author = { kind: "plugin", plugin: orbsPlugin.name, name: "Test" } as const;
 			await control.send({ text: "Add Apple Pay", author, requestId: crypto.randomUUID() }, ctx);
 		}, context);
-		const clone = join(home, "shared");
+		const clone = join(home, inProject ? "shared" : "scratch");
 		for (let i = 0; i < 300 && !existsSync(join(clone, "pay.ts")); i++) await new Promise((r) => setTimeout(r, 100));
 		assert.equal(existsSync(join(clone, "pay.ts")), true);
-		assert.match(git(clone, "branch", "--show-current"), /^pi\/orb-/);
+		if (inProject) assert.match(git(clone, "branch", "--show-current"), /^pi\/orb-/);
 		assert.equal(existsSync(join(home, ".worktrees")), false);
 		assert.equal(existsSync(join(shop, "pay.ts")), false);
 		assert.equal(readFileSync(join(top, "calls"), "utf8").match(/^start$/gm)?.length, 1);
@@ -76,4 +81,4 @@ it("gives a session begun on the machine Amp orb a fresh one, on a branch of its
 		writeFileSync(join(top, "stop"), "");
 		await t.close(context);
 	}
-});
+}
