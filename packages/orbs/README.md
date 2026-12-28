@@ -3,9 +3,12 @@
 Starts a session in a fresh [Amp orb](https://ampcode.com/docs/orbs). Pi and its agent stay on this Mac. The session's commands, files
 and terminals are in the orb.
 
-- **Start one:** press **Orb** under the message box, then send. It counts for that one session, as each orb costs money.
+- **Start one:** choose the machine **Amp orb** where a new session works, as you would choose an SSH host. Or press **Orb** under the
+  message box, for that one session. Each session gets a fresh orb of its own, and each costs money.
+- A place's default location can be **Amp orb** too. Then every new session there starts one, also those an agent makes.
 - The message is sent at once and the agent begins. Its tools wait until the orb is up, about a minute.
-- The project is cloned there from its `origin`, on the branch this Mac has checked out. What isn't pushed doesn't come along.
+- The project is cloned there from its `origin`, at the branch this Mac has checked out, on a new branch of its own (`pi/orb-…`). What isn't
+  pushed doesn't come along.
 - **In the session**, the same spot says **Orb**. Press it to read more, or to open the orb at Amp.
 - If the orb doesn't start, it says **No orb** and why. The session never moves to this Mac by itself: you choose that there.
 
@@ -51,7 +54,7 @@ What passes the portal passes Amp's servers.
 
 ## With other plugins
 
-With [`tung.worktrees`](../worktrees), a session in an orb gets no worktree at its start: it is alone there. `worktrees.ts` holds a copy of
+With [`tung.worktrees`](../worktrees), a session in an orb gets no worktree: the orb is thrown away as a whole. `worktrees.ts` holds a copy of
 that plugin's contract, and a test compares the two. Nothing here is for other plugins.
 
 ## Develop

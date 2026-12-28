@@ -87,6 +87,8 @@ Restoring the session makes it again. A copy with unfinished work stays. An unus
 
 Agents are told to stay in their copy, but nothing enforces it.
 
+A project folder that is itself on a `pi/…` branch counts as a session's own copy, so no other is offered there.
+
 Tested on a Mac. Written for Linux and SSH machines too, but not tested there. Not on Windows.
 
 ## For other plugins

@@ -18,6 +18,7 @@ import {
 	SessionId as SessionIdSchema,
 	str,
 	Workspace,
+	WorkspaceId,
 	withTicks,
 } from "@earendil-works/pi-roam/v1";
 import { type MachineId, ThisDevice } from "@earendil-works/pi-roam/v1/environments";
@@ -41,13 +42,13 @@ import {
 	MachineConnections,
 	MachineHosts,
 } from "@earendil-works/pi-roam/v1/server/environments";
-import { SessionRemoved } from "@earendil-works/pi-roam/v1/server/sessions";
+import { nearestDefaults, SessionRemoved } from "@earendil-works/pi-roam/v1/server/sessions";
 import { archiveOrb, portalOf, signIn, startOrb } from "./amp.ts";
 import { OrbId, OrbKind } from "./contract.ts";
 import { openLink, type Portal, PortalError } from "./link.ts";
 import { readyOrb } from "./orb.ts";
 import { orbsPlugin } from "./plugin.ts";
-import { type Starting, startingEnvOf } from "./starting-env.ts";
+import { freshEnvOf, type Starting, startingEnvOf } from "./starting-env.ts";
 import { type OrbRow, OrbStore } from "./store.ts";
 import { agentOf, locationOf, reached, run } from "./where.ts";
 
@@ -73,6 +74,8 @@ export const Keeper = orbsPlugin.local("keeper", {
 		leave: method(obj({ session: SessionIdSchema })),
 		/** Puts the orbs of archived sessions away. */
 		tidy: method(obj({})),
+		/** Remembers the place's folder, while its sessions still start there. */
+		look: method(obj({ workspace: WorkspaceId })),
 		beginning: method(ofOrb, nullable(obj({ folder: str(), from: str() }))),
 		cookie: method(obj({ machine: OrbId, fresh: bool() }), obj({ cookie: str() })),
 		ready: method(ofOrb, obj({ url: str(), sha: str() })),
@@ -85,6 +88,12 @@ const HOME = process.env.TUNG_ORBS_HOME ?? "/home/user";
 export const NO_ORIGIN = "none";
 
 const StartingEnv = startingEnvOf({ RemoteExecutionEnv, NodeExecutionEnv });
+const FreshEnv = freshEnvOf({ RemoteExecutionEnv, NodeExecutionEnv });
+/** Why nothing runs on the machine that stands for a fresh orb. */
+const ONLY_NEW = "Only a new session starts in an Amp orb: begin one there";
+
+/** A folder on a machine. */
+type Place = { readonly machine: MachineId; readonly folder: string } | undefined;
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 const wordsOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
@@ -102,8 +111,15 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 			(await store.orbs.one.page({ session }, 1, ctx)).items[0];
 		const ofThing = async (thing: string, ctx: Ctx<PiRoamPrincipal>) => {
 			const row = (await store.orbs.of.page({ thing }, 1, ctx)).items[0];
-			if (row === undefined) throw new PortalError("This orb is gone");
+			if (row === undefined) throw new PortalError(ONLY_NEW);
 			return row;
+		};
+		/** Whether the machine is the one that stands for a fresh orb. */
+		const isFresh = async (session: SessionId, machine: MachineId, ctx: Ctx<PiRoamPrincipal>) => {
+			const callerKey = callerKeyOf({ kind: "server" });
+			const answer = await things.answerOf({ workspace: session, thing: machine, callerKey }, ctx);
+			if (answer?.kind !== OrbKind.name) return false;
+			return (await store.orbs.of.page({ thing: machine }, 1, ctx)).items.length === 0;
 		};
 
 		/** The folder on this Mac the orb's copy is made from; `""`: it isn't on this Mac, or not in a repository. */
@@ -140,9 +156,25 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 			return next;
 		};
 
+		const fresh = (machine: string): MachineConnection => {
+			const connection = new Connection({ transport: () => Promise.reject(new PortalError(ONLY_NEW)) });
+			const never: Starting = { over: false, up: Promise.resolve(), folder: `${HOME}/work`, from: "" };
+			return {
+				host: {
+					env: new FreshEnv({ connection, id: filesOf(machine), cwd: "/" }, never),
+					hidden: [],
+					platform: "posix",
+					home: HOME as FolderPath,
+					uploads: remoteUploadsDir({ os: "linux", home: HOME }),
+					fetch: () => Promise.reject(new PortalError(ONLY_NEW)),
+				},
+				close: () => void connection.close(),
+			};
+		};
 		/** Everything there waits in the connection until the orb is up; only where its project is, is known before. */
 		const connect = async (machine: string, context: Context): Promise<MachineConnection> => {
-			const row = await asServer((ctx) => ofThing(machine, ctx), context);
+			const [row] = (await asServer((ctx) => store.orbs.of.page({ thing: machine }, 1, ctx), context)).items;
+			if (row === undefined) return fresh(machine);
 			const { session, folder } = row;
 			const from = await asServer((ctx) => sourceOf(row, ctx), context);
 			const going = row.step === "starting";
@@ -180,9 +212,8 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 		self.contribute(MachineHosts, { kind: OrbKind.name, connect });
 
 		/** Where the project comes from: its address, as an orb signed in to GitHub can clone it, and its branch. */
-		const codeOf = async (session: SessionId, context: Context) => {
-			const at = await asServer((ctx) => locationOf(session, ctx), context);
-			if (at === null) return undefined;
+		const codeOf = async (session: SessionId, at: Place, context: Context) => {
+			if (at === undefined) return undefined;
 			const on = await reached({ things, keep: keep.value }, session, at.machine, context);
 			if (on === undefined) return undefined;
 			const git = async (...args: string[]) => {
@@ -211,7 +242,17 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 				let done = branch === "" ? await git() : await git("--branch", branch);
 				// A branch that only this Mac has.
 				if (done.code !== 0 && branch !== "") done = await git();
-				if (done.code === 0) return "";
+				if (done.code === 0) {
+					// A branch of its own, so that what is pushed from here is never the project's.
+					const own = `pi/orb-${crypto.randomUUID().slice(0, 4)}`;
+					const made = await run(
+						env,
+						["git", "checkout", "--quiet", "-b", own],
+						{ cwd: folder, timeout: 60, env: {} },
+						ctx,
+					);
+					return made.code === 0 ? "" : made.err.trim();
+				}
 				await env.createDir(folder, { recursive: true }, ctx);
 				return done.err.trim().split("\n").at(-1) || "git clone failed";
 			}
@@ -276,10 +317,34 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 			return { url: row.url, sha: await shaOf(row.url) };
 		};
 
+		/** Where the session would work without an orb: its own place, or its project's folder on this Mac. */
+		const backOf = async (session: SessionId, ctx: Ctx<PiRoamPrincipal>): Promise<Place> => {
+			const at = await locationOf(session, ctx);
+			if (at !== null && !(await isFresh(session, at.machine, ctx))) return at;
+			const { parent } = (await ctx.get(Workspace, { workspace: session })).info.value;
+			if (parent === null || parent === undefined) return undefined;
+			return folderOf(parent, ctx);
+		};
+		/** The folder new sessions of `workspace` work in, or did before an orb was made their default. */
+		const folderOf = async (workspace: WorkspaceId, ctx: Ctx<PiRoamPrincipal>): Promise<Place> => {
+			const { location } = await nearestDefaults(workspace, ctx);
+			if (location?.kind === "folder") {
+				const { machine, folder } = location.location;
+				const callerKey = callerKeyOf({ kind: "server" });
+				const answer = await things.answerOf({ workspace, thing: machine, callerKey }, ctx);
+				if (answer?.kind !== OrbKind.name) {
+					await store.remember({ workspace, machine, folder }, ctx);
+					return { machine, folder };
+				}
+			}
+			const [kept] = (await store.sources.one.page({ workspace }, 1, ctx)).items;
+			return kept === undefined ? undefined : { machine: kept.machine as MachineId, folder: kept.folder };
+		};
+
 		/** The session at work in an orb that is only being started: whatever it does there waits. */
 		const place = async (session: SessionId, context: Context) => {
-			const code = await codeOf(session, context);
-			const back = await asServer((ctx) => locationOf(session, ctx), context);
+			const back = await asServer((ctx) => backOf(session, ctx), context);
+			const code = await codeOf(session, back, context);
 			const name = code?.from
 				.replace(/\/+$/, "")
 				.split(/[/:]/)
@@ -315,13 +380,15 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 			const { parent } = (await ctx.get(Workspace, { workspace: session })).info.value;
 			if (parent === null || parent === undefined) return false;
 			const armed = (await store.armed.one.page({ workspace: parent }, 1, ctx)).items[0];
-			if (armed === undefined) return false;
+			const at = await locationOf(session, ctx);
+			const picked = at !== null && (await isFresh(session, at.machine, ctx));
+			if (armed === undefined && !picked) return false;
 			const conversations = await (await agentOf(session, ctx)).conversations.watch(ctx);
 			const fresh = conversations.value.rows.length === 0;
 			await conversations.stop();
 			if (!fresh) return false;
-			await store.disarm({ workspace: parent }, ctx);
-			return Date.now() - armed.at < ARMED_MS;
+			if (armed !== undefined) await store.disarm({ workspace: parent }, ctx);
+			return picked || (armed !== undefined && Date.now() - armed.at < ARMED_MS);
 		};
 		const starting = async (session: SessionId, context: Context) => {
 			const row = await asServer((ctx) => rowOf(session, ctx), context);
@@ -384,6 +451,10 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 			},
 			tidy: async (_args, ctx) => {
 				await tidy(ctx);
+				return null;
+			},
+			look: async ({ workspace }, ctx) => {
+				await folderOf(workspace, ctx);
 				return null;
 			},
 			beginning: async ({ machine }, ctx) => {

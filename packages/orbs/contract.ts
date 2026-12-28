@@ -16,8 +16,17 @@ import {
 import { Machine } from "@earendil-works/pi-roam/v1/environments";
 import { orbsPlugin } from "./plugin.ts";
 
-/** One orb, as a machine in the session it was started for. Only this plugin makes one. */
-export const OrbKind = orbsPlugin.thing("orb", { implements: Machine, version: 1, ticks: {}, input: obj({}) });
+/**
+ * An Amp orb, a machine as an SSH host is. The one in Pi (the seed) stands for a fresh one: a new session that is to work
+ * there gets an orb of its own, which is another of this kind, in that session. Only this plugin makes them.
+ */
+export const OrbKind = orbsPlugin.thing("orb", {
+	implements: Machine,
+	version: 1,
+	seed: { name: "Amp orb", input: {} },
+	ticks: {},
+	input: obj({}),
+});
 export type OrbId = IdOf<typeof OrbKind>;
 export const OrbId = str<OrbId>({ min: 1, max: 200 });
 

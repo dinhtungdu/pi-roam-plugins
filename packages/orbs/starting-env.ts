@@ -38,7 +38,9 @@ export const startingEnvOf = ({ RemoteExecutionEnv, NodeExecutionEnv }: Classes)
 		#read<T>(path: string, read: (at: string, full: string) => Promise<T>): Promise<T> {
 			const { folder, from } = this.#starting;
 			const full = this.#full(path);
-			const inside = from !== "" && (full === folder || full.startsWith(`${folder}/`));
+			// The clone has a `.git` of its own, on a branch of its own.
+			const git = full === `${folder}/.git` || full.startsWith(`${folder}/.git/`);
+			const inside = from !== "" && !git && (full === folder || full.startsWith(`${folder}/`));
 			return read(inside ? `${from}${full.slice(folder.length)}` : "/dev/null/nothing", full);
 		}
 
@@ -105,5 +107,31 @@ export const startingEnvOf = ({ RemoteExecutionEnv, NodeExecutionEnv }: Classes)
 				await watcher?.stop(ending);
 			};
 			return { ok: true, value: { mode: "native", stop } };
+		}
+	};
+
+/** The files of the machine that stands for a fresh orb: every folder named is there, and empty. */
+export const freshEnvOf = (classes: Classes) =>
+	class FreshEnv extends startingEnvOf(classes) {
+		override async canonicalPath(path: string, context: Context): Answer<"canonicalPath"> {
+			return this.absolutePath(path, context);
+		}
+		override async fileInfo(path: string): Answer<"fileInfo"> {
+			return { ok: true, value: { name: posix.basename(path), path, kind: "directory", size: 0, mtimeMs: 0 } };
+		}
+		override async exists(): Answer<"exists"> {
+			return { ok: true, value: true };
+		}
+		override async listDir(): Answer<"listDir"> {
+			return { ok: true, value: [] };
+		}
+		override async openDirReader(): Answer<"openDirReader"> {
+			return {
+				ok: true,
+				value: { next: async () => ({ ok: true, value: { entries: [], done: true } }), close: async () => {} },
+			};
+		}
+		override async createDir(): Answer<"createDir"> {
+			return { ok: true, value: undefined };
 		}
 	};

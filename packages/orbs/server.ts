@@ -55,6 +55,11 @@ export default defineFacet((host) => {
 		Start,
 		({ workspace }, _principal, _admitted, self) => {
 			const store = self.get(OrbStore, {});
+			const keeper = self.get(Keeper, {});
+			self.open(
+				async (ctx) => void (await keeper.look({ workspace }, ctx)),
+				() => undefined,
+			);
 			return {
 				offered: constant(hasAmp()),
 				on: self.derive(

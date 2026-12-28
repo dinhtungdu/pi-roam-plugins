@@ -36,7 +36,10 @@ async function inMainFolder(env: ExecutionEnv, context: Context): Promise<boolea
 		if (!git.ok) return false;
 		if (!git.value) continue;
 		const begun = await env.exists(`${at}/.git/logs/HEAD`, context);
-		return begun.ok && begun.value;
+		if (!begun.ok || !begun.value) return false;
+		// On a branch as this plugin names them, the folder is a session's own already.
+		const head = await env.readTextFile(`${at}/.git/HEAD`, context);
+		return !head.ok || !head.value.startsWith("ref: refs/heads/pi/");
 	}
 	return false;
 }

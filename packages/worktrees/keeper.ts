@@ -415,7 +415,10 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 					return { repository: true, shared, ...standing, ...way };
 				}
 				const found = await find(session, await placeNow(session, ctx), ctx);
-				return { ...NOTHING, repository: found !== undefined && !found.repo.linked };
+				if (found === undefined || found.repo.linked) return NOTHING;
+				// On a branch as this plugin names them, the folder is a session's own already.
+				const own = (await found.git.branch(found.repo.root, ctx))?.startsWith("pi/") === true;
+				return { ...NOTHING, repository: !own };
 			},
 			worked: async ({ session }, ctx) => (await workOf(session, ctx)) !== undefined,
 			ending: ({ session }, ctx) => inWords(endingOf(session, ctx)),

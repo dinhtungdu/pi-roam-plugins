@@ -39,8 +39,12 @@ export type OrbRow = Static<typeof OrbRow>;
 
 const ARMED = { workspace: WorkspaceId, at: int() };
 
+/** A place's own folder on this Mac, as last seen: its sessions may start in an orb by default, which names no folder. */
+const SOURCE = { workspace: WorkspaceId, machine: str(), folder: str() };
+
 const Orbs = orbsPlugin.table("orbs", { version: 1, columns: ROW, key: ["session"] });
 const Armed = orbsPlugin.table("armed", { version: 1, columns: ARMED, key: ["workspace"] });
+const Sources = orbsPlugin.table("sources", { version: 1, columns: SOURCE, key: ["workspace"] });
 
 export const OrbStore = orbsPlugin.local("store", {
 	version: 1,
@@ -48,6 +52,8 @@ export const OrbStore = orbsPlugin.local("store", {
 	members: {
 		orbs: queries(OrbRow, { one: obj({ session: SessionId }), of: obj({ thing: str() }), all: obj({}) }),
 		armed: queries(obj(ARMED), { one: obj({ workspace: WorkspaceId }) }),
+		sources: queries(obj(SOURCE), { one: obj({ workspace: WorkspaceId }) }),
+		remember: method(obj(SOURCE)),
 		put: method(OrbRow),
 		drop: method(obj({ session: SessionId })),
 		arm: method(obj(ARMED)),
@@ -59,6 +65,7 @@ export function serveStore(host: FacetHost<PiRoamPrincipal>): void {
 	host.serve(OrbStore, (_params, self) => {
 		const orbs = self.table(Orbs);
 		const armed = self.table(Armed);
+		const sources = self.table(Sources);
 		return {
 			orbs: self.queries(
 				orbs,
@@ -77,6 +84,19 @@ export function serveStore(host: FacetHost<PiRoamPrincipal>): void {
 						query(Armed).where((row) => eq(row.workspace, workspace)),
 				},
 			),
+			sources: self.queries(
+				sources,
+				{ map: (row) => ({ ...row }) },
+				{
+					one: ({ workspace }: { workspace: WorkspaceId }) =>
+						query(Sources).where((row) => eq(row.workspace, workspace)),
+				},
+			),
+			remember: (row, ctx) =>
+				self.tx(async (tx) => {
+					tx.put(sources, row);
+					return null;
+				}, ctx),
 			put: (row, ctx) =>
 				self.tx(async (tx) => {
 					tx.put(orbs, row);
