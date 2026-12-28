@@ -170,7 +170,11 @@ function inlineOf(node: Node): string {
 	// A mark stands right at its words, never at a space.
 	const [, before = "", said = "", after = ""] = /^(\s*)([\s\S]*?)(\s*)$/.exec(words) ?? [];
 	if (said === "") return words;
-	return before + (href === null || href === said ? mark + said + mark : `[${said}](${href})`) + after;
+	return (
+		before +
+		(href === null || href === said || href === `${said}/` ? mark + said + mark : `[${said}](${href})`) +
+		after
+	);
 }
 
 function longestTicks(code: string): number {

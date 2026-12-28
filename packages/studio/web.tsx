@@ -9,6 +9,7 @@ import { PaneTab, PaneTabBar } from "@earendil-works/pi-roam/v1/web/layout";
 import { preferenceView } from "@earendil-works/pi-roam/v1/web/preferences";
 import { composerPart, SenderLine, WorkingMark } from "@earendil-works/pi-roam/v1/web/transcript";
 import "./idle.ts";
+import { AddressesSaid } from "./addresses-said.ts";
 import { ChatsKept } from "./ahead.ts";
 import { AnswerFootAsked } from "./answer-foot.ts";
 import { StudioBar } from "./bar.tsx";
@@ -95,6 +96,7 @@ export default defineFacet((_host, self) => {
 	pageHold(self, FieldGoesOn);
 	pageHold(self, TerminalNames);
 	pageHold(self, Pictures);
+	pageHold(self, AddressesSaid);
 	pageHold(self, QuietRuns);
 	pageHold(self, AnswerFootAsked);
 	pageHold(self, KeptRow);

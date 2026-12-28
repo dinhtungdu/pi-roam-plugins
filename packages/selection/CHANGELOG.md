@@ -9,6 +9,7 @@
 ### Fixed
 
 - On a phone the menu keeps clear of the phone's own where a selection is at the foot of the page, and of the handle at the end of a long one; a slow press on it counts; and it begins where the line does.
+- A web address alone is copied and quoted as it stands, not once more as the link behind it.
 - With two sessions side by side a quote goes into the message of the one it is from.
 - A file's chip in what you select is quoted and copied by its whole path, and is a chip again where it is pasted into a message box.
 - The menu is away while files are dragged over the conversation.

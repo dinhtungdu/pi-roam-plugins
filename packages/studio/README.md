@@ -27,6 +27,7 @@ A simpler Pi to go around in, and a calmer one to look at.
   doesn't show. Cmd+J (Ctrl+J) goes there from anywhere, and back.
 - **A picture you send is seen**, by itself over the bubble of your words, where Pi shows its file's name; a press shows it
   full screen.
+- **A web address you send is a link**, as in an answer, unless you wrote it as code.
 - **A session is put away with one press**: pointing at it shows Archive. Its whole menu is a right click away, and a
   phone keeps its button.
 - **The sidebar's foot is about the sidebar**: how much of a place it shows, a layer more at each press (sessions only,
