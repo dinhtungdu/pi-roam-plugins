@@ -23,7 +23,8 @@
 	justify-content: center;
 }
 
-/* A field, a menu's trigger and a date are as high as a button, with a field's ground and edge. */
+/* A field, a menu's trigger and a date are as high as a button: the library has no token for a control's height, and those of its
+ * room are everywhere's. How they look, also in focus or with an error, is the theme's. */
 :root:root:root
 	:is(
 		[class~="openui-input"],
@@ -31,11 +32,6 @@
 		[class~="openui-select-trigger"],
 		[class~="openui-date-picker-trigger"]
 	) {
-	background: var(--semantic-color-background-fill-secondary);
-	border: 1px solid var(--semantic-color-border-edge);
-	block-size: auto;
-	box-shadow: none;
-	font: var(--semantic-typography-ui-primary);
 	min-block-size: var(--tung-control);
 	padding: calc(var(--semantic-dimension-space-control-padding-block-small) - 1px)
 		calc(var(--semantic-dimension-space-control-padding-inline-small) - 1px);

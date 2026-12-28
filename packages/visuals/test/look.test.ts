@@ -94,6 +94,13 @@ async function look(name: string, size: typeof DESKTOP): Promise<Measured> {
 			`(() => { const button = ${drawing(0)}.querySelector("[role='form'] [data-tung-button]"); const { x, y } = button.getBoundingClientRect(); return button.contains(document.elementFromPoint(x + 20, y + 10)); })()`,
 		);
 		const measured = await browser.evaluate<Measured>(MEASURED);
+		// A field left empty that must not be says so by its edge as well.
+		const edge = `getComputedStyle(${drawing(0)}.querySelector(".openui-input")).borderTopColor`;
+		const plain = await browser.evaluate<string>(edge);
+		await browser.evaluate(`[...${drawing(0)}.querySelectorAll("[role='form'] [data-tung-button]")].at(-1).click()`);
+		await browser.wait(
+			`${drawing(0)}.querySelector(".openui-input[aria-invalid='true']") !== null && ${edge} !== ${JSON.stringify(plain)}`,
+		);
 		if (SHOTS !== undefined)
 			for (const scheme of ["light", "dark"]) {
 				await browser.evaluate(`document.documentElement.dataset.colorScheme = "${scheme}"`);

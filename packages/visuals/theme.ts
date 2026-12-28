@@ -27,7 +27,8 @@ const THEME: NonNullable<ThemeProviderProps["lightTheme"]> = {
 	elevatedLight: ink(4),
 	elevated: color("background-fill-secondary"),
 	elevatedStrong: ink(14),
-	highlightSubtle: "transparent",
+	// A field's ground.
+	highlightSubtle: color("background-fill-secondary"),
 	highlight: color("background-fill-ghost-neutral-hover"),
 	highlightStrong: color("background-fill-ghost-neutral-active"),
 	invertedBackground: color("background-fill-inverse"),
@@ -44,16 +45,17 @@ const THEME: NonNullable<ThemeProviderProps["lightTheme"]> = {
 	textSuccessPrimary: color("text-on-secondary-fill-positive"),
 	textAlertPrimary: color("text-on-secondary-fill-warning"),
 	textDangerPrimary: color("text-on-secondary-fill-negative"),
-	// What is on, as Pi's switch and tick are: its one main button is Pi's own (`openui/button.ts`).
+	// What is on, as Pi's switch and tick are: its one main button is Pi's own (`openui/button.tsx`).
 	interactiveAccentDefault: color("background-fill-selected"),
 	interactiveAccentHover: color("background-fill-selected-hover"),
 	interactiveAccentPressed: color("background-fill-selected-active"),
 	borderDefault: color("border-secondary"),
-	borderInteractive: color("border-secondary"),
+	borderInteractive: color("border-edge"),
 	borderInteractiveEmphasis: color("border-primary"),
 	borderInteractiveSelected: color("border-information"),
 	borderAccent: color("focus-halo"),
 	borderDangerEmphasis: color("focus-ring-negative"),
+	borderDanger: "transparent",
 
 	radius2xs: "2px",
 	radiusXs: CORNER,
