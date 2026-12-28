@@ -86,6 +86,20 @@ These copy or work against Pi on purpose. Check them again when Pi changes.
 - **Orbs uses `node:child_process`** for `amp`, which is this Mac's, not a session's command.
 - **Coordinator adds its own element above the message box** for threads' questions. Pi has no slot there.
 
+## For later: pull requests and the last step
+
+Tung, 28 Dec 2026: a fixed rule for pull requests is too weak and will fall short. He doesn't use them yet, so nothing is built; start from how
+he really uses them.
+
+- **Now:** Worktrees holds a session out of the Archive while its pull request is open (`worktrees/replies.ts`), and Replies puts a plugin's
+  last step in Archive's place (`replies/fitting.ts`). This misses a pull request the agent opened by hand in a project that pushes to main,
+  one from another branch, and "I'm done with this one" while one is open.
+- **Idea:** plugins give only facts (`SessionLines`: "#12 is open, 2 new comments") and what can be done (`SessionActions`). The model that
+  suggests replies picks the last step from those and the talk. `ArchiveHolds` stays for sessions a plugin itself lives in, as Assistants' and
+  Coordinator's.
+- **Needed for it:** the model is asked only after an answer, so it has to be asked again when the facts changed by the time he comes back.
+- **Also open:** a session that archives itself once its pull request is merged. Not built.
+
 ## Removed plugins
 
 | Plugin | Removed | What it did, and why it went | Last commit |
