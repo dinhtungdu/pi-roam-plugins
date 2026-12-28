@@ -11,8 +11,9 @@ import { memo, useLayoutEffect, useRef, useState, useSyncExternalStore } from "r
 import { createPortal } from "react-dom";
 import { useFilled, useFilledBefore } from "./filled.ts";
 import { messages } from "./messages.ts";
-import { BuiltinActionType, COPY, library, Picked, Renderer, ThemeProvider } from "./openui/library.js";
+import { BuiltinActionType, COPY, library, Picked, Renderer, SessionCards, ThemeProvider } from "./openui/library.js";
 import { type Place, usePlaces } from "./places.ts";
+import { SessionCard } from "./session-card.tsx";
 import { choiceIn, fieldsOf, inPi, type Reply, replyIn, saidBy, webAddress } from "./source.ts";
 import { DARK, LIGHT } from "./theme.ts";
 import styles from "./visuals.module.css";
@@ -106,29 +107,31 @@ const Drawing = memo(function Drawing({ mode, place }: { readonly mode: "light" 
 			data-tung-folded={folded ? "" : undefined}
 			ref={drawn}
 		>
-			<Picked value={revising ? undefined : picked}>
-				<ThemeProvider darkTheme={DARK} lightTheme={LIGHT} mode={mode}>
-					<Renderer
-						key={nth}
-						isStreaming={writing}
-						library={library}
-						onAction={press}
-						// What it couldn't draw it leaves out; with nothing left the source shows.
-						onError={() => {}}
-						onParseResult={(result: ParseResult | null) => {
-							parsed.current = result;
-							setEmpty(result?.root == null);
-						}}
-						// While it is written it is another drawing with every line.
-						onStateUpdate={(state) => {
-							now.current = state;
-							if (!writing) keep(state);
-						}}
-						response={code}
-						{...(start === undefined ? {} : { initialState: start })}
-					/>
-				</ThemeProvider>
-			</Picked>
+			<SessionCards value={SessionCard}>
+				<Picked value={revising ? undefined : picked}>
+					<ThemeProvider darkTheme={DARK} lightTheme={LIGHT} mode={mode}>
+						<Renderer
+							key={nth}
+							isStreaming={writing}
+							library={library}
+							onAction={press}
+							// What it couldn't draw it leaves out; with nothing left the source shows.
+							onError={() => {}}
+							onParseResult={(result: ParseResult | null) => {
+								parsed.current = result;
+								setEmpty(result?.root == null);
+							}}
+							// While it is written it is another drawing with every line.
+							onStateUpdate={(state) => {
+								now.current = state;
+								if (!writing) keep(state);
+							}}
+							response={code}
+							{...(start === undefined ? {} : { initialState: start })}
+						/>
+					</ThemeProvider>
+				</Picked>
+			</SessionCards>
 			{folded ? <Sent reply={reply} revise={() => setRevising(true)} /> : null}
 			{revising || (picked !== undefined && !folded) ? (
 				<div className={styles.keep}>

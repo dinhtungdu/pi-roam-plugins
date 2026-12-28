@@ -1,9 +1,9 @@
 // The library answers are drawn with: OpenUI's Intelligent UI, without what Pi's page doesn't load (pictures and films from
-// the web, scripts), and with two parts Pi knows more of than their look: a choice, which stands alone once it is made, and
-// next steps, which `tung.replies` takes over the message box.
+// the web, scripts), and with three parts Pi knows more of than their look: a choice, which stands alone once it is made,
+// next steps, which `tung.replies` takes over the message box, and a session, which says itself how it is.
 import { library as theirs } from "@openuidev/intelligent-ui-library";
-import { type ComponentRenderProps, defineAction, defineComponent } from "@openuidev/react-lang";
-import { createContext, createElement, use } from "react";
+import { type ComponentRenderProps, defineAction, defineComponent, useIsStreaming } from "@openuidev/react-lang";
+import { type ComponentType, createContext, createElement, use } from "react";
 import { z } from "zod/v4";
 
 type Props = Record<string, unknown>;
@@ -104,11 +104,36 @@ const Ask = defineComponent({
 		),
 });
 
+export type SessionCardProps = {
+	readonly name: string;
+	readonly place: string;
+	readonly note?: string | undefined;
+	/** Its answer is still being written. */
+	readonly writing: boolean;
+};
+
+/** What draws a session's card: the page's own (`session-card.tsx`), which knows how the session is. */
+export const SessionCards = createContext<ComponentType<SessionCardProps> | undefined>(undefined);
+
+const SessionCard = defineComponent({
+	name: "SessionCard",
+	props: z.object({ name: z.string(), place: z.string(), note: z.string().optional() }),
+	description: "A session as a card that opens it and says by itself how it is now.",
+	component: ({ props }: ComponentRenderProps<{ name: string; place: string; note?: string | undefined }>) => {
+		const Card = use(SessionCards);
+		const writing = useIsStreaming();
+		const { name, place, note } = props;
+		return Card === undefined
+			? null
+			: createElement(Card, { name: name ?? "", place: place ?? "", note: note ?? undefined, writing });
+	},
+});
+
 /** The step that copies a text, done by `drawing.tsx`. */
 export const COPY = "CopyToClipboard";
 
 export const library = theirs.extend({
-	components: { remove: ["Image", "YouTube", "HtmlView"], add: [Choice, Choices, Ask] },
+	components: { remove: ["Image", "YouTube", "HtmlView"], add: [Choice, Choices, SessionCard, Ask] },
 	actions: {
 		add: [defineAction({ name: COPY, description: "Copies the text.", params: z.object({ text: z.string() }) })],
 	},

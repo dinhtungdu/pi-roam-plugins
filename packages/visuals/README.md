@@ -10,6 +10,8 @@ replies stay as words. Ask for plain text if you want only that.
 - **Forms** send your answers as a message, then fold up. **Revise** opens one again, as you left it on this device.
 - **Choices** shrink to the one you picked. **Revise** brings the others back.
 - **Next steps** show above the message box with [`tung.replies`](../replies), otherwise as buttons in the answer.
+- **Sessions** an answer names are cards that open them. Each says by itself how its session is now: working, needs you, new answer,
+  failed. With [Studio](../studio) it has the session's creature, otherwise Pi's own mark.
 - **Tools** work on the spot without the agent: calculators, checklists, guides, timers, copy buttons.
 - **Copy** copies the answer as written, with the drawing as its source.
 
@@ -64,8 +66,8 @@ drawing leaves them out (`visuals.module.css`).
 
 **The library** is in `openui/`. `make.ts` bundles it into `library.js`, so installing the plugin installs no packages. It patches a
 few places, each named there. For example, Pi's page blocks `<style>` tags, so styles go through `sheet.ts`, and it blocks KaTeX's
-fonts, so the browser draws formulas. `own.ts` removes parts the page can't load (`Image`, `YouTube`, `HtmlView`) and adds `Choices`, `Ask`
-and copying.
+fonts, so the browser draws formulas. `own.ts` removes parts the page can't load (`Image`, `YouTube`, `HtmlView`) and adds `Choices`, `Ask`,
+`SessionCard` and copying. What a session's card looks like is the page's (`session-card.tsx`), so it changes without a rebuild.
 
 To update OpenUI: change its version in `package.json`, install, and run `npm run openui`. It stops if a place to patch is gone.
 
