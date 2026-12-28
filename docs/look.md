@@ -137,7 +137,8 @@ From `packages/studio/tokens.module.css` unless noted. All **settled**.
 - **A form** is Pi's rows (`SwitchRow`, `ValueRow`), with at most one short line under a label. Save shows once something changed.
 - **Done** (**ours**): if a press leaves nothing to see, show a word and **Undo** in the page's bar for seven seconds. On a phone the page's
   name makes way for it (`replies/done.tsx`).
-- **An error** is Pi's `ErrorLine` where it happened: what went wrong and what to do.
+- **An error** is Pi's `ErrorLine` where it happened: what went wrong and what to do. Over the message box it is one line in ink with a
+  sign and a cross, amber if one press clears it, and that press takes the failed button's place (`replies/pills.tsx`, `Trouble`).
 - **An offer** (**ours**) shows once, where it would have helped: a quiet line under the message box with a cross (`notify/offer.tsx`).
 
 ## The chat

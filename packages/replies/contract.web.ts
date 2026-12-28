@@ -20,6 +20,9 @@ export type Done = {
 	readonly useUndo?: () => Run | undefined;
 };
 
+/** What keeps it from being done, in a few words, and what the agent is asked, at a press, to clear it. */
+export type Stuck = { readonly stuck: MessageData; readonly ask: MessageData };
+
 /** What a press does. */
 export type Press = {
 	/** In place of the action's own title, such as with a name in it. */
@@ -28,8 +31,8 @@ export type Press = {
 	readonly icon?: ComponentType;
 } & (
 	| {
-			/** Answers what to say of it, or nothing where the result shows by itself. What it throws shows in its place. */
-			readonly run: (context: Context) => Promise<Done | undefined>;
+			/** Answers what to say of it, or nothing where the result shows by itself. What it throws is said over the row. */
+			readonly run: (context: Context) => Promise<Done | Stuck | undefined>;
 	  }
 	/** A page outside Pi, opened beside it. */
 	| { readonly href: string }

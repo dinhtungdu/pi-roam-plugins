@@ -3,7 +3,6 @@
 import {
 	BACKGROUND_CONTEXT,
 	type Context,
-	invalid,
 	type MessageData,
 	type SessionId,
 	withAbortSignal,
@@ -33,26 +32,23 @@ function useTree(session: SessionId) {
 }
 
 type Land = NonNullable<Exclude<ReturnType<typeof useTree>, "wait">>["tree"]["land"];
-/** Puts the commits on the branch they came from; fails where both sides changed. */
-const landing = async (land: Land, context: Context) => {
+/** Puts the commits on the branch they came from, and answers `said`; where both sides changed, the agent can sort it out. */
+const landing = async (land: Land, base: string, said: MessageData, context: Context) => {
 	const done = await land({}, context);
-	if (done.kind === "conflict") {
-		// The sheet names them all.
-		const more = done.files.length - 3;
-		const names = more > 1 ? `${done.files.slice(0, 3).join(", ")} and ${more} more files` : done.files.join(", ");
-		throw invalid("args", "worktrees: conflict", { message: messages.message("conflict", names) });
-	}
+	if (done.kind === "conflict")
+		return {
+			stuck: messages.message("conflicts", base),
+			ask: messages.message("askResolve", base, done.files.join(", ")),
+		};
 	stirred();
+	return { said };
 };
 
 const useLand: PillAction["use"] = ({ session }) => {
 	const own = useTree(session);
 	if (own === "wait" || own === undefined) return own;
 	return {
-		run: async (context) => {
-			await landing(own.tree.land, context);
-			return { said: messages.message("pillLanded", own.base) };
-		},
+		run: (context) => landing(own.tree.land, own.base, messages.message("pillLanded", own.base), context),
 	};
 };
 
@@ -98,10 +94,7 @@ const useEnding: PillAction["use"] = ({ session }) => {
 			return undefined;
 		case "land":
 			return {
-				run: async (context) => {
-					await landing(tree.land, context);
-					return { said: messages.message("pillLandedAway", base) };
-				},
+				run: (context) => landing(tree.land, base, messages.message("pillLandedAway", base), context),
 			};
 		case "open":
 			return {

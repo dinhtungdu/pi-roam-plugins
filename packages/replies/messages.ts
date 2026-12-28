@@ -11,6 +11,8 @@ export const messages = repliesPlugin.messages({
 		archive: "Archive",
 		archived: "Archived",
 		undo: "Undo",
+		fix: "Ask the agent to fix it",
+		dismiss: "Dismiss",
 		changes: "See changes",
 		file: "Open file",
 		open: (name: string) => `Open ${name}`,

@@ -1,22 +1,23 @@
 // The next steps above the message box, in one row. Words: a press sends them as the pill says them, a hold writes them
 // into the box to edit, and so does a mouse's press on the arrow, a pencil while the mouse is on it. An action, with its
 // own icon and no arrow: a press does it, and there is nothing to edit.
-import { Chip } from "@earendil-works/elanor-react";
+import { Chip, IconButton } from "@earendil-works/elanor-react";
 import { BACKGROUND_CONTEXT, type Context, type SessionId, uuidv7 } from "@earendil-works/pi-roam/v1";
 import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
 import { AgentConversation } from "@earendil-works/pi-roam/v1/sessions";
 import {
 	type Access,
 	ArrowUpwardIcon,
+	CloseIcon,
 	Components,
 	EditIcon,
-	ErrorLine,
 	useAction,
 	useComponent,
 	useHeld,
 	useMessages,
 	useMessageText,
 	useRegistry,
+	WarningIcon,
 } from "@earendil-works/pi-roam/v1/web";
 import { FileLinks } from "@earendil-works/pi-roam/v1/web/files";
 import type { ComposerButtonProps } from "@earendil-works/pi-roam/v1/web/transcript";
@@ -24,7 +25,7 @@ import { type MouseEvent, type TouchEvent, useCallback, useEffect, useMemo, useR
 import { focusAboveKeyboard } from "./above-keyboard.ts";
 import { useArchive } from "./archive.tsx";
 import { Fitting, MyChoice, Replies, type Step, type Suggested } from "./contract.ts";
-import type { Asks, PillAction, Where } from "./contract.web.ts";
+import type { Asks, PillAction, Stuck, Where } from "./contract.web.ts";
 import { say } from "./done.tsx";
 import { ARCHIVE } from "./ids.ts";
 import { KeyMark } from "./mark.tsx";
@@ -89,8 +90,10 @@ function Pills({
 	const { steps, key: words } = suggested;
 	const { t } = useMessages(messages);
 	const action = useAction(send);
-	// An action's failure is said over the row: beside the pill it would squeeze the others.
 	const doing = useAction();
+	// The action that couldn't be done: what the agent is asked stands in its place, as it would only fail again.
+	const [held, setHeld] = useState<Stuck & { readonly id: string }>();
+	const text = useMessageText();
 	const [sent, setSent] = useState(false);
 	const actions = useRegistry(Components);
 	const fitting = useFitting(
@@ -121,7 +124,16 @@ function Pills({
 	return (
 		<div className={styles.replies} data-studio-rests="" data-tung-replies="" ref={row}>
 			{mark}
-			<ErrorLine text={action.error ?? doing.error} />
+			<Trouble
+				close={() => {
+					setHeld(undefined);
+					// A run that does nothing takes the last one's failure away.
+					void action.run(() => {});
+					void doing.run(() => {});
+				}}
+				failed={action.error ?? doing.error}
+				stuck={held && text(held.stuck)}
+			/>
 			<FileLinks session={session}>
 				<fieldset
 					aria-label={t("suggested")}
@@ -143,6 +155,16 @@ function Pills({
 								send={() => submit(step.text)}
 								write={() => insert(step.text)}
 							/>
+						) : held?.id === step.action ? (
+							<Pill
+								focus={focus}
+								focusByTouch={focusByTouch}
+								key={`fix ${step.action}`}
+								label={t("fix")}
+								reply={text(held.ask)}
+								send={() => submit(text(held.ask))}
+								write={() => insert(text(held.ask))}
+							/>
 						) : (
 							<Offered id={step.action} key={`do ${step.action}`}>
 								{(action) => (
@@ -150,6 +172,7 @@ function Pills({
 										action={action}
 										doing={doing}
 										onKnown={tell}
+										onStuck={setHeld}
 										stillFits={fitting.look}
 										where={{ session, conversation, of: step.of }}
 									/>
@@ -224,6 +247,7 @@ function ActionPill({
 	where,
 	stillFits,
 	onKnown,
+	onStuck,
 }: {
 	readonly action: PillAction;
 	/** The row's: one at a time, and it says what failed. */
@@ -231,11 +255,27 @@ function ActionPill({
 	readonly where: Where;
 	readonly stillFits: (context: Context) => Promise<readonly string[]>;
 	readonly onKnown: (id: string) => void;
+	readonly onStuck: (stuck: Stuck & { readonly id: string }) => void;
 }) {
 	return action.archives === undefined ? (
-		<Doing action={action} archive={undefined} doing={doing} onKnown={onKnown} stillFits={stillFits} where={where} />
+		<Doing
+			action={action}
+			archive={undefined}
+			doing={doing}
+			onKnown={onKnown}
+			onStuck={onStuck}
+			stillFits={stillFits}
+			where={where}
+		/>
 	) : (
-		<DoingAway action={action} doing={doing} onKnown={onKnown} stillFits={stillFits} where={where} />
+		<DoingAway
+			action={action}
+			doing={doing}
+			onKnown={onKnown}
+			onStuck={onStuck}
+			stillFits={stillFits}
+			where={where}
+		/>
 	);
 }
 
@@ -253,6 +293,7 @@ function Doing({
 	where,
 	stillFits,
 	onKnown,
+	onStuck,
 	archive,
 }: DoingProps & { readonly archive: ReturnType<typeof useArchive> }) {
 	const text = useMessageText();
@@ -303,6 +344,7 @@ function Doing({
 			try {
 				const done = await press.run(context);
 				if (done === undefined) return;
+				if ("stuck" in done) return onStuck({ ...done, id });
 				say({ done: typeof archive === "function" ? await archive(done.said, context) : done });
 				if (there.current) setSpent(true);
 			} catch (error) {
@@ -322,14 +364,48 @@ function Doing({
 	);
 }
 
+/** What went wrong, over the row: one line in ink with a sign, amber where a press on the row clears it, else red. */
+function Trouble({
+	failed,
+	stuck,
+	close,
+}: {
+	readonly failed: string | undefined;
+	readonly stuck: string | undefined;
+	readonly close: () => void;
+}) {
+	const { t } = useMessages(messages);
+	const says = failed ?? stuck;
+	if (says === undefined) return null;
+	return (
+		<div
+			className={styles.trouble}
+			data-failed={failed === undefined ? undefined : ""}
+			data-tung-trouble=""
+			role="alert"
+		>
+			<span className={styles.sign}>
+				<WarningIcon />
+			</span>
+			<span className={styles.says}>{says}</span>
+			<IconButton aria-label={t("dismiss")} className={styles.close} hierarchy="tertiary" onClick={close}>
+				<CloseIcon />
+			</IconButton>
+		</div>
+	);
+}
+
 function Pill({
 	reply,
+	label = reply,
 	send,
 	write,
 	focus,
 	focusByTouch,
 }: {
 	readonly reply: string;
+	/** What the pill says, where the reply is too long for it. */
+	readonly label?: string;
 	readonly send: () => void;
 	/** Writes the reply into the box, which leaves the focus where it is. */
 	readonly write: () => void;
@@ -367,7 +443,7 @@ function Pill({
 			>
 				{onArrow ? <EditIcon /> : <ArrowUpwardIcon />}
 			</span>
-			<Chip.Label>{reply}</Chip.Label>
+			<Chip.Label>{label}</Chip.Label>
 		</Chip.Root>
 	);
 }
