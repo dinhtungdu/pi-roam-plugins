@@ -2,7 +2,7 @@
 import { orbsPlugin } from "./plugin.ts";
 
 const en = {
-	Orb: "Orb",
+	orb: "Orb",
 	starting: "Starting Orb…",
 	failed: "No Orb",
 	works: "This session's commands, files and terminals are in an Amp Orb. It pauses by itself about 20 minutes after the last work, and wakes with the next.",
