@@ -97,6 +97,10 @@
 	font-size: 0;
 }
 
+[data-coding-start-places] [data-tung-just-orb] > * {
+	display: none;
+}
+
 [data-coding-start-places] [data-tung-just-orb]::before {
 	content: attr(data-tung-just-orb);
 	font-size: var(--tung-orb-size);
