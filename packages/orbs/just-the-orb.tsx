@@ -4,15 +4,7 @@
 // the orb's size to choose, after the model.
 import { Button } from "@earendil-works/elanor-react";
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
-import {
-	CloudIcon,
-	ErrorLine,
-	RowNote,
-	RowSheet,
-	useAction,
-	useHeld,
-	useMessages,
-} from "@earendil-works/pi-roam/v1/web";
+import { CloudIcon, ErrorLine, RowSheet, useAction, useHeld, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useState } from "react";
 import styles from "./button.module.css";
 import { MACHINE, NextSize, SIZES } from "./contract.ts";
@@ -93,7 +85,6 @@ function SizeButton({ workspace }: { readonly workspace: WorkspaceId }) {
 											}
 								}
 							/>
-							<RowNote>{t("sizeNextNote")}</RowNote>
 							<ErrorLine text={action.error} />
 						</>
 					)}
