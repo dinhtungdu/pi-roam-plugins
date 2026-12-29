@@ -4,7 +4,8 @@
 // that is shown so, by one mark on the conversation (`data-studio-chat`), and all else is style (`chat-foot.module.css`).
 // The line under it (model, place, figures) is seen when the person wants it (`line-switch.tsx`), or while something it
 // opened stands on it, as Choose model does. On a desktop the box is Pi's own, and that line always there in Coding; in a chat
-// another app shows, or a popup, it is as on a phone.
+// another app shows it is as on a phone. A small pane (`data-studio-small-chat`) has the phone's row on a desktop too: there the
+// cursor may be in the box while it is at rest, and the first letter opens it.
 import { Composer, IconButton } from "@earendil-works/elanor-react";
 import { createPortal, KeyboardIcon, useMessages, useSheet } from "@earendil-works/pi-roam/v1/web";
 import { usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
@@ -38,6 +39,7 @@ export function ChatFoot({ report }: AttacherProps) {
 	const { t } = useMessages(messages);
 	const phone = useSyncExternalStore(watchPhone, isPhone);
 	const [foot, setFoot] = useState<HTMLElement>();
+	const small = phone || (foot?.closest("[data-studio-small-chat]") ?? null) !== null;
 	const find = useCallback(
 		(mark: HTMLElement | null) => setFoot(mark?.closest<HTMLElement>("[data-main-foot]") ?? undefined),
 		[],
@@ -46,8 +48,8 @@ export function ChatFoot({ report }: AttacherProps) {
 	return (
 		<>
 			<span hidden ref={find} />
-			{foot === undefined ? null : phone ? (
-				<Foot foot={foot} />
+			{foot === undefined ? null : small ? (
+				<Foot foot={foot} phone={phone} />
 			) : foot.closest("[data-coding-app]") === null ? (
 				<Line foot={foot} />
 			) : null}
@@ -70,7 +72,7 @@ function Line({ foot }: { readonly foot: HTMLElement }) {
 	return null;
 }
 
-function Foot({ foot }: { readonly foot: HTMLElement }) {
+function Foot({ foot, phone }: { readonly foot: HTMLElement; readonly phone: boolean }) {
 	const { t } = useMessages(messages);
 	const { empty } = Composer.useStatus();
 	const written = Composer.useValue((value) => value);
@@ -78,7 +80,9 @@ function Foot({ foot }: { readonly foot: HTMLElement }) {
 	const [open, setOpen] = useState(!empty);
 	const [wanted] = usePreference(LineShown);
 	/** Back closes it before it leaves the chat. Begun before anything moves, as Pi notes where the chat stands then. */
-	const enter = useEffectEvent(() => sheet.open("box", { ended: () => close() }));
+	const enter = useEffectEvent(() => {
+		if (phone) sheet.open("box", { ended: () => close() });
+	});
 	const leant = useLeantOn(foot, () => enter());
 	const keys = useKeysPlace(foot);
 	const chat = chatOf(foot);
@@ -144,21 +148,34 @@ function Foot({ foot }: { readonly foot: HTMLElement }) {
 
 	// What a plugin, a quote or a file put into it is there to be seen. Sent, with the cursor elsewhere, it is done with.
 	const before = useRef(written);
+	/** Emptied by hand it stays open: more is about to be written. */
+	const deleted = useRef(false);
 	useLayoutEffect(() => {
 		if (before.current === written) return;
 		before.current = written;
 		// Not at once: what is put in may be taken out again by the same press.
 		const settled = setTimeout(() => {
 			if (!empty) begin();
+			else if (!phone && !deleted.current) setOpen(false);
 			else if (document.activeElement !== textOf(foot)) leave();
 		});
 		return () => clearTimeout(settled);
-	}, [foot, written, empty]);
+	}, [foot, phone, written, empty]);
 
 	useEffect(() => {
 		const listening = new AbortController();
 		const { signal } = listening;
-		foot.addEventListener("focusin", ({ target }) => target === textOf(foot) && begin(), { signal });
+		foot.addEventListener("focusin", ({ target }) => phone && target === textOf(foot) && begin(), { signal });
+		// With a mouse and keys the cursor alone opens nothing, the first letter does, one still being composed too.
+		foot.addEventListener(
+			"beforeinput",
+			({ inputType, target }) => {
+				if (target !== textOf(foot)) return;
+				deleted.current = inputType.startsWith("delete");
+				if (!deleted.current) begin();
+			},
+			{ signal },
+		);
 		foot.addEventListener(
 			"focusout",
 			() => setTimeout(() => document.hasFocus() && !foot.contains(document.activeElement) && left()),
@@ -212,7 +229,7 @@ function Foot({ foot }: { readonly foot: HTMLElement }) {
 		keyboard.observe(root, { attributes: true, attributeFilter: ["data-studio-keyboard"] });
 		signal.addEventListener("abort", () => keyboard.disconnect());
 		return () => listening.abort();
-	}, [foot, chat]);
+	}, [foot, chat, phone]);
 	const left = useEffectEvent(() => empty && leave());
 
 	return keys === undefined

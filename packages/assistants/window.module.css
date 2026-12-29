@@ -42,9 +42,9 @@
 	z-index: 40;
 	display: flex;
 	flex-direction: column;
-	/* Where it stands is worked out (`place.ts`). As high as a quick question needs, so that his box is near his face. */
+	/* Where it stands is worked out (`place.ts`). Most of its height is the chat's. */
 	inset-block-start: 48px;
-	block-size: min(440px, calc(100dvh - 72px));
+	block-size: min(600px, calc(100dvh - 72px));
 	inset-inline-end: 16px;
 	inline-size: min(420px, calc(100vw - 32px));
 	overflow: hidden;

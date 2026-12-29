@@ -60,7 +60,7 @@ closes again when you leave it empty.
 | No model, not signed in, machine offline | a line above the row |
 
 Back closes whatever is open before it leaves the chat. The switch covers every chat. On a desktop, Coding always shows the
-model line; other apps' chats and an assistant's popup follow the switch. Phones on their side, tablets, narrow desktop
+model line; other apps' chats and an assistant's popup follow the switch, and the popup has the phone's row too. Phones on their side, tablets, narrow desktop
 windows, Home and New session keep Pi's normal message box.
 
 ## How it works
@@ -122,6 +122,7 @@ file. While Studio is off, nothing reads what you contribute.
 | Rows on Home | Collect `homeRows("<its name>", source)` (`home-rows.ts`) |
 | Session-style tabs | Put Elanor's `Tabs` in an element with `data-studio-tabs=""` |
 | Panes side by side | `data-studio-panes=""` on the row of columns, `data-studio-pane=""` on the working part of each. Use `"scrolls"` if it scrolls itself. Desktop only |
+| A phone's small message box in a small pane | `data-studio-small-chat=""` round the chat. On a desktop the first letter typed opens it, and sending closes it |
 | An amber question card outside a chat | Put Pi's `RequestCard` in an element with `data-studio-asks=""` |
 | A page's main action | A `TitleBarItem` whose `id` ends in `.page-act`. On a phone it goes at the end of the bar. The page's name is Pi's `TitleBarTitle`. Example: `packages/tutor/page-head.tsx` |
 | A button on every page | A `TitleBarItem` from a page hold whose `id` ends in `.every-page`. On a phone it is 48 by 46, in the bottom bar |

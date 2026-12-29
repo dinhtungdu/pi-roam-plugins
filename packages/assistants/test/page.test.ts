@@ -97,6 +97,16 @@ describe("Alfred", { concurrency: 3 }, () => {
 				await shot("1-page");
 				await browser.click("[data-assistant]");
 				const box = "[data-assistant-panel] [data-message]";
+				/** On a desktop he is just written to: his box is a small row until the first letter, and again once that is sent. */
+				const write = async (text: string) => {
+					if (name !== "desktop") return browser.type(box, text);
+					const is = (how: string) =>
+						browser.wait(`document.querySelector("[data-assistant-panel] [data-studio-chat='${how}']") !== null`);
+					await is("rest");
+					await browser.wait(`document.activeElement === document.querySelector("${box}")`);
+					await browser.call("Input.insertText", { text });
+					await is("open");
+				};
 				/** Closes it by a press on `by`, and sees where it goes. */
 				const into = async (by: string) => {
 					const him = await browser.evaluate<{ top: number; bottom: number; left: number; right: number }>(
@@ -129,14 +139,15 @@ describe("Alfred", { concurrency: 3 }, () => {
 				if (name !== "phone")
 					await browser.wait(`document.activeElement?.closest("[data-assistant-panel]") !== null`);
 				else await browser.evaluate(`document.querySelector("${box}").focus()`);
-				await browser.type(box, "What colour is it?");
+				await write("What colour is it?");
+				await shot("2b-written");
 				await browser.click("[data-assistant-panel] [data-composer-send]");
 				await browser.wait(
 					`document.querySelector("[data-assistant-panel]").textContent.includes("as of this morning")`,
 				);
 				await shot("3-answered");
 				if (name !== "phone") {
-					// Called again and again, from the page's own box too, he is ready to be written to, and is no taller than a quick question needs.
+					// Called again and again, from the page's own box too, he is ready to be written to, and leaves the page its room.
 					for (let time = 0; time < 3; time++) {
 						await into("[data-assistant-close]");
 						await browser.click(shopBox);
@@ -154,7 +165,7 @@ describe("Alfred", { concurrency: 3 }, () => {
 					const { top, bottom } = await browser.evaluate<{ top: number; bottom: number }>(
 						`document.querySelector("[data-assistant-panel]").getBoundingClientRect().toJSON()`,
 					);
-					assert.ok(bottom - top <= 440, `short: ${bottom - top}`);
+					assert.ok(bottom - top <= 600, `short: ${bottom - top}`);
 				}
 				if (name === "phone") {
 					// Out of him, and clear of the bar he stands in, which is still in use.
@@ -208,7 +219,7 @@ describe("Alfred", { concurrency: 3 }, () => {
 					await pause(500);
 				}
 				if (name === "phone") await browser.evaluate(`document.querySelector("${box}").focus()`);
-				await browser.type(box, "Have the sign match.");
+				await write("Have the sign match.");
 				await browser.click("[data-assistant-panel] [data-composer-send]");
 				// Left at once, while he is at it.
 				await browser.wait(

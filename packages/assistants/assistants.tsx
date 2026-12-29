@@ -309,7 +309,6 @@ function Panel({
 	const cares = useHouse(him)?.cares.length ?? 0;
 	const shown = useLetter(mood);
 	const narrow = useNarrowViewport();
-	const scale = narrow ? 3 : 4;
 	const pull = usePull(panel, narrow, goes, close);
 	useReadyToWrite(panel, session !== "");
 	return (
@@ -324,7 +323,7 @@ function Panel({
 			style={place}
 		>
 			<header className={styles.head} {...pull}>
-				<Figure look={him.look} mood={shown} scale={scale} />
+				<Figure look={him.look} mood={shown} scale={3} />
 				<div className={styles.who}>
 					<h2 className={styles.name}>{him.name}</h2>
 					{cares > 0 ? <p className={styles.cares}>{t("caring", cares)}</p> : null}
@@ -346,7 +345,7 @@ function Panel({
 				</IconButton>
 			</header>
 			<ErrorLine text={error} />
-			<div className={styles.chat} data-studio-pane="">
+			<div className={styles.chat} data-studio-pane="" data-studio-small-chat="">
 				{session === "" ? null : <SessionFrame session={sessionOf(session as unknown as WorkspaceId)} />}
 			</div>
 		</section>
