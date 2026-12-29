@@ -120,7 +120,7 @@ file. While Studio is off, nothing reads what you contribute.
 | --- | --- |
 | A session's creature | `SessionFace` (`session-face.ts`): `{ session, mood, size? }`. Get it with `useComponent`; it is `undefined` while Studio is off |
 | Your own face for a session you keep | Collect `ownFace("<its name>", face)` (`own-face.ts`) |
-| Only some acts in a session's menu | Collect `ownActs("<its name>", source)` (`own-acts.ts`) |
+| Only some acts in a session's menu, or your own way to open it from Home | Collect `ownActs("<its name>", source)` (`own-acts.ts`); `open` replaces its page in Coding |
 | A sign after a session's name | Collect `sessionSign("<its name>", sign)` (`session-sign.ts`) |
 | Rows on Home | Collect `homeRows("<its name>", source)` (`home-rows.ts`) |
 | Session-style tabs | Put Elanor's `Tabs` in an element with `data-studio-tabs=""` |

@@ -2,8 +2,11 @@
 import { componentOf } from "@earendil-works/pi-roam/v1/web";
 import type { ComponentType } from "react";
 
-/** `acts`: the ids of the menu's items that fit it, Pi's (`pi.coding.settings`) and plugins'. */
-export type OwnActs = { readonly session: string; readonly acts: readonly string[] };
+/**
+ * `acts`: the ids of the menu's items that fit it, Pi's (`pi.coding.settings`) and plugins'. `open`: where a press on it
+ * in a list (Home's) goes instead of its page in Coding, such as an assistant's popup.
+ */
+export type OwnActs = { readonly session: string; readonly acts: readonly string[]; readonly open?: () => void };
 
 /** Draws nothing, and tells the sessions of its plugin, at first and at each change. */
 export type ActsSource = ComponentType<{ readonly onSessions: (sessions: readonly OwnActs[]) => void }>;

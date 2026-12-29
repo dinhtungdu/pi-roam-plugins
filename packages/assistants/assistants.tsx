@@ -28,7 +28,7 @@ import { CAST } from "./cast.ts";
 import type { Character } from "./character.ts";
 import { Face, type Mood } from "./face.tsx";
 import { Figure } from "./figure.tsx";
-import { useMemoryPage } from "./its-acts.tsx";
+import { callers, useMemoryPage } from "./its-acts.tsx";
 import { lookingNow, selectedNow } from "./looking.ts";
 import { messages } from "./messages.ts";
 import { useHouse, useMine, useMood, useWords } from "./mine.ts";
@@ -112,6 +112,18 @@ function Assistant({
 		if (mine !== undefined) void call.run((ctx) => mine.plain.call({ character: him.id }, ctx));
 	};
 	useCommand(Ask, isFirst && mine !== undefined && !atHis ? toggle : undefined);
+	// Called from elsewhere (his row on Home), he comes; open already, he stays.
+	const calls = useRef(toggle);
+	calls.current = () => {
+		if (!open) toggle();
+	};
+	useEffect(() => {
+		const call = () => calls.current();
+		callers.set(him.id, call);
+		return () => {
+			if (callers.get(him.id) === call) callers.delete(him.id);
+		};
+	}, [him.id]);
 	if (mine === undefined) return null;
 	return (
 		<>

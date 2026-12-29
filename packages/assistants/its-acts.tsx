@@ -40,10 +40,23 @@ export const Memory: RailAction = {
 
 const ACTS = [Memory.id, Permissions.id, "pi.coding.settings"];
 
+/** By character: opens his popup where his face stands (`assistants.tsx`), so a press on his row (Home's) calls him. */
+export const callers = new Map<string, () => void>();
+
 export const ItsActs: ActsSource = ({ onSessions }) => {
 	const houses = useMine()?.data.houses;
 	for (const { session } of houses ?? []) theirs.add(session);
-	useEffect(() => onSessions((houses ?? []).map(({ session }) => ({ session, acts: ACTS }))), [houses, onSessions]);
+	useEffect(
+		() =>
+			onSessions(
+				(houses ?? []).map(({ session, character }) => ({
+					session,
+					acts: ACTS,
+					open: () => callers.get(character)?.(),
+				})),
+			),
+		[houses, onSessions],
+	);
 	return CAST.map((him) => {
 		const session = houses?.find(({ character }) => character === him.id)?.session;
 		return session === undefined ? null : <KnowsPage him={him} key={him.id} session={session} />;

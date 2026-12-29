@@ -13,6 +13,7 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import { TimeAgo } from "@earendil-works/pi-roam/v1/web/sessions";
 import { type ComponentType, useMemo, useRef, useState } from "react";
+import { useKept } from "./acts-kept.tsx";
 import type { Entry } from "./agenda.ts";
 import { holdAhead, mainOf } from "./ahead.ts";
 import type { SessionRow } from "./awake.ts";
@@ -33,6 +34,12 @@ export function Row({ entry, known, says }: { readonly entry: Entry; readonly kn
 	const kindIcon = useKindIcon();
 	const preHold = usePreHold();
 	const href = useHref(entry, known);
+	// A session another plugin keeps may open its own way (an assistant's popup), not as a page in Coding.
+	const kept = useKept();
+	const opens =
+		of.is === "session"
+			? [...kept.values()].flat().find(({ session }) => session === of.session.id)?.open
+			: undefined;
 	const about = entry.says === undefined ? undefined : known.session(entry.says);
 	const row =
 		of.is === "session" ? known.session(of.session.id) : of.is === "thing" ? known.thing(of.thing.id) : undefined;
@@ -42,6 +49,11 @@ export function Row({ entry, known, says }: { readonly entry: Entry; readonly kn
 			className={styles.row}
 			data-studio-card={of.is === "session" ? of.session.id : entry.key}
 			href={href}
+			onClick={(event) => {
+				if (opens === undefined || event.metaKey || event.ctrlKey || event.shiftKey) return;
+				event.preventDefault();
+				opens();
+			}}
 			onPointerDown={() => {
 				if (of.is === "session" && row !== undefined)
 					holdAhead(preHold, { session: row.row as WorkspaceId, main: mainOf(row.summary) });

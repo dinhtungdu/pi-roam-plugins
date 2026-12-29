@@ -15,7 +15,7 @@ Personal assistants you can call from any page. For now there is one: Alfred, a 
 - **He reminds you**, if the Automation plugin is on. With Notify, reminders reach your phone.
 - **He stands at the top of his popup** and shows how things are: tea when free, a covered tray while working, a letter for a new answer,
   the cover on the floor after a failure. He dozes from 23 to 6. While it is closed, his speech bubble shows at his face in the bar.
-  His session isn't listed in Coding's sidebar; the popup opens it as a page.
+  His session isn't listed in Coding's sidebar; his row on Home opens the popup, and the popup opens it as a page.
 
 ## Permissions
 
