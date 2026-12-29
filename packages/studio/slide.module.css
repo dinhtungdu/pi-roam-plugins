@@ -34,6 +34,8 @@
 	:root:has([data-coding-drawer-kept][data-studio-under]:not([hidden])) [data-frame] > main {
 		overflow: clip;
 		box-shadow: var(--studio-edge);
+		/* Its own layer while it moves, so a swipe redraws nothing of the chat. */
+		will-change: transform;
 	}
 
 	:root:has([data-coding-drawer][data-open]:not([data-ending-style])) [data-frame] > main {

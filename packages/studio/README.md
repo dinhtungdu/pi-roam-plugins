@@ -10,7 +10,7 @@ Makes Pi simpler to get around and calmer to look at.
 - **Phone:** a bar at the bottom has Home, your apps and the Inbox with its count. Profile and Settings are under your
   initial at the top. Press Coding while it is open to show its list.
 - **The list of sessions on a phone** lies still between the top and bottom bars: swipe right or press its button and the
-  page's pane slides off it to the right, as a desktop's sidebar opens beside it. Tap the pane or swipe back to close it.
+  page's pane slides off it to the right, following your thumb, as a desktop's sidebar opens beside it. Swipe left anywhere or tap the pane to close it.
 - **Home** has the message box, then what needs you, what is running, what is due today and what you used last. It covers
   all of Pi, not only sessions. Cmd+J (Ctrl+J) goes there and back.
 - **Needs you** shows in the bar when a session failed or has an answer you haven't seen. Press it, or Cmd+Shift+J, to
