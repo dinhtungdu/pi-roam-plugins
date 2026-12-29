@@ -1,7 +1,7 @@
 // Pi's location menu calls an orb picked as a place's default "Scratch folder at Amp Orb", under "<place>'s folder", as if
 // it were a folder on a machine. An orb is new for each session and has no folder to speak of, so the row reads "Amp Orb"
 // and its group "<place>'s default". Under "Folder on Amp Orb", Home and Browse… are hidden: only its scratch folder means
-// anything there. The words are Pi's, so they are marked and their style (`button.module.css`) shows ours
+// anything there; with the orb the place's default above, the whole group goes, as the same choice twice. The words are Pi's, so they are marked and their style (`button.module.css`) shows ours
 // in their place, by the names Pi puts on the rows.
 
 import { messages as sessions } from "@earendil-works/pi-roam/v1/sessions";
@@ -24,6 +24,11 @@ export function MenuWords() {
 		const hide = () => {
 			for (const group of document.querySelectorAll<HTMLElement>(`${MENU} [data-command-group]`)) {
 				if (group.firstElementChild?.textContent !== onOrb) continue;
+				// With the orb as the place's default above, its scratch folder is the same choice twice.
+				if (document.querySelector(`${MENU} [data-command-row=${CSS.escape(row)}]`) !== null) {
+					group.dataset.tungOrbAway = "";
+					continue;
+				}
 				for (const name of [home, browse]) {
 					const found = group.querySelector<HTMLElement>(`[data-command-row=${CSS.escape(name)}]`);
 					if (found !== null) found.dataset.tungOrbAway = "";

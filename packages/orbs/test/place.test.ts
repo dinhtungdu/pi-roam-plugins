@@ -106,7 +106,7 @@ it(
 			await browser.wait(there("[data-command-menu] [data-tung-orb-heading]"));
 			await shot("menu");
 			const shownRows = `[...document.querySelectorAll("[data-command-menu] [data-command-row]")].filter((each) => each.offsetParent !== null).map((each) => each.dataset.commandRow).join("|")`;
-			assert.doesNotMatch(String(await browser.evaluate(shownRows)), /\|Home\||Browse/);
+			assert.equal(await browser.evaluate(shownRows), "Scratch folder at Amp Orb|This device");
 			await browser.click(DEVICE);
 			await browser.wait(`!${there("[data-command-menu]")}`);
 			await browser.wait(there("[data-coding-start-places] [data-sessions-location]"));
