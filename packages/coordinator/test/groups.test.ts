@@ -56,7 +56,8 @@ describe("the overview's groups", () => {
 			row("old", { age: QUIET_MS + 1 }),
 		];
 		assert.deepEqual(grouped(rows, { resolved: ["done"], asking: ["asks"] }), {
-			waiting: ["asks", "failed"],
+			waiting: ["asks"],
+			failed: ["failed"],
 			working: ["works"],
 			unread: ["news"],
 			idle: ["idle"],

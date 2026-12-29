@@ -2,6 +2,8 @@
 
 ### Added
 
+- Threads shows what was made as pictures, groups with headings that fold, a search from five threads on, and under a thread what it made.
+- A curve joins a thread's report to what the coordinator wrote about it.
 - A thread with more than two steps lists them, and its row says which one it is at: "Step 2 of 5 · Compare the prices".
 - The coordinator can't wait for a subagent any more: such a call is refused, so what you write never waits behind one.
 - **Add context** in New coordinator: files, folders and notes it has from its first message on.

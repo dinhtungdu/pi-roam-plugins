@@ -1,35 +1,62 @@
-// The threads, one list: what waits for the reader first, then what works, what is new, and the rest, those done with
-// folded away. A row is a link to its thread: its session's sign, its name, where it stands in a sentence, a lock for a
-// Private one, and when it was last active. What a thread asks the reader stands under its row, answered there.
+// The threads by what they need from the reader, each group under a heading with its number that folds it: what waits for
+// them, what is new to them, what failed, what works, and the rest, those done with folded away. Over them what was made
+// (`artifacts.tsx`), and a search once there are many. A row is a link to its thread: its session's sign, its name, where
+// it stands in a sentence, a lock for a Private one, and when it was last active; what the thread asks stands under it,
+// answered there, and what came of it (`thread-made.tsx`). The layout follows the Threads panel of
+// https://github.com/benvinegar/pi-roam-projects (MIT, © Ben Vinegar).
 
-import { Collapsible, IconButton } from "@earendil-works/elanor-react";
-import type { RequestView, WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { IconButton } from "@earendil-works/elanor-react";
+import {
+	matchesWords,
+	type RequestView,
+	type SelectionRow,
+	type ThingId,
+	type WorkspaceId,
+} from "@earendil-works/pi-roam/v1";
 import {
 	type Access,
-	ExpandMoreIcon,
 	LockIcon,
 	RestartAltIcon,
+	SearchField,
 	TaskAltIcon,
 	useAction,
 	useLinks,
 	useMessages,
 	usePageSlot,
+	useSelection,
 } from "@earendil-works/pi-roam/v1/web";
 import { reasonOf, TimeAgo, useFailureWords } from "@earendil-works/pi-roam/v1/web/sessions";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./app.module.css";
+import { Artifacts } from "./artifacts.tsx";
 import { Card } from "./asked-in-chat.tsx";
-import type { CoordinatorKind } from "./contract.ts";
+import { type CoordinatorKind, Results } from "./contract.ts";
 import { Face } from "./face.tsx";
-import { GROUPS, type Thread } from "./groups.ts";
+import { Folding } from "./folding.tsx";
+import { GROUPS, type Group, type Thread } from "./groups.ts";
 import { HoldState } from "./hold-state.tsx";
 import { messages } from "./messages.ts";
 import { stepNow } from "./plan.ts";
-import { ClosedThread, ResolvedOpen } from "./slots.ts";
+import { ClosedThread } from "./slots.ts";
+import { ThreadMade } from "./thread-made.tsx";
 import type { ThreadsHeld } from "./threads-held.ts";
 
 /** The Coordinator as someone who marks threads resolved holds it. */
 export type Resolve = Access<typeof CoordinatorKind.contract, "mark">;
+
+/** From how many threads on a search is worth its room. */
+const SEARCH_FROM = 5;
+
+const TITLES = {
+	waiting: "groupWaiting",
+	unread: "groupUnread",
+	failed: "groupFailed",
+	working: "groupWorking",
+	idle: "groupIdle",
+	resolved: "groupResolved",
+} as const satisfies Record<Group, string>;
+
+const NONE: readonly SelectionRow<ThingId>[] = [];
 
 /** The list of `workspace`'s `threads` (see the file's head). */
 export function Overview({
@@ -43,44 +70,65 @@ export function Overview({
 	readonly resolve: Resolve | undefined;
 }) {
 	const { t } = useMessages(messages);
-	const [open, setOpen] = usePageSlot(ResolvedOpen, workspace);
+	const [query, setQuery] = useState("");
+	const results = useSelection(Results, { workspace });
+	const made = results.kind === "ready" ? results.rows : NONE;
+	const byThread = useMemo(() => Map.groupBy(made, ({ parent }) => parent), [made]);
 	if (threads.kind !== "ready") return <HoldState hold={threads} />;
-	if (threads.count === 0)
+	// Together: what was made stands over the threads, and would push them down as it came.
+	if (results.kind === "loading") return null;
+	if (threads.count === 0 && made.length === 0)
 		return (
 			<p className={styles.empty} data-coordinator-no-threads="">
 				{t("noThreads")}
 			</p>
 		);
-	const resolved = threads.groups.get("resolved")!;
-	const row = (thread: Thread<RequestView>) => (
-		<Row key={thread.session} resolve={resolve} thread={thread} workspace={workspace} />
+	const searches = threads.count >= SEARCH_FROM;
+	const searching = searches && query.trim() !== "";
+	const found = ({ session, name, line }: Thread) =>
+		!searching ||
+		matchesWords([name, line, ...(byThread.get(session) ?? NONE).map((row) => row.name)].join(" "), query);
+	const groups = GROUPS.map((group) => ({ group, rows: threads.groups.get(group)!.filter(found) })).filter(
+		({ rows }) => rows.length > 0,
 	);
 	return (
 		<div className={styles.list} data-coordinator-overview="">
-			{GROUPS.map((group) => {
-				const rows = threads.groups.get(group)!;
-				return group === "resolved" || rows.length === 0 ? null : (
-					<section data-coordinator-group={group} key={group}>
-						{rows.map(row)}
-					</section>
-				);
-			})}
-			{resolved.length === 0 ? null : (
-				<Collapsible.Root
-					data-coordinator-group="resolved"
-					onOpenChange={(next: boolean) => setOpen(next)}
-					open={open}
-					render={<section />}
-				>
-					<h3 className={styles.heading}>
-						<Collapsible.Trigger className={styles.fold} data-coordinator-fold="">
-							{t("resolved")}
-							<ExpandMoreIcon />
-						</Collapsible.Trigger>
-					</h3>
-					<Collapsible.Panel>{resolved.map(row)}</Collapsible.Panel>
-				</Collapsible.Root>
+			{searches ? (
+				<div className={styles.search}>
+					<SearchField
+						autoFocus={false}
+						data={{ "data-coordinator-search": "" }}
+						onChange={setQuery}
+						placeholder={t("searchThreads")}
+						value={query}
+					/>
+				</div>
+			) : null}
+			{searching || made.length === 0 ? null : (
+				<Folding id="artifacts" title={t("artifacts")} workspace={workspace}>
+					<Artifacts rows={made} />
+				</Folding>
 			)}
+			{groups.map(({ group, rows }) => (
+				<Folding
+					id={group}
+					key={group}
+					open={searching}
+					title={t(TITLES[group], rows.length)}
+					workspace={workspace}
+				>
+					{rows.map((thread) => (
+						<Row
+							key={thread.session}
+							made={byThread.get(thread.session) ?? NONE}
+							resolve={resolve}
+							thread={thread}
+							workspace={workspace}
+						/>
+					))}
+				</Folding>
+			))}
+			{searching && groups.length === 0 ? <p className={styles.none}>{t("noneFound")}</p> : null}
 		</div>
 	);
 }
@@ -88,10 +136,13 @@ export function Overview({
 /** A thread's row, and what it asks the reader. */
 function Row({
 	thread,
+	made,
 	workspace,
 	resolve,
 }: {
 	readonly thread: Thread<RequestView>;
+	/** What it made for people, the newest first. */
+	readonly made: readonly SelectionRow<ThingId>[];
 	readonly workspace: WorkspaceId;
 	readonly resolve: Resolve | undefined;
 }) {
@@ -113,7 +164,10 @@ function Row({
 		: thread.asking
 			? "waitsForAnswer"
 			: thread.mark === "failed"
-				? "failed"
+				? // Its group's heading says it, but for one done with.
+					thread.resolved
+					? "failed"
+					: undefined
 				: thread.status.summary?.run === "stopped"
 					? "stopped"
 					: undefined;
@@ -145,7 +199,7 @@ function Row({
 						) : null}
 					</span>
 					{words.length === 0 ? null : (
-						<span className={styles.line} data-coordinator-state={state}>
+						<span className={styles.stands} data-coordinator-state={state}>
 							{words.join(" · ")}
 						</span>
 					)}
@@ -153,6 +207,7 @@ function Row({
 				<TimeAgo at={thread.touchedAt} className={styles.time} />
 			</a>
 			{resolve === undefined ? null : <ResolveInRow resolve={resolve} thread={thread} />}
+			<ThreadMade made={made} session={thread.session} />
 			{thread.requests.map((request) => (
 				<Card key={request.request} request={request} />
 			))}

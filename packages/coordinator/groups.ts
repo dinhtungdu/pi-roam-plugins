@@ -6,7 +6,7 @@ import type { RowStatus, SessionStatus } from "@earendil-works/pi-roam/v1/web/se
 import type { Plan, ThreadNote } from "./contract.ts";
 
 /** The groups, in the order they show. */
-export const GROUPS = ["waiting", "working", "unread", "idle", "resolved"] as const;
+export const GROUPS = ["waiting", "unread", "failed", "working", "idle", "resolved"] as const;
 
 /** A group of threads (see `groupThreads`). */
 export type Group = (typeof GROUPS)[number];
@@ -36,8 +36,8 @@ export type Thread<R = unknown> = ThreadRow & {
 export const QUIET_MS = 7 * 24 * 60 * 60_000;
 
 /**
- * `rows` by group, each group the last active first: waiting for the reader (an open request they may answer, or it
- * failed), working, new to them, idle, and resolved (marked so, or idle for a week). An open request comes before all
+ * `rows` by group, each group the last active first: waiting for the reader (an open request they may answer), new to
+ * them, failed, working, idle, and resolved (marked so, or idle for a week). An open request comes before all
  * else, work before being resolved (someone gave it more), and being resolved before a failure or news: the
  * coordinator told what came of it in the chat, and its row keeps the mark of an answer not read.
  */
@@ -69,9 +69,7 @@ export function groupThreads<R>(
 		};
 		groups.get(groupOf(thread, facts.now))!.push(thread);
 	}
-	// What asks comes before what failed.
-	const asks = ({ requests }: Thread<R>) => (requests.length > 0 ? 1 : 0);
-	for (const threads of groups.values()) threads.sort((a, b) => asks(b) - asks(a) || b.touchedAt - a.touchedAt);
+	for (const threads of groups.values()) threads.sort((a, b) => b.touchedAt - a.touchedAt);
 	return groups;
 }
 
@@ -82,7 +80,7 @@ function groupOf(thread: Thread, now: number): Group {
 	if (thread.requests.length > 0) return "waiting";
 	if (thread.mark === "working") return "working";
 	if (thread.resolved) return "resolved";
-	if (thread.mark === "failed") return "waiting";
+	if (thread.mark === "failed") return "failed";
 	if (now - thread.touchedAt > QUIET_MS) return "resolved";
 	return thread.mark === "unread" ? "unread" : "idle";
 }

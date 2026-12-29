@@ -8,8 +8,10 @@ import {
 	homeRows as theirs,
 } from "../../studio/home-rows.ts";
 import { SessionFace as TheirFace } from "../../studio/session-face.ts";
+import { SESSION_SIGNS as THEIR_SIGNS, type SessionSignProps as TheirSign } from "../../studio/session-sign.ts";
 import { type HomeRow, type HomeSource, homeRows } from "../at-home.ts";
 import { SessionFace } from "../session-face.ts";
+import { SESSION_SIGNS, type SessionSignProps } from "../session-sign.ts";
 
 it("tells Studio's Home by the contract it declares", () => {
 	// Held by the types, both ways: a changed shape doesn't pass the check.
@@ -25,6 +27,12 @@ it("asks for a session's creature by the name and the props Studio has", () => {
 	const _mine: typeof SessionFace = TheirFace;
 	const _theirs: typeof TheirFace = SessionFace;
 	assert.equal(SessionFace.name, TheirFace.name);
+});
+
+it("reads what plugins say of a session where they say it to Studio", () => {
+	const _mine = (props: TheirSign): SessionSignProps => props;
+	const _theirs = (props: SessionSignProps): TheirSign => props;
+	assert.equal(SESSION_SIGNS, THEIR_SIGNS);
 });
 
 it("heads its page by the same file as Tutor", async () => {

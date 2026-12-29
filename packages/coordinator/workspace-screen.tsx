@@ -154,7 +154,8 @@ function FirstWords() {
 }
 
 /** Whether a thread asks the reader something, or failed. */
-const waitsAt = (threads: ThreadsHeld) => threads.kind === "ready" && threads.groups.get("waiting")!.length > 0;
+const waitsAt = (threads: ThreadsHeld) =>
+	threads.kind === "ready" && (["waiting", "failed"] as const).some((group) => threads.groups.get(group)!.length > 0);
 
 /** What the chat asks: the question that waits longest, unless it stands beside the chat already. */
 function askOf(threads: ThreadsHeld, shown: Shown, narrow: boolean): ChatAsk | undefined {

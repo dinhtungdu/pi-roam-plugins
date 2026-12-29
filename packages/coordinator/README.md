@@ -21,8 +21,13 @@ in the Global settings.
 - **The list** shows every coordinator you can open. What waits for you comes first.
 - **Chat, Threads and Context** are tabs on a phone. On a desktop the chat is beside the other two.
 - **A question for you** is an amber card you can answer in the chat or the list. A desktop shows it in the list only.
+- **Threads** has what was made at the top (the newest eight, as pictures), then the threads in groups you can fold. From five threads on
+  there is a search, which also looks at what a thread made. Under a thread are the things it made, and what other plugins say of its
+  session, such as [Worktrees](../worktrees)' pull request. The layout is after
+  [pi-roam-projects](https://github.com/benvinegar/pi-roam-projects) by Ben Vinegar (MIT).
 - **A thread at work** shows the step it is at, such as "Step 2 of 5 · Compare the prices", once it gave its steps.
-- **A report** from a thread is one line in the chat. Unfold it to read it all and open the thread.
+- **A report** from a thread is one line in the chat. Unfold it to read it all and open the thread. A curve leads from it to
+  what the coordinator wrote about it, if anything.
 - **Context** takes files, folders, documents, boards and, with [Notes](../notes), notes. **More…** has MCP servers, instructions
   and skills.
 - **Press the name** of a coordinator or thread for what you can do with it: new thread, goal and limit, Resolve, Open in Coding,
@@ -35,7 +40,7 @@ in the Global settings.
 
 - **A coordinator** is a place with its own session (the chat) and its threads, which are normal sessions. You can open, message,
   stop, move, share or archive a thread like any other, or start one yourself.
-- **Threads** are grouped by state: waiting for you, working, new for you, idle, resolved. A thread is resolved when you or the
+- **Threads** are grouped by state: waiting on you, ready for review (an answer you haven't seen), failed, working, idle, resolved. A thread is resolved when you or the
   coordinator say so, or after a quiet week.
 - **Context** lists what you added, and the documents, widgets and boards made here and in the threads.
 - **Files and folders in Context** are stored as Pi Instructions that name the path (`sources.ts`), so nothing is copied. The

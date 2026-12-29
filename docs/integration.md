@@ -37,7 +37,7 @@ Only what the owner's README lists under "For other plugins". `test/apart.ts` ch
 | Replies | `SessionLines`, `SessionActions` with `PillAction`, `ArchiveHolds`, `OffAtFirst`, `AnswerOffers`; `data-tung-next-steps` and `--replies-row` on the page | Worktrees, Tutor, Visuals, Studio; `ArchiveHolds` by Assistants, Coordinator and Worktrees |
 | Studio | `homeRows` | Tutor, Coordinator |
 | Studio | `SessionFace`, `data-studio-asks` | Coordinator |
-| Studio | `sessionSign` | Worktrees |
+| Studio | `sessionSign` | Worktrees; read by Coordinator too |
 | Studio | `data-studio-ends` | Coordinator, Tutor, Worktrees |
 | Studio | `data-studio-rests`, `data-studio-chat` | Dictation, Replies, Limits, Notify, Coordinator |
 | Studio | `ownFace`, `ownActs`, ids ending in `.every-page` | Assistants |

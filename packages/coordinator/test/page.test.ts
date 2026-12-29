@@ -138,6 +138,12 @@ describe("the app", { concurrency: 2 }, () => {
 			);
 			assert.equal(lines.length, 2);
 			for (const high of lines) assert.ok(high <= 30, `a report is one line, not ${high} high`);
+			// Both led to what the coordinator wrote under them.
+			await b.wait(`document.querySelectorAll("[data-coordinator-answered]").length === 2`);
+			const curve = await b.evaluate(
+				`getComputedStyle(document.querySelector("[data-coordinator-answered]"), "::before").borderInlineStart`,
+			);
+			assert.match(String(curve), /^1px solid (?!rgba\(0, 0, 0, 0\))/, "it is there to see");
 			// Its press unfolds all of it, with the way to what it made.
 			await b.evaluate(`document.querySelector('[data-coordinator-report="${at.prices}"] button').click()`);
 			await b.wait(shown(`[data-coordinator-report="${at.prices}"] [data-coordinator-made]`));
@@ -151,13 +157,34 @@ describe("the app", { concurrency: 2 }, () => {
 			const groups = await b.evaluate<string[]>(
 				`[...document.querySelectorAll("[data-coordinator-group]")].map((group) => group.dataset.coordinatorGroup)`,
 			);
-			assert.deepEqual(groups, ["waiting", "working", "unread", "resolved"]);
+			assert.deepEqual(groups, ["artifacts", "waiting", "unread", "failed", "working", "resolved"]);
+			assert.equal(await b.text('[data-coordinator-fold="working"]'), "Working · 1");
+			// What was made, as pictures over all, and under the thread that made it.
+			await b.wait(`document.querySelectorAll("[data-coordinator-artifact]").length === 2`);
+			await b.wait(
+				`[...document.querySelectorAll("[data-coordinator-artifact] [inert]")].some((each) => each.textContent.includes("Dalat Farm"))`,
+			);
+			await b.wait(`document.querySelectorAll('${row(at.prices)} [data-coordinator-thread-thing]').length === 2`);
 			assert.equal(await b.evaluate(NARROW), true);
-			assert.match(await b.text(row(at.reader)), /Failed · Send a message to try again/);
+			assert.match(await b.text(row(at.reader)), /Send a message to try again/);
 			await b.wait(
 				`document.querySelector('${row(at.permits)}').textContent.includes("Step 2 of 4 · Read the city's rules")`,
 			);
 			await shot("4-threads");
+			// A search finds a thread by its name and by what it made, also one done with.
+			const listed = `[...document.querySelectorAll("[data-coordinator-thread-row]")].filter((each) => each.checkVisibility()).map((each) => each.dataset.coordinatorThreadRow)`;
+			for (const [words, thread] of [
+				["cup costs", at.prices],
+				["colour", at.sign],
+			] as const) {
+				await b.type("[data-coordinator-search]", words);
+				await b.wait(`JSON.stringify(${listed}) === ${JSON.stringify(JSON.stringify([thread]))}`);
+				if (thread === at.sign) await shot("4-search");
+				await b.evaluate(
+					`(() => { const field = document.querySelector("input[data-coordinator-search], [data-coordinator-search] input"); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(field, ""); field.dispatchEvent(new Event("input", { bubbles: true })); })()`,
+				);
+			}
+			await b.wait(`${listed}.length === 4`);
 
 			// A thread opens in the app; Resolve is behind its name; its way back leads to the threads.
 			await b.click(`${row(at.prices)} a`);
@@ -174,7 +201,7 @@ describe("the app", { concurrency: 2 }, () => {
 			await b.click("[data-coordinator-back]");
 			await b.wait(shown("[data-coordinator-overview]"));
 			assert.equal(await b.evaluate(shown(row(at.prices))), false, "folded away");
-			await b.click("[data-coordinator-fold]");
+			await b.click('[data-coordinator-fold="resolved"]');
 			await b.wait(shown(`[data-coordinator-group="resolved"] ${row(at.prices)}`));
 
 			// What they made is as near.
@@ -198,6 +225,11 @@ describe("the app", { concurrency: 2 }, () => {
 			await b.wait(`document.querySelectorAll("[data-coordinator-report]").length === 3`);
 			// The coordinator has nothing to add to it, and with Studio on that takes no room.
 			await saidIn(world, at.session, (text) => text.includes("✓"), "nothing to add");
+			assert.equal(
+				await b.evaluate(`document.querySelectorAll("[data-coordinator-answered]").length`),
+				2,
+				"a tick is no answer to lead to",
+			);
 			if (STUDIO) await b.wait(`document.querySelector("[data-studio-no-room] [data-transcript-answer]") !== null`);
 			await shot("10-answered");
 			await b.click("[data-coordinator-name]");

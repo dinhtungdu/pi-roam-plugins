@@ -4,6 +4,15 @@ import { coordinatorPlugin } from "./plugin.ts";
 
 export const messages = coordinatorPlugin.messages({
 	en: {
+		searchThreads: "Search threads",
+		noneFound: "Nothing found",
+		artifacts: "Artifacts",
+		groupWaiting: (n: number) => `Waiting on you · ${n}`,
+		groupUnread: (n: number) => `Ready for review · ${n}`,
+		groupFailed: (n: number) => `Failed · ${n}`,
+		groupWorking: (n: number) => `Working · ${n}`,
+		groupIdle: (n: number) => `Idle · ${n}`,
+		groupResolved: (n: number) => `Resolved · ${n}`,
 		app: "Coordinator",
 		workspace: "Coordinator",
 		coordinator: "Coordinator",
@@ -85,6 +94,15 @@ export const messages = coordinatorPlugin.messages({
 		stepOf: (at: number, of: number) => `Step ${at} of ${of}`,
 	},
 	de: {
+		searchThreads: "Threads suchen",
+		noneFound: "Nichts gefunden",
+		artifacts: "Ergebnisse",
+		groupWaiting: (n: number) => `Wartet auf dich · ${n}`,
+		groupUnread: (n: number) => `Zum Ansehen · ${n}`,
+		groupFailed: (n: number) => `Fehlgeschlagen · ${n}`,
+		groupWorking: (n: number) => `In Arbeit · ${n}`,
+		groupIdle: (n: number) => `Ruhend · ${n}`,
+		groupResolved: (n: number) => `Erledigt · ${n}`,
 		app: "Koordinator",
 		workspace: "Koordinator",
 		coordinator: "Koordinator",

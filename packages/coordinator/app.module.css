@@ -259,14 +259,122 @@
 	padding: 8px 4px 32px;
 }
 
-.list > .none {
-	padding: 12px;
+/* Pi's heading of a group of rows, its words where the rows' signs begin. */
+.heading > h3 {
+	padding: 16px 12px 4px;
+	font-weight: 400;
 }
 
-.heading {
-	margin: 0;
-	padding: 12px;
+.search {
+	padding: 4px 12px 0;
+}
+
+.list > .none {
+	padding: 16px 12px;
+}
+
+/* What was made: cards in a line that goes sideways, on the rows' edges. */
+.artifacts {
+	display: flex;
+	gap: 8px;
+	padding: 4px 12px;
+	overflow-x: auto;
+	scroll-padding-inline: 12px;
+	scroll-snap-type: x proximity;
+	scrollbar-width: none;
+}
+
+.artifact.artifact {
+	flex: none;
+	display: flex;
+	flex-direction: column;
+	/* Two and the start of a third on a phone, so that it is seen to go on. */
+	inline-size: 156px;
+	box-sizing: border-box;
+	border: 1px solid var(--semantic-color-border-secondary);
+	border-radius: var(--semantic-dimension-radius-medium);
+	background: none;
+	color: var(--semantic-color-text-primary);
 	font: var(--semantic-typography-ui-secondary);
+	text-decoration: none;
+	overflow: clip;
+	scroll-snap-align: start;
+}
+
+.preview {
+	position: relative;
+	display: grid;
+	place-items: center;
+	block-size: 78px;
+	overflow: clip;
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	color: var(--semantic-color-icon-secondary);
+}
+
+/* The view as wide as a phone's, shrunk to the card. */
+.previewed {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-start: 0;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	inline-size: 390px;
+	block-size: 195px;
+	padding: 12px 16px;
+	background: var(--semantic-color-background-canvas);
+	pointer-events: none;
+	scale: 0.4;
+	transform-origin: 0 0;
+}
+
+.artifactFoot {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	padding: 6px 8px;
+	border-block-start: 1px solid var(--semantic-color-border-secondary);
+}
+
+.artifactFoot > :first-child {
+	flex: 1;
+}
+
+/* What came of a thread: it hangs from the middle of its sign, its chips under the name. */
+.made {
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	min-inline-size: 0;
+	padding: 0 12px 8px;
+	/* The row's edge, its sign and the gap after that. */
+	padding-inline-start: 57px;
+}
+
+.made::before {
+	content: "";
+	position: absolute;
+	inset-block-start: 0;
+	/* The middle of a sign of 33 after the row's edge. */
+	inset-inline-start: 28px;
+	/* Up to the chips, half of one down. */
+	inline-size: 22px;
+	block-size: 12px;
+	border: solid color-mix(in srgb, var(--semantic-color-border-primary) 45%, transparent);
+	border-width: 0 0 1px 1px;
+	border-end-start-radius: 8px;
+}
+
+.made > * {
+	max-inline-size: 100%;
+}
+
+.chipName {
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .fold {
@@ -397,6 +505,18 @@
 	font: var(--semantic-typography-ui-secondary);
 }
 
+/* Where a thread stands, in two lines at most. */
+.stands {
+	display: -webkit-box;
+	min-inline-size: 0;
+	overflow: hidden;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	overflow-wrap: anywhere;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+
 /* Who works there now, walking. */
 .crew {
 	display: flex;
@@ -496,6 +616,27 @@
 [data-transcript-user] > * > :not([data-transcript-drawn]):has(~ [data-transcript-drawn] .report),
 [data-transcript-user] > * > [data-transcript-drawn]:has(.report) ~ * {
 	display: none;
+}
+
+/* From its sign down to what the coordinator wrote about it: beside the column, so it moves nothing as it comes, and
+ * within the column's padding, 12 on a phone. */
+.report {
+	position: relative;
+}
+
+.report[data-coordinator-answered]::before {
+	content: "";
+	position: absolute;
+	/* The middle of its line. */
+	inset-block-start: 14px;
+	/* Up to the first line of the answer, over the rows' own space. */
+	inset-block-end: -24px;
+	inset-inline-start: -8px;
+	inline-size: 6px;
+	border: solid color-mix(in srgb, var(--semantic-color-border-primary) 45%, transparent);
+	border-width: 1px 0 0 1px;
+	border-start-start-radius: 8px;
+	pointer-events: none;
 }
 
 .reportLine {
