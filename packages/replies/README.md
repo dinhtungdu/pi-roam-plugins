@@ -20,7 +20,8 @@ The best pill comes first. The row scrolls sideways and goes away when the agent
 | Open #12 | opens the pull request on GitHub | [Worktrees](../worktrees) |
 
 A finished session has one last step: a plugin's while it has one, else Archive. Archive shows unless a plugin holds the session, as
-Worktrees does while a pull request is open.
+Worktrees does while a pull request is open. Words that end the session, such as "Put it on main, then archive this session", show only where a
+plugin says where the session stands, so an assistant's conversation that never ends gets none.
 
 An action shows only when it can be done now. Nothing offers to end a session while a question, request or failure is open.
 
