@@ -101,11 +101,15 @@ function Assistant({
 	const side = useSide(stand);
 	const shows = open && !atHis;
 	const { there, gone } = useThere(shows);
-	const place = usePlace(stand, side, narrow, there);
+	// Expanded, he fills the window and is still the popup over the page.
+	const [big, setBig] = useState(false);
+	const place = usePlace(stand, side, narrow, there, big);
 	const toggle = () => {
 		if (atHis) return;
 		if (open) return close();
 		setSelected(selectedNow());
+		// He comes small, as always; expanded he stays until he has gone back into his face.
+		setBig(false);
 		onOpen();
 		if (mine !== undefined) void call.run((ctx) => mine.plain.call({ character: him.id }, ctx));
 	};
@@ -188,6 +192,7 @@ function Assistant({
 								<span aria-hidden="true" className={styles.tail} data-side={side} style={place.tail} />
 							)}
 							<Panel
+								big={big}
 								close={close}
 								error={call.error}
 								goes={!shows}
@@ -195,6 +200,7 @@ function Assistant({
 								mood={mood}
 								place={place?.popup}
 								session={session}
+								setBig={setBig}
 							/>
 						</div>,
 						document.body,
@@ -300,8 +306,12 @@ function Panel({
 	error,
 	goes,
 	close,
+	big,
+	setBig,
 }: {
 	readonly him: Character;
+	readonly big: boolean;
+	readonly setBig: (big: boolean) => void;
 	readonly place: CSSProperties | undefined;
 	readonly session: string;
 	readonly mood: Mood;
@@ -311,8 +321,6 @@ function Panel({
 }) {
 	const { t } = useMessages(messages);
 	const panel = useRef<HTMLElement>(null);
-	// Expanded, he fills the window and is still the popup over the page.
-	const [big, setBig] = useState(false);
 	const cares = useHouse(him)?.cares.length ?? 0;
 	const shown = useLetter(mood);
 	const narrow = useNarrowViewport();

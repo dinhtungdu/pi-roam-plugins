@@ -41,6 +41,8 @@ export function usePlace(
 	side: Side,
 	narrow: boolean,
 	open: boolean,
+	/** Expanded on a desktop: it starts at the window's edge, not `WIDE` from its end. */
+	big = false,
 ): Place | undefined {
 	const [place, setPlace] = useState<Place>();
 	useLayoutEffect(() => {
@@ -61,7 +63,8 @@ export function usePlace(
 					veil: { inset: 0 },
 				});
 			const at = Math.round(kept.left + kept.width / 2);
-			const from = `${at - (narrow ? EDGE : Math.max(BESIDE, innerWidth - BESIDE - WIDE))}px`;
+			const left = narrow ? EDGE : big ? BESIDE : Math.max(BESIDE, innerWidth - BESIDE - WIDE);
+			const from = `${at - left}px`;
 			// Out of the middle of him, and back into it.
 			const into = Math.round(TAIL + kept.height / 2);
 			if (side === "over") {
@@ -95,7 +98,7 @@ export function usePlace(
 			viewport?.removeEventListener("resize", moved);
 			viewport?.removeEventListener("scroll", moved);
 		};
-	}, [him, side, narrow, open]);
+	}, [him, side, narrow, open, big]);
 	return place;
 }
 
