@@ -12,7 +12,9 @@ import {
 	type PiRoamPrincipal,
 	plugin,
 	type SessionId,
+	type WorkspaceId,
 } from "@earendil-works/pi-roam/v1";
+import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import { OrbKind } from "./contract.ts";
 import { Keeper } from "./keeper.ts";
 import { orbsPlugin } from "./plugin.ts";
@@ -21,6 +23,11 @@ const worktrees = plugin("tung.worktrees");
 export type MovesFirst = {
 	readonly machine: KindName;
 	before(session: SessionId, ctx: Ctx<PiRoamPrincipal>): Promise<void>;
+	/** The folder new sessions of `workspace` work in when they don't take this machine; `undefined`: none known. */
+	folderOf(
+		workspace: WorkspaceId,
+		ctx: Ctx<PiRoamPrincipal>,
+	): Promise<{ readonly machine: MachineId; readonly folder: string } | undefined>;
 };
 export const MovesFirst = worktrees.registry<MovesFirst, readonly MovesFirst[]>("moves-first", { version: 1 });
 
@@ -31,6 +38,10 @@ export function tellWorktrees(host: FacetHost<PiRoamPrincipal>): void {
 			machine: OrbKind.name,
 			before: async (session, ctx) => {
 				await keeper.starting({ session }, ctx);
+			},
+			folderOf: async (workspace, ctx) => {
+				const at = await keeper.folder({ workspace }, ctx);
+				return at === null ? undefined : { machine: at.machine as MachineId, folder: at.folder };
 			},
 		});
 	});

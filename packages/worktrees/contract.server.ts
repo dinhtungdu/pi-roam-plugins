@@ -1,6 +1,16 @@
 // What other plugins' server code may ask of a session's worktree. It checks no caller: whose session it is and who asks
 // are the calling plugin's to know.
-import { type Ctx, int, type KindName, method, obj, type PiRoamPrincipal, SessionId } from "@earendil-works/pi-roam/v1";
+import {
+	type Ctx,
+	int,
+	type KindName,
+	method,
+	obj,
+	type PiRoamPrincipal,
+	SessionId,
+	type WorkspaceId,
+} from "@earendil-works/pi-roam/v1";
+import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import { worktreesPlugin } from "./plugin.ts";
 
 export const Worktrees = worktreesPlugin.local("worktrees", {
@@ -20,5 +30,10 @@ export const Worktrees = worktreesPlugin.local("worktrees", {
 export type MovesFirst = {
 	readonly machine: KindName;
 	before(session: SessionId, ctx: Ctx<PiRoamPrincipal>): Promise<void>;
+	/** The folder new sessions of `workspace` work in when they don't take this machine; `undefined`: none known. */
+	folderOf(
+		workspace: WorkspaceId,
+		ctx: Ctx<PiRoamPrincipal>,
+	): Promise<{ readonly machine: MachineId; readonly folder: string } | undefined>;
 };
 export const MovesFirst = worktreesPlugin.registry<MovesFirst, readonly MovesFirst[]>("moves-first", { version: 1 });

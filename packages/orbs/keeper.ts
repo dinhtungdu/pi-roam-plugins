@@ -19,6 +19,7 @@ import {
 	str,
 	Workspace,
 	type WorkspaceId,
+	WorkspaceId as WorkspaceIdSchema,
 	withTicks,
 } from "@earendil-works/pi-roam/v1";
 import { type MachineId, ThisDevice } from "@earendil-works/pi-roam/v1/environments";
@@ -70,6 +71,8 @@ export const Keeper = orbsPlugin.local("keeper", {
 		/** Before a session's worker starts: one begun on Amp Orb moves to its own, a restored one's is taken out again. Never refuses. */
 		starting: method(obj({ session: SessionIdSchema })),
 		gone: method(obj({ session: SessionIdSchema })),
+		/** The folder new sessions of the place work in on this Mac, or did before an orb was made their default. */
+		folder: method(obj({ workspace: WorkspaceIdSchema }), nullable(obj({ machine: str(), folder: str() }))),
 		/** Back to where the session would have worked without an orb. */
 		leave: method(obj({ session: SessionIdSchema })),
 		/** Puts the orbs of archived sessions away. */
@@ -459,6 +462,7 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 				);
 				return null;
 			},
+			folder: async ({ workspace }, ctx) => (await folderOf(workspace, ctx)) ?? null,
 			leave: async ({ session }, ctx) => {
 				const row = await rowOf(session, ctx);
 				if (row === undefined || row.backMachine === "") return null;

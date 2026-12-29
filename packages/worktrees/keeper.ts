@@ -527,9 +527,21 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 				return null;
 			},
 			place: async ({ workspace }, ctx) => {
-				const { location } = await asServer((server) => nearestDefaults(workspace, server), ctx);
-				if (location?.kind !== "folder") return { repository: false };
-				const { machine, folder } = location.location;
+				// Where the defaults name a machine that moves first, such as an orb, its plugin knows the folder on this Mac.
+				const at = await asServer(async (server) => {
+					const { location } = await nearestDefaults(workspace, server);
+					const machine = location?.kind === "folder" ? location.location.machine : location?.machine;
+					const callerKey = callerKeyOf({ kind: "server" });
+					const kind =
+						machine === undefined
+							? undefined
+							: (await things.answerOf({ workspace, thing: machine, callerKey }, server))?.kind;
+					const mover = first.value.find((one) => one.machine === kind);
+					if (mover !== undefined) return mover.folderOf(workspace, server);
+					return location?.kind === "folder" ? location.location : undefined;
+				}, ctx);
+				if (at === undefined) return { repository: false };
+				const { machine, folder } = at;
 				const git = await machineAt(workspace, machine, ctx);
 				const repo = await git?.find(folder, ctx);
 				if (git === undefined || repo === undefined || repo.linked) return { repository: false };
