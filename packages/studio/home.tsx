@@ -7,6 +7,7 @@ import { CodingApp } from "@earendil-works/pi-roam/v1/coding";
 import { useAction, useLinks, useMessages, useSelection, useWorkspace } from "@earendil-works/pi-roam/v1/web";
 import { StartComposer } from "@earendil-works/pi-roam/v1/web/coding";
 import { useEffect, useMemo, useState } from "react";
+import { useKept } from "./acts-kept.tsx";
 import { agenda, type Entry, fewOf, GROUPS, type Group } from "./agenda.ts";
 import { moodOf, type SessionRow, useAwake } from "./awake.ts";
 import { AskingKept, useAsking } from "./globals.ts";
@@ -88,21 +89,26 @@ function useList() {
 	const { given, told } = useGiven();
 	const action = useAction();
 	const [all, setAll] = useState(false);
+	const kept = useKept();
+	const keeps = useMemo(() => new Set([...kept.values()].flat().map(({ session }) => session)), [kept]);
 
 	const groups = useMemo(
 		() =>
 			agenda({
-				// Another app's are there, but for a question: that waits on the person wherever it was asked.
+				// Another app's are there, and one a plugin keeps for itself (an assistant, at his face), but for a question:
+				// that waits on the person wherever it was asked.
 				sessions: [...rows.values()]
-					.filter(
-						(row) => appOf(row) === CodingApp || (appOf(row) !== undefined && asking.has(sessionOf(row.row))),
+					.filter((row) =>
+						asking.has(sessionOf(row.row))
+							? appOf(row) !== undefined
+							: appOf(row) === CodingApp && !keeps.has(row.row),
 					)
 					.map((row) => ({ id: row.row, name: row.name, mood: moodOf(row), at: row.touchedAt })),
 				asking,
 				things: things.map(({ row, kind, name, touchedAt }) => ({ id: row, kind, name, at: touchedAt })),
 				given,
 			}),
-		[rows, appOf, asking, things, given],
+		[rows, appOf, asking, things, given, keeps],
 	);
 	const known: Known = {
 		session: (id) => rows.get(id),
