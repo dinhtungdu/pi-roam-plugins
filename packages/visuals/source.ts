@@ -3,15 +3,11 @@
 /** How a drawing starts. One from before this library, `root = Card(`, shows as code. */
 const START = "root = Col(";
 
-/** How a sketch starts: an HTML comment of its own, so HTML shown as code stays code. The same as `SKETCH_START`. */
-const SKETCH = "<!-- sketch -->";
-
-/** What a code block of an answer is: a drawing, a sketch, perhaps one once more of it is written, or code. */
-export function kindOf(code: string, writing: boolean): "drawing" | "sketch" | "maybe" | "code" {
+/** What a code block of an answer is: a drawing, perhaps one once more of it is written, or code. */
+export function kindOf(code: string, writing: boolean): "drawing" | "maybe" | "code" {
 	const text = code.trimStart();
 	if (text.startsWith(START)) return "drawing";
-	if (text.startsWith(SKETCH)) return "sketch";
-	return writing && (START.startsWith(text) || SKETCH.startsWith(text)) ? "maybe" : "code";
+	return writing && START.startsWith(text) ? "maybe" : "code";
 }
 
 /** A field of a form, with the name the person sees over it and what is in it. */

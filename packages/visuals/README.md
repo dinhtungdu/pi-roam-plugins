@@ -13,8 +13,6 @@ replies stay as words. Ask for plain text if you want only that.
 - **Sessions** an answer names are cards that open them. Each says by itself how its session is now: working, needs you, new answer,
   failed. With [Studio](../studio) it has the session's creature, otherwise Pi's own mark.
 - **Tools** work on the spot without the agent: calculators, checklists, guides, timers, copy buttons.
-- **Sketches** are pictures the agent makes for one question in HTML: a diagram, a mechanism to play with, a chart with its
-  message drawn on it. They grow while they are written, wear Pi's colours, and a press in one can send a message.
 - **Copy** copies the answer as written, with the drawing as its source.
 
 Drawings follow Pi's theme, light or dark. One that can't be drawn shows its source.
@@ -73,12 +71,7 @@ fonts, so the browser draws formulas. `own.ts` removes parts the page can't load
 
 To update OpenUI: change its version in `package.json`, install, and run `npm run openui`. It stops if a place to patch is gone.
 
-**Sketches.** A code block that starts with `<!-- sketch -->` is drawn in a frame from the plugin's route (`sketch.ts`), sandboxed
-without `allow-same-origin`, so it reaches nothing of the Pi. The page posts the HTML in as it is written, without scripts, and once
-more whole when it is done, with Pi's tokens as short CSS variables (`sketch.tsx`). The frame says its height, and `pi.send` or a press
-on `data-send` comes back as the person's message.
-
-**Limits.** Drawings use only the library's parts; sketches are the agent's own HTML in a sandbox. Use a Pi widget for a game. Links open web
+**Limits.** Drawings use only the library's parts, never the agent's own HTML or scripts. Use a Pi widget for a game. Links open web
 addresses, or things in Pi (`pi:<place>/<thing>`) that you may see. Pictures from the web don't load.
 
 To stop it, turn the plugin off on the Plugins page.

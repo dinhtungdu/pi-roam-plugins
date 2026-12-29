@@ -7,7 +7,6 @@ export const messages = visualsPlugin.messages({
 		sent: "Sent",
 		revise: "Revise",
 		keepSent: "Keep what I sent",
-		sketch: "Sketch",
 		// How a session on a card is now.
 		working: "Working",
 		needs: "Needs you",

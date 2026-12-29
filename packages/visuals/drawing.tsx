@@ -14,7 +14,6 @@ import { messages } from "./messages.ts";
 import { BuiltinActionType, COPY, library, Picked, Renderer, SessionCards, ThemeProvider } from "./openui/library.js";
 import { type Place, usePlaces } from "./places.ts";
 import { SessionCard } from "./session-card.tsx";
-import { Sketch } from "./sketch.tsx";
 import { choiceIn, fieldsOf, inPi, type Reply, replyIn, saidBy, webAddress } from "./source.ts";
 import { DARK, LIGHT } from "./theme.ts";
 import styles from "./visuals.module.css";
@@ -25,13 +24,7 @@ export function Drawings() {
 	const places = usePlaces();
 	const mode = useSyncExternalStore(followScheme, schemeNow);
 	if (places.length === 0) return null;
-	return places.map((place) =>
-		createPortal(
-			place.kind === "sketch" ? <Sketch mode={mode} place={place} /> : <Drawing mode={mode} place={place} />,
-			place.host,
-			String(place.key),
-		),
-	);
+	return places.map((place) => createPortal(<Drawing mode={mode} place={place} />, place.host, String(place.key)));
 }
 
 const NO_READ = [] as const;
