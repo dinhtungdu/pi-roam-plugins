@@ -5,37 +5,38 @@
 :root {
 	/* The list's width, which the pane moves by: Pi's drawer's (coding.module.css), held here so both are one. */
 	--studio-list-width: min(20rem, 85vw);
-	--studio-list-move: 240ms var(--semantic-transition-movement-drawer-timing-function);
+	/* A phone's own sheet curve: quick away, a long soft landing. */
+	--studio-list-move: 300ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @media (width < 48rem) {
+	/* A layer of its own for good, so a swipe only moves it and never paints the chat again. */
 	:root [data-frame] > main {
 		transition: transform var(--studio-list-move);
+		will-change: transform;
 	}
 
 	/* While the list shows, the page lies over the drawer's layer, which comes after it in the body, and lets it be
 	 * seen where the pane has moved off it. The bars don't cover the list. */
-	:root:has([data-coding-drawer-kept][data-studio-under]:not([hidden])) body > :has([data-frame]) {
+	:root:has([data-coding-drawer-kept][data-studio-shown]) body > :has([data-frame]) {
 		position: relative;
 		z-index: 1;
 		pointer-events: none;
 	}
 
 	/* Touches pass the page where the list is seen; the bars and the pane take theirs. */
-	:root:has([data-coding-drawer-kept][data-studio-under]:not([hidden])) [data-frame] > * {
+	:root:has([data-coding-drawer-kept][data-studio-shown]) [data-frame] > * {
 		pointer-events: auto;
 	}
 
-	:root:root:has([data-coding-drawer-kept][data-studio-under]:not([hidden])) [data-frame] {
+	:root:root:has([data-coding-drawer-kept][data-studio-shown]) [data-frame] {
 		background: transparent;
 	}
 
 	/* A tap on the pane meanwhile closes the list (`slide.ts`). */
-	:root:has([data-coding-drawer-kept][data-studio-under]:not([hidden])) [data-frame] > main {
+	:root:has([data-coding-drawer-kept][data-studio-shown]) [data-frame] > main {
 		overflow: clip;
 		box-shadow: var(--studio-edge);
-		/* Its own layer while it moves, so a swipe redraws nothing of the chat. */
-		will-change: transform;
 	}
 
 	:root:has([data-coding-drawer][data-open]:not([data-ending-style])) [data-frame] > main {
@@ -57,6 +58,18 @@
 		/* biome-ignore lint/complexity/noImportantStyles: Pi's swipe writes its transform on the element itself. */
 		transform: none !important;
 		transition: opacity var(--studio-list-move);
+	}
+}
+
+/* Laid out while it is closed, only unseen, so a swipe builds nothing as it begins. */
+@media (width < 48rem) {
+	:root:root [data-coding-drawer-kept][data-studio-under][hidden] {
+		display: flex;
+		visibility: hidden;
+	}
+
+	:root:root [data-coding-drawer-kept][data-studio-under][data-studio-shown] {
+		visibility: visible;
 	}
 }
 

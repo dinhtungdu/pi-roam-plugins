@@ -79,7 +79,7 @@ Studio replaces or restyles Pi's own parts. It names no other plugin.
 | Home | `home.tsx` is an app around Pi's start composer. `agenda.ts` builds the list, `home-rows.ts` takes rows from other plugins, `home-still.ts` holds the list still while you point or scroll |
 | Quiet chat | `quiet.tsx` replaces Pi's sender line. `quiet-rules.ts` decides what to hide, from what `quiet-rows.ts` reads on the page. `detail.ts` copies Pi's Detail level, which Pi doesn't export; a test compares them |
 | Scroll position in Safari | `kept-row.ts` holds the row you are reading while older rows load above it |
-| Phone's list of sessions | `slide.ts` holds Pi's drawer still between the bars and moves the pane instead, with its swipes or by its own transition |
+| Phone's list of sessions | `slide.ts` holds Pi's drawer still between the bars and moves the pane instead: under the thumb, once a frame, on a layer of its own |
 | Sheets and dialogs | `sheets.ts` animates them as they open and close, unless they already animate |
 | Thin icons | `thin.ts` swaps Pi's icons for weight 300 ones (`thin-drawings.ts`, made by `thin.mjs`). `test/thin.test.ts` lists any that are missing |
 | Colours, type, corners, shadows | Elanor's tokens, set in `tokens.module.css` |
