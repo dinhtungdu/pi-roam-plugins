@@ -1,4 +1,7 @@
-/* The Diff map beside a session: Pi's tokens only, so Studio's look and Pi's themes carry over. */
+/*
+ * The Diff map beside a session, in Studio's look (docs/look.md) from Elanor's tokens alone: Pi's three type sizes, ink and
+ * second ink, hairlines drawn as shadows, colour only where Pi's diff has it.
+ */
 .pane {
 	position: relative;
 	height: 100%;
@@ -6,7 +9,7 @@
 	padding: 8px 16px 32px;
 	color: var(--semantic-color-text-primary);
 	font-family: var(--semantic-font-family-ui);
-	font-size: 0.8125rem;
+	font-size: var(--semantic-typography-ui-secondary-font-size);
 	line-height: 1.45;
 }
 
@@ -19,14 +22,15 @@
 	height: 100%;
 	padding: 24px;
 	color: var(--semantic-color-text-secondary);
+	font-size: var(--semantic-typography-ui-secondary-font-size);
 	text-align: center;
-	font-size: 0.8125rem;
 }
 .empty p {
 	margin: 0;
 	max-width: 22rem;
 }
 
+/* A part's page: its way back to the map stays at the top. */
 .bar {
 	position: sticky;
 	top: -8px;
@@ -43,7 +47,7 @@
 	max-width: 100%;
 	padding: 0 8px 0 4px;
 	border: 0;
-	border-radius: 8px;
+	border-radius: var(--semantic-dimension-radius-default);
 	background: none;
 	color: var(--semantic-color-text-secondary);
 	font: inherit;
@@ -55,9 +59,9 @@
 	white-space: nowrap;
 }
 .back svg {
+	flex: none;
 	width: 16px;
 	height: 16px;
-	flex: none;
 }
 .back:hover {
 	background: var(--semantic-color-background-fill-ghost-hover);
@@ -65,24 +69,28 @@
 }
 
 .head {
-	padding: 8px 0 12px;
+	padding: 8px 0 16px;
 }
 .title {
 	margin: 0;
-	font-size: 1.0625rem;
+	font-size: var(--semantic-typography-heading-app-5-font-size);
 	font-weight: 600;
 	line-height: 1.3;
 	text-wrap: balance;
 }
-.summary {
+.summary,
+.note {
 	display: block;
-	margin: 6px 0 0;
+	margin: 4px 0 0;
 	padding: 0;
 	border: 0;
 	background: none;
 	color: var(--semantic-color-text-secondary);
 	font: inherit;
 	text-align: start;
+	text-wrap: pretty;
+}
+.summary {
 	cursor: pointer;
 }
 .clamped {
@@ -91,40 +99,42 @@
 	-webkit-box-orient: vertical;
 	-webkit-line-clamp: 3;
 }
-.note {
-	margin: 6px 0 0;
-	color: var(--semantic-color-text-secondary);
-}
 .meta {
+	display: flex;
+	align-items: baseline;
+	gap: 12px;
 	margin: 8px 0 0;
 	color: var(--semantic-color-text-secondary);
-	font-size: 0.75rem;
+	font-size: var(--semantic-typography-ui-tertiary-font-size);
 	font-variant-numeric: tabular-nums;
 }
-.added {
-	color: var(--semantic-color-text-positive);
+.metaWords {
+	flex: 1;
+	min-width: 0;
 }
-.removed {
-	color: var(--semantic-color-text-negative);
+.counts {
+	color: var(--semantic-color-text-secondary);
+	font-size: var(--semantic-typography-ui-tertiary-font-size);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
 }
 .link {
-	margin-left: 12px;
 	padding: 0;
 	border: 0;
 	background: none;
-	color: var(--semantic-color-text-secondary);
+	color: var(--semantic-color-text-primary);
 	font: inherit;
 	font-weight: 500;
 	cursor: pointer;
 }
 .link:hover {
-	color: var(--semantic-color-text-primary);
+	text-decoration: underline;
 }
 .tabs {
-	margin-bottom: 16px;
+	margin-bottom: 24px;
 }
 
-/* The map: layers top to bottom, each a wrapping row of boxes, the edges drawn behind. */
+/* The map: layers top to bottom, each a wrapping row of parts, the lines between them drawn behind. */
 .layers {
 	position: relative;
 	display: flex;
@@ -134,14 +144,14 @@
 .edges {
 	position: absolute;
 	inset: 0;
-	pointer-events: none;
 	overflow: visible;
+	pointer-events: none;
 }
 .edge {
 	fill: none;
 	stroke: var(--semantic-color-border-secondary);
 	stroke-width: 1.35;
-	transition: stroke 0.15s;
+	transition: stroke 160ms;
 }
 .edge[data-near] {
 	stroke: var(--semantic-color-text-secondary);
@@ -152,7 +162,6 @@
 .layers[data-walking] .edge[data-walked] {
 	opacity: 1;
 	stroke: var(--semantic-color-text-primary);
-	stroke-width: 1.6;
 }
 .layer {
 	position: relative;
@@ -165,7 +174,7 @@
 	padding-right: 8px;
 	background: var(--semantic-color-background-canvas);
 	color: var(--semantic-color-text-secondary);
-	font-size: 0.75rem;
+	font-size: var(--semantic-typography-ui-tertiary-font-size);
 	font-weight: 500;
 }
 .layerNote {
@@ -174,33 +183,35 @@
 .boxes {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
-	gap: 12px;
+	gap: 8px;
 }
 .box {
 	position: relative;
 	z-index: 1;
 	display: flex;
 	flex-direction: column;
-	gap: 8px;
-	min-height: 4rem;
+	justify-content: space-between;
+	gap: 4px;
+	min-height: 3.5rem;
 	padding: 8px 12px;
-	border: 1px solid var(--semantic-color-border-secondary);
-	border-radius: 8px;
-	background: var(--semantic-color-background-canvas);
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-default);
+	background: var(--semantic-color-background-surface);
+	box-shadow: 0 0 0 1px var(--semantic-color-border-edge);
 	color: inherit;
 	font: inherit;
 	text-align: start;
 	cursor: pointer;
 	transition:
-		border-color 0.15s,
-		opacity 0.15s;
+		background 160ms,
+		box-shadow 160ms,
+		opacity 160ms;
 }
 .box:hover {
-	border-color: var(--semantic-color-text-secondary);
+	background: var(--semantic-color-background-fill-secondary-hover);
 }
 .box[data-lit] {
-	border-color: var(--semantic-color-text-primary);
-	box-shadow: 0 0 0 1px var(--semantic-color-text-primary);
+	box-shadow: 0 0 0 1.5px var(--semantic-color-text-primary);
 }
 .box[data-dim] {
 	opacity: 0.45;
@@ -209,67 +220,42 @@
 	font-weight: 500;
 	line-height: 1.3;
 }
-.boxMeta {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	margin-top: auto;
-}
-.counts {
-	color: var(--semantic-color-text-secondary);
-	font-size: 0.75rem;
-	font-variant-numeric: tabular-nums;
-	white-space: nowrap;
-}
-.barLine {
-	display: flex;
-	flex: 1;
-	height: 3px;
-	overflow: hidden;
-	border-radius: 2px;
-	background: var(--semantic-color-background-fill-secondary);
-}
-.barAdded {
-	background: var(--semantic-color-text-positive);
-}
-.barRemoved {
-	background: var(--semantic-color-text-negative);
-}
 .stepMark {
 	position: absolute;
 	top: -8px;
 	left: 8px;
 	min-width: 1.25rem;
 	padding: 0 6px;
-	border-radius: 999px;
+	border-radius: var(--semantic-dimension-radius-full);
 	background: var(--semantic-color-background-fill-primary);
 	color: var(--semantic-color-text-on-primary-fill);
-	font-size: 0.6875rem;
+	font-size: var(--semantic-typography-ui-tertiary-font-size);
 	font-weight: 600;
+	font-variant-numeric: tabular-nums;
 	line-height: 1.25rem;
 	text-align: center;
 }
 
-/* Walking a flow: the step's words stay at the foot of the pane. */
+/* Walking a flow: the step's words stay at the foot of the pane, on a card of their own. */
 .walk {
 	position: sticky;
 	bottom: 0;
 	z-index: 3;
-	margin: 24px -4px 0;
+	margin: 24px 0 0;
 	padding: 12px;
-	border: 1px solid var(--semantic-color-border-secondary);
-	border-radius: 14px;
+	border-radius: var(--primitive-dimension-radius-300);
 	background: var(--semantic-color-background-canvas);
-	box-shadow: 0 8px 24px rgb(0 0 0 / 0.08);
+	box-shadow: var(--semantic-shadow-popup);
 }
 .walkHead {
 	margin: 0;
 	color: var(--semantic-color-text-secondary);
-	font-size: 0.75rem;
+	font-size: var(--semantic-typography-ui-tertiary-font-size);
 }
 .walkText {
-	margin: 4px 0 8px;
-	font-size: 0.9375rem;
+	margin: 4px 0 12px;
+	font-size: var(--semantic-typography-ui-primary-font-size);
+	text-wrap: pretty;
 }
 .walkActs {
 	display: flex;
@@ -280,22 +266,20 @@
 	flex: 1;
 }
 
-/* Rows: flows, in Pi's list look. */
+/* Flows, as Pi's list rows: a name, a quiet line, a chevron; the hover reaches 12 past the words. */
 .rows {
-	margin: 0;
+	margin: 0 -12px;
 	padding: 0;
 	list-style: none;
 }
 .row {
 	display: flex;
-	flex-direction: column;
-	gap: 2px;
+	align-items: center;
+	gap: 12px;
 	width: 100%;
 	padding: 8px 12px;
-	margin: 0 -12px;
-	box-sizing: content-box;
 	border: 0;
-	border-radius: 8px;
+	border-radius: var(--semantic-dimension-radius-default);
 	background: none;
 	color: inherit;
 	font: inherit;
@@ -305,12 +289,30 @@
 .row:hover {
 	background: var(--semantic-color-background-fill-ghost-hover);
 }
+.row svg {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	color: var(--semantic-color-icon-secondary);
+}
+.rowWords {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 0;
+}
 .rowName {
+	overflow: hidden;
 	font-weight: 500;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 .rowLine {
+	overflow: hidden;
 	color: var(--semantic-color-text-secondary);
-	font-size: 0.75rem;
+	font-size: var(--semantic-typography-ui-tertiary-font-size);
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 .quiet {
 	margin: 8px 0;
@@ -321,13 +323,13 @@
 .links {
 	display: grid;
 	grid-template-columns: auto 1fr;
+	align-items: baseline;
 	gap: 6px 12px;
 	margin: 0 0 16px;
-	align-items: baseline;
 }
 .links dt {
 	color: var(--semantic-color-text-secondary);
-	font-size: 0.75rem;
+	font-size: var(--semantic-typography-ui-tertiary-font-size);
 }
 .links dd {
 	display: flex;
@@ -336,13 +338,13 @@
 	margin: 0;
 }
 .chip {
+	min-height: 28px;
 	padding: 2px 8px;
 	border: 0;
-	border-radius: 8px;
+	border-radius: var(--semantic-dimension-radius-default);
 	background: var(--semantic-color-background-fill-secondary);
 	color: inherit;
 	font: inherit;
-	font-size: 0.75rem;
 	font-weight: 500;
 	cursor: pointer;
 }
@@ -355,23 +357,24 @@
 }
 .sub {
 	margin: 24px 0 8px;
-	font-size: 0.8125rem;
-	font-weight: 600;
+	color: var(--semantic-color-text-secondary);
+	font-size: var(--semantic-typography-ui-tertiary-font-size);
+	font-weight: 500;
 }
 .file {
 	margin-bottom: 16px;
 	overflow: hidden;
-	border: 1px solid var(--semantic-color-border-secondary);
-	border-radius: 8px;
+	border-radius: var(--semantic-dimension-radius-default);
+	box-shadow: 0 0 0 1px var(--semantic-color-border-edge);
 }
 .fileHead {
 	display: flex;
-	gap: 8px;
 	justify-content: space-between;
+	gap: 8px;
 	margin: 0;
 	padding: 6px 12px;
 	background: var(--semantic-color-background-surface);
-	font-size: 0.75rem;
+	font-size: var(--semantic-typography-ui-tertiary-font-size);
 }
 .path {
 	overflow: hidden;
@@ -381,10 +384,10 @@
 	direction: rtl;
 	text-align: start;
 }
+/* Long lines wrap, never scroll sideways. */
 .code {
-	overflow-x: auto;
 	font-family: var(--semantic-font-family-code);
-	font-size: 0.75rem;
+	font-size: var(--semantic-typography-ui-tertiary-font-size);
 	line-height: 1.6;
 	tab-size: 2;
 }
@@ -392,12 +395,11 @@
 	padding: 2px 12px;
 	background: var(--semantic-color-background-surface);
 	color: var(--semantic-color-text-secondary);
-	white-space: pre;
+	white-space: pre-wrap;
 }
 .line {
 	display: flex;
-	min-width: 100%;
-	width: max-content;
+	width: 100%;
 	padding: 0;
 	border: 0;
 	background: none;
@@ -436,20 +438,24 @@
 	user-select: none;
 }
 .text {
+	flex: 1;
+	min-width: 0;
 	padding-right: 12px;
-	white-space: pre;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
 }
 .inline {
 	padding: 8px 12px;
-	border-block: 1px solid var(--semantic-color-border-secondary);
 	background: var(--semantic-color-background-canvas);
+	box-shadow:
+		inset 0 1px 0 var(--semantic-color-border-edge),
+		inset 0 -1px 0 var(--semantic-color-border-edge);
 	font-family: var(--semantic-font-family-ui);
-	font-size: 0.8125rem;
+	font-size: var(--semantic-typography-ui-secondary-font-size);
 	line-height: 1.45;
-	white-space: normal;
 }
 
-/* Notes and answers. */
+/* Notes and the agent's answers. */
 .thread {
 	display: flex;
 	flex-direction: column;
@@ -459,18 +465,26 @@
 	margin-top: 24px;
 }
 .askLink {
+	display: inline-flex;
 	align-self: flex-start;
+	align-items: center;
+	gap: 6px;
 	min-height: 28px;
 	padding: 0;
 	border: 0;
 	background: none;
-	color: var(--semantic-color-text-secondary);
+	color: var(--semantic-color-text-primary);
 	font: inherit;
 	font-weight: 500;
 	cursor: pointer;
 }
+.askLink svg {
+	width: 16px;
+	height: 16px;
+	color: var(--semantic-color-icon-secondary);
+}
 .askLink:hover {
-	color: var(--semantic-color-text-primary);
+	text-decoration: underline;
 }
 .compose {
 	display: flex;
@@ -484,17 +498,20 @@
 }
 .noteBox {
 	padding: 8px 12px;
-	border-radius: 8px;
+	border-radius: var(--semantic-dimension-radius-default);
 	background: var(--semantic-color-background-fill-secondary);
 }
 .noteHead {
 	display: flex;
 	justify-content: space-between;
 	color: var(--semantic-color-text-secondary);
-	font-size: 0.75rem;
+	font-size: var(--semantic-typography-ui-tertiary-font-size);
 }
 .by {
 	font-weight: 500;
+}
+.noteHead .link {
+	color: var(--semantic-color-text-secondary);
 }
 .noteText {
 	margin: 2px 0 0;
@@ -503,7 +520,7 @@
 .answer {
 	margin-top: 8px;
 	padding-top: 8px;
-	border-top: 1px solid var(--semantic-color-border-secondary);
+	box-shadow: inset 0 1px 0 var(--semantic-color-border-edge);
 }
 .answer :first-child {
 	margin-top: 0;
@@ -520,10 +537,10 @@
 	display: block;
 	margin: 0 0 4px;
 	color: var(--semantic-color-text-secondary);
-	font-size: 0.75rem;
+	font-size: var(--semantic-typography-ui-tertiary-font-size);
 }
 .notesList .link.where {
-	margin-left: 0;
+	color: var(--semantic-color-text-secondary);
 }
 
 /* The note in the transcript. */
@@ -534,13 +551,20 @@
 }
 .sentWhere {
 	color: var(--semantic-color-text-secondary);
-	font-size: 0.75rem;
+	font-size: var(--semantic-typography-ui-tertiary-font-size);
 }
 
+@media (prefers-reduced-motion: reduce) {
+	.edge,
+	.box {
+		transition: none;
+	}
+}
+
+/* A phone: 12 at both sides, and 44 to press. */
 @media (max-width: 48rem) {
 	.pane {
 		padding: 8px 12px 32px;
-		font-size: 0.875rem;
 	}
 	.bar {
 		margin: -8px -12px 0;
@@ -552,7 +576,8 @@
 		min-height: 2.75rem;
 	}
 	.back,
-	.askLink {
+	.askLink,
+	.chip {
 		min-height: 44px;
 	}
 }

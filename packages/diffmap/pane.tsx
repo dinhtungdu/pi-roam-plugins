@@ -3,7 +3,15 @@
 import { Markdown } from "@earendil-works/elanor-markdown/react";
 import { Button, SegmentedControl, TextArea } from "@earendil-works/elanor-react";
 import type { SessionId } from "@earendil-works/pi-roam/v1";
-import { ChevronLeftIcon, ErrorLine, useAction, useHeld, useMessages } from "@earendil-works/pi-roam/v1/web";
+import {
+	ChatBubbleIcon,
+	ChevronLeftIcon,
+	ChevronRightIcon,
+	ErrorLine,
+	useAction,
+	useHeld,
+	useMessages,
+} from "@earendil-works/pi-roam/v1/web";
 import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Drawn, FilePatch, Note, Target } from "./contract.ts";
 import { MapView } from "./contract.ts";
@@ -105,8 +113,10 @@ function Drawing({ drawn, notes, ask, forget, redraw, error }: DrawingProps) {
 				<h2 className={styles.title}>{map.title}</h2>
 				<Summary text={map.summary} />
 				<p className={styles.meta}>
-					<Counts added={added} removed={removed} />
-					{` · ${t("files", files.length)} · ${t("since", drawn.base)}`}
+					<span className={styles.metaWords}>
+						<Counts added={added} removed={removed} />
+						{` · ${t("files", files.length)} · ${t("since", drawn.base)}`}
+					</span>
 					<button className={styles.link} onClick={redraw} type="button">
 						{t("redraw")}
 					</button>
@@ -139,7 +149,6 @@ function Drawing({ drawn, notes, ask, forget, redraw, error }: DrawingProps) {
 						byPath={byPath}
 						drawn={drawn}
 						lit={step?.box}
-						notes={notes}
 						onBox={open}
 						steps={flow?.steps.map((each) => each.box)}
 					/>
@@ -202,21 +211,9 @@ function Counts({ added, removed }: { readonly added: number; readonly removed: 
 	);
 }
 
-/** How much of a box's lines were added and removed, as a short bar. */
-function Bar({ added, removed }: { readonly added: number; readonly removed: number }) {
-	const all = Math.max(added + removed, 1);
-	return (
-		<span className={styles.barLine} aria-hidden="true">
-			<span className={styles.barAdded} style={{ flexGrow: added / all }} />
-			<span className={styles.barRemoved} style={{ flexGrow: removed / all }} />
-		</span>
-	);
-}
-
 type LayersProps = {
 	readonly drawn: Drawn;
 	readonly byPath: ReadonlyMap<string, FilePatch>;
-	readonly notes: readonly Note[];
 	readonly onBox: (id: string) => void;
 	/** The boxes of the flow being walked, in order, and the one of its current step. */
 	readonly steps: readonly string[] | undefined;
@@ -224,7 +221,7 @@ type LayersProps = {
 };
 
 /** The layers, each a row of its boxes, and the edges between them drawn over. */
-function Layers({ drawn, byPath, notes, onBox, steps, lit }: LayersProps) {
+function Layers({ drawn, byPath, onBox, steps, lit }: LayersProps) {
 	const { map } = drawn;
 	const area = useRef<HTMLDivElement>(null);
 	const [hover, setHover] = useState<string>();
@@ -295,7 +292,6 @@ function Layers({ drawn, byPath, notes, onBox, steps, lit }: LayersProps) {
 								const own = box.files.map((path) => byPath.get(path)).filter((file) => file !== undefined);
 								const added = own.reduce((sum, file) => sum + file.added, 0);
 								const removed = own.reduce((sum, file) => sum + file.removed, 0);
-								const asked = notes.filter((note) => note.on.box === box.id).length;
 								const at = order.get(box.id);
 								return (
 									<button
@@ -312,10 +308,8 @@ function Layers({ drawn, byPath, notes, onBox, steps, lit }: LayersProps) {
 										{at === undefined ? null : <span className={styles.stepMark}>{at.join(", ")}</span>}
 										<span className={styles.boxName}>{box.name}</span>
 										<span className={styles.boxMeta}>
-											<Bar added={added} removed={removed} />
 											<span className={styles.counts}>
 												<Counts added={added} removed={removed} />
-												{asked === 0 ? null : ` · ${asked}`}
 											</span>
 										</span>
 									</button>
@@ -339,8 +333,11 @@ function FlowList({ drawn, onWalk }: { readonly drawn: Drawn; readonly onWalk: (
 			{flows.map((flow, index) => (
 				<li key={flow.name}>
 					<button className={styles.row} onClick={() => onWalk(index)} type="button">
-						<span className={styles.rowName}>{flow.name}</span>
-						<span className={styles.rowLine}>{flow.steps.map((step) => name(step.box)).join(" → ")}</span>
+						<span className={styles.rowWords}>
+							<span className={styles.rowName}>{flow.name}</span>
+							<span className={styles.rowLine}>{flow.steps.map((step) => name(step.box)).join(" → ")}</span>
+						</span>
+						<ChevronRightIcon />
 					</button>
 				</li>
 			))}
@@ -592,6 +589,7 @@ function Thread({ on, place, notes, ask, forget, open = false, onClose }: Thread
 				</div>
 			) : same(on, NOWHERE) || on.path === "" ? (
 				<button className={styles.askLink} onClick={() => setWriting(true)} type="button">
+					<ChatBubbleIcon />
 					{t("askAbout", place)}
 				</button>
 			) : null}
