@@ -32,8 +32,8 @@ in the Global settings.
 - **Scheduled** lists what runs later: things of the [Automation](https://github.com/badlogic/pi-roam-automation) plugin in the chat or
   its threads. A new one wakes the coordinator. Without that plugin there is no such group.
 - **A thread at work** shows the step it is at, such as "Step 2 of 5 · Compare the prices", once it gave its steps.
-- **A report** from a thread is one line in the chat. Unfold it to read it all and open the thread. A curve leads from it to
-  what the coordinator wrote about it, if anything.
+- **A report** from a thread is one line in the chat. Unfold it to read it all and open the thread. What the
+  coordinator wrote about it hangs from it on a curve.
 - **Context** takes files, folders, documents, boards and, with [Notes](../notes), notes. **More…** has MCP servers, instructions
   and skills.
 - **Press the name** of a coordinator or thread for what you can do with it: new thread, goal and limit, Resolve, Open in Coding,

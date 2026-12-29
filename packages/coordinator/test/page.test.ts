@@ -100,6 +100,41 @@ async function on(
 	}
 }
 
+/** With Studio on, that every icon shown in `where` is of its thin set, or drawn in lines as that is. */
+async function thinIn(b: Browser, where: string): Promise<void> {
+	if (!STUDIO) return;
+	const thick = await b.evaluate<readonly string[]>(
+		`[...document.querySelectorAll(${JSON.stringify(where)} + " svg:not([data-studio-creature], [data-studio-creature] svg)")]
+			.filter((svg) => svg.checkVisibility() && svg.closest("[inert]") === null)
+			.filter((svg) => svg.querySelector("path") !== null && svg.getAttribute("fill") !== "none")
+			.filter((svg) => [...svg.querySelectorAll("path")].some((path) => !path.hasAttribute("data-studio-thin")))
+			.map((svg) => svg.parentElement.closest("[class], [data-coordinator-act]")?.outerHTML.slice(0, 200) ?? "")`,
+	);
+	assert.deepEqual(thick, [], `icons of another weight in ${where}`);
+}
+
+/** That the curve before `at` ends at the middle of the first line of what it leads to, the first `to` in it. */
+async function hooked(b: Browser, at: string, to: string): Promise<void> {
+	await b.wait(`document.querySelector(${JSON.stringify(`${at} ${to}`)}) !== null`);
+	const found = await b.evaluate<{ readonly end: number; readonly line: number }>(`(() => {
+		const from = document.querySelector(${JSON.stringify(at)});
+		const hook = getComputedStyle(from, "::before");
+		const top = from.getBoundingClientRect().top;
+		const words = document.createRange();
+		words.selectNodeContents(from.querySelector(${JSON.stringify(to)}));
+		const line = words.getClientRects()[0];
+		return {
+			end: Number.parseFloat(hook.top) + Number.parseFloat(hook.height) - 0.5,
+			line: (line.top + line.bottom) / 2 - top,
+			alone: from.dataset.transcriptAlone, lh: getComputedStyle(from).lineHeight, box: hook.boxSizing,
+		};
+	})()`);
+	assert.ok(
+		Math.abs(found.end - found.line) <= 1,
+		`the curve of ${at} ends beside its line: ${JSON.stringify(found)}`,
+	);
+}
+
 /** Answers the first question shown in `where` with its first choice. */
 async function answer(b: Browser, where: string): Promise<void> {
 	await b.evaluate(`document.querySelector('${where} :is([role=radio], input[type=radio])').click()`);
@@ -141,12 +176,17 @@ describe("the app", { concurrency: 2 }, () => {
 			);
 			assert.equal(lines.length, 2);
 			for (const high of lines) assert.ok(high <= 30, `a report is one line, not ${high} high`);
-			// Both led to what the coordinator wrote under them.
-			await b.wait(`document.querySelectorAll("[data-coordinator-answered]").length === 2`);
+			// What the coordinator wrote about both hangs from the last, under its name.
+			await b.wait(`document.querySelectorAll("[data-coordinator-about]").length === 1`);
 			const curve = await b.evaluate(
-				`getComputedStyle(document.querySelector("[data-coordinator-answered]"), "::before").borderInlineStart`,
+				`getComputedStyle(document.querySelector("[data-coordinator-about] [data-transcript-answer]"), "::before").borderInlineStart`,
 			);
 			assert.match(String(curve), /^1px solid (?!rgba\(0, 0, 0, 0\))/, "it is there to see");
+			const [name, words] = await b.evaluate<readonly [number, number]>(
+				`[document.querySelector("[data-coordinator-report] strong"), document.querySelector("[data-coordinator-about] [data-transcript-markdown]")].map((each) => each.getBoundingClientRect().left)`,
+			);
+			await hooked(b, "[data-coordinator-about] [data-transcript-answer]", "p");
+			assert.ok(Math.abs(name - words) <= 1, `the name begins at ${name}, the words at ${words}`);
 			// Its press unfolds all of it, with the way to what it made.
 			await b.evaluate(`document.querySelector('[data-coordinator-report="${at.prices}"] button').click()`);
 			await b.wait(shown(`[data-coordinator-report="${at.prices}"] [data-coordinator-made]`));
@@ -169,6 +209,7 @@ describe("the app", { concurrency: 2 }, () => {
 			);
 			await b.wait(`document.querySelectorAll('${row(at.prices)} [data-coordinator-thread-thing]').length === 2`);
 			assert.equal(await b.evaluate(NARROW), true);
+			await hooked(b, "[data-coordinator-thread-made]", "a");
 			// The pictures it showed in its answer, large at a press.
 			await b.wait(
 				`document.querySelectorAll('${row(at.prices)} [data-coordinator-thread-pictures] img').length === 2`,
@@ -242,8 +283,8 @@ describe("the app", { concurrency: 2 }, () => {
 			// The coordinator has nothing to add to it, and with Studio on that takes no room.
 			await saidIn(world, at.session, (text) => text.includes("✓"), "nothing to add");
 			assert.equal(
-				await b.evaluate(`document.querySelectorAll("[data-coordinator-answered]").length`),
-				2,
+				await b.evaluate(`document.querySelectorAll("[data-coordinator-about]").length`),
+				1,
 				"a tick is no answer to lead to",
 			);
 			if (STUDIO) await b.wait(`document.querySelector("[data-studio-no-room] [data-transcript-answer]") !== null`);
@@ -419,6 +460,7 @@ describe("the app", { concurrency: 2 }, () => {
 				true,
 				"it stands beside the chat",
 			);
+			await hooked(b, "[data-coordinator-about] [data-transcript-answer]", "p");
 			await shot("2-chat");
 
 			await b.click(`${row(at.prices)} a`);
@@ -481,6 +523,8 @@ describe("the app", { concurrency: 2 }, () => {
 					await b.wait(shown(adds("view")));
 					await b.settled("[data-coordinator-adds]");
 					await shot("plus-1-menu");
+					await thinIn(b, "[data-coordinator-adds]");
+					await thinIn(b, "[data-coordinator-screen]");
 					await b.click(adds("view"));
 					await b.wait(`document.querySelectorAll("[data-coordinator-add-kind]").length === 2`);
 					await b.settled("[data-coordinator-adds]");

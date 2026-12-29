@@ -6,7 +6,7 @@
 - **+** after the tabs: a thread, a scheduled task, a document or a board, and something made kept as a tab of its own.
 - Scheduled tasks of the coordinator and its threads are listed in Threads, with when they run next.
 - The pictures a thread showed in its answers stand under it.
-- A curve joins a thread's report to what the coordinator wrote about it.
+- What the coordinator wrote about a thread's report hangs from it on a curve, its words under the thread's name.
 - A thread with more than two steps lists them, and its row says which one it is at: "Step 2 of 5 · Compare the prices".
 - The coordinator can't wait for a subagent any more: such a call is refused, so what you write never waits behind one.
 - **Add context** in New coordinator: files, folders and notes it has from its first message on.

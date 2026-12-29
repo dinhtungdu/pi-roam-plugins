@@ -379,7 +379,7 @@
 	inset-inline-start: 28px;
 	/* Up to the chips, half of one down. */
 	inline-size: 22px;
-	block-size: 12px;
+	block-size: 14px;
 	border: solid color-mix(in srgb, var(--semantic-color-border-primary) 45%, transparent);
 	border-width: 0 0 1px 1px;
 	border-end-start-radius: 8px;
@@ -387,6 +387,16 @@
 
 .made > * {
 	max-inline-size: 100%;
+}
+
+/* A row's second voice, as the line over them, and no box around what has a ground of its own. */
+.made.made.made > :not(.pictures) {
+	box-sizing: border-box;
+	block-size: 28px;
+	border-color: transparent;
+	box-shadow: none;
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-secondary);
 }
 
 /* None of them there: nothing hangs from the sign. */
@@ -689,25 +699,33 @@
 	display: none;
 }
 
-/* From its sign down to what the coordinator wrote about it: beside the column, so it moves nothing as it comes, and
- * within the column's padding, 12 on a phone. */
-.report {
+/* What the coordinator wrote about a report hangs from the thread's sign, as what a thread made does in the list: its words
+ * begin under the thread's name. */
+[data-coordinator-about] [data-transcript-answer] {
 	position: relative;
+	/* The sign of 22 and the gap after it. */
+	margin-inline-start: 30px;
 }
 
-.report[data-coordinator-answered]::before {
+[data-coordinator-about] [data-transcript-answer]::before {
 	content: "";
 	position: absolute;
-	/* The middle of its line. */
-	inset-block-start: 14px;
-	/* Up to the first line of the answer, over the rows' own space. */
-	inset-block-end: -24px;
-	inset-inline-start: -8px;
-	inline-size: 6px;
+	/* From under the sign to the middle of the first line. */
+	inset-block-start: -16px;
+	block-size: calc(16px + 0.5lh);
+	/* The middle of the sign. */
+	inset-inline-start: -19px;
+	inline-size: 13px;
+	box-sizing: border-box;
 	border: solid color-mix(in srgb, var(--semantic-color-border-primary) 45%, transparent);
-	border-width: 1px 0 0 1px;
-	border-start-start-radius: 8px;
+	border-width: 0 0 1px 1px;
+	border-end-start-radius: 8px;
 	pointer-events: none;
+}
+
+/* Pi puts the first line of one that stands alone in the middle of a run's line. */
+[data-coordinator-about] [data-transcript-alone]::before {
+	block-size: calc(16px + var(--semantic-dimension-size-large) / 2);
 }
 
 .reportLine {

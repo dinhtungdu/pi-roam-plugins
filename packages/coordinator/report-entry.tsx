@@ -1,7 +1,7 @@
 // A thread's report in the chat: one quiet line, the thread's sign and name and where it stands. A press unfolds the whole
 // of it in its place, with the way to the thread and to what it made. Pi draws a message in a bubble under its sender's
-// name; the line says that name, so `app.module.css` takes both off this one. A curve leads from it to what the coordinator
-// wrote about it, if it did.
+// name; the line says that name, so `app.module.css` takes both off this one. What the coordinator
+// wrote about it hangs from it (`answered.ts`).
 
 import { Markdown } from "@earendil-works/elanor-markdown/react";
 import { Collapsible } from "@earendil-works/elanor-react";
@@ -10,7 +10,7 @@ import { inputAuthor } from "@earendil-works/pi-roam/v1/harness";
 import { ExpandMoreIcon, useKindIcon, useLinks, useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { EntryRendererProps } from "@earendil-works/pi-roam/v1/web/transcript";
 import { useRef, useState } from "react";
-import { useAnswered } from "./answered.ts";
+import { useAnswers } from "./answered.ts";
 import styles from "./app.module.css";
 import type { Made, ReportData } from "./contract.ts";
 import { Face } from "./face.tsx";
@@ -25,14 +25,13 @@ export function ReportBody({ entry, committed }: EntryRendererProps<ReportData>)
 	const links = useLinks();
 	const [open, setOpen] = useState(false);
 	const report = useRef<HTMLDivElement>(null);
-	const answered = useAnswered(report);
+	useAnswers(report);
 	const { thread, outcome, text, made = NONE } = entry.data;
 	const name = inputAuthor(committed)?.name ?? t("thread");
 	const line = outcome === "failed" ? t("failed") : outcome === "missed" ? t("reportMissed") : lineOf(text);
 	return (
 		<Collapsible.Root
 			className={styles.report}
-			data-coordinator-answered={answered ? "" : undefined}
 			data-coordinator-report={thread}
 			onOpenChange={(next: boolean) => setOpen(next)}
 			open={open}
