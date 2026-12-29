@@ -125,10 +125,8 @@ function cut(text: string, max: number): string {
 
 /**
  * What the model's `answer` gives, of the actions only those in `press`; `undefined` when it holds no list of replies.
- * Its words that end the thread only where `told`, another plugin, says where the session stands: only one that knows of
- * work left behind can ask for them, and a session nobody may archive, such as an assistant's, gets none.
  */
-export function askedIn(answer: string, press: readonly Offer[] = [], told = false): Asked | undefined {
+export function askedIn(answer: string, press: readonly Offer[] = []): Asked | undefined {
 	const given = parsed(answer.slice(answer.indexOf("{"), answer.lastIndexOf("}") + 1));
 	if (typeof given !== "object" || given === null) return undefined;
 	const { key, replies, open, close } = given as { [name in "key" | "replies" | "open" | "close"]?: unknown };
@@ -146,7 +144,7 @@ export function askedIn(answer: string, press: readonly Offer[] = [], told = fal
 		? []
 		: ending !== undefined
 			? [doing(ending)]
-			: told && typeof close === "string"
+			: typeof close === "string"
 				? sayable(close)
 				: [];
 	const words = typeof key === "string" ? tidy(key) : "";

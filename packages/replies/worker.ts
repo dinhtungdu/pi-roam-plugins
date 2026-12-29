@@ -160,8 +160,7 @@ export default defineFacet((host) => {
 					if (one.id !== FILE) return [one];
 					return file === undefined ? [] : [{ ...one, says: `${one.says} It is ${file}.`, of: file }];
 				});
-				const thread = await standing;
-				const around = { thread, can: abilities(agent), press };
+				const around = { thread: await standing, can: abilities(agent), press };
 				const message = await models.completeSimple(
 					model,
 					{
@@ -179,7 +178,7 @@ export default defineFacet((host) => {
 				if (controller.signal.aborted) return;
 				if (message.stopReason !== "stop")
 					throw new Error(message.errorMessage ?? `the model ended with ${message.stopReason}`);
-				const given = askedIn(textOf(message.content), press, thread.length > 1);
+				const given = askedIn(textOf(message.content), press);
 				if (given === undefined) throw new Error("the model answered no list");
 				const { key } = given;
 				if (given.steps.length > 0 || key !== null) put(conversation, { answer, steps: [...given.steps], key });

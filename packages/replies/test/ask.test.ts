@@ -87,9 +87,3 @@ it("draws the same stroke for the same line, whatever its length", () => {
 	}
 	assert.notDeepEqual(strokeOf(80, 22, 0), strokeOf(80, 22, 1));
 });
-
-it("ends a finished thread in words only where another plugin says where the session stands", () => {
-	const answer = JSON.stringify({ open: [], close: "Archive this session", replies: [], key: null });
-	assert.deepEqual(askedIn(answer)?.steps, []);
-	assert.deepEqual(askedIn(answer, [], true)?.steps, [{ kind: "say", text: "Archive this session" }]);
-});
