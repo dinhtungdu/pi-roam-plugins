@@ -1,0 +1,23 @@
+/*
+ * The page sliding off the list of sessions on a phone (`slide.ts`): above the list, with the screen's round corners,
+ * which come as it leaves. Pi's dimming over the page has nothing to cover now.
+ */
+:root [data-frame][data-studio-slid] {
+	position: relative;
+	/* Over the drawer's layer, which is the page's sibling. */
+	z-index: 1;
+	overflow: clip;
+	/* About a phone's own corner, so the page looks like the screen it was. */
+	border-radius: calc(var(--studio-slid) * 44px);
+	box-shadow: var(--studio-float);
+	/* The page can't be used while it is off to the side: a tap on it closes the list, as on Pi's dimming. */
+	pointer-events: none;
+}
+
+:root [data-base-ui-portal]:has([data-coding-drawer-kept]) [class*="drawer-module_backdrop"] {
+	background: transparent;
+}
+
+:root [data-coding-drawer-kept] {
+	border-inline-end: 0;
+}

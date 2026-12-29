@@ -42,6 +42,7 @@ import { StudioHome, studioPlugin } from "./plugin.ts";
 import { QuietRuns, QuietSender } from "./quiet.tsx";
 import { StudioRail } from "./rail.tsx";
 import { SheetsMove } from "./sheets.ts";
+import { SlideOver } from "./slide.ts";
 import { StudioScreenTitle, StudioStrip } from "./strip.tsx";
 import { StudioTab, StudioTabBar } from "./tabs.tsx";
 import "./terminals.module.css";
@@ -91,6 +92,7 @@ export default defineFacet((_host, self) => {
 	pageHold(self, ChatsKept);
 	pageHold(self, GlobalsStandAlone);
 	pageHold(self, SheetsMove);
+	pageHold(self, SlideOver);
 	pageHold(self, SaysDone);
 	pageHold(self, KeyboardMark);
 	pageHold(self, FieldGoesOn);
