@@ -2,7 +2,6 @@
 // stands under his face and stays while they go on; on a phone it is a popup out of his face, with the bar at the foot still in use, and Back or a swipe down on its title bar closes it. One is open at a time.
 import { IconButton } from "@earendil-works/elanor-react";
 import { sessionOf, type WorkspaceId } from "@earendil-works/pi-roam/v1";
-import { CodingApp } from "@earendil-works/pi-roam/v1/coding";
 import {
 	CloseIcon,
 	type Command,
@@ -14,7 +13,6 @@ import {
 	SmartToyIcon,
 	useAction,
 	useCommand,
-	useLinks,
 	useMessages,
 	useNarrowViewport,
 	usePageView,
@@ -312,12 +310,9 @@ function Panel({
 	readonly close: () => void;
 }) {
 	const { t } = useMessages(messages);
-	const links = useLinks();
 	const panel = useRef<HTMLElement>(null);
-	const whole = () => {
-		close();
-		links.open({ kind: "workspace", workspace: session as unknown as WorkspaceId }, { kind: "app", app: CodingApp });
-	};
+	// Expanded, he fills the window and is still the popup over the page.
+	const [big, setBig] = useState(false);
 	const cares = useHouse(him)?.cares.length ?? 0;
 	const shown = useLetter(mood);
 	const narrow = useNarrowViewport();
@@ -328,6 +323,7 @@ function Panel({
 			aria-label={him.name}
 			className={styles.panel}
 			data-assistant-panel=""
+			data-big={big ? "" : undefined}
 			onKeyDown={(event) => {
 				if (event.key === "Escape" && !event.defaultPrevented) close();
 			}}
@@ -342,8 +338,14 @@ function Panel({
 				</div>
 				{session === "" ? null : <Memory close={close} him={him} session={session} />}
 				{session === "" ? null : (
-					<IconButton aria-label={t("whole")} hierarchy="tertiary" onClick={whole} title={t("whole")}>
-						<OpenInFullIcon />
+					<IconButton
+						aria-label={t(big ? "smaller" : "whole")}
+						data-assistant-expand=""
+						hierarchy="tertiary"
+						onClick={() => setBig(!big)}
+						title={t(big ? "smaller" : "whole")}
+					>
+						{big ? <SmallerIcon /> : <OpenInFullIcon />}
 					</IconButton>
 				)}
 				<IconButton
@@ -361,6 +363,21 @@ function Panel({
 				{session === "" ? null : <SessionFrame session={sessionOf(session as unknown as WorkspaceId)} />}
 			</div>
 		</section>
+	);
+}
+
+/** Two corners pointing in: the way back from Expand, drawn as Pi's own icons are. */
+function SmallerIcon() {
+	return (
+		<svg aria-hidden="true" fill="none" height="24" viewBox="0 0 24 24" width="24">
+			<path
+				d="M10 4v6H4M14 20v-6h6M10 10 4 4M14 14l6 6"
+				stroke="currentColor"
+				strokeLinecap="round"
+				strokeLinejoin="round"
+				strokeWidth="1.35"
+			/>
+		</svg>
 	);
 }
 
