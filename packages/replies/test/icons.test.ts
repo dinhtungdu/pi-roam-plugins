@@ -260,6 +260,18 @@ async function walk(viewport: Viewport, studio: boolean, signal: AbortSignal) {
 		await store.setPrivate({ workspace: session, private: true }, context);
 		await there(`[data-coding-here-glyph="lock"]`);
 		await look("lock", inRow("lock", "share"));
+		// A row whose actions all turned out not to fit: the icons stand over the box as with no row.
+		await browser.evaluate(`(() => {
+			const row = document.querySelector("[data-tung-replies] fieldset");
+			window.taken = [...row.children];
+			row.replaceChildren();
+		})()`);
+		await look("empty row", (seen, at) => {
+			whole(seen, at);
+			for (const icon of seen.icons)
+				assert.ok(icon.bottom <= seen.field.top, `${at}: the ${icon.what} is over the box`);
+		});
+		await browser.evaluate(`document.querySelector("[data-tung-replies] fieldset").replaceChildren(...window.taken)`);
 		await elevate(session, places.slice(0, 1));
 		await there(`[data-coding-elevated="1"]`);
 		await there(`[data-coding-here-glyph="lock"]`);

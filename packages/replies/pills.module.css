@@ -1,8 +1,9 @@
 /*
  * The composer has no slot above its field, so the pills take the row under it (`below`), which goes first in the
  * dock, a flex column, while they show. It hangs out with the field where the field does.
+ * A row whose actions all turned out not to fit has no pill in it, and counts as none.
  */
-[data-composer-below]:has(.replies) {
+[data-composer-below]:has(.replies .pill) {
 	order: -1;
 	justify-content: flex-start;
 	margin-block: 0;
@@ -19,7 +20,7 @@
  * It stays one line: a second would lie on the answer's last words, as the list keeps the room of one. The names and
  * the subagents' bar get shorter instead.
  */
-[data-main-foot]:has(.replies) > :has(> [data-coding-here]) {
+[data-main-foot]:has(.replies .pill) > :has(> [data-coding-here]) {
 	flex-wrap: nowrap;
 
 	& > [data-coding-here]:has([data-coding-here-part="here"]) {
@@ -33,7 +34,7 @@
  * keeps exactly their room, and the list needs none for that line. Each icon's room is set here, so the row's is their
  * sum: the bolt's fits a count of three digits.
  */
-[data-main-foot]:has(.replies):not(:has([data-subagents-bar], [data-coding-here-part])) {
+[data-main-foot]:has(.replies .pill):not(:has([data-subagents-bar], [data-coding-here-part])) {
 	--replies-gap: 0.5rem;
 	--replies-bolt: 3rem;
 	--replies-icon: 1rem;
@@ -106,7 +107,8 @@
 	}
 }
 
-[data-attach-drop]:has(.replies):not(:has([data-subagents-bar], [data-coding-here-part])) > :has([data-main-foot]) {
+[data-attach-drop]:has(.replies .pill):not(:has([data-subagents-bar], [data-coding-here-part]))
+	> :has([data-main-foot]) {
 	--transcript-dock-overlap: 0px;
 }
 
