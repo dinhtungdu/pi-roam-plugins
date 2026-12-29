@@ -41,7 +41,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         web = WebView(this)
         // Pi draws edge to edge, under the status and navigation bars, in its own colours: it keeps its header and tab bar
-        // clear of them by --safe-area-inset-*, which the app sets. Only the keyboard pads the frame (a WebView ignores
+        // clear of them by --safe-area-inset-* and its header by --titlebar-area-y, which the app sets. Only the keyboard pads the frame (a WebView ignores
         // its own padding), and while it is open the bottom inset is the keyboard's.
         val frame = FrameLayout(this).apply { addView(web) }
         setContentView(frame)
@@ -170,6 +170,8 @@ class MainActivity : Activity() {
   for (const side of "$safeArea".split(";").filter(Boolean)) {
     const [name, value] = side.split(":")
     s.setProperty("--safe-area-inset-" + name, value)
+    // Pi's header moves down by the titlebar area's top, as in its other apps; its height and width keep Pi's own.
+    if (name === "top") s.setProperty("--titlebar-area-y", value)
   }
 })()"""
 
