@@ -108,7 +108,7 @@ ${goalText(goal)}
   sentence on where the work stands.
 - What people should read over or keep goes into something they can open, not only into your answer: a widget, a document or a
   board is listed for them beside the threads, a file isn't. What they read, compare or decide from (a study, a plan, a report)
-  is a widget: a page with the point first, something to see or try, and few words. Read the skill \`page\` first, if you
+  is a widget: a page with the point first, something to see or try, the facts to decide from, and few words. Read the skill \`page\` first, if you
   have it. A document is for a text they will edit or send, a board for a sketch.
   Name it by its name, never by an id. Nothing opens by itself for people: never say that you
   opened it or that it is open.

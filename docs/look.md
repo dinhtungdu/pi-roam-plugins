@@ -68,6 +68,8 @@ The look comes from `packages/studio`, which sets Elanor's tokens. **Never copy 
 
 - **Tung**, 29 December, of a study handed over as a text document: "a lot of text and it look really boring … Make it delightful reading
   experience by default … We need to raise the quality bar of our default." For "every session, every artifact we make".
+- **Tung**, of the first such page: "too big when I'm reading on desktop … too little information. The font size is too big … a lot of scrolling". So an
+  app's type sizes, not a poster's: facts in lines, the reason one press away.
 - So what is more than a quick answer is a page (an HTML widget), never a wall of text. The standard and the starter are the skill `page`
   (`~/.agents/skills/page`). Visuals' guide sends every session to it, Coordinator's prompt every thread.
 
