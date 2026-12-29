@@ -2,6 +2,7 @@
 
 ## [0.1.0]
 
+- Voice mode no longer goes deaf after talking over the agent: speech is sent again without turning it off and on, and the microphone is opened again when the phone took it away while you were gone.
 - Undo beside Discarded, and beside what is being written down, is in ink, apart from the grey words.
 - A microphone beside Send: speak the message, on a locked phone too where the phone allows it; written down on the machine Pi runs on.
 - Easier with a thumb: more room around the microphone and between it and Send.

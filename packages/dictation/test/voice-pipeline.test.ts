@@ -474,6 +474,17 @@ describe("voice interruption by words", () => {
 		interruption.final("Keep this.");
 		assert.deepEqual(interruption.reset(), { text: "Keep this.", stopped: true });
 	});
+
+	it("sends again after an utterance the room ended without a final (a reset): nothing stays held", () => {
+		const { interruption } = setup({ busy: false, speaking: false });
+		interruption.speechStart();
+		interruption.unheard();
+		assert.equal(interruption.open, 0);
+		interruption.speechStart();
+		assert.deepEqual(interruption.final("Send this now."), { text: "Send this now.", stopped: false });
+		interruption.speechStart();
+		assert.deepEqual(interruption.final("And this."), { text: "And this.", stopped: false });
+	});
 });
 
 describe("voice microphone resampling", () => {

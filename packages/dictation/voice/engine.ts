@@ -141,6 +141,10 @@ const SPOKEN_KEPT_MS = 60_000;
 const SPOKEN_KEPT = 40;
 /** How long the last transcript and a passing error stay visible. */
 const HEARD_MS = 5000;
+/** A speech_start this soon after a reset was sent began before the room took it: the reset ends it, without a final. */
+const RESET_RACE_MS = 500;
+/** Ended utterances waiting this long for their finals are given up, and what was held is sent (decodes take < 20 s). */
+const FINAL_WAIT_MS = 45_000;
 const ERROR_MS = 8000;
 const LOG_FLUSH_MS = 2000;
 /** The bridge's close code when the speech service has no address or token (`bridge.ts`), and how often it is asked again. */
@@ -225,6 +229,11 @@ export class VoiceEngine {
 	#view: Watchable<ConversationView | null> | undefined;
 	#unsubscribe: (() => void) | undefined;
 	#heardTimer: ReturnType<typeof setTimeout> | undefined;
+	/** Gives up on finals that never came (`FINAL_WAIT_MS`). */
+	#finalTimer: ReturnType<typeof setTimeout> | undefined;
+	/** When this browser last reset the room, and whether that reset ends an utterance (one that gets no final). */
+	#resetAt = 0;
+	#resetEnds = false;
 	#errorTimer: ReturnType<typeof setTimeout> | undefined;
 	readonly #bargeInDetector = new BargeInDetector(targetSttSampleRate);
 	readonly #resampler = new Pcm16kResampler();
@@ -248,6 +257,9 @@ export class VoiceEngine {
 		},
 		dropStream: () => {
 			this.#bargeInDetector.resetStreaming();
+			// The room ends what it hears now with a speech_end and no final (`#onEvent`).
+			this.#resetAt = Date.now();
+			this.#resetEnds = this.#userSpeaking;
 			this.#send({ type: "reset" });
 			this.#update();
 		},
@@ -336,8 +348,13 @@ export class VoiceEngine {
 		// Back (the screen unlocked, the app in front again): the wake lock was let go while hidden, and the audio
 		// may have been suspended.
 		if (!this.#running) return;
-		this.#log("page visible again");
+		const track = this.#micStream?.getAudioTracks()[0];
+		this.#log(
+			`page visible again: microphone ${track ? `${track.readyState}${track.muted ? ", muted" : ""}` : "absent"}`,
+		);
 		void this.#lockScreen();
+		// iOS may end or mute the capture while the page was away (a call, Siri, a long lock): opened again.
+		if (track && (track.readyState === "ended" || track.muted)) this.#followOutput(true);
 		this.#checkContext(this.#micAudioContext);
 		this.#checkContext(this.#playback.existingContext);
 	};
@@ -511,6 +528,8 @@ export class VoiceEngine {
 	#release(): void {
 		clearTimeout(this.#reconnect);
 		clearTimeout(this.#heardTimer);
+		clearTimeout(this.#finalTimer);
+		this.#resetEnds = false;
 		clearTimeout(this.#errorTimer);
 		this.#unsubscribe?.();
 		this.#unsubscribe = undefined;
@@ -736,6 +755,8 @@ export class VoiceEngine {
 		} else if (event.type === "speech_start") {
 			this.#log(`speech_start${this.#speaking() ? " (while speaking)" : ""}`);
 			this.#userSpeaking = true;
+			if (!this.#resetEnds && Date.now() - this.#resetAt < RESET_RACE_MS) this.#resetEnds = true;
+			clearTimeout(this.#finalTimer);
 			this.#near.begin();
 			this.#interruption.speechStart();
 		} else if (event.type === "speech_end") {
@@ -743,6 +764,15 @@ export class VoiceEngine {
 			this.#log("speech_end");
 			this.#near.end();
 			this.#userSpeaking = false;
+			// Ended by our reset: no final comes for it. Left open, every later final would wait for it ("held") and be
+			// measured against the wrong loudness, and nothing would be sent until voice mode was turned off.
+			if (this.#resetEnds) {
+				this.#resetEnds = false;
+				this.#near.unheard();
+				this.#interruption.unheard();
+				this.#log("utterance ended by reset: no final for it");
+			}
+			this.#awaitFinals();
 		} else if (event.type === "interim") {
 			this.#log(`interim: ${event.text.length} chars, decoded in ${event.ms} ms`);
 			if (!this.#near.far) this.#interruption.interim(event.text);
@@ -760,12 +790,29 @@ export class VoiceEngine {
 			if (far) this.#log("final dropped: a voice further away");
 			const message = this.#interruption.final(far ? "" : text);
 			if (message.text) this.#deliver(message.text, message.stopped);
+			this.#awaitFinals();
 		}
 		this.#update();
 	}
 
+	/**
+	 * While ended utterances wait for finals and nobody speaks, a final that never comes (a failed decode) is given up
+	 * after a while: what was held is sent, and the next utterance starts afresh.
+	 */
+	#awaitFinals(): void {
+		clearTimeout(this.#finalTimer);
+		if (this.#userSpeaking || this.#interruption.open === 0) return;
+		this.#finalTimer = setTimeout(() => {
+			if (!this.#running || this.#userSpeaking || this.#interruption.open === 0) return;
+			this.#log(`no final came for ${this.#interruption.open} utterance(s): given up`);
+			this.#forgetUtterances();
+			this.#update();
+		}, FINAL_WAIT_MS);
+	}
+
 	/** Forgets the utterances in progress; what was held of them is still this person's message. */
 	#forgetUtterances(): void {
+		clearTimeout(this.#finalTimer);
 		this.#near.forget();
 		const held = this.#interruption.reset();
 		if (held.text) this.#deliver(held.text, held.stopped);
@@ -1082,12 +1129,12 @@ export class VoiceEngine {
 	 * of the capture, which Chrome does not change on a running track. The new stream feeds the same processor; the
 	 * old one stops once it is replaced.
 	 */
-	#followOutput(): void {
+	#followOutput(force = false): void {
 		this.#reopening = this.#reopening.then(async () => {
 			const wanted = await this.#echoCancellationWanted();
 			const context = this.#micAudioContext;
 			const processor = this.#micProcessor;
-			if (!this.#running || !context || !processor || wanted === this.#echoCancellation) return;
+			if (!this.#running || !context || !processor || (wanted === this.#echoCancellation && !force)) return;
 			this.#log(
 				`output ${wanted ? "is a speaker" : "is headphones"}: microphone echo cancellation ${wanted ? "on" : "off"}`,
 			);

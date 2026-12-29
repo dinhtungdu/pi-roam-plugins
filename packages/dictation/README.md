@@ -50,7 +50,7 @@ Hold the microphone for half a second in a chat. It turns into a waveform.
 
 | | |
 | --- | --- |
-| iPhone (Safari) | Recording should go on in the background. A call or Siri interrupts it; it resumes when you return to the page |
+| iPhone (Safari) | Dictation goes on in the background. Voice mode doesn't: locked or in another app, iOS pauses the page, so it hears and reads nothing until you come back, then goes on by itself |
 | Android (Chrome) | Recording should go on, with a notification |
 | Both | The screen stays on while you speak. Needs an https address or localhost |
 

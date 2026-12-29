@@ -100,3 +100,20 @@ it("knows a voice further away by how loud the person is, once they have spoken"
 	assert.deepEqual(say(0.004), [true, true], "it never becomes what is usual");
 	assert.deepEqual(say(0.1), [false, false]);
 });
+
+it("measures each final against its own utterance after one the room ended without a final", () => {
+	const near = new Near();
+	const speak = (loud: number) => {
+		near.begin();
+		for (let n = 0; n < 40; n++) near.hear(loud);
+		near.end();
+	};
+	for (let n = 0; n < 3; n++) {
+		speak(0.1);
+		near.written(true);
+	}
+	speak(0.001);
+	near.unheard();
+	speak(0.1);
+	assert.equal(near.written(true), false, "the person, not the blip a reset ended");
+});

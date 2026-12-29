@@ -199,6 +199,16 @@ export class Interruption {
 		this.#candidate = undefined;
 	}
 
+	/** The latest utterance ended without a final (the room was reset, or its decode failed): none will come for it. */
+	unheard(): void {
+		this.#utterances.pop();
+	}
+
+	/** Utterances begun or waiting for their final. */
+	get open(): number {
+		return this.#utterances.length;
+	}
+
 	/** Called with each microphone frame: a candidate the room never heard as speech is dropped. */
 	tick(): void {
 		const candidate = this.#candidate;

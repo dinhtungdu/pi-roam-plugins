@@ -37,6 +37,11 @@ export class Near {
 		this.#now = undefined;
 	}
 
+	/** The latest that ended is never written down (the room was reset, or its decode failed). */
+	unheard(): void {
+		this.#ended.pop();
+	}
+
 	/** The oldest that ended is written down: whether it was far. If not, `words` in it say how loud the person is. */
 	written(words: boolean): boolean {
 		const level = this.#ended.shift();
