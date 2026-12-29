@@ -227,9 +227,15 @@ class MainActivity : Activity() {
         manager.notify(id, Notification.Builder(this, "downloads")
             .setSmallIcon(android.R.drawable.stat_sys_download_done)
             .setContentTitle(name)
-            .setContentText("Downloaded. Press to open")
+            .setContentText("Downloaded")
             .setAutoCancel(true)
             .setContentIntent(PendingIntent.getActivity(this, id, view, PendingIntent.FLAG_IMMUTABLE))
+            .addAction(Notification.Action.Builder(null, "Open", PendingIntent.getActivity(this, id, view, PendingIntent.FLAG_IMMUTABLE)).build())
+            .addAction(Notification.Action.Builder(null, "Show in Files", PendingIntent.getActivity(
+                this, id + 1,
+                Intent(DownloadManager.ACTION_VIEW_DOWNLOADS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_IMMUTABLE,
+            )).build())
             .build())
     }
 
