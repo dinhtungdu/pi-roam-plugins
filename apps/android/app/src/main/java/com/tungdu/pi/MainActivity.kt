@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.app.NotificationChannel
 import android.app.Notification
 import android.widget.Toast
+import android.webkit.MimeTypeMap
 import android.webkit.URLUtil
 import android.util.Base64
 import android.provider.MediaStore
@@ -205,7 +206,10 @@ class MainActivity : Activity() {
 
     /** Saves a file the page downloads into Downloads, where Files and other apps find it, and offers to open it. */
     private fun saveDownload(name: String, mime: String, bytes: ByteArray) {
-        val type = mime.ifBlank { "application/octet-stream" }
+        // The page's blob often has no type: then the name's extension says it, so Android keeps the extension last when
+        // it numbers a second copy ("a (2).apk") and knows which app opens it.
+        val byName = MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substringAfterLast('.', "").lowercase())
+        val type = mime.takeUnless { it.isBlank() || it == "application/octet-stream" } ?: byName ?: "application/octet-stream"
         val saved = runCatching {
             val values = ContentValues().apply {
                 put(MediaStore.Downloads.DISPLAY_NAME, name.ifBlank { "download" })
