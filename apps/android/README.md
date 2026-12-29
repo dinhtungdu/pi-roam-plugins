@@ -2,15 +2,15 @@
 
 Pi in a plain WebView that keeps running while the phone is locked, so voice mode (Dictation) keeps hearing.
 
-How: a foreground service of type microphone with an ongoing notification and a partial wake lock, started while the app is
-open; the WebView is never paused (`onPause`, `pauseTimers`) when the app goes away, and its renderer keeps the app's
+How: while the page holds the microphone (voice mode or dictating), a foreground service of type microphone with a plain
+"Listening" notification, which Android requires, and a partial wake lock; the WebView is never paused (`onPause`, `pauseTimers`) when the app goes away, and its renderer keeps the app's
 priority when not visible (`setRendererPriorityPolicy(IMPORTANT, false)`). The page's microphone requests are granted
 once Android's microphone permission is.
 
-- The first start asks for Pi's address (`https://kitchen.tungdu.com` filled in). Change it later from the notification's
-  **Address**; it is asked again when the page can't load.
+- The first start asks for Pi's address (`https://kitchen.tungdu.com` filled in). Change it, or open a sign-in link, by
+  long-pressing the app's icon (**Change address**) or sharing a link to **Open in Pi Roam**; it is asked again when the page can't load.
 - Links to other hosts open in their own app; file uploads use Android's picker.
-- **Quit** in the notification closes the app and ends the service. Back goes back in the page, or puts the app away.
+- Back goes back in the page, or puts the app away.
 
 ## Build
 

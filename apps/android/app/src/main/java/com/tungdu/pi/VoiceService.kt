@@ -10,7 +10,7 @@ import android.content.pm.ServiceInfo
 import android.os.IBinder
 import android.os.PowerManager
 
-/** Keeps the app, and so the page's microphone and timers, alive while the phone is locked. */
+/** While the page has the microphone, keeps the app, and so the page, alive when the phone is locked. Android asks for the notification. */
 class VoiceService : Service() {
     private var lock: PowerManager.WakeLock? = null
 
@@ -18,20 +18,16 @@ class VoiceService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val manager = getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(NotificationChannel(CHANNEL, "Pi running", NotificationManager.IMPORTANCE_LOW))
-        fun open(action: String?, code: Int) = PendingIntent.getActivity(
-            this, code,
-            Intent(this, MainActivity::class.java).setAction(action).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
+        manager.createNotificationChannel(NotificationChannel(CHANNEL, "Microphone on", NotificationManager.IMPORTANCE_LOW))
         val notification = Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_pi)
-            .setContentTitle("Pi Roam")
-            .setContentText("Keeps voice mode hearing while the phone is locked")
+            .setContentTitle("Listening")
             .setOngoing(true)
-            .setContentIntent(open(null, 0))
-            .addAction(Notification.Action.Builder(null, "Address", open(MainActivity.ACTION_ADDRESS, 1)).build())
-            .addAction(Notification.Action.Builder(null, "Quit", open(MainActivity.ACTION_QUIT, 2)).build())
+            .setContentIntent(PendingIntent.getActivity(
+                this, 0,
+                Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                PendingIntent.FLAG_IMMUTABLE,
+            ))
             .build()
         startForeground(1, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
         if (lock == null) {

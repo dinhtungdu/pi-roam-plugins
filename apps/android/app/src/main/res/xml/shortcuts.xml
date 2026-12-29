@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press the app's icon: change Pi's address or open a sign-in link. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="address"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/address">
+        <intent
+            android:action="com.tungdu.pi.ADDRESS"
+            android:targetPackage="com.tungdu.pi"
+            android:targetClass="com.tungdu.pi.MainActivity" />
+    </shortcut>
+</shortcuts>

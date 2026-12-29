@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.WindowInsets
 import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -57,6 +58,14 @@ class MainActivity : Activity() {
                 return true
             }
 
+            override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
+                view.evaluateJavascript(WATCH_MIC, null)
+            }
+
+            override fun onPageFinished(view: WebView, url: String?) {
+                view.evaluateJavascript(WATCH_MIC, null)
+            }
+
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                 if (request.isForMainFrame) askAddress("Couldn't open it: ${error.description}")
             }
@@ -85,7 +94,11 @@ class MainActivity : Activity() {
         if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             wanted += Manifest.permission.POST_NOTIFICATIONS
         }
-        if (wanted.isNotEmpty()) requestPermissions(wanted.toTypedArray(), REQUEST_START) else startVoice()
+        if (wanted.isNotEmpty()) requestPermissions(wanted.toTypedArray(), REQUEST_START)
+        web.addJavascriptInterface(object {
+            @JavascriptInterface
+            fun mic(on: Boolean) = runOnUiThread { micOn = on; if (on) startVoice() else stopVoice() }
+        }, "PiRoamApp")
 
         if (savedInstanceState != null) web.restoreState(savedInstanceState)
         else if (address == null) askAddress(null) else web.loadUrl(address!!)
@@ -103,7 +116,6 @@ class MainActivity : Activity() {
             // A link shared to the app, such as a sign-in link, opens in it, so its cookie lands here.
             Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)?.let { open(it) }
             Intent.ACTION_VIEW -> intent.dataString?.let { open(it) }
-            ACTION_QUIT -> finishAndRemoveTask()
         }
     }
 
@@ -114,9 +126,16 @@ class MainActivity : Activity() {
         if (audio.isEmpty()) request.deny() else request.grant(audio.toTypedArray())
     }
 
-    // A foreground service of type microphone may only start while the app is in front and may use the microphone.
+    private var micOn = false
+
+    // Only while the page has the microphone. A foreground service of type microphone may only start while the app is
+    // in front and may use the microphone, which it is when someone turns voice mode on.
     private fun startVoice() {
-        if (hasMic()) startForegroundService(Intent(this, VoiceService::class.java))
+        if (micOn && hasMic()) startForegroundService(Intent(this, VoiceService::class.java))
+    }
+
+    private fun stopVoice() {
+        stopService(Intent(this, VoiceService::class.java))
     }
 
     private fun askAddress(problem: String?) {
@@ -181,7 +200,28 @@ class MainActivity : Activity() {
     companion object {
         const val DEFAULT_ADDRESS = "https://kitchen.tungdu.com"
         const val ACTION_ADDRESS = "com.tungdu.pi.ADDRESS"
-        const val ACTION_QUIT = "com.tungdu.pi.QUIT"
+
+        // Tells the app whether the page holds a live microphone track.
+        private const val WATCH_MIC = """(() => {
+  const md = navigator.mediaDevices
+  if (!md || md.__piRoam || !window.PiRoamApp) return
+  md.__piRoam = true
+  const live = new Set()
+  const report = () => PiRoamApp.mic(live.size > 0)
+  const get = md.getUserMedia.bind(md)
+  md.getUserMedia = async (constraints) => {
+    const stream = await get(constraints)
+    for (const track of stream.getAudioTracks()) {
+      live.add(track)
+      const end = () => { if (live.delete(track)) report() }
+      track.addEventListener('ended', end)
+      const stop = track.stop.bind(track)
+      track.stop = () => { stop(); end() }
+    }
+    report()
+    return stream
+  }
+})()"""
         private const val REQUEST_START = 1
         private const val REQUEST_MIC = 2
         private const val REQUEST_FILE = 3
