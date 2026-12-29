@@ -1,8 +1,0 @@
-{
-	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
-	"name": "tung.diffmap",
-	"version": "0.1.0",
-	"title": "Diff map",
-	"description": "Shows a session's change as a map of its architecture beside the chat: walk its flows, read each part's code, ask the agent about anything.",
-	"requires": ["pi.harness", "pi.sessions", "pi.transcript"]
-}

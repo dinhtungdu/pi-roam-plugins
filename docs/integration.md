@@ -12,7 +12,6 @@ One concern each. Build a feature in the plugin that owns it.
 | Assistants | Personal assistants: what they know, may do, and which sessions they look after | Work split into parts (Coordinator); schedules (Automation) |
 | Claude Agent | Claude through this machine's Claude Code | Which model a job uses |
 | Coordinator | One chat that hands work to threads, and their list. From Mario Zechner; its README names the commit | What a session is; worktrees |
-| Diff map | A session's change drawn as a map of its architecture, walked and asked about beside the chat. From Ron Sanzone's idea | Pi's Changes pane and review comments; Git |
 | Dictation | All speech with Pi: dictation in every long text field, sending it, and voice mode (from Mario Zechner) | Other ways to send |
 | Drive (off since 28 Dec 2026, replaced by the skill `proof`) | Running and using a project's app in isolation | What a run proves, and what to do about it |
 | Limits | An end to everything an agent waits for | How long a job should take |
@@ -105,6 +104,7 @@ he really uses them.
 
 | Plugin | Removed | What it did, and why it went | Last commit |
 | --- | --- | --- | --- |
+| Diff map | 29 Dec 2026 | Drew a session's change as a map of its architecture beside the chat, from Ron Sanzone's idea. Didn't feel right; we wait for Ron's own | 8d69f65 |
 | Prove | 27 Dec 2026 | A fresh agent tested each change. Too slow; AGENTS.md asks for it where it matters | 9aa4738 |
 | Tour | 27 Dec 2026 | Explained a large change in steps. Agents do this when asked | 18df786 |
 | Queue | 26 Dec 2026 | Managed queued messages. Pi has it: Alt+Enter or Send's menu | a2236ae |
