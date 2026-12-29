@@ -1,0 +1,174 @@
+package com.tungdu.pi
+
+import android.Manifest
+import android.app.Activity
+import android.app.AlertDialog
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Bundle
+import android.webkit.CookieManager
+import android.webkit.PermissionRequest
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.EditText
+
+/** Pi in a full-screen WebView that keeps running, and hearing, while the phone is locked. */
+class MainActivity : Activity() {
+    private lateinit var web: WebView
+    private var pendingPermission: PermissionRequest? = null
+    private var fileCallback: ValueCallback<Array<Uri>>? = null
+
+    private val prefs get() = getSharedPreferences("pi", MODE_PRIVATE)
+    private val address get() = prefs.getString("address", null)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        web = WebView(this)
+        setContentView(web)
+        CookieManager.getInstance().apply {
+            setAcceptCookie(true)
+            setAcceptThirdPartyCookies(web, true)
+        }
+        web.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            mediaPlaybackRequiresUserGesture = false
+            allowFileAccess = false
+        }
+        // Keeps the page's renderer as important as the app while it isn't visible, so it isn't throttled or killed.
+        web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                val home = address?.let { Uri.parse(it).host }
+                if (request.url.host == home) return false
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW, request.url)) }
+                return true
+            }
+
+            override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+                if (request.isForMainFrame) askAddress("Couldn't open it: ${error.description}")
+            }
+        }
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onPermissionRequest(request: PermissionRequest) {
+                runOnUiThread {
+                    if (hasMic()) grant(request)
+                    else {
+                        pendingPermission = request
+                        requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQUEST_MIC)
+                    }
+                }
+            }
+
+            override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
+                fileCallback?.onReceiveValue(null)
+                fileCallback = callback
+                return runCatching { startActivityForResult(params.createIntent(), REQUEST_FILE) }
+                    .onFailure { fileCallback = null }.isSuccess
+            }
+        }
+
+        val wanted = mutableListOf<String>()
+        if (!hasMic()) wanted += Manifest.permission.RECORD_AUDIO
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            wanted += Manifest.permission.POST_NOTIFICATIONS
+        }
+        if (wanted.isNotEmpty()) requestPermissions(wanted.toTypedArray(), REQUEST_START) else startVoice()
+
+        if (savedInstanceState != null) web.restoreState(savedInstanceState)
+        else if (address == null) askAddress(null) else web.loadUrl(address!!)
+        handle(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handle(intent)
+    }
+
+    private fun handle(intent: Intent?) {
+        when (intent?.action) {
+            ACTION_ADDRESS -> askAddress(null)
+            ACTION_QUIT -> finishAndRemoveTask()
+        }
+    }
+
+    private fun hasMic() = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+    private fun grant(request: PermissionRequest) {
+        val audio = request.resources.filter { it == PermissionRequest.RESOURCE_AUDIO_CAPTURE }
+        if (audio.isEmpty()) request.deny() else request.grant(audio.toTypedArray())
+    }
+
+    // A foreground service of type microphone may only start while the app is in front and may use the microphone.
+    private fun startVoice() {
+        if (hasMic()) startForegroundService(Intent(this, VoiceService::class.java))
+    }
+
+    private fun askAddress(problem: String?) {
+        val field = EditText(this).apply {
+            setText(address ?: DEFAULT_ADDRESS)
+            setSingleLine()
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Pi's address")
+            .apply { if (problem != null) setMessage(problem) }
+            .setView(field)
+            .setPositiveButton("Open") { _, _ ->
+                var url = field.text.toString().trim()
+                if (!url.contains("://")) url = "https://$url"
+                prefs.edit().putString("address", url).apply()
+                web.loadUrl(url)
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, results: IntArray) {
+        if (code == REQUEST_START) startVoice()
+        if (code == REQUEST_MIC) {
+            pendingPermission?.let { if (hasMic()) grant(it) else it.deny() }
+            pendingPermission = null
+            startVoice()
+        }
+    }
+
+    @Deprecated("Activity's own")
+    override fun onActivityResult(code: Int, result: Int, data: Intent?) {
+        if (code == REQUEST_FILE) {
+            fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data))
+            fileCallback = null
+        } else super.onActivityResult(code, result, data)
+    }
+
+    @Deprecated("Activity's own")
+    override fun onBackPressed() {
+        if (web.canGoBack()) web.goBack() else moveTaskToBack(true)
+    }
+
+    override fun onSaveInstanceState(state: Bundle) {
+        super.onSaveInstanceState(state)
+        web.saveState(state)
+    }
+
+    // No web.onPause() or pauseTimers() on stop: the page keeps running while locked or in the background.
+
+    override fun onDestroy() {
+        stopService(Intent(this, VoiceService::class.java))
+        web.destroy()
+        super.onDestroy()
+    }
+
+    companion object {
+        const val DEFAULT_ADDRESS = "https://kitchen.tungdu.com"
+        const val ACTION_ADDRESS = "com.tungdu.pi.ADDRESS"
+        const val ACTION_QUIT = "com.tungdu.pi.QUIT"
+        private const val REQUEST_START = 1
+        private const val REQUEST_MIC = 2
+        private const val REQUEST_FILE = 3
+    }
+}
