@@ -1,14 +1,16 @@
 // The Diff map beside a session: the change as layers of parts with what calls what, a flow walked step by step, each part's
 // code, and notes on any of it that go to the agent and come back answered.
 import { Markdown } from "@earendil-works/elanor-markdown/react";
-import { Button, SegmentedControl, TextArea } from "@earendil-works/elanor-react";
+import { Button, HighlightedCode, SegmentedControl, TextArea } from "@earendil-works/elanor-react";
 import type { SessionId } from "@earendil-works/pi-roam/v1";
 import {
 	ChatBubbleIcon,
 	ChevronLeftIcon,
 	ChevronRightIcon,
+	codeLanguage,
 	ErrorLine,
 	useAction,
+	useCodeColors,
 	useHeld,
 	useMessages,
 } from "@earendil-works/pi-roam/v1/web";
@@ -121,6 +123,18 @@ function Drawing({ drawn, notes, ask, forget, redraw, error }: DrawingProps) {
 						{t("redraw")}
 					</button>
 				</p>
+				{map.flows.length === 0 || walk !== undefined ? null : (
+					<Button
+						className={styles.start}
+						hierarchy="primary"
+						onClick={() => {
+							setTab("flows");
+							setWalk({ flow: 0, step: 0 });
+						}}
+					>
+						{t("walkThrough")}
+					</Button>
+				)}
 			</header>
 			<SegmentedControl.Root<Tab>
 				aria-label={t("title")}
@@ -311,6 +325,7 @@ function Layers({ drawn, byPath, onBox, steps, lit }: LayersProps) {
 											<span className={styles.counts}>
 												<Counts added={added} removed={removed} />
 											</span>
+											<ChevronRightIcon />
 										</span>
 									</button>
 								);
@@ -441,6 +456,9 @@ function Chip({
 	);
 }
 
+/** The most lines of a file colored: past them, plain text. */
+const COLORED_MAX = 3000;
+
 type Line = { kind: "hunk" | "add" | "del" | "same"; text: string; old: number; now: number };
 
 /** A patch's lines with their numbers in the old and new file. */
@@ -474,6 +492,10 @@ function FileView({ file, box, notes, ask, forget }: FileViewProps) {
 	const { t } = useMessages(messages);
 	const [writing, setWriting] = useState<number>();
 	const lines = useMemo(() => linesOf(file.patch), [file.patch]);
+	// The code's lines in one text, hunks' headers left out, colored as Pi's Changes pane colors them.
+	const code = useMemo(() => lines.map((line) => (line.kind === "hunk" ? "" : line.text)).join("\n"), [lines]);
+	const colors = useCodeColors(code, codeLanguage(file.path), { from: 0, to: Math.min(lines.length, COLORED_MAX) });
+	const tokensOf = (index: number) => colors.lines[index - colors.from];
 	return (
 		<section className={styles.file} data-diffmap-file={file.path}>
 			<p className={styles.fileHead}>
@@ -510,7 +532,13 @@ function FileView({ file, box, notes, ask, forget }: FileViewProps) {
 									<span className={styles.sign}>
 										{line.kind === "add" ? "+" : line.kind === "del" ? "−" : " "}
 									</span>
-									<span className={styles.text}>{line.text}</span>
+									<span className={styles.text}>
+										{tokensOf(index) === undefined ? (
+											line.text
+										) : (
+											<HighlightedCode lines={[tokensOf(index)!]} />
+										)}
+									</span>
 								</button>
 								{writing === index || here.length > 0 ? (
 									<div className={styles.inline}>

@@ -32,7 +32,7 @@ export const messages = diffmapPlugin.messages({
 		waiting: "The agent will answer here.",
 		noNotes: "Press a part or a line to ask about it. Your notes and the agent's answers gather here.",
 		noFlows: "This map has no flows.",
-		walk: "Walk it",
+		walkThrough: "Walk through it",
 		openCode: "Open its code",
 		wholeMap: "the whole change",
 	},

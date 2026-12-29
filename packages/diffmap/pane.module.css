@@ -220,6 +220,21 @@
 .box[data-dim] {
 	opacity: 0.45;
 }
+.boxMeta {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+.boxMeta svg {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	color: var(--semantic-color-icon-secondary);
+}
+.start {
+	margin-top: 16px;
+}
 .boxName {
 	font-weight: 500;
 	line-height: 1.3;
