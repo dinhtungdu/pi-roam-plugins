@@ -335,7 +335,13 @@ function FlowList({ drawn, onWalk }: { readonly drawn: Drawn; readonly onWalk: (
 					<button className={styles.row} onClick={() => onWalk(index)} type="button">
 						<span className={styles.rowWords}>
 							<span className={styles.rowName}>{flow.name}</span>
-							<span className={styles.rowLine}>{flow.steps.map((step) => name(step.box)).join(" → ")}</span>
+							<span className={styles.rowLine}>
+								{flow.steps
+									.map((step) => step.box)
+									.filter((box, at, all) => box !== all[at - 1])
+									.map(name)
+									.join(" → ")}
+							</span>
 						</span>
 						<ChevronRightIcon />
 					</button>
