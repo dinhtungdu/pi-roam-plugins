@@ -158,7 +158,12 @@
 	position: relative;
 }
 .layerName {
+	position: relative;
+	z-index: 1;
+	width: fit-content;
 	margin: 0 0 8px;
+	padding-right: 8px;
+	background: var(--semantic-color-background-canvas);
 	color: var(--semantic-color-text-secondary);
 	font-size: 0.75rem;
 	font-weight: 500;
@@ -381,6 +386,7 @@
 	font-family: var(--semantic-font-family-code);
 	font-size: 0.75rem;
 	line-height: 1.6;
+	tab-size: 2;
 }
 .hunk {
 	padding: 2px 12px;

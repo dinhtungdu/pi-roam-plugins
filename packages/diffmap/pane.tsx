@@ -105,8 +105,7 @@ function Drawing({ drawn, notes, ask, forget, redraw, error }: DrawingProps) {
 				<h2 className={styles.title}>{map.title}</h2>
 				<Summary text={map.summary} />
 				<p className={styles.meta}>
-					<span className={styles.added}>+{added.toLocaleString()}</span>{" "}
-					<span className={styles.removed}>−{removed.toLocaleString()}</span>
+					<Counts added={added} removed={removed} />
 					{` · ${t("files", files.length)} · ${t("since", drawn.base)}`}
 					<button className={styles.link} onClick={redraw} type="button">
 						{t("redraw")}
@@ -189,6 +188,17 @@ function Summary({ text }: { readonly text: string }) {
 		<button className={`${styles.summary} ${all ? "" : styles.clamped}`} onClick={() => setAll(!all)} type="button">
 			{text}
 		</button>
+	);
+}
+
+/** Added and removed lines, leaving out a side with none. */
+function Counts({ added, removed }: { readonly added: number; readonly removed: number }) {
+	return (
+		<>
+			{added === 0 && removed > 0 ? null : <span className={styles.added}>+{added.toLocaleString()}</span>}
+			{added > 0 && removed > 0 ? " " : null}
+			{removed === 0 ? null : <span className={styles.removed}>−{removed.toLocaleString()}</span>}
+		</>
 	);
 }
 
@@ -299,13 +309,12 @@ function Layers({ drawn, byPath, notes, onBox, steps, lit }: LayersProps) {
 										onPointerLeave={() => setHover(undefined)}
 										type="button"
 									>
-										{at === undefined ? null : <span className={styles.stepMark}>{at.join(" ")}</span>}
+										{at === undefined ? null : <span className={styles.stepMark}>{at.join(", ")}</span>}
 										<span className={styles.boxName}>{box.name}</span>
 										<span className={styles.boxMeta}>
 											<Bar added={added} removed={removed} />
 											<span className={styles.counts}>
-												<span className={styles.added}>+{added}</span>{" "}
-												<span className={styles.removed}>−{removed}</span>
+												<Counts added={added} removed={removed} />
 												{asked === 0 ? null : ` · ${asked}`}
 											</span>
 										</span>
@@ -467,8 +476,7 @@ function FileView({ file, box, notes, ask, forget }: FileViewProps) {
 			<p className={styles.fileHead}>
 				<span className={styles.path}>{file.path}</span>
 				<span className={styles.counts}>
-					<span className={styles.added}>+{file.added}</span>{" "}
-					<span className={styles.removed}>−{file.removed}</span>
+					<Counts added={file.added} removed={file.removed} />
 				</span>
 			</p>
 			{file.patch === "" ? (
