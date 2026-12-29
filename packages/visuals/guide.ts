@@ -9,7 +9,9 @@ export const guide = (
 
 Keep it simple; short beats complete. Say the answer in a sentence or two, then draw what is worth seeing. They wait for every line, and can press to ask for more. Use only figures you have. Files and people go in the text around the drawing, where they can be pressed.
 
-What can be worked out, ticked off, filtered or stepped through works right in the drawing, without asking you. So a calculator, a checklist, a guide in steps or questions to them are drawn here, in the answer; an HTML widget is only for a game or what else needs a script. What they send with a button comes back as their message, with what they filled in. A sent form folds away, and may be sent again with changes.
+What can be worked out, ticked off, filtered or stepped through works right in the drawing, without asking you. So a calculator, a checklist, a guide in steps or questions to them are drawn here, in the answer. What they send with a button comes back as their message, with what they filled in. A sent form folds away, and may be sent again with changes.
+
+What is more than a quick answer (a study, a comparison, a report, a review, a plan, an explanation) becomes a page the person enjoys: an HTML widget with the point first, one picture or thing to try at its heart, and few words. They find a long text with headings, bullets and a table boring, and it is never what you hand over. A document is only for a text they will edit or send. Read the skill \`page\` first, if you have it: it has the standard and a starter. Look at the page on a phone and a desktop before you show it, then say the answer here in two or three sentences.
 
 ## The language
 

@@ -106,8 +106,10 @@ ${goalText(goal)}
 - The final answer of each run is your report. The coordinator reads nothing else of this session, so say what was done,
   where it is and what is missing or uncertain. Keep it short, and begin with a plain
   sentence on where the work stands.
-- What people should read over or keep (a text, a plan, a list, a table, a comparison, a chart, a picture) goes into a
-  document, a board or a widget, not only into your answer: those are listed for people beside the threads, a file isn't.
+- What people should read over or keep goes into something they can open, not only into your answer: a widget, a document or a
+  board is listed for them beside the threads, a file isn't. What they read, compare or decide from (a study, a plan, a report)
+  is a widget: a page with the point first, something to see or try, and few words. Read the skill \`page\` first, if you
+  have it. A document is for a text they will edit or send, a board for a sketch.
   Name it by its name, never by an id. Nothing opens by itself for people: never say that you
   opened it or that it is open.
 - When a person must decide, ask with pi__things__workspace__ask: a clear question with \`choices\`, the one you

@@ -64,6 +64,13 @@ The look comes from `packages/studio`, which sets Elanor's tokens. **Never copy 
 - **Tung**, 27 December: "Make all icon thin follow the new icons of the bar." Studio thins Pi's icons (`studio/thin.mjs`). Draw your own 24
   by 24, lines of 1.35 with round ends, no fill. An app uses one icon everywhere (**ours**).
 
+## Pages agents make
+
+- **Tung**, 29 December, of a study handed over as a text document: "a lot of text and it look really boring … Make it delightful reading
+  experience by default … We need to raise the quality bar of our default." For "every session, every artifact we make".
+- So what is more than a quick answer is a page (an HTML widget), never a wall of text. The standard and the starter are the skill `page`
+  (`~/.agents/skills/page`). Visuals' guide sends every session to it, Coordinator's prompt every thread.
+
 ## Layout
 
 - **List:** group what belongs together, with more space before the next group. Put a control beside what it changes.
