@@ -57,6 +57,8 @@
 		box-shadow: none;
 		/* biome-ignore lint/complexity/noImportantStyles: Pi's swipe writes its transform on the element itself. */
 		transform: none !important;
+		/* Sideways the thumb moves the pane, up and down it scrolls the list. */
+		touch-action: pan-y pinch-zoom;
 		transition: opacity var(--studio-list-move);
 	}
 }

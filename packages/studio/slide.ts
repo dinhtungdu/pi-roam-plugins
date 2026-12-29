@@ -154,7 +154,8 @@ export function SlideOver() {
 				const steep = Math.abs(dy) > Math.abs(dx) * Math.tan((ANGLE * Math.PI) / 180);
 				const scrolls =
 					swipe.opens && event.target instanceof Element && scrollerTakes(event.target, pane() ?? document.body);
-				if (wrongWay || steep || scrolls || !event.cancelable || document.getSelection()?.isCollapsed === false) {
+				// A first move Safari won't let be cancelled still counts, as in Pi's swipe: sideways the page doesn't scroll.
+				if (wrongWay || steep || scrolls || document.getSelection()?.isCollapsed === false) {
 					swipe = undefined;
 					return;
 				}
