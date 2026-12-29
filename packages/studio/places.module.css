@@ -151,6 +151,9 @@
 	inset-inline: 0;
 	inset-block-end: 0;
 	block-size: calc(56 * var(--pixel));
+	/* It stands on the pane's foot, so it ends in the pane's corners. */
+	border-end-start-radius: var(--studio-pane-radius);
+	border-end-end-radius: var(--studio-pane-radius);
 	background: url("./aurora-light.png") 50% 0 / calc(512 * var(--pixel)) calc(1344 * var(--pixel)) repeat-x;
 	image-rendering: pixelated;
 	opacity: 0.75;
