@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.view.WindowInsets
+import android.widget.FrameLayout
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
@@ -32,9 +33,11 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         web = WebView(this)
-        setContentView(web)
         // Android 15 draws apps under the status bar, the navigation bar and the keyboard: keep the page clear of them.
-        web.setOnApplyWindowInsetsListener { view, insets ->
+        // A WebView ignores its own padding, so the frame around it takes it.
+        val frame = FrameLayout(this).apply { addView(web) }
+        setContentView(frame)
+        frame.setOnApplyWindowInsetsListener { view, insets ->
             val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime() or WindowInsets.Type.displayCutout())
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             WindowInsets.CONSUMED
