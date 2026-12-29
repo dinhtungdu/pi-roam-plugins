@@ -9,6 +9,7 @@ import {
 	CodeIcon,
 	type Held,
 	HostedView,
+	KeepIcon,
 	RestartAltIcon,
 	type Target,
 	TaskAltIcon,
@@ -21,9 +22,10 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import { SessionFrame, StartComposer } from "@earendil-works/pi-roam/v1/web/coding";
 import { markOf, reasonOf } from "@earendil-works/pi-roam/v1/web/sessions";
+import { AddHere } from "./add-here.tsx";
 import styles from "./app.module.css";
 import { ContextTab } from "./context.tsx";
-import type { CoordinatorKind } from "./contract.ts";
+import { AutomationKind, type CoordinatorKind, RESULT_KINDS } from "./contract.ts";
 import { say } from "./done.tsx";
 import { Face } from "./face.tsx";
 import { type Act, Head } from "./head.tsx";
@@ -33,6 +35,7 @@ import { usePlaceActs } from "./place-acts.tsx";
 import { type AppRoute, appRoute, CHAT, type Route, type Shown } from "./route.ts";
 import { ClosedThread } from "./slots.ts";
 import type { ThreadsHeld } from "./threads-held.ts";
+import { useKeepView, type View } from "./views.ts";
 
 /** What the app reads of the Coordinator. */
 export const COORDINATOR_READ = ["session", "threads"] as const;
@@ -47,6 +50,8 @@ export type PanelProps = {
 	readonly threads: ThreadsHeld;
 	readonly shown: Shown;
 	readonly route: Route;
+	/** What the reader keeps as tabs. */
+	readonly views: readonly View[];
 };
 
 /** The panel (see the file's head). */
@@ -73,7 +78,9 @@ export function Panel(props: PanelProps) {
 		case "thread":
 			return <OpenedThread {...props} key={shown.session} session={shown.session} />;
 		case "target":
-			return (
+			return viewAt(props) !== undefined ? (
+				<Kept {...props} target={shown.target} />
+			) : (
 				<OpenedTarget target={shown.target} workspace={workspace}>
 					<div className={styles.hosted}>
 						<HostedView
@@ -91,7 +98,7 @@ const THREADS: AppRoute = { kind: "threads" };
 const CONTEXT: AppRoute = { kind: "context" };
 
 /** The two lists: on a desktop under tabs of their own, on a phone under the screen's. */
-function Lists({ workspace, held, threads, shown }: PanelProps) {
+function Lists({ workspace, held, threads, shown, views }: PanelProps) {
 	const narrow = useNarrowViewport();
 	const context = shown.kind === "context";
 	const list = context ? (
@@ -103,6 +110,7 @@ function Lists({ workspace, held, threads, shown }: PanelProps) {
 	return (
 		<>
 			<Switch
+				adds={{ session: held.data.session, views }}
 				now={context ? "context" : "threads"}
 				tabs={["threads", "context"]}
 				waits={false}
@@ -115,20 +123,59 @@ function Lists({ workspace, held, threads, shown }: PanelProps) {
 	);
 }
 
+/** The view kept as a tab that `shown` is, if it is one. */
+export const viewAt = ({ shown, views }: Pick<PanelProps, "shown" | "views">): View | undefined =>
+	shown.kind === "target" && shown.target.kind === "thing"
+		? views.find(({ row }) => shown.target.kind === "thing" && row === shown.target.thing)
+		: undefined;
+
+/** A view kept as a tab: whole under the tabs, on a phone under the screen's. */
+function Kept({ workspace, held, views, shown, route, target }: PanelProps & { readonly target: Target }) {
+	const narrow = useNarrowViewport();
+	return (
+		<>
+			{narrow ? null : (
+				<Switch
+					adds={{ session: held.data.session, views }}
+					now={viewAt({ shown, views })?.row ?? ""}
+					tabs={["threads", "context"]}
+					waits={false}
+					workspace={workspace}
+				/>
+			)}
+			<div className={styles.panel} data-coordinator-kept="" data-studio-pane="">
+				<div className={styles.hosted}>
+					<HostedView
+						onPiece={(piece, how) => (how === "push" ? route.go(CHAT, piece) : route.replace(CHAT, piece))}
+						piece={route.inner}
+						target={target}
+					/>
+				</div>
+			</div>
+		</>
+	);
+}
+
 /** One of the lists, or on a phone the chat. */
 export type TabName = "chat" | "threads" | "context";
 
-/** One press from each to the others; `waits`: a thread waits for the reader, said on Threads. */
+/**
+ * One press from each to the others; `waits`: a thread waits for the reader, said on Threads. `adds`: the reader's views
+ * after them, and +.
+ */
 export function Switch({
 	tabs,
 	now,
 	waits,
 	workspace,
+	adds,
 }: {
 	readonly tabs: readonly TabName[];
-	readonly now: TabName;
+	/** The one that shows: a list, or a view by its thing. */
+	readonly now: string;
 	readonly waits: boolean;
 	readonly workspace: WorkspaceId;
+	readonly adds?: { readonly session: SessionId | null; readonly views: readonly View[] };
 }) {
 	const { t } = useMessages(messages);
 	const links = useLinks();
@@ -152,8 +199,29 @@ export function Switch({
 						</span>
 					</Tabs.Tab>
 				))}
+				{adds?.views.map(({ row, parent, name }) => (
+					<Tabs.Tab
+						data-coordinator-view={row}
+						key={row}
+						onClick={() =>
+							row === now ? undefined : links.open({ kind: "thing", workspace: parent, thing: row })
+						}
+						title={name}
+						value={row}
+					>
+						<span className={styles.viewName}>{name}</span>
+					</Tabs.Tab>
+				))}
 				<Tabs.Indicator />
 			</Tabs.List>
+			{adds === undefined ? null : (
+				<AddHere
+					now={adds.views.find(({ row }) => row === now)}
+					session={adds.session}
+					views={adds.views}
+					workspace={workspace}
+				/>
+			)}
 		</Tabs.Root>
 	);
 }
@@ -169,18 +237,20 @@ function Opened({
 	workspace,
 	to,
 	name,
+	acts = [],
 	children,
 }: {
 	readonly workspace: WorkspaceId;
 	readonly to: AppRoute;
 	readonly name: string;
+	readonly acts?: readonly Act[];
 	readonly children: React.ReactNode;
 }) {
 	const { t } = useMessages(messages);
 	const go = useUpTo(workspace, to);
 	return (
 		<div className={styles.panel}>
-			<Head back={{ label: t("back"), go }} beside name={name} />
+			<Head acts={[acts]} back={{ label: t("back"), go }} beside name={name} />
 			<div className={styles.panel} data-studio-pane="">
 				{children}
 			</div>
@@ -197,15 +267,30 @@ function OpenedTarget({
 	readonly target: Target;
 	readonly children: React.ReactNode;
 }) {
+	const { t } = useMessages(messages);
 	const located = useLocate(target);
+	const keep = useKeepView();
 	const name =
 		located.kind !== "ready"
 			? ""
 			: located.placement === "workspace"
 				? (located.path.at(-1)?.name ?? "")
 				: located.row.name;
+	const kind = located.kind === "ready" && "row" in located && "kind" in located.row ? located.row.kind : undefined;
+	const keeps =
+		target.kind === "thing" && keep !== undefined && RESULT_KINDS.some((made) => made.name === kind)
+			? [
+					{
+						id: "keep",
+						label: t("keepView"),
+						Icon: KeepIcon,
+						kind: "run",
+						run: (ctx) => keep({ row: target.thing, parent: target.workspace }, true, ctx),
+					} satisfies Act,
+				]
+			: [];
 	return (
-		<Opened name={name} to={CONTEXT} workspace={workspace}>
+		<Opened acts={keeps} name={name} to={kind === AutomationKind.name ? THREADS : CONTEXT} workspace={workspace}>
 			{children}
 		</Opened>
 	);

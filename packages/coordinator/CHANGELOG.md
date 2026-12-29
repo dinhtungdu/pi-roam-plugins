@@ -3,6 +3,9 @@
 ### Added
 
 - Threads shows what was made as pictures, groups with headings that fold, a search from five threads on, and under a thread what it made.
+- **+** after the tabs: a thread, a scheduled task, a document or a board, and something made kept as a tab of its own.
+- Scheduled tasks of the coordinator and its threads are listed in Threads, with when they run next.
+- The pictures a thread showed in its answers stand under it.
 - A curve joins a thread's report to what the coordinator wrote about it.
 - A thread with more than two steps lists them, and its row says which one it is at: "Step 2 of 5 · Compare the prices".
 - The coordinator can't wait for a subagent any more: such a call is refused, so what you write never waits behind one.

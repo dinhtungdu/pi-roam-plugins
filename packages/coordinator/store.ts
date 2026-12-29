@@ -66,6 +66,7 @@ const NOTED = {
 	touchedAt: EpochMs,
 	here: bool(),
 	plan: Plan,
+	pictures: arr(str()),
 };
 const NotedThread = obj(NOTED);
 
@@ -74,7 +75,8 @@ export type NotedThread = Static<typeof NotedThread>;
 
 /**
  * A thread as stored, of the Coordinator `coordinator`. What the list shows: `line`, `resolved`, `asking` (it waits for
- * a person's answer), `plan` (its steps) and `here` (its session is right below the workspace, live). What the server needs: `started`
+ * a person's answer), `plan` (its steps), `pictures`
+ * (what its answers showed) and `here` (its session is right below the workspace, live). What the server needs: `started`
  * (the coordinator did), `givenAt` (work given that didn't begin yet, `NO_TIME`: none), `taken` (the last run seen,
  * `UNKNOWN`: none), `touchedAt` (up to when it was seen, on its worker's clock, `NO_TIME`: not yet), `said` (what people
  * said since its last report, as lines) and `questions` (those whose end wasn't seen).
@@ -113,6 +115,7 @@ const THREAD_CHANGES = {
 	touchedAt: opt(EpochMs),
 	here: opt(bool()),
 	plan: opt(Plan),
+	pictures: opt(arr(str())),
 	questions: opt(arr(Question)),
 };
 
@@ -218,7 +221,10 @@ const ThreadsV2 = evolveTable(ThreadsV1, (table) =>
 );
 
 /** Version 3: its steps, where it gave any. */
-const Threads = evolveTable(ThreadsV2, (table) => table.add("plan", opt(json(Plan, { version: 1 }))));
+const ThreadsV3 = evolveTable(ThreadsV2, (table) => table.add("plan", opt(json(Plan, { version: 1 }))));
+
+/** Version 4: the pictures its answers showed. */
+const Threads = evolveTable(ThreadsV3, (table) => table.add("pictures", opt(json(arr(str()), { version: 1 }))));
 
 /** One row per report not delivered yet. */
 const ReportsV1 = coordinatorPlugin.table("reports", {
@@ -267,7 +273,10 @@ export function serveStore(host: FacetHost<PiRoamPrincipal>): void {
 			),
 			threads: self.queries(
 				threads,
-				{ map: (row) => ({ ...row, plan: row.plan ?? NO_PLAN }), reads: NOTED_COLUMNS },
+				{
+					map: (row) => ({ ...row, plan: row.plan ?? NO_PLAN, pictures: row.pictures ?? [] }),
+					reads: NOTED_COLUMNS,
+				},
 				{
 					// Index `by_here`; sessions' ids sort by when they were made.
 					here: ({ coordinator }: { coordinator: CoordinatorId }) =>
@@ -284,7 +293,12 @@ export function serveStore(host: FacetHost<PiRoamPrincipal>): void {
 			whole: self.queries(
 				threads,
 				{
-					map: (row) => ({ ...row, plan: row.plan ?? NO_PLAN, questions: row.questions ?? [] }),
+					map: (row) => ({
+						...row,
+						plan: row.plan ?? NO_PLAN,
+						pictures: row.pictures ?? [],
+						questions: row.questions ?? [],
+					}),
 					reads: [...NOTED_COLUMNS, "said", "questions"],
 				},
 				{
@@ -381,6 +395,7 @@ const NEW_THREAD = {
 	touchedAt: NO_TIME,
 	here: true,
 	plan: NO_PLAN,
+	pictures: [] as string[],
 	said: "",
 	questions: [] as Question[],
 };
@@ -397,6 +412,7 @@ const NOTED_COLUMNS = [
 	"touchedAt",
 	"here",
 	"plan",
+	"pictures",
 ] as const;
 
 const REPORT_COLUMNS = ["coordinator", "session", "run", "at", "outcome", "text", "said"] as const;

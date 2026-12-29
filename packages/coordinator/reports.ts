@@ -46,7 +46,17 @@ import {
 import { CoordinatorStore, type StoredReport, type StoredThread, UNKNOWN } from "./store.ts";
 import { hasRoom } from "./threads.ts";
 import type { Turns } from "./turns.ts";
-import { lineOf, missedText, type Quiet, reportText, roomText, saidText, settledLine, wroteLine } from "./words.ts";
+import {
+	lineOf,
+	missedText,
+	picturesIn,
+	type Quiet,
+	reportText,
+	roomText,
+	saidText,
+	settledLine,
+	wroteLine,
+} from "./words.ts";
 
 /** Runs code as the server, each time in a scope of its own: what it reached is let go of when it is done. */
 type Root = Pick<Host<PiRoamPrincipal>, "root">;
@@ -245,6 +255,9 @@ export function ended(host: Root, known: Known, session: SessionId, run: Run): P
 /** The most questions kept of a thread until their end is seen. */
 const QUESTIONS_KEPT = 20;
 
+/** The most pictures kept of a thread, the newest. */
+const PICTURES_KEPT = 6;
+
 /** What a thread's row and its reports become with `run`, after `row`. */
 async function told(run: Run, row: StoredThread | undefined, root: Ctx<PiRoamPrincipal>) {
 	const reports: NewReport[] = [];
@@ -271,6 +284,7 @@ async function told(run: Run, row: StoredThread | undefined, root: Ctx<PiRoamPri
 	};
 	if (run.outcome === "stopped" || !run.news) return { ...seen, said, reports };
 	const line = lineOf(run.text) || row?.line || "";
+	const pictures = [...new Set([...picturesIn(run.text), ...(row?.pictures ?? [])])].slice(0, PICTURES_KEPT);
 	// Work, or a person's words in a thread that waited for an answer: they answer it, with or without its card. One that
 	// ends with a question waits for a person, in their list; the coordinator hears of it with the answer.
 	const worth = run.work || (row?.asking === true && run.said.some(({ kind }) => kind === "wrote"));
@@ -285,7 +299,7 @@ async function told(run: Run, row: StoredThread | undefined, root: Ctx<PiRoamPri
 		});
 		said = "";
 	}
-	return { ...seen, line, resolved: false, said, reports };
+	return { ...seen, line, pictures, resolved: false, said, reports };
 }
 
 /** Whether one of `questions` still waits for a person. */

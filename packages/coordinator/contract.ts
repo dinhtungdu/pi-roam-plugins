@@ -15,12 +15,14 @@ import {
 	type KindName,
 	listOf,
 	lit,
+	marked,
 	method,
 	nul,
 	obj,
 	oneOf,
 	opt,
 	participant,
+	plugin,
 	SessionId,
 	type Static,
 	str,
@@ -77,9 +79,17 @@ const Text = str({ min: 1, max: TEXT_MAX });
 
 /**
  * What the Coordinator keeps of a thread beyond its session: the line it shows (where it stands, in a sentence; `""`
- * none yet), whether it is resolved, whether it waits for a person's answer, and its steps, if it gave any.
+ * none yet), whether it is resolved, whether it waits for a person's answer, its steps, if it gave any, and the paths of the
+ * pictures its answers showed, the newest first.
  */
-export const ThreadNote = obj({ session: SessionId, line: str(), resolved: bool(), asking: bool(), plan: opt(Plan) });
+export const ThreadNote = obj({
+	session: SessionId,
+	line: str(),
+	resolved: bool(),
+	asking: bool(),
+	plan: opt(Plan),
+	pictures: opt(arr(str())),
+});
 
 /** What the Coordinator keeps of a thread (see `ThreadNote`). */
 export type ThreadNote = Static<typeof ThreadNote>;
@@ -244,6 +254,27 @@ export const Results = coordinatorPlugin.selection("results", {
 	kinds: RESULT_KINDS,
 	depth: "everything",
 	sort: [{ by: "madeAt", dir: "desc" }],
+});
+
+/** Whether a person keeps something made as a tab beside the threads: their mark on it, as a pin is. */
+export const Tab = coordinatorPlugin.mark("tab", bool(), false);
+
+/** What a person keeps as tabs in a workspace, the oldest first: they stay where they are as others come. */
+export const TabThings = coordinatorPlugin.selection("tabs", {
+	kinds: RESULT_KINDS,
+	depth: "everything",
+	where: marked(Tab, true),
+	sort: [{ by: "madeAt", dir: "asc" }],
+});
+
+/** A scheduled task: the thing of the Automation plugin (github.com/badlogic/pi-roam-automation), which wakes the session it is in. */
+export const AutomationKind = { name: plugin("badlogic.automation").kindName("schedule") };
+
+/** The scheduled tasks of a workspace's coordinator and threads. */
+export const ScheduledTasks = coordinatorPlugin.selection("scheduled", {
+	kinds: [AutomationKind],
+	depth: "everything",
+	sort: [{ by: "name", dir: "asc" }],
 });
 
 /** The agents' tool that makes a coordinated workspace, as its switch. */

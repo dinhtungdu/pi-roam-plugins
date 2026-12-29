@@ -30,13 +30,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./app.module.css";
 import { Artifacts } from "./artifacts.tsx";
 import { Card } from "./asked-in-chat.tsx";
-import { type CoordinatorKind, Results } from "./contract.ts";
+import { type CoordinatorKind, Results, ScheduledTasks } from "./contract.ts";
 import { Face } from "./face.tsx";
 import { Folding } from "./folding.tsx";
 import { GROUPS, type Group, type Thread } from "./groups.ts";
 import { HoldState } from "./hold-state.tsx";
 import { messages } from "./messages.ts";
 import { stepNow } from "./plan.ts";
+import { Scheduled, stillToRun } from "./scheduled.tsx";
 import { ClosedThread } from "./slots.ts";
 import { ThreadMade } from "./thread-made.tsx";
 import type { ThreadsHeld } from "./threads-held.ts";
@@ -56,6 +57,9 @@ const TITLES = {
 	resolved: "groupResolved",
 } as const satisfies Record<Group, string>;
 
+/** What stands after the scheduled tasks: nothing goes on there. */
+const AFTER: ReadonlySet<Group> = new Set(["idle", "resolved"]);
+
 const NONE: readonly SelectionRow<ThingId>[] = [];
 
 /** The list of `workspace`'s `threads` (see the file's head). */
@@ -72,12 +76,18 @@ export function Overview({
 	const { t } = useMessages(messages);
 	const [query, setQuery] = useState("");
 	const results = useSelection(Results, { workspace });
+	const scheduled = useSelection(ScheduledTasks, { workspace });
+	// Cast: the kind is a thing's, named without its token.
+	const tasks = useMemo(
+		() => (scheduled.kind === "ready" ? stillToRun(scheduled.rows as readonly SelectionRow<ThingId>[]) : NONE),
+		[scheduled],
+	);
 	const made = results.kind === "ready" ? results.rows : NONE;
 	const byThread = useMemo(() => Map.groupBy(made, ({ parent }) => parent), [made]);
 	if (threads.kind !== "ready") return <HoldState hold={threads} />;
 	// Together: what was made stands over the threads, and would push them down as it came.
-	if (results.kind === "loading") return null;
-	if (threads.count === 0 && made.length === 0)
+	if (results.kind === "loading" || scheduled.kind === "loading") return null;
+	if (threads.count === 0 && made.length === 0 && tasks.length === 0)
 		return (
 			<p className={styles.empty} data-coordinator-no-threads="">
 				{t("noThreads")}
@@ -88,8 +98,23 @@ export function Overview({
 	const found = ({ session, name, line }: Thread) =>
 		!searching ||
 		matchesWords([name, line, ...(byThread.get(session) ?? NONE).map((row) => row.name)].join(" "), query);
+	const names = new Map([...threads.groups.values()].flat().map(({ session, name }) => [session as string, name]));
+	const due = searching ? tasks.filter(({ name }) => matchesWords(name, query)) : tasks;
 	const groups = GROUPS.map((group) => ({ group, rows: threads.groups.get(group)!.filter(found) })).filter(
 		({ rows }) => rows.length > 0,
+	);
+	const drawn = ({ group, rows }: (typeof groups)[number]) => (
+		<Folding id={group} key={group} open={searching} title={t(TITLES[group], rows.length)} workspace={workspace}>
+			{rows.map((thread) => (
+				<Row
+					key={thread.session}
+					made={byThread.get(thread.session) ?? NONE}
+					resolve={resolve}
+					thread={thread}
+					workspace={workspace}
+				/>
+			))}
+		</Folding>
 	);
 	return (
 		<div className={styles.list} data-coordinator-overview="">
@@ -109,26 +134,14 @@ export function Overview({
 					<Artifacts rows={made} />
 				</Folding>
 			)}
-			{groups.map(({ group, rows }) => (
-				<Folding
-					id={group}
-					key={group}
-					open={searching}
-					title={t(TITLES[group], rows.length)}
-					workspace={workspace}
-				>
-					{rows.map((thread) => (
-						<Row
-							key={thread.session}
-							made={byThread.get(thread.session) ?? NONE}
-							resolve={resolve}
-							thread={thread}
-							workspace={workspace}
-						/>
-					))}
+			{groups.filter(({ group }) => !AFTER.has(group)).map(drawn)}
+			{due.length === 0 ? null : (
+				<Folding id="scheduled" open={searching} title={t("groupScheduled", due.length)} workspace={workspace}>
+					<Scheduled rows={due} whose={({ parent }) => names.get(parent)} />
 				</Folding>
-			))}
-			{searching && groups.length === 0 ? <p className={styles.none}>{t("noneFound")}</p> : null}
+			)}
+			{groups.filter(({ group }) => AFTER.has(group)).map(drawn)}
+			{searching && groups.length === 0 && due.length === 0 ? <p className={styles.none}>{t("noneFound")}</p> : null}
 		</div>
 	);
 }
@@ -207,7 +220,7 @@ function Row({
 				<TimeAgo at={thread.touchedAt} className={styles.time} />
 			</a>
 			{resolve === undefined ? null : <ResolveInRow resolve={resolve} thread={thread} />}
-			<ThreadMade made={made} session={thread.session} />
+			<ThreadMade made={made} pictures={thread.pictures} session={thread.session} />
 			{thread.requests.map((request) => (
 				<Card key={request.request} request={request} />
 			))}

@@ -111,7 +111,7 @@ it("reads the Coordinators and threads of version 0.1.0", async () => {
 				const { session } = (await store.threads.here.page({ coordinator: COORDINATOR }, 10, context)).items[0]!;
 				const threads = await store.whole.one.page({ coordinator: COORDINATOR, session }, 1, context);
 				assert.deepEqual(threads.items, [
-					{ ...THREAD, taken: UNKNOWN, touchedAt: 0, here: true, plan: NO_PLAN, questions: [] },
+					{ ...THREAD, taken: UNKNOWN, touchedAt: 0, here: true, plan: NO_PLAN, pictures: [], questions: [] },
 				]);
 			},
 		);

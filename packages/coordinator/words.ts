@@ -21,6 +21,16 @@ export function lineOf(text: string): string {
 	return cut(line, LINE_MAX);
 }
 
+/** A line that shows a picture, "After: `/work/after.png`", or its path alone: what Visuals draws in an answer too. */
+const PICTURE = /^(?:[-*]\s+)?(?:.*[:：]\s*)?`([^`*?]+\.(?:png|jpe?g|webp|gif))`[\s.]*$/i;
+
+/** The paths of the pictures `text` shows, in its order. */
+export const picturesIn = (text: string): readonly string[] =>
+	text.split("\n").flatMap((line) => {
+		const path = PICTURE.exec(line.trim())?.[1];
+		return path === undefined || /^(?:[a-z][a-z0-9+.-]+:|~)/i.test(path) ? [] : [path];
+	});
+
 /** One line of Markdown as plain words. */
 function wordsOf(raw: string): string {
 	return (

@@ -5,7 +5,17 @@ import { describe, it } from "node:test";
 import type { ThingId } from "@earendil-works/pi-roam/v1";
 import { DocumentKind } from "@earendil-works/pi-roam/v1/markdown-documents";
 import { LINE_MAX } from "../contract.ts";
-import { briefText, cut, keepEnds, lineOf, reportText, saidText, settledLine, wroteLine } from "../words.ts";
+import {
+	briefText,
+	cut,
+	keepEnds,
+	lineOf,
+	picturesIn,
+	reportText,
+	saidText,
+	settledLine,
+	wroteLine,
+} from "../words.ts";
 
 describe("a thread's line", () => {
 	it("is the first line with words, without Markdown's marks", () => {
@@ -112,4 +122,10 @@ describe("what people said", () => {
 		);
 		assert.match(said, /\n- \[79\] Ann wrote/);
 	});
+});
+
+it("finds the pictures an answer shows, and no path that is only spoken of", () => {
+	const text =
+		"By day: `/work/day.png`\n- By night: `shots/night.JPG`.\n`alone.webp`\nI changed `logo.png` in the page.\nSee: `https://a.b/c.png`";
+	assert.deepEqual(picturesIn(text), ["/work/day.png", "shots/night.JPG", "alone.webp"]);
 });

@@ -22,6 +22,7 @@ import {
 	OneThing,
 	type Requirement,
 	ServerRuntime,
+	serveMarks,
 	serveSelections,
 	Things,
 	thingServer,
@@ -51,6 +52,9 @@ import {
 	CoordinatorToolsKind,
 	FIRST_LIMIT,
 	Results,
+	ScheduledTasks,
+	Tab,
+	TabThings,
 	type ThreadNote,
 } from "./contract.ts";
 import { messages } from "./messages.ts";
@@ -85,7 +89,8 @@ const NOTES_MAX = 5_000;
 export default defineFacet((host, self) => {
 	const turns = new Turns();
 	serveStore(host);
-	serveSelections(host, [Results]);
+	serveSelections(host, [Results, TabThings, ScheduledTasks]);
+	serveMarks(host, [Tab]);
 	self.contribute(SessionRemoved, ownSessionRemoved(turns));
 	// The coordinator's own conversation goes with its workspace, never by itself.
 	contribute(host, coordinatorPlugin.id("stays"), (own) => {
@@ -194,12 +199,13 @@ export default defineFacet((host, self) => {
 							rows: rows
 								.filter(({ session }) => visible.has(session))
 								.map(
-									({ session, line, resolved, asking, plan }): ThreadNote => ({
+									({ session, line, resolved, asking, plan, pictures }): ThreadNote => ({
 										session,
 										line,
 										resolved,
 										asking,
 										...(plan.steps.length === 0 ? {} : { plan }),
+										...(pictures.length === 0 ? {} : { pictures }),
 									}),
 								),
 							moreAfter,

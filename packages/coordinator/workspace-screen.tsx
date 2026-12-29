@@ -33,10 +33,11 @@ import { type Act, Head } from "./head.tsx";
 import { HoldState } from "./hold-state.tsx";
 import { useMayMakeIn } from "./makes.ts";
 import { messages } from "./messages.ts";
-import { COORDINATOR_READ, type CoordinatorHeld, Panel, Switch } from "./panel.tsx";
+import { COORDINATOR_READ, type CoordinatorHeld, Panel, Switch, viewAt } from "./panel.tsx";
 import { usePlaceActs } from "./place-acts.tsx";
 import { appRoute, CHAT, type Focus, type Route, type Shown, shownAt } from "./route.ts";
 import { type ThreadsHeld, useThreads } from "./threads-held.ts";
+import { useViews } from "./views.ts";
 
 /** What the screen takes: the workspace, what its address names (`focus`, `target`) and the app's piece. */
 export type WorkspaceScreenProps = {
@@ -86,6 +87,7 @@ function Ready({
 	const own = held.data.session;
 	const shown = useMemo(() => shownAt(route.value, focus, own), [route.value, focus, own]);
 	const threads = useThreads(workspace, held);
+	const views = useViews(workspace);
 	const { acts, dialog } = useActs(workspace, coordinator, held);
 	const head = (
 		<Head
@@ -95,7 +97,9 @@ function Ready({
 			name={name}
 		/>
 	);
-	const panel = <Panel held={held} route={route} shown={shown} threads={threads} workspace={workspace} />;
+	const panel = (
+		<Panel held={held} route={route} shown={shown} threads={threads} views={views} workspace={workspace} />
+	);
 	// Nothing said yet, by anyone: what this place is for.
 	const fresh = threads.kind === "ready" && threads.fresh;
 	const ask = askOf(threads, shown, narrow);
@@ -121,13 +125,19 @@ function Ready({
 				{dialog}
 			</div>
 		);
-	const tab = PHONE_TABS.find((each) => each === shown.kind);
+	const tab = PHONE_TABS.find((each) => each === shown.kind) ?? viewAt({ shown, views })?.row;
 	return (
 		<div className={styles.screen} data-coordinator-screen={workspace}>
 			{tab === undefined ? null : (
 				<>
 					{head}
-					<Switch now={tab} tabs={PHONE_TABS} waits={waitsAt(threads)} workspace={workspace} />
+					<Switch
+						adds={{ session: own, views }}
+						now={tab}
+						tabs={PHONE_TABS}
+						waits={waitsAt(threads)}
+						workspace={workspace}
+					/>
 				</>
 			)}
 			{/* It keeps its place and what is written in it. */}

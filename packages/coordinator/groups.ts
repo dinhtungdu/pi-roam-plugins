@@ -26,6 +26,8 @@ export type Thread<R = unknown> = ThreadRow & {
 	readonly line: string;
 	/** Its steps, if it gave any. */
 	readonly plan: Plan | undefined;
+	/** The paths of the pictures its answers showed, the newest first. */
+	readonly pictures: readonly string[];
 	readonly resolved: boolean;
 	/** It waits for an answer, the reader's or someone else's. */
 	readonly asking: boolean;
@@ -63,6 +65,7 @@ export function groupThreads<R>(
 			// At work again after a question: the line still says that it asked, until its next one.
 			line: resumed ? "" : (note?.line ?? ""),
 			plan: note?.plan,
+			pictures: note?.pictures ?? NONE,
 			resolved: note?.resolved ?? false,
 			asking: note?.asking === true && !resumed,
 			requests: facts.requests.get(row.session) ?? NONE,

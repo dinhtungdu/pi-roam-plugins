@@ -100,13 +100,32 @@
 	position: relative;
 	z-index: 1;
 	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 4px;
 	padding: 8px 12px 6px;
 	background: var(--semantic-color-background-canvas);
 }
 
-.tabs > * {
-	flex: 1;
+/* The tabs go sideways where there are more than fit; + stays. */
+.tabs > :not(.plus) {
+	flex: 0 1 auto;
+	min-inline-size: 0;
 	border: 0;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+
+.plus {
+	flex: none;
+}
+
+.viewName {
+	display: block;
+	max-inline-size: 10rem;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .said {
@@ -368,6 +387,58 @@
 
 .made > * {
 	max-inline-size: 100%;
+}
+
+/* None of them there: nothing hangs from the sign. */
+.made:empty {
+	display: none;
+}
+
+.pictures {
+	display: flex;
+	gap: 8px;
+	inline-size: 100%;
+}
+
+.picture {
+	position: relative;
+	flex: 0 1 120px;
+	aspect-ratio: 8 / 5;
+	min-inline-size: 0;
+	padding: 0;
+	overflow: clip;
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-medium);
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	cursor: zoom-in;
+}
+
+/* Its edge over it, as a picture is often the colour of the page. */
+.picture::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	box-shadow: inset 0 0 0 1px var(--semantic-color-border-secondary);
+}
+
+.picture > img {
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: cover;
+	object-position: top;
+}
+
+.picture:focus-visible {
+	outline: 2px solid var(--semantic-color-focus-ring);
+	outline-offset: 2px;
+}
+
+/* The stage is black by day too. */
+[data-coordinator-picture] {
+	--semantic-color-icon-primary: #fff;
+	--semantic-color-icon-secondary: #fff;
 }
 
 .chipName {

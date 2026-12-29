@@ -64,7 +64,10 @@ async function on(
 	test: (at: Test) => Promise<void>,
 ): Promise<void> {
 	const plugin = await pluginCopy();
-	const beside = BESIDE.map((name) => fileURLToPath(new URL(`../../${name}/`, import.meta.url)));
+	// Another repository's plugin by its folder.
+	const beside = BESIDE.map((name) =>
+		name.startsWith("/") ? name : fileURLToPath(new URL(`../../${name}/`, import.meta.url)),
+	);
 	const page = await openPage(
 		{
 			plugins: [plugin, ...beside, TEST_MODEL_PROVIDER],
@@ -166,6 +169,19 @@ describe("the app", { concurrency: 2 }, () => {
 			);
 			await b.wait(`document.querySelectorAll('${row(at.prices)} [data-coordinator-thread-thing]').length === 2`);
 			assert.equal(await b.evaluate(NARROW), true);
+			// The pictures it showed in its answer, large at a press.
+			await b.wait(
+				`document.querySelectorAll('${row(at.prices)} [data-coordinator-thread-pictures] img').length === 2`,
+			);
+			await b.evaluate(
+				`document.querySelector("[data-coordinator-thread-pictures]").scrollIntoView({ block: "center" })`,
+			);
+			await shot("4-pictures");
+			await b.click("[data-coordinator-thread-pictures] button");
+			await b.wait(shown("[data-coordinator-picture]"));
+			await shot("4-picture-large");
+			await b.back();
+			await b.wait(`document.querySelector("[data-coordinator-picture]") === null`);
 			assert.match(await b.text(row(at.reader)), /Send a message to try again/);
 			await b.wait(
 				`document.querySelector('${row(at.permits)}').textContent.includes("Step 2 of 4 · Read the city's rules")`,
@@ -449,6 +465,75 @@ describe("the app", { concurrency: 2 }, () => {
 			await shot("8-home");
 		}),
 	);
+
+	for (const viewport of [PHONE, DESKTOP])
+		it(
+			`keeps what was made as a tab, and takes a scheduled task, on ${viewport === PHONE ? "a phone" : "a desktop"}`,
+			run,
+			() =>
+				on(viewport, machineOwner, async ({ page, b, shot }) => {
+					const world = await worldOf(page.server);
+					const at = await cafe(world);
+					const adds = (kind: string) => `[data-coordinator-add-kind="${kind}"]`;
+					await page.open(`/at/w/${at.place}/-/~threads`);
+					await b.wait(shown("[data-coordinator-overview]"));
+					await b.click("[data-coordinator-plus]");
+					await b.wait(shown(adds("view")));
+					await b.settled("[data-coordinator-adds]");
+					await shot("plus-1-menu");
+					await b.click(adds("view"));
+					await b.wait(`document.querySelectorAll("[data-coordinator-add-kind]").length === 2`);
+					await b.settled("[data-coordinator-adds]");
+					await b.evaluate(
+						`[...document.querySelectorAll("[data-coordinator-add-kind]")].map((each) => each.closest("button, a") ?? each.querySelector("button, a")).find((each) => each.textContent.includes("Supplier prices")).click()`,
+					);
+					await b.wait(shown("[data-coordinator-kept]"));
+					await b.wait(
+						`document.querySelector("[data-coordinator-kept]").textContent.includes("Dalat Farm is the cheapest")`,
+					);
+					assert.equal(await b.evaluate(NARROW), true);
+					await shot("plus-2-tab");
+					// It is there on every tab, and leads back to itself.
+					await b.click(tab("context"));
+					await b.wait(shown("[data-coordinator-context]"));
+					await b.click("[data-coordinator-view]");
+					await b.wait(shown("[data-coordinator-kept]"));
+					await b.click("[data-coordinator-plus]");
+					await b.wait(shown(adds("close")));
+					await b.settled("[data-coordinator-adds]");
+					await b.click(adds("close"));
+					await b.wait(`document.querySelector("[data-coordinator-view]") === null`);
+					await b.wait(shown("[data-coordinator-overview]"));
+					if (!BESIDE.some((name) => name.includes("automation"))) return;
+					await b.click("[data-coordinator-plus]");
+					await b.wait(shown(adds("scheduled")));
+					await b.settled("[data-coordinator-adds]");
+					await b.click(adds("scheduled"));
+					await b.wait(shown("[data-automation-make] textarea"));
+					await b.settled("[data-automation-make] textarea");
+					await b.type("[data-automation-make] textarea", "Check the permits page for news");
+					await shot("plus-3-schedule");
+					await b.evaluate(
+						`[...document.querySelectorAll("button")].find((each) => each.textContent.trim() === "Make" && each.checkVisibility()).click()`,
+					);
+					await b.wait(shown("[data-coordinator-scheduled]"));
+					await b.wait(`document.querySelector("[data-automation-make]") === null`);
+					const order = await b.evaluate<string[]>(
+						`[...document.querySelectorAll("[data-coordinator-group]")].map((group) => group.dataset.coordinatorGroup)`,
+					);
+					assert.deepEqual(order.slice(-3), ["working", "scheduled", "resolved"]);
+					await b.evaluate(
+						`document.querySelector("[data-coordinator-scheduled]").scrollIntoView({ block: "center" })`,
+					);
+					await shot("plus-4-scheduled");
+					await b.click("[data-coordinator-scheduled]");
+					await b.wait(`document.body.textContent.includes("Run now")`);
+					await shot("plus-5-task");
+					// On a desktop the last one is the task's, beside the chat.
+					await b.evaluate(`[...document.querySelectorAll("[data-coordinator-back]")].at(-1).click()`);
+					await b.wait(shown("[data-coordinator-scheduled]"));
+				}),
+		);
 
 	it("shows a coordinator that stands in another one its own chat", run, () =>
 		on(DESKTOP, machineOwner, async ({ page, b }) => {

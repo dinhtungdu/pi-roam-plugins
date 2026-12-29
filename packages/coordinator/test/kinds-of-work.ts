@@ -40,6 +40,9 @@ Dalat Farm is the cheapest that has both, and it delivers on Mondays and Thursda
 /** A model whose answers can't be read: what it is asked fails. */
 const BROKEN = ["\u0001call nothing"];
 
+/** Where the pictures its threads show are. */
+const BOARDS = import.meta.dirname;
+
 export type Cafe = Tea & Readonly<Record<"menu" | "prices" | "reader" | "permits" | "sign", SessionId>>;
 
 /** The café, all of its threads as said above. */
@@ -48,7 +51,7 @@ export async function cafe(world: World): Promise<Cafe> {
 		script(
 			`${make("markdown_documents__document", { name: "Supplier prices", markdown: PRICES })} ${make("html_widgets__widget", { name: "What a cup costs", html: "<p>A flat white costs 0.62 €.</p>" })}`,
 		),
-		"All four suppliers are compared: Dalat Farm is cheapest for milk and beans together.\n\nThe table is in the document **Supplier prices**. Metro costs less, but doesn't deliver. Hof Berger didn't say what beans cost.",
+		`All four suppliers are compared: Dalat Farm is cheapest for milk and beans together.\n\nThe table is in the document **Supplier prices**. Metro costs less, but doesn't deliver. Hof Berger didn't say what beans cost.\n\nThe price board by day: \`${BOARDS}/board-day.png\`\n\nThe price board by night: \`${BOARDS}/board-night.png\``,
 		"With oat milk it is 0.71 €. It is in the table now.",
 	]);
 	const menu = await modelAnswering(world, [

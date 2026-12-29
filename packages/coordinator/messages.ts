@@ -4,6 +4,15 @@ import { coordinatorPlugin } from "./plugin.ts";
 
 export const messages = coordinatorPlugin.messages({
 	en: {
+		closePicture: "Close",
+		previousPicture: "Previous picture",
+		nextPicture: "Next picture",
+		scheduledTask: "Scheduled task",
+		keepView: "Show in a tab",
+		closeView: "Close this tab",
+		paused: "Paused",
+		scheduleFailed: "Last run failed",
+		groupScheduled: (n: number) => `Scheduled · ${n}`,
 		searchThreads: "Search threads",
 		noneFound: "Nothing found",
 		artifacts: "Artifacts",
@@ -94,6 +103,15 @@ export const messages = coordinatorPlugin.messages({
 		stepOf: (at: number, of: number) => `Step ${at} of ${of}`,
 	},
 	de: {
+		closePicture: "Schließen",
+		previousPicture: "Voriges Bild",
+		nextPicture: "Nächstes Bild",
+		scheduledTask: "Geplante Aufgabe",
+		keepView: "Als Tab zeigen",
+		closeView: "Diesen Tab schließen",
+		paused: "Pausiert",
+		scheduleFailed: "Letzter Lauf fehlgeschlagen",
+		groupScheduled: (n: number) => `Geplant · ${n}`,
 		searchThreads: "Threads suchen",
 		noneFound: "Nichts gefunden",
 		artifacts: "Ergebnisse",

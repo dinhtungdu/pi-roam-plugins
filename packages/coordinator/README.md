@@ -22,9 +22,15 @@ in the Global settings.
 - **Chat, Threads and Context** are tabs on a phone. On a desktop the chat is beside the other two.
 - **A question for you** is an amber card you can answer in the chat or the list. A desktop shows it in the list only.
 - **Threads** has what was made at the top (the newest eight, as pictures), then the threads in groups you can fold. From five threads on
-  there is a search, which also looks at what a thread made. Under a thread are the things it made, and what other plugins say of its
+  there is a search, which also looks at what a thread made. Under a thread are the things it made, the pictures its answers
+  showed (a line such as "After: `/work/after.png`"; press one to see it large), and what other plugins say of its
   session, such as [Worktrees](../worktrees)' pull request. The layout is after
   [pi-roam-projects](https://github.com/benvinegar/pi-roam-projects) by Ben Vinegar (MIT).
+- **+** after the tabs makes a thread, a scheduled task, a document or a board, each with Pi's own form. **Show in a tab** keeps
+  something made as a tab of its own; **Close this tab** in the same menu ends that. The tabs are yours alone: a mark on the thing, as a
+  pin is.
+- **Scheduled** lists what runs later: things of the [Automation](https://github.com/badlogic/pi-roam-automation) plugin in the chat or
+  its threads. A new one wakes the coordinator. Without that plugin there is no such group.
 - **A thread at work** shows the step it is at, such as "Step 2 of 5 · Compare the prices", once it gave its steps.
 - **A report** from a thread is one line in the chat. Unfold it to read it all and open the thread. A curve leads from it to
   what the coordinator wrote about it, if anything.
