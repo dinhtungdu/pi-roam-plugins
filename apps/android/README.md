@@ -10,6 +10,7 @@ once Android's microphone permission is.
 - The first start asks for Pi's address (`https://kitchen.tungdu.com` filled in). Change it, or open a sign-in link, by
   long-pressing the app's icon (**Change address**) or sharing a link to **Open in Pi Roam**; it is asked again when the page can't load.
 - Links to other hosts open in their own app; file uploads use Android's picker.
+- Pi draws under the status and navigation bars in its own colours; the app gives it their size as `--safe-area-inset-*`, the properties Pi's host bridge sets for its apps.
 - Back goes back in the page, or puts the app away.
 
 ## Build

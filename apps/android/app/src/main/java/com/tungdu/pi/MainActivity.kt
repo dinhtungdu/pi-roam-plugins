@@ -33,13 +33,18 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         web = WebView(this)
-        // Android 15 draws apps under the status bar, the navigation bar and the keyboard: keep the page clear of them.
-        // A WebView ignores its own padding, so the frame around it takes it.
+        // Pi draws edge to edge, under the status and navigation bars, in its own colours: it keeps its header and tab bar
+        // clear of them by --safe-area-inset-*, which the app sets. Only the keyboard pads the frame (a WebView ignores
+        // its own padding), and while it is open the bottom inset is the keyboard's.
         val frame = FrameLayout(this).apply { addView(web) }
         setContentView(frame)
         frame.setOnApplyWindowInsetsListener { view, insets ->
-            val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime() or WindowInsets.Type.displayCutout())
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            val ime = insets.getInsets(WindowInsets.Type.ime())
+            val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+            view.setPadding(0, 0, 0, ime.bottom)
+            val d = resources.displayMetrics.density
+            safeArea = "top:${bars.top / d}px;right:${bars.right / d}px;bottom:${if (ime.bottom > 0) 0f else bars.bottom / d}px;left:${bars.left / d}px"
+            web.evaluateJavascript(setSafeArea(), null)
             WindowInsets.CONSUMED
         }
         CookieManager.getInstance().apply {
@@ -64,10 +69,12 @@ class MainActivity : Activity() {
 
             override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
                 view.evaluateJavascript(WATCH_MIC, null)
+                view.evaluateJavascript(setSafeArea(), null)
             }
 
             override fun onPageFinished(view: WebView, url: String?) {
                 view.evaluateJavascript(WATCH_MIC, null)
+                view.evaluateJavascript(setSafeArea(), null)
             }
 
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
@@ -131,6 +138,15 @@ class MainActivity : Activity() {
     }
 
     private var micOn = false
+    private var safeArea = ""
+
+    private fun setSafeArea() = """(() => {
+  const s = document.documentElement.style
+  for (const side of "$safeArea".split(";").filter(Boolean)) {
+    const [name, value] = side.split(":")
+    s.setProperty("--safe-area-inset-" + name, value)
+  }
+})()"""
 
     // Only while the page has the microphone. A foreground service of type microphone may only start while the app is
     // in front and may use the microphone, which it is when someone turns voice mode on.
