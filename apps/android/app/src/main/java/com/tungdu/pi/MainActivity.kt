@@ -26,7 +26,8 @@ class MainActivity : Activity() {
     private var fileCallback: ValueCallback<Array<Uri>>? = null
 
     private val prefs get() = getSharedPreferences("pi", MODE_PRIVATE)
-    private val address get() = prefs.getString("address", null)
+    // Only the origin: the first build saved whole links, sign-in links too, which are used up once opened.
+    private val address get() = prefs.getString("address", null)?.let { Uri.parse(it) }?.let { "${it.scheme}://${it.authority}" }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
