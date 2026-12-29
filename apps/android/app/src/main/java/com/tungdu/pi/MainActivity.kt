@@ -1,6 +1,10 @@
 package com.tungdu.pi
 
 import android.Manifest
+import android.app.PendingIntent
+import android.app.NotificationManager
+import android.app.NotificationChannel
+import android.app.Notification
 import android.widget.Toast
 import android.webkit.URLUtil
 import android.util.Base64
@@ -199,7 +203,7 @@ class MainActivity : Activity() {
             .show()
     }
 
-    /** Saves a file the page downloads into Downloads, where Files and other apps find it, and opens it. */
+    /** Saves a file the page downloads into Downloads, where Files and other apps find it, and offers to open it. */
     private fun saveDownload(name: String, mime: String, bytes: ByteArray) {
         val type = mime.ifBlank { "application/octet-stream" }
         val saved = runCatching {
@@ -211,14 +215,22 @@ class MainActivity : Activity() {
             contentResolver.openOutputStream(uri)!!.use { it.write(bytes) }
             uri
         }.getOrNull()
-        runOnUiThread {
-            if (saved == null) Toast.makeText(this, "Couldn't save $name", Toast.LENGTH_SHORT).show()
-            else {
-                val view = Intent(Intent.ACTION_VIEW).setDataAndType(saved, type).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                val opened = runCatching { startActivity(view) }.isSuccess
-                Toast.makeText(this, if (opened) "Saved $name to Downloads" else "Saved $name to Downloads; no app opens it", Toast.LENGTH_SHORT).show()
-            }
+        if (saved == null) {
+            runOnUiThread { Toast.makeText(this, "Couldn't save $name", Toast.LENGTH_SHORT).show() }
+            return
         }
+        // As Chrome does: a notification that the file is in Downloads, which opens it when pressed.
+        val manager = getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(NotificationChannel("downloads", "Downloads", NotificationManager.IMPORTANCE_DEFAULT))
+        val view = Intent(Intent.ACTION_VIEW).setDataAndType(saved, type).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        val id = (System.currentTimeMillis() % Int.MAX_VALUE).toInt()
+        manager.notify(id, Notification.Builder(this, "downloads")
+            .setSmallIcon(android.R.drawable.stat_sys_download_done)
+            .setContentTitle(name)
+            .setContentText("Downloaded. Press to open")
+            .setAutoCancel(true)
+            .setContentIntent(PendingIntent.getActivity(this, id, view, PendingIntent.FLAG_IMMUTABLE))
+            .build())
     }
 
     /** Opens any link of a Pi, a sign-in link too, and keeps only its origin as the address. */
