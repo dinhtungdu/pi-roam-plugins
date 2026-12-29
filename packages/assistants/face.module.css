@@ -36,7 +36,8 @@
 }
 
 .second {
-	visibility: hidden;
+	/* Opacity, not visibility: a visible part shows through a hidden ancestor. */
+	opacity: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -77,15 +78,15 @@
 }
 @keyframes first {
 	50% {
-		visibility: hidden;
+		opacity: 0;
 	}
 }
 @keyframes second {
 	0% {
-		visibility: hidden;
+		opacity: 0;
 	}
 	50% {
-		visibility: visible;
+		opacity: 1;
 	}
 }
 @keyframes hop {

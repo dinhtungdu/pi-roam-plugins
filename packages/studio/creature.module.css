@@ -74,13 +74,14 @@
 	overflow: visible;
 }
 
+/* Shown and hidden by opacity, never visibility: a visible part shows through a hidden ancestor (the phone's closed
+ * sidebar), so its feet and lids would blink over the page. */
 .second,
 .lids {
-	visibility: hidden;
+	opacity: 0;
 }
 
 .creature[data-mood="asleep"] .lids {
-	visibility: visible;
 	fill: light-dark(#fff, #000);
 	opacity: 0.55;
 }
@@ -115,24 +116,24 @@
 }
 @keyframes first {
 	50% {
-		visibility: hidden;
+		opacity: 0;
 	}
 }
 @keyframes second {
 	0% {
-		visibility: hidden;
+		opacity: 0;
 	}
 	50% {
-		visibility: visible;
+		opacity: 1;
 	}
 }
 @keyframes blink {
 	0%,
 	95% {
-		visibility: hidden;
+		opacity: 0;
 	}
 	96% {
-		visibility: visible;
+		opacity: 1;
 	}
 }
 @keyframes hop {
