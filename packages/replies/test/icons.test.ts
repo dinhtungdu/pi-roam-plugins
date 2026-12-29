@@ -84,8 +84,12 @@ const SEE = `(() => {
 	};
 })()`;
 
-/** By a hair: on a phone an answer's foot is an empty box of 1px, at whatever fraction of one its words end. */
-const clear = (seen: Seen) => seen.foot === null || seen.foot.bottom <= seen.line.top + 1.5;
+/**
+ * By a hair: on a phone an answer's foot is an empty box of 1px, at whatever fraction of one its words end. Under Studio
+ * a phone hides the icons' line while only they are in it, and a hidden one measures 0: then it is clear of the box.
+ */
+const clear = ({ foot, line, field }: Seen) =>
+	foot === null || foot.bottom <= (line.bottom > line.top ? line : field).top + 1.5;
 
 /** What is drawn once it no longer moves: after a new size or words the list takes a moment to find its end again. */
 async function rested(browser: Browser): Promise<Seen> {
