@@ -7,6 +7,7 @@ import {
 	useHeld,
 	useKindIcon,
 	useLinks,
+	useLocate,
 	useMessages,
 	usePreHold,
 } from "@earendil-works/pi-roam/v1/web";
@@ -22,7 +23,7 @@ import { messages } from "./messages.ts";
 import { IN_CODING, type usePlaces } from "./whereabouts.ts";
 
 /** What the entries are of, as Pi's lists have them. */
-export type Known = Pick<ReturnType<typeof usePlaces>, "appOf" | "placeOf"> & {
+export type Known = Pick<ReturnType<typeof usePlaces>, "appOf" | "placeOf" | "unplaced" | "appAlong"> & {
 	readonly session: (id: string) => SessionRow | undefined;
 	readonly thing: (id: string) => SelectionRow<ThingId> | undefined;
 };
@@ -73,11 +74,15 @@ export function Row({ entry, known, says }: { readonly entry: Entry; readonly kn
 	);
 }
 
-/** Where a press goes: to what it is of. */
-function useHref({ of }: Entry, { session, thing, appOf }: Known): string {
+/** Where a press goes: to what it is of, in the app of the place it is in. */
+function useHref({ of }: Entry, { session, thing, appOf, unplaced, appAlong }: Known): string {
 	const links = useLinks();
-	const inApp = (row: Pick<SessionRow, "parent"> | undefined): Destination => {
-		const app = row === undefined ? undefined : appOf(row);
+	const row = of.is === "thing" ? thing(of.thing.id) : undefined;
+	const target = row === undefined ? undefined : ({ kind: "thing", workspace: row.parent, thing: row.row } as const);
+	// Made in a session Home doesn't list (a coordinator's thread, days ago): where it sits says the app.
+	const located = useLocate(row !== undefined && unplaced(row) ? target : undefined);
+	const inApp = (placed: Pick<SessionRow, "parent"> | undefined): Destination => {
+		const app = placed === undefined ? undefined : appOf(placed);
 		return app === undefined ? IN_CODING : { kind: "app", app };
 	};
 	if (of.is === "session") {
@@ -85,8 +90,9 @@ function useHref({ of }: Entry, { session, thing, appOf }: Known): string {
 		return links.href({ kind: "workspace", workspace: id as WorkspaceId }, inApp(session(id)));
 	}
 	if (of.is === "given") return of.row.href;
-	const row = thing(of.thing.id);
-	return row === undefined ? "" : links.href({ kind: "thing", workspace: row.parent, thing: row.row }, inApp(row));
+	if (target === undefined) return "";
+	if (located.kind !== "ready") return links.href(target, inApp(row));
+	return links.href(target, { kind: "app", app: appAlong(located.path.map(({ kind }) => kind)) });
 }
 
 /** What is no session has its icon where a session has its creature. */

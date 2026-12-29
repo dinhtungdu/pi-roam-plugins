@@ -82,7 +82,7 @@ export function HomeKept() {
 function useList() {
 	const { t } = useMessages(messages);
 	const { recent, made, things, rows, places } = useRead();
-	const { loading, appOf, placeOf } = places;
+	const { loading, appOf, placeOf, unplaced, appAlong } = places;
 	const asked = useAsking();
 	const asking = asked ?? NOBODY;
 	const { given, told } = useGiven();
@@ -109,6 +109,8 @@ function useList() {
 		thing: (id) => things.find(({ row }) => row === id),
 		appOf,
 		placeOf,
+		unplaced,
+		appAlong,
 	};
 
 	const there = recent.kind !== "loading" && made.kind !== "loading" && !loading && told && asked !== undefined;
