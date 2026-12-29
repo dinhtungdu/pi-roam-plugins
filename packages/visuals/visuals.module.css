@@ -114,3 +114,12 @@
 	[data-tung-visual="drawn"]:has(.drawing [class~="openui-intelligent-col"] > [data-tung-ask]:only-child) {
 	display: block;
 }
+
+/* A sketch's frame: as wide as the answer, as tall as the sketch says it is. */
+.sketch {
+	border: 0;
+	display: block;
+	inline-size: 100%;
+	color-scheme: normal;
+	background: transparent;
+}

@@ -8,6 +8,8 @@ import { choiceIn, kindOf, type Reply, replyIn } from "./source.ts";
 /** A block to draw, and where. */
 export type Place = {
 	readonly key: number;
+	/** OpenUI's drawing, or the agent's own HTML. */
+	readonly kind: "drawing" | "sketch";
 	readonly host: HTMLElement;
 	readonly block: HTMLElement;
 	readonly code: string;
@@ -75,6 +77,7 @@ export function usePlaces(): readonly Place[] {
 				const reply = lastOf(said, (one) => replyIn(text, one));
 				const picked = lastOf(said, (one) => choiceIn(text, one));
 				if (
+					before?.kind === kind &&
 					before?.code === text &&
 					before.writing === writing &&
 					before.picked === picked &&
@@ -90,6 +93,7 @@ export function usePlaces(): readonly Place[] {
 				}
 				const place: Place = {
 					key: before?.key ?? keys++,
+					kind,
 					host,
 					block,
 					code: text,

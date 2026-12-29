@@ -8,6 +8,8 @@
 
 ### Added
 
+- Sketches: the agent draws a picture made for one question in HTML, right in its answer, in Pi's colours. A press in it can send a message.
+
 - A session an answer names is a card that opens it, with its creature and how it is now.
 - A press in a drawing can open a note, a document or a session in Pi.
 - Pictures and short films in an answer, from a line with their path: side by side, large in Pi's viewer at a press, a film silent in its place. What can't be shown says why in one line.

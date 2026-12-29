@@ -12,6 +12,9 @@ it("tells a drawing from code, also while its first line is written", () => {
 	assert.equal(kindOf("root = Card([a])", false), "code", "from before this library");
 	assert.equal(kindOf("roo", true), "maybe");
 	assert.equal(kindOf("", true), "maybe");
+	assert.equal(kindOf("<!-- sketch -->\n<svg></svg>", false), "sketch");
+	assert.equal(kindOf("<!-- ske", true), "maybe");
+	assert.equal(kindOf("<div>shown as code</div>", false), "code");
 	assert.equal(kindOf("roo", false), "code");
 	assert.equal(kindOf("root = 3", true), "code");
 	assert.equal(kindOf("const root = Col()", false), "code");
