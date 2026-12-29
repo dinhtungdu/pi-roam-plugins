@@ -21,6 +21,7 @@ import {
 import { TranscriptEntryLink } from "@earendil-works/pi-roam/v1/web/transcript";
 import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { AskAssistant } from "./assistant.ts";
 import { copy } from "./clipboard.ts";
 import { composerOf, leaveFor } from "./composers.ts";
 import { BeginDictation } from "./dictation.ts";
@@ -190,6 +191,22 @@ function Ways({ selected, close }: { readonly selected: Selected; readonly close
 					<ReplyIcon className={styles.forward} />
 				</Way>
 			)}
+			<AskAssistant session={session}>
+				{(ask, him) => (
+					<Way
+						label={t("ask", him.name)}
+						name="ask"
+						press={() => {
+							close();
+							// First, as it would take the cursor out of his box again.
+							getSelection()?.removeAllRanges();
+							ask(quote);
+						}}
+					>
+						{him.face}
+					</Way>
+				)}
+			</AskAssistant>
 			{session === undefined ? null : <NewSession close={close} quote={quote} session={session} />}
 			<CopyWay close={close} label={t("copy")} name="copy" run={() => copy(selected.markdown, selected)}>
 				<CopyIcon />

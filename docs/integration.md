@@ -43,6 +43,7 @@ Only what the owner's README lists under "For other plugins". `test/apart.ts` ch
 | Studio | `ownFace`, `ownActs`, ids ending in `.every-page` | Assistants |
 | Notify | `SpeaksTo` | Assistants |
 | Dictation | `BeginDictation` | Selection |
+| Assistants | `AskAssistant` | Selection |
 | Next | `data-next-from` | Replies |
 | Worktrees | `MovesFirst` | Orbs |
 | Drive | `find`, `start`, `use`, `record`, `stop`; its agent tools | Nobody yet |

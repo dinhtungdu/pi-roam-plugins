@@ -17,6 +17,11 @@ Personal assistants you can call from any page. For now there is one: Alfred, a 
   the cover on the floor after a failure. He dozes from 23 to 6. While it is closed, his speech bubble shows at his face in the bar.
   His session isn't listed in Coding's sidebar; nor on Home, unless he asks you something: then his row there opens the popup. Expand makes the popup fill the window, and the same button makes it small again.
 
+## For other plugins
+
+`AskAssistant` (`ask.ts`): a component that draws your button and gives it `ask(quote)`, his name and his face. `ask` opens his popup with
+the quote in his message box, not sent. It draws nothing where there is nobody to ask. Copy the declaration.
+
 ## Permissions
 
 Open **Permissions** in his menu. You choose Free, Ask me or Never for each: give sessions work, write in other sessions, change
@@ -46,6 +51,7 @@ The plugin stores only his memory. His model is the default for new sessions; ch
 | `abilities.ts`, `permissions.tsx` | Sort calls by permission, and the sheet to set them |
 | `caring.ts`, `caring-tools.ts` | The sessions he looks after. He catches up on what ended while Pi was off |
 | `assistants.tsx`, `place.ts`, `to-write.ts`, `looking.ts` | The face in the bar, the popup and what he is told about the page |
+| `ask.ts`, `quote.tsx` | Asking him about words on the page |
 | `figure.tsx`, `face.tsx`, `props.ts`, `bubble.tsx`, `mine.ts` | His drawings and speech |
 | `its-acts.tsx` | His menu |
 | `own-face.ts`, `own-acts.ts`, `speaks-to.ts`, `archive-holds.ts` | Copies of contracts from Studio, Notify and Replies |

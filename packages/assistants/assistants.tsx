@@ -34,6 +34,7 @@ import type { OwnFaceProps } from "./own-face.ts";
 import { EDGE, usePlace, useSide, useThere } from "./place.ts";
 import { assistantsPlugin } from "./plugin.ts";
 import { usePull } from "./pull.ts";
+import { InPopup } from "./quote.tsx";
 import { useScreen, useShown } from "./shown.ts";
 import { useReadyToWrite } from "./to-write.ts";
 import styles from "./window.module.css";
@@ -369,7 +370,11 @@ function Panel({
 			<ErrorLine text={error} />
 			{/* Expanded on a desktop, the whole message box: there is room for it. */}
 			<div className={styles.chat} data-studio-pane="" data-studio-small-chat={big && !narrow ? undefined : ""}>
-				{session === "" ? null : <SessionFrame session={sessionOf(session as unknown as WorkspaceId)} />}
+				{session === "" ? null : (
+					<InPopup value={him.id}>
+						<SessionFrame session={sessionOf(session as unknown as WorkspaceId)} />
+					</InPopup>
+				)}
 			</div>
 		</section>
 	);

@@ -8,6 +8,7 @@ export const messages = selectionPlugin.messages({
 		/** All of that a phone has room for, beside its sign. */
 		dictateShort: "Reply",
 		quote: "Quote in message",
+		ask: (name: string) => `Ask ${name}`,
 		newSession: "Discuss in new session",
 		copy: "Copy",
 		copyText: "Copy as plain text",
