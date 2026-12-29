@@ -1,6 +1,13 @@
 package com.tungdu.pi
 
 import android.Manifest
+import android.widget.Toast
+import android.webkit.URLUtil
+import android.util.Base64
+import android.provider.MediaStore
+import android.os.Environment
+import android.content.ContentValues
+import android.app.DownloadManager
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
@@ -69,11 +76,13 @@ class MainActivity : Activity() {
 
             override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
                 view.evaluateJavascript(WATCH_MIC, null)
+                view.evaluateJavascript(CATCH_DOWNLOADS, null)
                 view.evaluateJavascript(setSafeArea(), null)
             }
 
             override fun onPageFinished(view: WebView, url: String?) {
                 view.evaluateJavascript(WATCH_MIC, null)
+                view.evaluateJavascript(CATCH_DOWNLOADS, null)
                 view.evaluateJavascript(setSafeArea(), null)
             }
 
@@ -109,7 +118,23 @@ class MainActivity : Activity() {
         web.addJavascriptInterface(object {
             @JavascriptInterface
             fun mic(on: Boolean) = runOnUiThread { micOn = on; if (on) startVoice() else stopVoice() }
+
+            @JavascriptInterface
+            fun save(name: String, mime: String, base64: String) = saveDownload(name, mime, Base64.decode(base64, Base64.DEFAULT))
         }, "PiRoamApp")
+        // A link the page doesn't catch, such as an address answered as an attachment: Android's downloader, signed in.
+        web.setDownloadListener { url, userAgent, disposition, mime, _ ->
+            if (!url.startsWith("http")) return@setDownloadListener
+            val name = URLUtil.guessFileName(url, disposition, mime)
+            val request = DownloadManager.Request(Uri.parse(url))
+                .addRequestHeader("Cookie", CookieManager.getInstance().getCookie(url) ?: "")
+                .addRequestHeader("User-Agent", userAgent)
+                .setMimeType(mime)
+                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name)
+            getSystemService(DownloadManager::class.java).enqueue(request)
+            Toast.makeText(this, "Downloading $name", Toast.LENGTH_SHORT).show()
+        }
 
         if (savedInstanceState != null) web.restoreState(savedInstanceState)
         else if (address == null) askAddress(null) else web.loadUrl(address!!)
@@ -172,6 +197,21 @@ class MainActivity : Activity() {
             .show()
     }
 
+    /** Saves a file the page downloads into Downloads, where Files and other apps find it. */
+    private fun saveDownload(name: String, mime: String, bytes: ByteArray) {
+        val saved = runCatching {
+            val values = ContentValues().apply {
+                put(MediaStore.Downloads.DISPLAY_NAME, name.ifBlank { "download" })
+                put(MediaStore.Downloads.MIME_TYPE, mime.ifBlank { "application/octet-stream" })
+            }
+            val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)!!
+            contentResolver.openOutputStream(uri)!!.use { it.write(bytes) }
+        }.isSuccess
+        runOnUiThread {
+            Toast.makeText(this, if (saved) "Saved $name to Downloads" else "Couldn't save $name", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     /** Opens any link of a Pi, a sign-in link too, and keeps only its origin as the address. */
     private fun open(text: String) {
         var url = Regex("https?://\\S+").find(text)?.value ?: text.trim()
@@ -220,6 +260,36 @@ class MainActivity : Activity() {
     companion object {
         const val DEFAULT_ADDRESS = "https://kitchen.tungdu.com"
         const val ACTION_ADDRESS = "com.tungdu.pi.ADDRESS"
+
+        // A link with a download name, clicked by a person or by the page's code, is fetched in the page (signed in, and
+        // blob: addresses only the page can read) and handed to the app to save: a WebView saves nothing by itself.
+        private const val CATCH_DOWNLOADS = """(() => {
+  if (window.__piRoamDownloads || !window.PiRoamApp) return
+  window.__piRoamDownloads = true
+  const save = async (link) => {
+    const answer = await fetch(link.href, { credentials: "include" })
+    const blob = await answer.blob()
+    const name = link.download || decodeURIComponent(new URL(link.href, location.href).pathname.split("/").pop() || "download")
+    const data = await new Promise((done) => {
+      const reader = new FileReader()
+      reader.onload = () => done(String(reader.result).split(",")[1] || "")
+      reader.readAsDataURL(blob)
+    })
+    PiRoamApp.save(name, blob.type, data)
+  }
+  const catches = (link) => link instanceof HTMLAnchorElement && link.hasAttribute("download") && link.href
+  const click = HTMLAnchorElement.prototype.click
+  HTMLAnchorElement.prototype.click = function () {
+    if (catches(this)) save(this).catch(() => click.call(this))
+    else click.call(this)
+  }
+  document.addEventListener("click", (event) => {
+    const link = event.target instanceof Element && event.target.closest("a")
+    if (!catches(link)) return
+    event.preventDefault()
+    save(link).catch(() => {})
+  }, true)
+})()"""
 
         // Tells the app whether the page holds a live microphone track.
         private const val WATCH_MIC = """(() => {
