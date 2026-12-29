@@ -84,8 +84,7 @@ export function serveDoings(
 
 			const known = (runs: readonly RunAsked[], context: Context) =>
 				runtime.value.host.root(
-					async (ctx) =>
-						(await ctx.get(LineStore, {})).known({ conversation: key, lasts: runs.map(({ last }) => last) }, ctx),
+					async (ctx) => (await ctx.get(LineStore, {})).known({ conversation: key, lasts: runs.map(keyOf) }, ctx),
 					context,
 				);
 
@@ -123,8 +122,8 @@ export function serveDoings(
 					throw new Error(message.errorMessage ?? `the model ended with ${message.stopReason}`);
 				const written = linesIn(textOf(message.content), found.length);
 				const lines = none.map((_, at) => written[found.findIndex((one) => one.at === at)] ?? "");
-				const kept = runs.flatMap(({ last }, at) =>
-					lines[at] ? [{ conversation: key, last, line: lines[at] }] : [],
+				const kept = runs.flatMap((run, at) =>
+					lines[at] ? [{ conversation: key, last: keyOf(run), line: lines[at] }] : [],
 				);
 				await worker.root(async (ctx) => (await ctx.get(LineStore, {})).put({ lines: kept }, ctx), context);
 				return lines;
@@ -153,9 +152,12 @@ export function serveDoings(
 	);
 }
 
+/** What a run's line is kept by: a turn's whole run has another line than its last part alone. */
+const keyOf = ({ last, whole, after }: RunAsked) => (whole ? `turn:${after ?? ""}:${last}` : last);
+
 /** The run `asked` about, as the request quotes it. */
-async function quoteOf(conversation: Conversation, { last, before }: RunAsked, context: Context) {
-	const reader = runReader(last);
+async function quoteOf(conversation: Conversation, { last, before, whole, after }: RunAsked, context: Context) {
+	const reader = runReader(last, whole, after);
 	const range = before === null ? {} : { maxEntryId: before as EntryId };
 	let cursor: Parameters<Conversation["entries"]>[2];
 	for (let read = 0; read < PAGES_MAX; read++) {

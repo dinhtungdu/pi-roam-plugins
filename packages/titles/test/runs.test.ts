@@ -37,6 +37,21 @@ it("quotes the steps between two texts, with what failed and what was said befor
 	assert.equal(read("nowhere"), undefined);
 });
 
+it("at Answers only, quotes the whole turn with its notes, from its start or after the run before", () => {
+	const whole = (last: string, after?: string) => {
+		const reader = runReader(last, true, after);
+		[answer(0, text("Done before.")), ...ENTRIES].toReversed().some(reader.take);
+		return reader.quoted() ?? "";
+	};
+	const turn = whole("c");
+	assert.match(turn, /^\[thought\] first of all\n\[said\] I'll look\.\n\[bash\].*ls/);
+	assert.match(turn, /\[said\] It is stale\.\n\[bash\].*rm cache.*\n-> gone$/);
+	assert.doesNotMatch(turn, /Done before/);
+	const rest = whole("c", "b");
+	assert.match(rest, /^\[thought\] so it is stale\n\[said\] It is stale\./);
+	assert.doesNotMatch(rest, /npm test|first of all/);
+});
+
 it("reads a line for each run, and none where the model talks instead", () => {
 	assert.deepEqual(linesIn('1: Listed the files.\n3) "Cleared the stale cache"\n9: x', 3), [
 		"Listed the files",

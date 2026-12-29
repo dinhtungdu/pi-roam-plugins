@@ -4,8 +4,10 @@
 import { BACKGROUND_CONTEXT, type SessionId } from "@earendil-works/pi-roam/v1";
 import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
 import { useHeld } from "@earendil-works/pi-roam/v1/web";
+import { usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
 import { useEffect, useState } from "react";
 import { Doings, RUNS_MAX, type RunAsked } from "./contract.ts";
+import { DetailLevel } from "./detail.ts";
 import "./doings.module.css";
 
 const TRANSCRIPT = "[data-transcript]";
@@ -69,7 +71,10 @@ export function RunDoings() {
 function InChat({ session, conversation }: Chat) {
 	const hold = useHeld(Doings, { session, conversation }, NO_READ);
 	const ask = hold.kind === "ready" ? hold.held.can.send?.lines : undefined;
-	/** The lines there are, by their run's last step; `""`: none to be had. */
+	// At "Answers only" a run is its turn's work, notes and all.
+	const [level] = usePreference(DetailLevel);
+	const whole = level === 1;
+	/** The lines there are, by their run (`keyOf`); `""`: none to be had. */
 	const [lines] = useState(() => new Map<string, string>());
 	useEffect(() => {
 		if (ask === undefined) return;
@@ -79,19 +84,27 @@ function InChat({ session, conversation }: Chat) {
 			const rows = [
 				...document.querySelectorAll<HTMLElement>(`[data-transcript="${CSS.escape(conversation)}"] ${RUN}`),
 			];
-			for (const row of rows) say(row, isOver(row) ? lines.get(lastOf(row)) : undefined);
+			const runOf = (row: HTMLElement): RunAsked => {
+				const run = { last: lastOf(row), before: entryAfter(row) };
+				if (!whole) return run;
+				const after = runBefore(row);
+				return after === undefined ? { ...run, whole } : { ...run, whole, after };
+			};
+			for (const row of rows) say(row, isOver(row) ? lines.get(keyOf(runOf(row))) : undefined);
 			if (asking) return;
-			const wanted = rows.filter((row) => isOver(row) && !lines.has(lastOf(row)) && isNear(row)).slice(-RUNS_MAX);
+			const wanted = rows
+				.filter((row) => isOver(row) && !lines.has(keyOf(runOf(row))) && isNear(row))
+				.slice(-RUNS_MAX);
 			if (wanted.length === 0) return;
-			const runs = wanted.map((row): RunAsked => ({ last: lastOf(row), before: entryAfter(row) }));
+			const runs = wanted.map(runOf);
 			asking = true;
 			const given = await ask({ runs }, BACKGROUND_CONTEXT).catch(() => undefined);
 			asking = false;
 			// The link was lost: asked again when something next changes.
 			if (ended || given === undefined) return;
-			for (const [at, { last }] of runs.entries()) {
+			for (const [at, run] of runs.entries()) {
 				const line = given[at];
-				if (typeof line === "string") lines.set(last, line);
+				if (typeof line === "string") lines.set(keyOf(run), line);
 			}
 			void look();
 		};
@@ -100,7 +113,7 @@ function InChat({ session, conversation }: Chat) {
 			ended = true;
 			stop();
 		};
-	}, [ask, conversation, lines]);
+	}, [ask, conversation, lines, whole]);
 	return null;
 }
 
@@ -111,6 +124,19 @@ const isOver = (row: HTMLElement) => row.querySelector("[data-transcript-working
 function isNear(row: HTMLElement): boolean {
 	const { top, bottom, height } = row.getBoundingClientRect();
 	return height > 0 && bottom > -innerHeight && top < innerHeight * 2;
+}
+
+/** What a run is known by on this page. */
+const keyOf = ({ last, whole, after }: RunAsked) => (whole ? `turn:${after ?? ""}:${last}` : last);
+
+/** The last step of the run before `row` in its turn, which a card of its own stands between; none at the turn's start. */
+function runBefore(row: HTMLElement): string | undefined {
+	for (let back = row.previousElementSibling; back !== null; back = back.previousElementSibling) {
+		const anchor = (back as HTMLElement).dataset.scrollAnchor ?? "";
+		if (anchor.startsWith("entry:")) return undefined;
+		if (anchor.startsWith("run:")) return anchor.slice("run:".length);
+	}
+	return undefined;
 }
 
 /** The first message after `row`, which the run lies before. */

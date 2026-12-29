@@ -11,3 +11,10 @@ it("asks a cheap model and reads the talk by the same files as packages/replies"
 		assert.equal(ours, theirs, file);
 	}
 });
+
+it("knows Pi's Detail level by the same file as packages/studio, which holds it to Pi's", async () => {
+	const [ours, theirs] = await Promise.all(
+		["../", "../../studio/"].map((folder) => readFile(new URL(`${folder}detail.ts`, import.meta.url), "utf8")),
+	);
+	assert.equal(ours, theirs);
+});

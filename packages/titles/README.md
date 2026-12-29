@@ -20,6 +20,8 @@ steps as before.
   you open them. While the agent works, the line shows its current step, as Pi does.
 - Up to ten runs share one request. The model reads their thoughts, commands and the ends of the results, about 5,000 characters a run.
 - Without a line (no model, a failed request) the row keeps Pi's words.
+- At "Answers only", a turn's work is one line, so it is written from the whole turn, with what the agent said along the way.
+  A card of its own, such as a widget, splits it in two, each written from its part.
 - For Pi's Detail levels 1 to 3. At 3 and 4, thoughts are rows of their own and keep "Thought".
 
 ## How it works
