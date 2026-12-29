@@ -39,7 +39,8 @@ export function ChatFoot({ report }: AttacherProps) {
 	const { t } = useMessages(messages);
 	const phone = useSyncExternalStore(watchPhone, isPhone);
 	const [foot, setFoot] = useState<HTMLElement>();
-	const small = phone || (foot?.closest("[data-studio-small-chat]") ?? null) !== null;
+	const marked = useSmallMark(foot);
+	const small = phone || marked;
 	const find = useCallback(
 		(mark: HTMLElement | null) => setFoot(mark?.closest<HTMLElement>("[data-main-foot]") ?? undefined),
 		[],
@@ -55,6 +56,20 @@ export function ChatFoot({ report }: AttacherProps) {
 			) : null}
 		</>
 	);
+}
+
+/** Whether `foot` is in a small pane, also once the pane is marked or unmarked later (an assistant's popup expanded). */
+function useSmallMark(foot: HTMLElement | undefined): boolean {
+	const [small, setSmall] = useState(false);
+	useLayoutEffect(() => {
+		if (foot === undefined) return;
+		const check = () => setSmall(foot.closest("[data-studio-small-chat]") !== null);
+		check();
+		const watch = new MutationObserver(check);
+		watch.observe(document.body, { attributes: true, attributeFilter: ["data-studio-small-chat"], subtree: true });
+		return () => watch.disconnect();
+	}, [foot]);
+	return small;
 }
 
 const chatOf = (foot: HTMLElement) => foot.closest<HTMLElement>("[data-attach-drop] > *") ?? undefined;

@@ -359,7 +359,8 @@ function Panel({
 				</IconButton>
 			</header>
 			<ErrorLine text={error} />
-			<div className={styles.chat} data-studio-pane="" data-studio-small-chat="">
+			{/* Expanded on a desktop, the whole message box: there is room for it. */}
+			<div className={styles.chat} data-studio-pane="" data-studio-small-chat={big && !narrow ? undefined : ""}>
 				{session === "" ? null : <SessionFrame session={sessionOf(session as unknown as WorkspaceId)} />}
 			</div>
 		</section>
