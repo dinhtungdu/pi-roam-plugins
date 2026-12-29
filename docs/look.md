@@ -158,6 +158,8 @@ From `packages/studio/tokens.module.css` unless noted. All **settled**.
   what they draw (Studio's README, "For other plugins").
 - **What belongs together stands together** (**Tung**, of an answer under the report it is about: "is this too much spacing?"): 8 between them, not
   the room between two messages.
+- **Threads in a chat** (**Tung** chose it from Claude's Projects): a thread's line is the quiet one, small, grey and set in. What is said keeps the
+  whole width. A curve says which way the work went: from a report down to the words about it, from what was done down to the threads it began.
 - **A quiet line** is one row, all grey: icon 16, text cut with "…", action at the end, 28 high, 36 to the next. Never several lines. A press
   unfolds it. Several in a row become "4 updates" (`studio/quiet.tsx`).
 - **What needs him** (question, approval, failure) always shows. A decision is an amber card: the question in 500, a sentence or two, the

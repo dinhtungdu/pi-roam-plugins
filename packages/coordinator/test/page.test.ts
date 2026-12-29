@@ -100,6 +100,27 @@ async function on(
 	}
 }
 
+/** That the curves of the chat are there to see, and lead from line to line: threads given work under it, a report over it. */
+async function standsBetween(b: Browser): Promise<void> {
+	await b.wait(`document.querySelectorAll("[data-coordinator-handed] a").length === 4`);
+	const found = await b.evaluate<Readonly<Record<string, number | string>>>(`(() => {
+		const line = (at) => { const words = document.createRange(); words.selectNodeContents(document.querySelector(at)); return words.getClientRects()[0]; };
+		const words = line("[data-coordinator-about] [data-transcript-markdown] p");
+		const before = line("[data-coordinator-leads] strong");
+		const other = [...document.querySelectorAll("[data-transcript-answer] p")][0].getBoundingClientRect();
+		const report = document.querySelector("[data-coordinator-leads] [data-coordinator-report]");
+		return {
+			left: words.left - other.left,
+			under: words.top - before.bottom,
+			curve: getComputedStyle(report, "::before").borderInlineStart,
+			hook: getComputedStyle(document.querySelector("[data-coordinator-handed]"), "::before").borderInlineStart,
+		};
+	})()`);
+	assert.equal(found.left, 0, "the words keep the whole width");
+	assert.ok(Number(found.under) >= 4 && Number(found.under) <= 16, `right under it, not ${found.under} below`);
+	for (const line of [found.curve, found.hook]) assert.match(String(line), /^1px solid (?!rgba\(0, 0, 0, 0\))/);
+}
+
 /** With Studio on, that every icon shown in `where` is of its thin set, or drawn in lines as that is. */
 async function thinIn(b: Browser, where: string): Promise<void> {
 	if (!STUDIO) return;
@@ -176,21 +197,9 @@ describe("the app", { concurrency: 2 }, () => {
 			);
 			assert.equal(lines.length, 2);
 			for (const high of lines) assert.ok(high <= 30, `a report is one line, not ${high} high`);
-			// What the coordinator wrote about both hangs from the last, under its name.
-			await b.wait(`document.querySelectorAll("[data-coordinator-about]").length === 1`);
-			const curve = await b.evaluate(
-				`getComputedStyle(document.querySelector("[data-coordinator-about] [data-transcript-answer]"), "::before").borderInlineStart`,
-			);
-			assert.match(String(curve), /^1px solid (?!rgba\(0, 0, 0, 0\))/, "it is there to see");
-			const [name, words] = await b.evaluate<readonly [number, number]>(
-				`[document.querySelector("[data-coordinator-report] strong"), document.querySelector("[data-coordinator-about] [data-transcript-markdown]")].map((each) => each.getBoundingClientRect().left)`,
-			);
-			await hooked(b, "[data-coordinator-about] [data-transcript-answer]", "p");
-			const apart = await b.evaluate<number>(
-				`(() => { const [name, words] = [[...document.querySelectorAll("[data-coordinator-report] strong")].at(-1), document.querySelector("[data-coordinator-about] [data-transcript-markdown] p")].map((each) => each.getClientRects()[0]); return words.top - name.bottom; })()`,
-			);
-			assert.ok(apart >= 8 && apart <= 16, `the answer stands right under the name, not ${apart} below it`);
-			assert.ok(Math.abs(name - words) <= 1, `the name begins at ${name}, the words at ${words}`);
+			// The last of both reports leads to the coordinator's words about them, which keep the whole width.
+			await b.wait(`document.querySelectorAll("[data-coordinator-leads] + [data-coordinator-about]").length === 1`);
+			await standsBetween(b);
 			// Its press unfolds all of it, with the way to what it made.
 			await b.evaluate(`document.querySelector('[data-coordinator-report="${at.prices}"] button').click()`);
 			await b.wait(shown(`[data-coordinator-report="${at.prices}"] [data-coordinator-made]`));
@@ -287,7 +296,7 @@ describe("the app", { concurrency: 2 }, () => {
 			// The coordinator has nothing to add to it, and with Studio on that takes no room.
 			await saidIn(world, at.session, (text) => text.includes("✓"), "nothing to add");
 			assert.equal(
-				await b.evaluate(`document.querySelectorAll("[data-coordinator-about]").length`),
+				await b.evaluate(`document.querySelectorAll("[data-coordinator-leads]").length`),
 				1,
 				"a tick is no answer to lead to",
 			);
@@ -464,7 +473,7 @@ describe("the app", { concurrency: 2 }, () => {
 				true,
 				"it stands beside the chat",
 			);
-			await hooked(b, "[data-coordinator-about] [data-transcript-answer]", "p");
+			await standsBetween(b);
 			await shot("2-chat");
 
 			await b.click(`${row(at.prices)} a`);

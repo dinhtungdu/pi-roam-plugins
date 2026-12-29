@@ -2,9 +2,19 @@
 // (note). Each is behind code mode in the Coordinator's namespace, only in the main conversation, and opens the
 // Coordinator for its call as the agents; the server decides who may do what.
 
-import { bool, type Ctx, int, obj, opt, type PiRoamPrincipal, SessionId, str } from "@earendil-works/pi-roam/v1";
+import {
+	bool,
+	type Ctx,
+	int,
+	type JsonObject,
+	obj,
+	opt,
+	type PiRoamPrincipal,
+	SessionId,
+	str,
+} from "@earendil-works/pi-roam/v1";
 import { ControlAnswer } from "@earendil-works/pi-roam/v1/sessions";
-import { chord } from "@earendil-works/pi-roam/v1/worker";
+import { chord, type ToolOutcome } from "@earendil-works/pi-roam/v1/worker";
 import { answered, defineTool, getThingWith, type HarnessTool } from "@earendil-works/pi-roam/v1/worker/harness";
 import {
 	Brief,
@@ -33,6 +43,14 @@ export function coordinatorTools(coordinator: CoordinatorId): readonly HarnessTo
 	return [start(coordinator), tell(coordinator), ...reading(coordinator), stop(coordinator), resolve(coordinator)];
 }
 
+/** The thread a call gave work to, kept with it for its line in the chat (`handed.tsx`): a settled script keeps no details. */
+function handedTo(_args: object, outcome: ToolOutcome | undefined): JsonObject {
+	const details = outcome?.details;
+	const thread =
+		details !== null && typeof details === "object" && !Array.isArray(details) ? details.thread : undefined;
+	return typeof thread === "string" ? { thread } : {};
+}
+
 function start(coordinator: CoordinatorId) {
 	return defineTool({
 		name: toolName("start"),
@@ -45,8 +63,11 @@ function start(coordinator: CoordinatorId) {
 		parameters: obj(Brief),
 		structuredOutputSchema: obj({ thread: SessionId }),
 		scope: "main",
-		execute: async (args, _api, context) =>
-			answered(await chord(async (ctx) => (await coordinating(coordinator, ctx)).start(args, ctx), context)),
+		subject: handedTo,
+		execute: async (args, _api, context) => {
+			const made = await chord(async (ctx) => (await coordinating(coordinator, ctx)).start(args, ctx), context);
+			return { ...answered(made), details: made };
+		},
 	});
 }
 
@@ -62,9 +83,10 @@ function tell(coordinator: CoordinatorId) {
 		parameters: obj({ thread: SessionId, message: str({ min: 1, max: 100_000 }), steer: opt(bool()) }),
 		structuredOutputSchema: obj({}),
 		scope: "main",
+		subject: handedTo,
 		execute: async (args, _api, context) => {
 			await chord(async (ctx) => (await coordinating(coordinator, ctx)).tell(args, ctx), context);
-			return answered({});
+			return { ...answered({}), details: { thread: args.thread } };
 		},
 	});
 }

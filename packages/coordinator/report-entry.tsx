@@ -1,7 +1,7 @@
 // A thread's report in the chat: one quiet line, the thread's sign and name and where it stands. A press unfolds the whole
 // of it in its place, with the way to the thread and to what it made. Pi draws a message in a bubble under its sender's
-// name; the line says that name, so `app.module.css` takes both off this one. What the coordinator
-// wrote about it hangs from it (`answered.ts`).
+// name; the line says that name, so `app.module.css` takes both off this one. Where the coordinator
+// wrote about it, a curve leads there, and the line is only whose it is (`thread-rows.ts`).
 
 import { Markdown } from "@earendil-works/elanor-markdown/react";
 import { Collapsible } from "@earendil-works/elanor-react";
@@ -10,11 +10,11 @@ import { inputAuthor } from "@earendil-works/pi-roam/v1/harness";
 import { ExpandMoreIcon, useKindIcon, useLinks, useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { EntryRendererProps } from "@earendil-works/pi-roam/v1/web/transcript";
 import { useRef, useState } from "react";
-import { useAnswers } from "./answered.ts";
 import styles from "./app.module.css";
 import type { Made, ReportData } from "./contract.ts";
 import { Face } from "./face.tsx";
 import { messages } from "./messages.ts";
+import { useThreadRows } from "./thread-rows.ts";
 import { lineOf } from "./words.ts";
 
 const NONE: readonly Made[] = [];
@@ -25,7 +25,7 @@ export function ReportBody({ entry, committed }: EntryRendererProps<ReportData>)
 	const links = useLinks();
 	const [open, setOpen] = useState(false);
 	const report = useRef<HTMLDivElement>(null);
-	useAnswers(report);
+	useThreadRows(report);
 	const { thread, outcome, text, made = NONE } = entry.data;
 	const name = inputAuthor(committed)?.name ?? t("thread");
 	const line = outcome === "failed" ? t("failed") : outcome === "missed" ? t("reportMissed") : lineOf(text);
@@ -41,7 +41,7 @@ export function ReportBody({ entry, committed }: EntryRendererProps<ReportData>)
 				<Face session={thread} size={16} status={outcome === "failed" ? "failed" : "idle"} />
 				<span className={styles.reported}>
 					<strong>{name}</strong>
-					{` · ${line === "" ? t("reportEmpty") : line}`}
+					<span data-coordinator-says={outcome}>{` · ${line === "" ? t("reportEmpty") : line}`}</span>
 				</span>
 				<ExpandMoreIcon />
 			</Collapsible.Trigger>

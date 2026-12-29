@@ -524,7 +524,7 @@
 	background: var(--semantic-color-background-fill-ghost-neutral-active);
 }
 
-:is(.row, .name, .fold, .reportLine, .asker, .ways a):focus-visible {
+:is(.row, .name, .fold, .reportLine, .handedLine, .asker, .ways a):focus-visible {
 	outline: 2px solid var(--semantic-color-focus-ring);
 	outline-offset: -2px;
 }
@@ -705,46 +705,100 @@
 	display: none;
 }
 
-/* What the coordinator wrote about a report hangs from the thread's sign, as what a thread made does in the list: its words
- * begin under the thread's name, right below it. */
-[data-coordinator-about] {
-	/* The sign in a report's line, and the gap after it. */
-	--sign: 22px;
-	--gap: var(--semantic-dimension-space-gap-small);
+/* The lines of threads in the chat stand a little further in than what is said, and a curve says which way the work went:
+ * down from a report to the coordinator's words about it, or from what the coordinator did to the threads it gave work. */
+.report,
+.handed {
+	--in: var(--semantic-dimension-space-gap-large);
+	--pad: var(--semantic-dimension-space-gap-small);
+	/* A line's height. */
+	--line: 28px;
+
+	position: relative;
+	margin-inline-start: var(--in);
 }
 
-/* Without the room Pi keeps between two messages. */
-[data-row-key][data-coordinator-about] {
+[data-coordinator-leads] .report::before,
+.handed::before {
+	content: "";
+	position: absolute;
+	inset-inline-start: calc(-1 * var(--in));
+	inline-size: calc(var(--in) - var(--pad));
+	box-sizing: border-box;
+	border: solid color-mix(in srgb, var(--semantic-color-border-primary) 45%, transparent);
+	pointer-events: none;
+}
+
+/* From the middle of its line down to the words. */
+[data-coordinator-leads] .report::before {
+	inset-block: calc(var(--line) / 2) 0;
+	border-width: 1px 0 0 1px;
+	border-start-start-radius: var(--semantic-dimension-radius-large);
+}
+
+/* From under the words to the middle of its line. */
+.handed::before {
+	inset-block-start: calc(-1 * var(--pad));
+	block-size: calc(var(--pad) + var(--line) / 2);
+	border-width: 0 0 1px 1px;
+	border-end-start-radius: var(--semantic-dimension-radius-large);
+}
+
+/* Right under what the coordinator did. Threads given work together are one group, and one curve leads to it. */
+[data-row-key]:has(+ [data-coordinator-handed-row]) {
+	padding-block-end: 0;
+}
+
+[data-row-key][data-coordinator-handed-row] {
 	padding-block-start: 0;
 }
 
-[data-coordinator-about] [data-transcript-answer] {
-	position: relative;
-	margin-inline-start: calc(var(--sign) + var(--gap));
+[data-coordinator-handed-row] + [data-coordinator-handed-row] .handed::before {
+	content: none;
 }
 
-/* Nor the room it gives the first line of an answer that comes in the place of a run's line. */
+.handedLine {
+	display: flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+	inline-size: fit-content;
+	max-inline-size: 100%;
+	min-block-size: 28px;
+	border-radius: var(--semantic-dimension-radius-small);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	text-decoration: none;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.handedLine > svg {
+	flex: none;
+	inline-size: 16px;
+	block-size: 16px;
+}
+
+@media (hover: hover) {
+	a.handedLine:hover {
+		color: var(--semantic-color-text-primary);
+	}
+}
+
+/* Right under it, without the room Pi keeps between two messages, and gives the first line of an answer that comes in the
+ * place of a run's line. */
+[data-row-key][data-coordinator-leads]:has(+ [data-coordinator-about]) {
+	padding-block-end: 0;
+}
+
+[data-row-key][data-coordinator-about] {
+	padding-block-start: var(--semantic-dimension-space-gap-x-small);
+}
+
 [data-row-key][data-coordinator-about] [data-transcript-alone] {
 	min-block-size: 0;
 }
 
 [data-row-key][data-coordinator-about] [data-transcript-alone] [data-transcript-markdown] > :first-child {
 	padding-block-start: 0;
-}
-
-[data-coordinator-about] [data-transcript-answer]::before {
-	content: "";
-	position: absolute;
-	/* Through the room under the report's line, to the middle of the first line. */
-	inset-block-start: calc(-1 * var(--semantic-dimension-space-gap-small));
-	block-size: calc(var(--semantic-dimension-space-gap-small) + 0.5lh);
-	inset-inline-start: calc(-1 * (var(--sign) / 2 + var(--gap)));
-	inline-size: calc(var(--sign) / 2 + var(--gap) - var(--semantic-dimension-space-gap-x-small));
-	box-sizing: border-box;
-	border: solid color-mix(in srgb, var(--semantic-color-border-primary) 45%, transparent);
-	border-width: 0 0 1px 1px;
-	border-end-start-radius: var(--semantic-dimension-radius-small);
-	pointer-events: none;
 }
 
 .reportLine {
@@ -787,6 +841,16 @@
 .reported > strong {
 	color: var(--semantic-color-text-primary);
 	font-weight: 500;
+}
+
+/* The words are what counts then: the line over them says only whose report they are about. */
+[data-coordinator-leads] .reported > strong {
+	color: inherit;
+	font-weight: 400;
+}
+
+[data-coordinator-leads] [data-coordinator-says="answered"] {
+	display: none;
 }
 
 .unfolded {
