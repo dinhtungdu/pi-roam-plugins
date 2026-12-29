@@ -26,7 +26,7 @@ class VoiceService : Service() {
         )
         val notification = Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_pi)
-            .setContentTitle("Pi")
+            .setContentTitle("Pi Roam")
             .setContentText("Keeps voice mode hearing while the phone is locked")
             .setOngoing(true)
             .setContentIntent(open(null, 0))

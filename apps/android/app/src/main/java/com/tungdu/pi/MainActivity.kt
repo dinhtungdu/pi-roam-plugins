@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
+import android.view.WindowInsets
 import android.webkit.CookieManager
 import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
@@ -30,6 +31,12 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         web = WebView(this)
         setContentView(web)
+        // Android 15 draws apps under the status bar, the navigation bar and the keyboard: keep the page clear of them.
+        web.setOnApplyWindowInsetsListener { view, insets ->
+            val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime() or WindowInsets.Type.displayCutout())
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            WindowInsets.CONSUMED
+        }
         CookieManager.getInstance().apply {
             setAcceptCookie(true)
             setAcceptThirdPartyCookies(web, true)
@@ -93,6 +100,9 @@ class MainActivity : Activity() {
     private fun handle(intent: Intent?) {
         when (intent?.action) {
             ACTION_ADDRESS -> askAddress(null)
+            // A link shared to the app, such as a sign-in link, opens in it, so its cookie lands here.
+            Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)?.let { open(it) }
+            Intent.ACTION_VIEW -> intent.dataString?.let { open(it) }
             ACTION_QUIT -> finishAndRemoveTask()
         }
     }
@@ -115,17 +125,22 @@ class MainActivity : Activity() {
             setSingleLine()
         }
         AlertDialog.Builder(this)
-            .setTitle("Pi's address")
+            .setTitle("Pi's address or a sign-in link")
             .apply { if (problem != null) setMessage(problem) }
             .setView(field)
-            .setPositiveButton("Open") { _, _ ->
-                var url = field.text.toString().trim()
-                if (!url.contains("://")) url = "https://$url"
-                prefs.edit().putString("address", url).apply()
-                web.loadUrl(url)
-            }
+            .setPositiveButton("Open") { _, _ -> open(field.text.toString()) }
             .setNegativeButton("Cancel", null)
             .show()
+    }
+
+    /** Opens any link of a Pi, a sign-in link too, and keeps only its origin as the address. */
+    private fun open(text: String) {
+        var url = Regex("https?://\\S+").find(text)?.value ?: text.trim()
+        if (url.isEmpty()) return
+        if (!url.contains("://")) url = "https://$url"
+        val uri = Uri.parse(url)
+        prefs.edit().putString("address", "${uri.scheme}://${uri.authority}").apply()
+        web.loadUrl(url)
     }
 
     override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, results: IntArray) {
