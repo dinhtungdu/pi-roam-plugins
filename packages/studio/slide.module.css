@@ -1,23 +1,66 @@
 /*
- * The page sliding off the list of sessions on a phone (`slide.ts`): above the list, with the screen's round corners,
- * which come as it leaves. Pi's dimming over the page has nothing to cover now.
+ * The pane sliding off the list of sessions on a phone (`slide.ts`). The list lies still on the ground between Pi's
+ * bar and the bottom bar, as a desktop's sidebar does; the pane moves over it. Pi's dimming has nothing to cover now.
  */
-:root [data-frame][data-studio-slid] {
-	position: relative;
-	/* Over the drawer's layer, which is the page's sibling. */
-	z-index: 1;
-	overflow: clip;
-	/* About a phone's own corner, so the page looks like the screen it was. */
-	border-radius: calc(var(--studio-slid) * 44px);
-	box-shadow: var(--studio-float);
-	/* The page can't be used while it is off to the side: a tap on it closes the list, as on Pi's dimming. */
-	pointer-events: none;
+:root {
+	/* The list's width, which the pane moves by: Pi's drawer's (coding.module.css), held here so both are one. */
+	--studio-list-width: min(20rem, 85vw);
+	--studio-list-move: 240ms var(--semantic-transition-movement-drawer-timing-function);
 }
 
-:root [data-base-ui-portal]:has([data-coding-drawer-kept]) [class*="drawer-module_backdrop"] {
-	background: transparent;
+@media (width < 48rem) {
+	:root [data-frame] > main {
+		transition: transform var(--studio-list-move);
+	}
+
+	/* While the list shows, the page lies over the drawer's layer, which comes after it in the body, and lets it be
+	 * seen where the pane has moved off it. The bars don't cover the list. */
+	:root:has([data-coding-drawer-kept][data-studio-under]:not([hidden])) body > :has([data-frame]) {
+		position: relative;
+		z-index: 1;
+		pointer-events: none;
+	}
+
+	/* Touches pass the page where the list is seen; the bars and the pane take theirs. */
+	:root:has([data-coding-drawer-kept][data-studio-under]:not([hidden])) [data-frame] > * {
+		pointer-events: auto;
+	}
+
+	:root:root:has([data-coding-drawer-kept][data-studio-under]:not([hidden])) [data-frame] {
+		background: transparent;
+	}
+
+	/* A tap on the pane meanwhile closes the list (`slide.ts`). */
+	:root:has([data-coding-drawer-kept][data-studio-under]:not([hidden])) [data-frame] > main {
+		overflow: clip;
+		box-shadow: var(--studio-edge);
+	}
+
+	:root:has([data-coding-drawer][data-open]:not([data-ending-style])) [data-frame] > main {
+		transform: translateX(var(--studio-list-width));
+	}
+
+	:root [data-base-ui-portal]:has([data-coding-drawer-kept]) [class*="drawer-module_backdrop"] {
+		background: transparent;
+	}
+
+	/* Still, whatever moves the drawer; its height is the pane's, set at once. It stays until the pane has covered it
+	 * again: Base UI hides it when its own fade ends. */
+	:root:root [data-coding-drawer-kept][data-studio-under] {
+		inline-size: var(--studio-list-width);
+		padding-block: 0;
+		border: 0;
+		background: var(--studio-ground);
+		box-shadow: none;
+		/* biome-ignore lint/complexity/noImportantStyles: Pi's swipe writes its transform on the element itself. */
+		transform: none !important;
+		transition: opacity var(--studio-list-move);
+	}
 }
 
-:root [data-coding-drawer-kept] {
-	border-inline-end: 0;
+@media (width < 48rem) and (prefers-reduced-motion: reduce) {
+	:root [data-frame] > main,
+	:root:root [data-coding-drawer-kept][data-studio-under] {
+		transition: none;
+	}
 }

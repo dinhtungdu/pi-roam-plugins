@@ -9,8 +9,8 @@ Makes Pi simpler to get around and calmer to look at.
 - **Desktop:** all apps are at the top right of every page. An app reopens where you left it.
 - **Phone:** a bar at the bottom has Home, your apps and the Inbox with its count. Profile and Settings are under your
   initial at the top. Press Coding while it is open to show its list.
-- **The list of sessions on a phone** lies under the page: swipe right or press its button and the page slides off to the
-  right with round corners, as the sidebar stands beside the page on a desktop. Tap the page or swipe back to close it.
+- **The list of sessions on a phone** lies still between the top and bottom bars: swipe right or press its button and the
+  page's pane slides off it to the right, as a desktop's sidebar opens beside it. Tap the pane or swipe back to close it.
 - **Home** has the message box, then what needs you, what is running, what is due today and what you used last. It covers
   all of Pi, not only sessions. Cmd+J (Ctrl+J) goes there and back.
 - **Needs you** shows in the bar when a session failed or has an answer you haven't seen. Press it, or Cmd+Shift+J, to
@@ -79,7 +79,7 @@ Studio replaces or restyles Pi's own parts. It names no other plugin.
 | Home | `home.tsx` is an app around Pi's start composer. `agenda.ts` builds the list, `home-rows.ts` takes rows from other plugins, `home-still.ts` holds the list still while you point or scroll |
 | Quiet chat | `quiet.tsx` replaces Pi's sender line. `quiet-rules.ts` decides what to hide, from what `quiet-rows.ts` reads on the page. `detail.ts` copies Pi's Detail level, which Pi doesn't export; a test compares them |
 | Scroll position in Safari | `kept-row.ts` holds the row you are reading while older rows load above it |
-| Phone's list of sessions | `slide.ts` moves the page with Pi's drawer, frame by frame, and the drawer a quarter of that under it |
+| Phone's list of sessions | `slide.ts` holds Pi's drawer still between the bars and moves the pane instead, with its swipes or by its own transition |
 | Sheets and dialogs | `sheets.ts` animates them as they open and close, unless they already animate |
 | Thin icons | `thin.ts` swaps Pi's icons for weight 300 ones (`thin-drawings.ts`, made by `thin.mjs`). `test/thin.test.ts` lists any that are missing |
 | Colours, type, corners, shadows | Elanor's tokens, set in `tokens.module.css` |

@@ -1,86 +1,85 @@
-// On a phone the list of sessions lies under the page, and the page slides off it to the right, a card with the
-// screen's own round corners, as the desktop's sidebar stands beside its panes. Pi draws the list as a drawer over the
-// page; whatever moves it (☰, a swipe from the chat, Pi's own swipe back, Back) moves its popup, so the page follows
-// where the popup is in each frame, and the popup itself only moves a quarter of that, under it.
+// On a phone the list of sessions lies still under the page's pane, between Pi's bar and the bottom bar, and the pane
+// slides off it to the right, as a desktop's sidebar opens beside its panes. Pi draws the list as a drawer over the
+// page; here it is held still (`slide.module.css`) and the pane moves instead: by its own transition when the drawer
+// opens or closes (☰, a tap, Back), and with the finger during a swipe, whose place Pi and Elanor write on the drawer.
+// Copied as they are written, the pane's move starts in the same frame as theirs.
 import { useEffect } from "react";
 import "./slide.module.css";
 
 const LIST = "[data-coding-drawer-kept]";
-const PAGE = "[data-frame]";
-const SLID = "data-studio-slid";
-/** How much of its way the list moves itself while the page slides off it. */
-const DRIFT = 0.25;
+const PANE = "[data-frame] > main";
+const UNDER = "data-studio-under";
+const TAPS = ["pointerdown", "mousedown", "click"] as const;
 const phone = () => matchMedia("(width < 48rem)").matches;
+
+/** Where a swipe has the drawer, in px from open (negative toward closed), or undefined if no swipe moves it. */
+function swiped(list: HTMLElement): number | undefined {
+	// Pi's swipe from the chat: an inline transform, in px while dragged, in % as it is put back.
+	const pi = /translateX\((-?[\d.]+)(px|%)\)/.exec(list.style.transform);
+	if (pi !== null) return pi[2] === "%" ? (Number(pi[1]) / 100) * list.offsetWidth : Number(pi[1]);
+	// Elanor's swipe on the drawer itself, toward closed.
+	if (!list.hasAttribute("data-swiping")) return undefined;
+	return Math.min(0, Number.parseFloat(list.style.getPropertyValue("--drawer-swipe-movement-x")) || 0);
+}
 
 export function SlideOver() {
 	useEffect(() => {
-		let frame = 0;
-		let still = 0;
-		let last = Number.NaN;
-		let page: HTMLElement | null = null;
-		const rest = () => {
-			page?.removeAttribute(SLID);
-			page?.style.removeProperty("transform");
-			page?.style.removeProperty("--studio-slid");
-			document.querySelector<HTMLElement>(LIST)?.style.removeProperty("translate");
-			page = null;
-			last = Number.NaN;
+		let list: HTMLElement | null = null;
+		const clear = (pane: HTMLElement | null) => {
+			pane?.style.removeProperty("transform");
+			pane?.style.removeProperty("transition");
 		};
 		const follow = () => {
-			frame = 0;
-			const list = document.querySelector<HTMLElement>(LIST);
-			const width = list?.offsetWidth ?? 0;
-			if (list === null || width === 0 || !phone()) return rest();
-			page = document.querySelector<HTMLElement>(PAGE);
-			if (page === null) return;
-			// Where the popup is now, in the middle of its own transition too.
-			const at = new DOMMatrix(getComputedStyle(list).transform).m41;
-			const open = Math.min(1, Math.max(0, 1 + at / width));
-			list.style.translate = `${-at * (1 - DRIFT)}px`;
-			page.style.transform = `translateX(${open * width}px)`;
-			page.style.setProperty("--studio-slid", String(open));
-			page.toggleAttribute(SLID, open > 0);
-			still = open === last ? still + 1 : 0;
-			last = open;
-			// Followed until it has stood still for a few frames; a change of the popup starts it again.
-			if (still < 4) frame = requestAnimationFrame(follow);
+			const pane = document.querySelector<HTMLElement>(PANE);
+			if (list === null || pane === null || !phone()) {
+				list?.removeAttribute(UNDER);
+				return clear(pane);
+			}
+			// Laid between the bars, also while it is closed, so it never shows a frame over them as it opens.
+			const { top, height } = pane.getBoundingClientRect();
+			const from = list.parentElement?.getBoundingClientRect().top ?? 0;
+			const place = { top: `${top - from}px`, height: `${height}px`, left: `${pane.offsetLeft}px` };
+			for (const [name, value] of Object.entries(place))
+				if (list.style.getPropertyValue(name) !== value) list.style.setProperty(name, value);
+			list.setAttribute(UNDER, "");
+			const at = swiped(list);
+			if (at === undefined) return clear(pane);
+			pane.style.transition = list.style.transition.replace(/,?\s*opacity[^,]*/, "") || "none";
+			pane.style.transform = `translateX(${Math.max(0, list.offsetWidth + at)}px)`;
 		};
-		const wake = () => {
-			still = 0;
-			if (frame === 0) frame = requestAnimationFrame(follow);
-		};
-		// The popup's own changes start it; the page's are only looked through for a new popup.
-		let watched: Element | null = null;
-		const moved = new MutationObserver(wake);
+		const moved = new MutationObserver(follow);
 		const watch = () => {
-			const list = document.querySelector(LIST);
-			if (list === watched) return;
+			const found = document.querySelector<HTMLElement>(LIST);
+			if (found === list) return;
 			moved.disconnect();
-			watched = list;
-			if (list !== null)
-				moved.observe(list, {
-					attributes: true,
-					attributeFilter: [
-						"style",
-						"hidden",
-						"data-open",
-						"data-starting-style",
-						"data-ending-style",
-						"data-swiping",
-					],
-				});
-			wake();
+			list = found;
+			if (found !== null)
+				moved.observe(found, { attributes: true, attributeFilter: ["style", "hidden", "data-swiping"] });
+			follow();
 		};
 		const changed = new MutationObserver(watch);
 		changed.observe(document.body, { subtree: true, childList: true });
 		watch();
-		addEventListener("resize", wake);
+		addEventListener("resize", follow);
+		// The pane lies over Pi's dimming, which closed the list on a tap: a tap on the pane closes it, and does
+		// nothing else.
+		const tapped = (event: Event) => {
+			if (!phone() || document.querySelector("[data-coding-drawer][data-open]") === null) return;
+			if (!(event.target instanceof Element) || event.target.closest(PANE) === null) return;
+			event.preventDefault();
+			event.stopPropagation();
+			if (event.type === "click")
+				document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+		};
+		for (const type of TAPS) addEventListener(type, tapped, { capture: true });
 		return () => {
+			for (const type of TAPS) removeEventListener(type, tapped, { capture: true });
 			changed.disconnect();
 			moved.disconnect();
-			removeEventListener("resize", wake);
-			cancelAnimationFrame(frame);
-			rest();
+			removeEventListener("resize", follow);
+			list?.removeAttribute(UNDER);
+			for (const name of ["top", "height", "left"]) list?.style.removeProperty(name);
+			clear(document.querySelector<HTMLElement>(PANE));
 		};
 	}, []);
 	return null;
