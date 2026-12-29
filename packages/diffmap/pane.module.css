@@ -213,6 +213,10 @@
 .box[data-lit] {
 	box-shadow: 0 0 0 1.5px var(--semantic-color-text-primary);
 }
+/* Room under a flow's number badge. */
+.layers[data-walking] .box {
+	padding-top: 12px;
+}
 .box[data-dim] {
 	opacity: 0.45;
 }
