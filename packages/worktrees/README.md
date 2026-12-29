@@ -99,7 +99,10 @@ Tested on a Mac. Written for Linux and SSH machines too, but not tested there. N
 doesn't. It doesn't check who calls.
 
 `MovesFirst`, a registry in the same file: a plugin that moves a new session to a machine of its own says so here. That happens before
-a copy would be made, so the session gets none at its start. Such a machine sleeps, so the hourly check leaves it alone.
+a copy would be made, so the session gets none at its start. Such a machine sleeps, so the hourly check leaves it alone. Its
+`folderOf` names the project's folder on another machine, so the switch shows where the place's default is that machine.
+
+`start-away.ts`, for pages: a component that says when the start page has such a machine picked. The switch hides meanwhile.
 
 With [`tung.replies`](../replies), a finished session shows its last step above the message box:
 

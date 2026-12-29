@@ -35,7 +35,8 @@ Pi's remote program (`pi-env`) runs in the Orb behind an Amp portal, which only 
 - `starting-env.ts`: while the Orb starts, `AGENTS.md` and skills are read from this Mac. The agent's commands wait.
 - `one-press.tsx`, `just-the-orb.tsx`: skip Pi's folder step and its words, which Pi has no setting for.
 
-[`tung.worktrees`](../worktrees) makes no worktree in an Orb. `worktrees.ts` copies its contract; a test compares them. Nothing here is for
+[`tung.worktrees`](../worktrees) makes no worktree in an Orb, and hides its switch while Amp Orb is picked. `worktrees.ts` and `start-away.ts` copy its
+contracts; a test compares them. Nothing here is for
 other plugins.
 
 ## Develop

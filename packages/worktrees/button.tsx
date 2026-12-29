@@ -3,20 +3,55 @@
 import { Button } from "@earendil-works/elanor-react";
 import type { SessionId, WorkspaceId } from "@earendil-works/pi-roam/v1";
 import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
-import { CallSplitIcon, ErrorLine, useAction, useHeld, useMessages } from "@earendil-works/pi-roam/v1/web";
+import {
+	CallSplitIcon,
+	Components,
+	ErrorLine,
+	useAction,
+	useHeld,
+	useMessages,
+	useRegistry,
+} from "@earendil-works/pi-roam/v1/web";
 import { useMainConversation } from "@earendil-works/pi-roam/v1/web/sessions";
 import type { ComposerButtonProps } from "@earendil-works/pi-roam/v1/web/transcript";
-import { useEffect, useEffectEvent, useState } from "react";
+import { type ComponentType, type ReactNode, useEffect, useEffectEvent, useMemo, useState } from "react";
 import styles from "./button.module.css";
 import { type Look, Start, Worktree } from "./contract.ts";
 import { messages } from "./messages.ts";
 import { MoveSheet, TreeSheet } from "./sheet.tsx";
+import { START_AWAY, type StartAwayProps } from "./start-away.ts";
 import { useSettings } from "./use-settings.ts";
 
 export function WorktreeButton({ where }: ComposerButtonProps) {
 	const { workspace, session, conversation } = where;
-	if (session === undefined) return <StartSwitch key={workspace} workspace={workspace} />;
+	if (session === undefined)
+		return (
+			<UnlessAway workspace={workspace}>
+				<StartSwitch key={workspace} workspace={workspace} />
+			</UnlessAway>
+		);
 	return conversation === undefined ? null : <MainOnly conversation={conversation} key={session} session={session} />;
+}
+
+/** Nothing while another plugin says what is picked on the start page gets no copy (`start-away.ts`). */
+function UnlessAway({ workspace, children }: { readonly workspace: WorkspaceId; readonly children: ReactNode }) {
+	const registered = useRegistry(Components);
+	const sayers = useMemo(
+		() =>
+			[...(registered ?? [])].flatMap(([name, { value }]) =>
+				name.startsWith(START_AWAY) ? [value.component as unknown as ComponentType<StartAwayProps>] : [],
+			),
+		[registered],
+	);
+	return sayers.reduceRight<ReactNode>(
+		(inner, Sayer, index) => (
+			// biome-ignore lint/suspicious/noArrayIndexKey: the registry's order is stable
+			<Sayer key={index} workspace={workspace}>
+				{(away) => (away ? null : inner)}
+			</Sayer>
+		),
+		children,
+	);
 }
 
 type InSession = { readonly session: SessionId; readonly conversation: ConversationKey };

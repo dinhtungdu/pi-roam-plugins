@@ -10,8 +10,29 @@ import styles from "./button.module.css";
 import { MACHINE, NextSize, SIZES } from "./contract.ts";
 import { messages } from "./messages.ts";
 import { Sizes } from "./settings.tsx";
+import type { StartAwayProps } from "./start-away.ts";
 
 const PILL = "[data-coding-start-places] [data-sessions-location]";
+
+/** Whether the start screen's sentence has Amp Orb picked, as it changes. */
+export function useOrbPicked(): boolean {
+	const [picked, setPicked] = useState(false);
+	useEffect(() => {
+		const places = document.querySelector("[data-coding-start-places]");
+		const mark = () => setPicked(places?.textContent?.includes(MACHINE) === true);
+		mark();
+		if (places === null) return;
+		const seen = new MutationObserver(mark);
+		seen.observe(places, { childList: true, characterData: true, subtree: true });
+		return () => seen.disconnect();
+	}, []);
+	return picked;
+}
+
+/** Tells `tung.worktrees` (`start-away.ts`) that a session begun now gets no copy. */
+export function OrbAway({ children }: StartAwayProps) {
+	return children(useOrbPicked());
+}
 
 export function JustTheOrb({ workspace }: { readonly workspace: WorkspaceId }) {
 	const [picked, setPicked] = useState(false);
