@@ -186,6 +186,10 @@ describe("the app", { concurrency: 2 }, () => {
 				`[document.querySelector("[data-coordinator-report] strong"), document.querySelector("[data-coordinator-about] [data-transcript-markdown]")].map((each) => each.getBoundingClientRect().left)`,
 			);
 			await hooked(b, "[data-coordinator-about] [data-transcript-answer]", "p");
+			const apart = await b.evaluate<number>(
+				`(() => { const [name, words] = [[...document.querySelectorAll("[data-coordinator-report] strong")].at(-1), document.querySelector("[data-coordinator-about] [data-transcript-markdown] p")].map((each) => each.getClientRects()[0]); return words.top - name.bottom; })()`,
+			);
+			assert.ok(apart >= 8 && apart <= 16, `the answer stands right under the name, not ${apart} below it`);
 			assert.ok(Math.abs(name - words) <= 1, `the name begins at ${name}, the words at ${words}`);
 			// Its press unfolds all of it, with the way to what it made.
 			await b.evaluate(`document.querySelector('[data-coordinator-report="${at.prices}"] button').click()`);

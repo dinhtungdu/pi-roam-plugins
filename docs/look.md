@@ -105,7 +105,9 @@ From `packages/studio/tokens.module.css` unless noted. All **settled**.
 | Corners | 8 control or row, 14 card, pane or picture, 20 message field | the same |
 | Gaps | 8 between panes, 6–8 between buttons, 24 before a group (20 and 28 remain in places) | the same, 12 at both sides of every view |
 
-- **Spacing** is 2, 4, 6, 8, 12, 16, 24 or 32, using Elanor's `--semantic-dimension-space-…` where it exists. Any other number needs a
+- **Spacing** is 2, 4, 6, 8, 12, 16, 24 or 32, using Elanor's `--semantic-dimension-space-…` where it exists. **Tung**, 29 December: "follow
+  the design system, spacing preset, don't use one-off spacing values". So an offset is worked out from tokens and named sizes, and room Pi adds is
+  taken away where Pi adds it, never cancelled with a number. Any other number needs a
   comment beside or right above it with the reason, or `test/apart.ts` fails. 1 is for hairlines. Based on
   [this idea](https://x.com/code_bucks_98/status/2136065138960822563) Tung sent; the 6 is **ours**.
 - **Colour has meaning:** **amber** waits on the person, **blue** is links, focus and what is on, **red** deletes or failed. The rest is
@@ -154,6 +156,8 @@ From `packages/studio/tokens.module.css` unless noted. All **settled**.
   schedule quietly"; "This is the noise I mentioned. Don't want that."
 - **Tung:** Pi's **Detail level** alone controls how much shows: quiet at 1 and 2, everything at 3 and 4. Studio decides; plugins only mark
   what they draw (Studio's README, "For other plugins").
+- **What belongs together stands together** (**Tung**, of an answer under the report it is about: "is this too much spacing?"): 8 between them, not
+  the room between two messages.
 - **A quiet line** is one row, all grey: icon 16, text cut with "…", action at the end, 28 high, 36 to the next. Never several lines. A press
   unfolds it. Several in a row become "4 updates" (`studio/quiet.tsx`).
 - **What needs him** (question, approval, failure) always shows. A decision is an amber card: the question in 500, a sentence or two, the

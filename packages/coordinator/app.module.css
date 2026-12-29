@@ -102,8 +102,9 @@
 	flex: none;
 	display: flex;
 	align-items: center;
-	gap: 4px;
-	padding: 8px 12px 6px;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	padding: var(--semantic-dimension-space-padding-medium) var(--semantic-dimension-space-padding-large)
+		var(--semantic-dimension-space-padding-small);
 	background: var(--semantic-color-background-canvas);
 }
 
@@ -280,25 +281,26 @@
 
 /* Pi's heading of a group of rows, its words where the rows' signs begin. */
 .heading > h3 {
-	padding: 16px 12px 4px;
+	padding: var(--semantic-dimension-space-padding-x-large) var(--semantic-dimension-space-padding-large)
+		var(--semantic-dimension-space-padding-x-small);
 	font-weight: 400;
 }
 
 .search {
-	padding: 4px 12px 0;
+	padding: var(--semantic-dimension-space-padding-x-small) var(--semantic-dimension-space-padding-large) 0;
 }
 
 .list > .none {
-	padding: 16px 12px;
+	padding: var(--semantic-dimension-space-padding-x-large) var(--semantic-dimension-space-padding-large);
 }
 
 /* What was made: cards in a line that goes sideways, on the rows' edges. */
 .artifacts {
 	display: flex;
-	gap: 8px;
-	padding: 4px 12px;
+	gap: var(--semantic-dimension-space-gap-small);
+	padding: var(--semantic-dimension-space-padding-x-small) var(--semantic-dimension-space-padding-large);
 	overflow-x: auto;
-	scroll-padding-inline: 12px;
+	scroll-padding-inline: var(--semantic-dimension-space-padding-large);
 	scroll-snap-type: x proximity;
 	scrollbar-width: none;
 }
@@ -340,7 +342,7 @@
 	box-sizing: border-box;
 	inline-size: 390px;
 	block-size: 195px;
-	padding: 12px 16px;
+	padding: var(--semantic-dimension-space-padding-large) var(--semantic-dimension-space-padding-x-large);
 	background: var(--semantic-color-background-canvas);
 	pointer-events: none;
 	scale: 0.4;
@@ -350,8 +352,8 @@
 .artifactFoot {
 	display: flex;
 	align-items: baseline;
-	gap: 8px;
-	padding: 6px 8px;
+	gap: var(--semantic-dimension-space-gap-small);
+	padding: var(--semantic-dimension-space-padding-small) var(--semantic-dimension-space-padding-medium);
 	border-block-start: 1px solid var(--semantic-color-border-secondary);
 }
 
@@ -361,28 +363,32 @@
 
 /* What came of a thread: it hangs from the middle of its sign, its chips under the name. */
 .made {
+	/* The row's: its edge, its sign and the gap after that. */
+	--edge: var(--semantic-dimension-space-padding-large);
+	--sign: 33px;
+	--gap: var(--semantic-dimension-space-padding-large);
+	/* A control's height. */
+	--chip: 28px;
+
 	position: relative;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 6px;
+	gap: var(--semantic-dimension-space-gap-small);
 	min-inline-size: 0;
-	padding: 0 12px 8px;
-	/* The row's edge, its sign and the gap after that. */
-	padding-inline-start: 57px;
+	padding: 0 var(--edge) var(--semantic-dimension-space-padding-medium) calc(var(--edge) + var(--sign) + var(--gap));
 }
 
 .made::before {
 	content: "";
 	position: absolute;
 	inset-block-start: 0;
-	/* The middle of a sign of 33 after the row's edge. */
-	inset-inline-start: 28px;
-	/* Up to the chips, half of one down. */
-	inline-size: 22px;
-	block-size: 14px;
+	inset-inline-start: calc(var(--edge) + var(--sign) / 2);
+	/* Up to the first chip but for a little, half of it down. */
+	inline-size: calc(var(--sign) / 2 + var(--gap) - var(--semantic-dimension-space-gap-x-small));
+	block-size: calc(var(--chip) / 2);
 	border: solid color-mix(in srgb, var(--semantic-color-border-primary) 45%, transparent);
 	border-width: 0 0 1px 1px;
-	border-end-start-radius: 8px;
+	border-end-start-radius: var(--semantic-dimension-radius-small);
 }
 
 .made > * {
@@ -392,7 +398,7 @@
 /* A row's second voice, as the line over them, and no box around what has a ground of its own. */
 .made.made.made > :not(.pictures) {
 	box-sizing: border-box;
-	block-size: 28px;
+	block-size: var(--chip);
 	border-color: transparent;
 	box-shadow: none;
 	color: var(--semantic-color-text-primary);
@@ -406,7 +412,7 @@
 
 .pictures {
 	display: flex;
-	gap: 8px;
+	gap: var(--semantic-dimension-space-gap-small);
 	inline-size: 100%;
 }
 
@@ -700,32 +706,45 @@
 }
 
 /* What the coordinator wrote about a report hangs from the thread's sign, as what a thread made does in the list: its words
- * begin under the thread's name. */
+ * begin under the thread's name, right below it. */
+[data-coordinator-about] {
+	/* The sign in a report's line, and the gap after it. */
+	--sign: 22px;
+	--gap: var(--semantic-dimension-space-gap-small);
+}
+
+/* Without the room Pi keeps between two messages. */
+[data-row-key][data-coordinator-about] {
+	padding-block-start: 0;
+}
+
 [data-coordinator-about] [data-transcript-answer] {
 	position: relative;
-	/* The sign of 22 and the gap after it. */
-	margin-inline-start: 30px;
+	margin-inline-start: calc(var(--sign) + var(--gap));
+}
+
+/* Nor the room it gives the first line of an answer that comes in the place of a run's line. */
+[data-row-key][data-coordinator-about] [data-transcript-alone] {
+	min-block-size: 0;
+}
+
+[data-row-key][data-coordinator-about] [data-transcript-alone] [data-transcript-markdown] > :first-child {
+	padding-block-start: 0;
 }
 
 [data-coordinator-about] [data-transcript-answer]::before {
 	content: "";
 	position: absolute;
-	/* From under the sign to the middle of the first line. */
-	inset-block-start: -16px;
-	block-size: calc(16px + 0.5lh);
-	/* The middle of the sign. */
-	inset-inline-start: -19px;
-	inline-size: 13px;
+	/* Through the room under the report's line, to the middle of the first line. */
+	inset-block-start: calc(-1 * var(--semantic-dimension-space-gap-small));
+	block-size: calc(var(--semantic-dimension-space-gap-small) + 0.5lh);
+	inset-inline-start: calc(-1 * (var(--sign) / 2 + var(--gap)));
+	inline-size: calc(var(--sign) / 2 + var(--gap) - var(--semantic-dimension-space-gap-x-small));
 	box-sizing: border-box;
 	border: solid color-mix(in srgb, var(--semantic-color-border-primary) 45%, transparent);
 	border-width: 0 0 1px 1px;
-	border-end-start-radius: 8px;
+	border-end-start-radius: var(--semantic-dimension-radius-small);
 	pointer-events: none;
-}
-
-/* Pi puts the first line of one that stands alone in the middle of a run's line. */
-[data-coordinator-about] [data-transcript-alone]::before {
-	block-size: calc(16px + var(--semantic-dimension-size-large) / 2);
 }
 
 .reportLine {
