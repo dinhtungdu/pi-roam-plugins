@@ -199,18 +199,25 @@ class MainActivity : Activity() {
             .show()
     }
 
-    /** Saves a file the page downloads into Downloads, where Files and other apps find it. */
+    /** Saves a file the page downloads into Downloads, where Files and other apps find it, and opens it. */
     private fun saveDownload(name: String, mime: String, bytes: ByteArray) {
+        val type = mime.ifBlank { "application/octet-stream" }
         val saved = runCatching {
             val values = ContentValues().apply {
                 put(MediaStore.Downloads.DISPLAY_NAME, name.ifBlank { "download" })
-                put(MediaStore.Downloads.MIME_TYPE, mime.ifBlank { "application/octet-stream" })
+                put(MediaStore.Downloads.MIME_TYPE, type)
             }
             val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)!!
             contentResolver.openOutputStream(uri)!!.use { it.write(bytes) }
-        }.isSuccess
+            uri
+        }.getOrNull()
         runOnUiThread {
-            Toast.makeText(this, if (saved) "Saved $name to Downloads" else "Couldn't save $name", Toast.LENGTH_SHORT).show()
+            if (saved == null) Toast.makeText(this, "Couldn't save $name", Toast.LENGTH_SHORT).show()
+            else {
+                val view = Intent(Intent.ACTION_VIEW).setDataAndType(saved, type).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                val opened = runCatching { startActivity(view) }.isSuccess
+                Toast.makeText(this, if (opened) "Saved $name to Downloads" else "Saved $name to Downloads; no app opens it", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
