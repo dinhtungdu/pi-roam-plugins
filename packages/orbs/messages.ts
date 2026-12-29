@@ -21,5 +21,7 @@ const en = {
 	sizePrice: (size: string, price: string) => `${size}, ${price}/hour`,
 	sizeNext: "Orb size",
 	notYours: "You can't use Orbs here.",
+	newEach: "New for each session",
+	placeDefault: (folderHeading: string) => folderHeading.replace(/ folder$/, " default"),
 };
 export const messages = orbsPlugin.messages({ en });

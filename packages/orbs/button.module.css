@@ -105,3 +105,27 @@
 	content: attr(data-tung-just-orb);
 	font-size: var(--tung-orb-size);
 }
+
+/* The orb as a place's default in Pi's location menu: "Amp Orb", "New for each session", under "<place>'s default"
+ * (`menu-words.tsx`). */
+[data-command-menu] [data-tung-just-orb],
+[data-command-menu] [data-tung-orb-heading] {
+	font-size: 0;
+}
+
+[data-command-menu] [data-tung-just-orb]::before {
+	content: attr(data-tung-just-orb);
+	font-size: var(--tung-orb-size);
+}
+
+[data-command-menu] [data-tung-just-orb]::after {
+	content: attr(data-tung-orb-hint);
+	font-size: var(--tung-orb-size);
+	margin-inline-start: 0.5em;
+	color: var(--semantic-color-text-secondary);
+}
+
+[data-command-menu] [data-tung-orb-heading]::before {
+	content: attr(data-tung-orb-heading);
+	font-size: var(--tung-orb-size);
+}

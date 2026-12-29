@@ -5,6 +5,7 @@ import { composerPart } from "@earendil-works/pi-roam/v1/web/transcript";
 import { OrbButton } from "./button.tsx";
 import { OrbKind } from "./contract.ts";
 import { OrbAway } from "./just-the-orb.tsx";
+import { MenuWords } from "./menu-words.tsx";
 import { messages } from "./messages.ts";
 import { OnePress } from "./one-press.tsx";
 import { orbsPlugin } from "./plugin.ts";
@@ -13,6 +14,7 @@ import { startAway } from "./start-away.ts";
 
 export default defineFacet((_host, self) => {
 	pageHold(self, OnePress);
+	pageHold(self, MenuWords);
 	composerPart(self, { slot: "footer", part: orbsPlugin.id("button"), component: OrbButton });
 	thingPage(self, OrbKind, {
 		title: messages.message("orb"),
