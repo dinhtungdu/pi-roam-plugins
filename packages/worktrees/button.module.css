@@ -91,10 +91,3 @@
 		display: none;
 	}
 }
-
-/* The switch is about the project's own folder: once another place is picked for the session (an Amp Orb, another machine),
- * it has nothing to say. Pi marks the place picked, and tells a part of the message box nothing of it. */
-[data-coding-start-composer]:has([data-coding-start-places] [data-sessions-location])
-	.button[data-tung-worktree-start] {
-	display: none;
-}

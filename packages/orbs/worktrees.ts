@@ -40,7 +40,7 @@ export function tellWorktrees(host: FacetHost<PiRoamPrincipal>): void {
 				await keeper.starting({ session }, ctx);
 			},
 			folderOf: async (workspace, ctx) => {
-				const at = await keeper.folder({ workspace }, ctx);
+				const { at } = await keeper.folder({ workspace }, ctx);
 				return at === null ? undefined : { machine: at.machine as MachineId, folder: at.folder };
 			},
 		});

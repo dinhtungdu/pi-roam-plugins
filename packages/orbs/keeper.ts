@@ -71,8 +71,14 @@ export const Keeper = orbsPlugin.local("keeper", {
 		/** Before a session's worker starts: one begun on Amp Orb moves to its own, a restored one's is taken out again. Never refuses. */
 		starting: method(obj({ session: SessionIdSchema })),
 		gone: method(obj({ session: SessionIdSchema })),
-		/** The folder new sessions of the place work in on this Mac, or did before an orb was made their default. */
-		folder: method(obj({ workspace: WorkspaceIdSchema }), nullable(obj({ machine: str(), folder: str() }))),
+		/**
+		 * The folder new sessions of the place work in on this Mac, or did before an orb was made their default; `project`:
+		 * whether the place is one (not Global, whose sessions get a scratch folder); `orb`: whether its default is an orb.
+		 */
+		folder: method(
+			obj({ workspace: WorkspaceIdSchema }),
+			obj({ project: bool(), orb: bool(), at: nullable(obj({ machine: str(), folder: str() })) }),
+		),
 		/** Back to where the session would have worked without an orb. */
 		leave: method(obj({ session: SessionIdSchema })),
 		/** Puts the orbs of archived sessions away. */
@@ -462,7 +468,16 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 				);
 				return null;
 			},
-			folder: async ({ workspace }, ctx) => (await folderOf(workspace, ctx)) ?? null,
+			folder: async ({ workspace }, ctx) => {
+				const { location } = await nearestDefaults(workspace, ctx);
+				const machine = location?.kind === "folder" ? location.location.machine : location?.machine;
+				const callerKey = callerKeyOf({ kind: "server" });
+				const answer =
+					machine === undefined ? undefined : await things.answerOf({ workspace, thing: machine, callerKey }, ctx);
+				const orb = answer?.kind === OrbKind.name;
+				if (workspace === (await things.pi({}, ctx))) return { project: false, orb, at: null };
+				return { project: true, orb, at: (await folderOf(workspace, ctx)) ?? null };
+			},
 			leave: async ({ session }, ctx) => {
 				const row = await rowOf(session, ctx);
 				if (row === undefined || row.backMachine === "") return null;

@@ -59,8 +59,7 @@ it("starts a session in an orb after one press on Amp Orb", { skip: BROWSER_SKIP
 		await browser.wait(
 			`!${there("[data-command-menu]")} && ${there("[data-coding-start-places] [data-sessions-location]")}`,
 		);
-		const shown = `getComputedStyle(document.querySelector("[data-tung-worktree-start]")).display`;
-		assert.equal(await browser.evaluate(shown), "none");
+		await browser.wait(`!${there("[data-tung-worktree-start]")}`);
 		await browser.wait(there("[data-tung-just-orb]"));
 		if (process.env.ORBS_SHOTS) await browser.screenshot(join(process.env.ORBS_SHOTS, "picked.png"));
 		await browser.click("[data-tung-orb-next]");

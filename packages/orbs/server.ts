@@ -14,7 +14,7 @@ import { admitOwner, callerOfPrincipal, givesTo, thingServer } from "@earendil-w
 import { machineAvailable, machineGone, machineStatus } from "@earendil-works/pi-roam/v1/server/environments";
 import { AgentKind } from "@earendil-works/pi-roam/v1/sessions";
 import { threadPage } from "./amp.ts";
-import { FIRST_SIZE, NextSize, OrbKind, OrbSize, SessionOrb, Targets } from "./contract.ts";
+import { FIRST_SIZE, NextSize, OrbKind, OrbSize, SessionOrb, StartFolder, Targets } from "./contract.ts";
 import { Keeper, NEXT_MS, serveHooks, serveKeeper } from "./keeper.ts";
 import { messages } from "./messages.ts";
 import { OrbStore, serveStore } from "./store.ts";
@@ -80,6 +80,14 @@ export default defineFacet((host) => {
 				}),
 				choose: ({ size }, ctx) => store.chooseNext({ workspace, size, at: Date.now() }, ctx),
 			};
+		},
+		{ admit: admitOwner },
+	);
+	host.serve(
+		StartFolder,
+		({ workspace }, _principal, _admitted, self) => {
+			const keeper = self.get(Keeper, {});
+			return { find: (_args, ctx) => keeper.folder({ workspace }, ctx) };
 		},
 		{ admit: admitOwner },
 	);

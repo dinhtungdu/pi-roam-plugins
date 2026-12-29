@@ -9,37 +9,43 @@ import { useEffect, useState } from "react";
 import styles from "./button.module.css";
 import { MACHINE, NextSize, SIZES } from "./contract.ts";
 import { messages } from "./messages.ts";
+import { PlaceFirst, useStartFolder } from "./place-first.tsx";
 import { Sizes } from "./settings.tsx";
 import type { StartAwayProps } from "./start-away.ts";
 
 const PILL = "[data-coding-start-places] [data-sessions-location]";
 
-/** Whether the start screen's sentence has Amp Orb picked, as it changes. */
-export function useOrbPicked(): boolean {
-	const [picked, setPicked] = useState(false);
+/**
+ * Whether a session begun now starts in an orb: Amp Orb picked in the start screen's sentence, or nothing picked where the
+ * place's default is an orb.
+ */
+export function useOrbHere(workspace: WorkspaceId): boolean {
+	const found = useStartFolder(workspace);
+	const [said, setSaid] = useState<"orb" | "other" | "none">("none");
 	useEffect(() => {
 		const places = document.querySelector("[data-coding-start-places]");
-		const mark = () => setPicked(places?.textContent?.includes(MACHINE) === true);
+		const mark = () => {
+			const picked = places?.querySelector("[data-sessions-location]") ?? null;
+			setSaid(picked === null ? "none" : places?.textContent?.includes(MACHINE) === true ? "orb" : "other");
+		};
 		mark();
 		if (places === null) return;
 		const seen = new MutationObserver(mark);
 		seen.observe(places, { childList: true, characterData: true, subtree: true });
 		return () => seen.disconnect();
 	}, []);
-	return picked;
+	return said === "orb" || (said === "none" && found?.orb === true);
 }
 
 /** Tells `tung.worktrees` (`start-away.ts`) that a session begun now gets no copy. */
-export function OrbAway({ children }: StartAwayProps) {
-	return children(useOrbPicked());
+export function OrbAway({ workspace, children }: StartAwayProps) {
+	return children(useOrbHere(workspace));
 }
 
 export function JustTheOrb({ workspace }: { readonly workspace: WorkspaceId }) {
-	const [picked, setPicked] = useState(false);
 	useEffect(() => {
 		const places = document.querySelector("[data-coding-start-places]");
 		const mark = () => {
-			setPicked(places?.textContent?.includes(MACHINE) === true);
 			for (const pill of document.querySelectorAll<HTMLElement>(PILL)) {
 				const words = pill.querySelector<HTMLElement>(":scope > span");
 				if (words === null) continue;
@@ -57,7 +63,13 @@ export function JustTheOrb({ workspace }: { readonly workspace: WorkspaceId }) {
 		seen.observe(places, { childList: true, characterData: true, subtree: true });
 		return () => seen.disconnect();
 	}, []);
-	return picked ? <SizeButton key={workspace} workspace={workspace} /> : null;
+	const here = useOrbHere(workspace);
+	return (
+		<>
+			<PlaceFirst key={`place-${workspace}`} workspace={workspace} />
+			{here ? <SizeButton key={workspace} workspace={workspace} /> : null}
+		</>
+	);
 }
 
 const READ = ["size"] as const;
