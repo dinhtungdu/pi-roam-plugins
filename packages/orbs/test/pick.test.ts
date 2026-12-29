@@ -24,7 +24,7 @@ const plugin = (folder: string) => fileURLToPath(new URL(`../../${folder}/`, imp
 const there = (selector: string) => `(document.querySelector(${JSON.stringify(selector)}) !== null)`;
 const ROW = '[data-command-row="Amp Orb"]';
 
-it("starts a session in an orb after one press on Amp Orb", { skip: BROWSER_SKIP }, async () => {
+it("starts a session in an orb picked as Amp Orb's scratch folder", { skip: BROWSER_SKIP }, async () => {
 	const top = realpathSync(mkdtempSync(join(tmpdir(), "orbs-pick-")));
 	const [home, shop] = [join(top, "home"), join(top, "shop")];
 	Object.assign(process.env, {
@@ -56,6 +56,8 @@ it("starts a session in an orb after one press on Amp Orb", { skip: BROWSER_SKIP
 		);
 		await browser.wait(there(ROW));
 		await browser.click(ROW);
+		await browser.wait(there('[data-command-row="Scratch folder"]'));
+		await browser.click('[data-command-row="Scratch folder"]');
 		await browser.wait(
 			`!${there("[data-command-menu]")} && ${there("[data-coding-start-places] [data-sessions-location]")}`,
 		);

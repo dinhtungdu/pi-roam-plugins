@@ -80,10 +80,7 @@ export const NextSize = orbsPlugin.remote("next-size", {
 	methods: { choose: method(obj({ size: Size })) },
 });
 
-/**
- * Where a new session of the place works by default off an orb: its project's folder (`at`), or none outside a project;
- * `orb`: whether its default is an orb.
- */
+/** Whether a new session of the place starts in an orb when nothing else is picked: its default is one. */
 export const StartFolder = orbsPlugin.remote("start-folder", {
 	version: 1,
 	params: { workspace: WorkspaceId },
@@ -91,10 +88,7 @@ export const StartFolder = orbsPlugin.remote("start-folder", {
 	admission: obj({}),
 	state: {},
 	methods: {
-		find: method(
-			obj({}),
-			obj({ project: bool(), orb: bool(), at: nullable(obj({ machine: str(), folder: str() })) }),
-		),
+		find: method(obj({}), obj({ orb: bool() })),
 	},
 });
 

@@ -6,9 +6,8 @@ Needs the [`amp`](https://ampcode.com/docs/cli) command on this Mac, signed in.
 
 ## Use
 
-- **Start:** on the start page, **Change folder → Amp Orb**, then send. Each session gets its own Orb.
-- **Back:** **Change folder → This device** (or any machine) is one press too: in a project its folder there, even where the
-  project's default is Amp Orb; outside a project a new scratch folder.
+- **Start:** on the start page, **Change folder → Amp Orb → Scratch folder**, then send. Each session gets its own Orb. Pi's
+  menu stays open after a machine is chosen, as for any machine.
 - **Project:** its `origin` is cloned to `~/workspace/repo`, on a new branch `pi/orb-…`. Push from this Mac first: only pushed work is cloned.
 - **No project:** the session works in `~/workspace`.
 - **Setup:** an executable `.agents/setup` runs before the agent's first command, for 10 minutes at most. `.agents/resume` isn't run.
@@ -35,8 +34,8 @@ Pi's remote program (`pi-env`) runs in the Orb behind an Amp portal, which only 
   Orb would never sleep.
 - `keeper.ts`: starts, clones, reaches and archives Orbs. "Amp Orb" in the picker stands for a new one; each session's own is a second machine.
 - `starting-env.ts`: while the Orb starts, `AGENTS.md` and skills are read from this Mac. The agent's commands wait.
-- `one-press.tsx`, `place-first.tsx`, `just-the-orb.tsx`, `menu-words.tsx`: skip Pi's folder step and its words, which Pi has no
-  setting for. Where an orb is a project's default, the menu calls it "Amp Orb" under "<project>'s default", not a scratch folder.
+- `just-the-orb.tsx`, `menu-words.tsx`: Pi's words for an orb, which speak of a folder on it. The start line says "in Amp Orb";
+  the menu says "Amp Orb" under "<project>'s default", and lists no Home or Browse… on an orb. Pi has no setting for these.
 
 [`tung.worktrees`](../worktrees) makes no worktree in an Orb, and hides its switch while Amp Orb is picked. `worktrees.ts` and `start-away.ts` copy its
 contracts; a test compares them. Nothing here is for

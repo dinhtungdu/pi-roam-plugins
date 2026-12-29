@@ -1,19 +1,39 @@
 // The start screen's sentence with Amp Orb picked: "in Amp Orb", not "in a scratch folder at Amp Orb", as there is no folder to
 // speak of. The words are Pi's, so they are marked and their style (`button.module.css`) shows the machine's name in their
-// place. Drawn only where a session is begun; there it also has
-// the orb's size to choose, after the model.
+// place. Drawn only where a session is begun; there it also has the orb's size to choose, after the model, whenever a session
+// begun now starts in an orb, and it tells `tung.worktrees` so (`start-away.ts`).
 import { Button } from "@earendil-works/elanor-react";
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { CloudIcon, ErrorLine, RowSheet, useAction, useHeld, useMessages } from "@earendil-works/pi-roam/v1/web";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import styles from "./button.module.css";
-import { MACHINE, NextSize, SIZES } from "./contract.ts";
+import { MACHINE, NextSize, SIZES, StartFolder } from "./contract.ts";
 import { messages } from "./messages.ts";
-import { PlaceFirst, useStartFolder } from "./place-first.tsx";
 import { Sizes } from "./settings.tsx";
 import type { StartAwayProps } from "./start-away.ts";
 
 const PILL = "[data-coding-start-places] [data-sessions-location]";
+const NONE = [] as const;
+
+/** What `StartFolder` says of the place; `undefined` until it answered. */
+type Found = { readonly orb: boolean };
+
+/** `StartFolder`'s answer for `workspace`, once it came. */
+function useStartFolder(workspace: WorkspaceId): Found | undefined {
+	const hold = useHeld(StartFolder, { workspace }, NONE);
+	const start = hold.kind === "ready" ? hold.held.plain : undefined;
+	const finding = useAction(start);
+	const [found, setFound] = useState<Found>();
+	const find = useEffectEvent(async () => {
+		const done = await finding.overlap((ctx) => start!.find({}, ctx));
+		if (done.kind === "done") setFound(done.value);
+	});
+	const ready = start !== undefined;
+	useEffect(() => {
+		if (ready) void find();
+	}, [ready]);
+	return found;
+}
 
 /**
  * Whether a session begun now starts in an orb: Amp Orb picked in the start screen's sentence, or nothing picked where the
@@ -64,12 +84,7 @@ export function JustTheOrb({ workspace }: { readonly workspace: WorkspaceId }) {
 		return () => seen.disconnect();
 	}, []);
 	const here = useOrbHere(workspace);
-	return (
-		<>
-			<PlaceFirst key={`place-${workspace}`} workspace={workspace} />
-			{here ? <SizeButton key={workspace} workspace={workspace} /> : null}
-		</>
-	);
+	return here ? <SizeButton key={workspace} workspace={workspace} /> : null;
 }
 
 const READ = ["size"] as const;

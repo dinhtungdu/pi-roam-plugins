@@ -72,12 +72,12 @@ export const Keeper = orbsPlugin.local("keeper", {
 		starting: method(obj({ session: SessionIdSchema })),
 		gone: method(obj({ session: SessionIdSchema })),
 		/**
-		 * The folder new sessions of the place work in on this Mac, or did before an orb was made their default; `project`:
-		 * whether the place is one (not Global, whose sessions get a scratch folder); `orb`: whether its default is an orb.
+		 * The folder new sessions of the place work in on this Mac, or did before an orb was made their default (none at
+		 * Global); `orb`: whether its default is an orb.
 		 */
 		folder: method(
 			obj({ workspace: WorkspaceIdSchema }),
-			obj({ project: bool(), orb: bool(), at: nullable(obj({ machine: str(), folder: str() })) }),
+			obj({ orb: bool(), at: nullable(obj({ machine: str(), folder: str() })) }),
 		),
 		/** Back to where the session would have worked without an orb. */
 		leave: method(obj({ session: SessionIdSchema })),
@@ -475,8 +475,8 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 				const answer =
 					machine === undefined ? undefined : await things.answerOf({ workspace, thing: machine, callerKey }, ctx);
 				const orb = answer?.kind === OrbKind.name;
-				if (workspace === (await things.pi({}, ctx))) return { project: false, orb, at: null };
-				return { project: true, orb, at: (await folderOf(workspace, ctx)) ?? null };
+				if (workspace === (await things.pi({}, ctx))) return { orb, at: null };
+				return { orb, at: (await folderOf(workspace, ctx)) ?? null };
 			},
 			leave: async ({ session }, ctx) => {
 				const row = await rowOf(session, ctx);

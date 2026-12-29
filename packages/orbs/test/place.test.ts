@@ -31,9 +31,11 @@ const plugin = (folder: string) => fileURLToPath(new URL(`../../${folder}/`, imp
 const there = (selector: string) => `(document.querySelector(${JSON.stringify(selector)}) !== null)`;
 const ROW = '[data-command-row="Amp Orb"]';
 const DEVICE = '[data-command-row="This device"]';
+const SCRATCH = '[data-command-row="Scratch folder"]';
+const shownRows = `[...document.querySelectorAll("[data-command-menu] [data-command-row]")].filter((each) => each.offsetParent !== null).map((each) => each.dataset.commandRow).join("|")`;
 
 it(
-	"takes the project's folder after one press on This device, and shows the switch only off the orb",
+	"speaks of an orb default as Amp Orb in Pi's own menu, and shows the switch only off the orb",
 	{ skip: BROWSER_SKIP },
 	async () => {
 		const top = realpathSync(mkdtempSync(join(tmpdir(), "orbs-place-")));
@@ -69,13 +71,20 @@ it(
 			await browser.wait(there("[data-tung-worktree-start]"));
 			await changeFolder();
 			await browser.wait(there(ROW));
+			// As Pi's own menu: a machine opens its folders, and the menu stays until one is pressed.
 			await browser.click(ROW);
+			await browser.wait(there(SCRATCH));
+			assert.equal(await browser.evaluate(shownRows), `${shop}|Scratch folder|This device`);
+			await shot("orb-menu");
+			await browser.click(SCRATCH);
 			await browser.wait(`!${there("[data-command-menu]")} && ${there("[data-tung-just-orb]")}`);
 			await browser.wait(`!${there("[data-tung-worktree-start]")}`);
 			await shot("orb");
 			await changeFolder();
 			await browser.wait(there(DEVICE));
 			await browser.click(DEVICE);
+			await browser.wait(there(`[data-command-row="${shop}"]`));
+			await browser.click(`[data-command-row="${shop}"]`);
 			await browser.wait(`!${there("[data-command-menu]")}`);
 			await browser.wait(`!${there("[data-tung-just-orb]")} && ${there("[data-tung-worktree-start]")}`);
 			// The project's own folder is its default: the sentence says no folder of its own.
@@ -83,7 +92,7 @@ it(
 			assert.equal(await browser.evaluate(there("[data-coding-start-places] [data-sessions-location]")), false);
 
 			// The project's default made Amp Orb, as Tung's Bloody Roam: the menu speaks of the orb as the default, not of a
-			// folder, and This device takes the project's folder all the same.
+			// folder, and This device lists its folders in full though Pi draws them in the same rows.
 			await server.host.root(async (ctx) => {
 				const first = async (workspace: WorkspaceId, kind: KindName) => {
 					const listed = await (await ctx.get(ThingsList, { workspace, kind, from: "" })).list.watch(ctx);
@@ -105,17 +114,14 @@ it(
 			await changeFolder();
 			await browser.wait(there("[data-command-menu] [data-tung-orb-heading]"));
 			await shot("menu");
-			const shownRows = `[...document.querySelectorAll("[data-command-menu] [data-command-row]")].filter((each) => each.offsetParent !== null).map((each) => each.dataset.commandRow).join("|")`;
 			assert.equal(await browser.evaluate(shownRows), "Scratch folder at Amp Orb|This device");
 			await browser.click(DEVICE);
-			await browser.wait(`!${there("[data-command-menu]")}`);
-			await browser.wait(there("[data-coding-start-places] [data-sessions-location]"));
-			await browser.wait(`${there("[data-tung-worktree-start]")} && !${there("[data-tung-orb-next]")}`);
-			await shot("device-orb-default");
-			assert.match(
-				String(await browser.evaluate(`document.querySelector("[data-coding-start-places]").textContent`)),
-				/shop/,
+			await browser.wait(there(SCRATCH));
+			assert.equal(
+				await browser.evaluate(shownRows),
+				"Scratch folder at Amp Orb|Scratch folder|Home|Browse…|Amp Orb",
 			);
+			await shot("device-orb-default");
 		} finally {
 			writeFileSync(join(top, "stop"), "");
 			await page.close(context);

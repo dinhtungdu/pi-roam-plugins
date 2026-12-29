@@ -87,7 +87,7 @@ export default defineFacet((host) => {
 		StartFolder,
 		({ workspace }, _principal, _admitted, self) => {
 			const keeper = self.get(Keeper, {});
-			return { find: (_args, ctx) => keeper.folder({ workspace }, ctx) };
+			return { find: async (_args, ctx) => ({ orb: (await keeper.folder({ workspace }, ctx)).orb }) };
 		},
 		{ admit: admitOwner },
 	);

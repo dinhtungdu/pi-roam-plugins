@@ -7,13 +7,11 @@ import { OrbKind } from "./contract.ts";
 import { OrbAway } from "./just-the-orb.tsx";
 import { MenuWords } from "./menu-words.tsx";
 import { messages } from "./messages.ts";
-import { OnePress } from "./one-press.tsx";
 import { orbsPlugin } from "./plugin.ts";
 import { OrbSettings } from "./settings.tsx";
 import { startAway } from "./start-away.ts";
 
 export default defineFacet((_host, self) => {
-	pageHold(self, OnePress);
 	pageHold(self, MenuWords);
 	composerPart(self, { slot: "footer", part: orbsPlugin.id("button"), component: OrbButton });
 	thingPage(self, OrbKind, {
