@@ -1,6 +1,7 @@
 // Pi's location menu calls an orb picked as a place's default "Scratch folder at Amp Orb", under "<place>'s folder", as if
 // it were a folder on a machine. An orb is new for each session and has no folder to speak of, so the row reads "Amp Orb"
-// and its group "<place>'s default". The words are Pi's, so they are marked and their style (`button.module.css`) shows ours
+// and its group "<place>'s default". Under "Folder on Amp Orb", Home and Browse… are hidden: only its scratch folder means
+// anything there. The words are Pi's, so they are marked and their style (`button.module.css`) shows ours
 // in their place, by the names Pi puts on the rows.
 
 import { messages as sessions } from "@earendil-works/pi-roam/v1/sessions";
@@ -16,7 +17,19 @@ export function MenuWords() {
 	const { t } = useMessages(messages);
 	const row = said("folderAtMachine", said("scratchFolder"), MACHINE);
 	const hint = t("newEach");
+	const onOrb = said("folderOnMachine", MACHINE);
+	const home = said("home");
+	const browse = said("browse");
 	useEffect(() => {
+		const hide = () => {
+			for (const group of document.querySelectorAll<HTMLElement>(`${MENU} [data-command-group]`)) {
+				if (group.firstElementChild?.textContent !== onOrb) continue;
+				for (const name of [home, browse]) {
+					const found = group.querySelector<HTMLElement>(`[data-command-row=${CSS.escape(name)}]`);
+					if (found !== null) found.dataset.tungOrbAway = "";
+				}
+			}
+		};
 		const mark = () => {
 			const found = document.querySelector<HTMLElement>(`${MENU} [data-command-row=${CSS.escape(row)}]`);
 			const label = found?.querySelector<HTMLElement>("[data-command-label]");
@@ -32,10 +45,12 @@ export function MenuWords() {
 			heading.dataset.tungOrbHeading = t("placeDefault", heading.textContent);
 		};
 		const seen = new MutationObserver(() => {
-			if (document.querySelector(MENU) !== null) mark();
+			if (document.querySelector(MENU) === null) return;
+			mark();
+			hide();
 		});
 		seen.observe(document.body, { childList: true, subtree: true });
 		return () => seen.disconnect();
-	}, [row, hint, t]);
+	}, [row, hint, t, onOrb, home, browse]);
 	return null;
 }
