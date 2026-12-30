@@ -90,6 +90,7 @@ class MainActivity : Activity() {
             }
 
             override fun onPageFinished(view: WebView, url: String?) {
+                view.evaluateJavascript(KEEP_SIGN_IN, null)
                 view.evaluateJavascript(WATCH_MIC, null)
                 view.evaluateJavascript(CATCH_DOWNLOADS, null)
                 view.evaluateJavascript(setSafeArea(), null)
@@ -144,6 +145,10 @@ class MainActivity : Activity() {
             fun paste(): String = pasteClip().toString()
 
             /** What was shared to the app from another, once, as `paste` gives it: Assistants puts it in Alfred's message box. */
+            /** The page's sign-in (Pi keeps it in `localStorage`, no cookie), for the share sheet to send with. */
+            @JavascriptInterface
+            fun signedIn(token: String) = prefs.edit().putString("token", token).apply()
+
             @JavascriptInterface
             fun shared(): String = (shared ?: "").also { shared = null }
         }, "PiRoamApp")
@@ -176,7 +181,7 @@ class MainActivity : Activity() {
     // Android lets an app read the clipboard only while its window has the focus.
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) tellClip()
+        if (hasFocus) tellClip() else web.evaluateJavascript(KEEP_SIGN_IN, null)
     }
 
     /** What the page is yet to take of what was shared. */
@@ -403,6 +408,8 @@ class MainActivity : Activity() {
     save(link).catch(() => {})
   }, true)
 })()"""
+
+        private const val KEEP_SIGN_IN = "window.PiRoamApp && PiRoamApp.signedIn(localStorage.getItem('pi.sign-in') || '')"
 
         // Tells the app whether the page holds a live microphone track.
         private const val WATCH_MIC = """(() => {

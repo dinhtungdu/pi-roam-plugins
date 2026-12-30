@@ -15,7 +15,6 @@ import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowInsets
 import android.view.inputmethod.EditorInfo
-import android.webkit.CookieManager
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageButton
@@ -180,7 +179,8 @@ class ShareActivity : Activity() {
                 connection.readTimeout = 30_000
                 connection.setRequestProperty("Content-Type", "application/json")
                 connection.setRequestProperty("Origin", origin)
-                CookieManager.getInstance().getCookie(origin)?.let { connection.setRequestProperty("Cookie", it) }
+                getSharedPreferences("pi", MODE_PRIVATE).getString("token", null)?.takeIf { it.isNotEmpty() }
+                    ?.let { connection.setRequestProperty("Authorization", "Bearer $it") }
                 connection.outputStream.use { it.write(JSONObject().put("text", message).toString().toByteArray()) }
                 connection.responseCode.also { connection.disconnect() }
             }.getOrDefault(0)
@@ -193,7 +193,7 @@ class ShareActivity : Activity() {
                         finish()
                     }
                     401, 403 -> {
-                        Toast.makeText(this, "Sign in to Pi first", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, "Opening Pi once: the next share sends by itself", Toast.LENGTH_LONG).show()
                         toApp()
                     }
                     else -> Toast.makeText(this, "Couldn't send it. Try again.", Toast.LENGTH_LONG).show()
