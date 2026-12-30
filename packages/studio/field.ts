@@ -172,15 +172,9 @@ function goOn(copy: HTMLElement, from: Box): () => void {
 	let goal: Box | undefined;
 	let moving: Animation | undefined;
 	let real: HTMLElement | undefined;
-	const frameOf = (box: Box): Keyframe => ({
-		transform: `translate(${box.left}px, ${box.top}px)`,
-		// The same size at both ends, as it mostly is, it moves without being laid out again.
-		...(alike(box, now) ? {} : { inlineSize: `${box.width}px`, blockSize: `${box.height}px` }),
-	});
 	const go = (to: Box) => {
 		const first = moving === undefined;
-		const begin: Keyframe = { ...frameOf(to), ...sized(now, to) };
-		moving = copy.animate([begin, frameOf(to)], {
+		moving = copy.animate([sized(now, to), sized(to, now)], {
 			delay: first ? HOLD_MS : 0,
 			duration: first ? FLY_MS : 200,
 			easing: EASE,
@@ -193,6 +187,7 @@ function goOn(copy: HTMLElement, from: Box): () => void {
 	};
 	const sized = (box: Box, to: Box): Keyframe => ({
 		transform: `translate(${box.left}px, ${box.top}px)`,
+		// The same size at both ends, as it mostly is, it moves without being laid out again.
 		...(alike(box, to) ? {} : { inlineSize: `${box.width}px`, blockSize: `${box.height}px` }),
 	});
 	const end = () => {
@@ -224,7 +219,7 @@ function goOn(copy: HTMLElement, from: Box): () => void {
 		if (to !== undefined && (goal === undefined || !near(to, goal))) {
 			// Pi's stands elsewhere than was thought: on its way it turns there, come it takes the last of it.
 			if (moving !== undefined && !arrived) {
-				(moving.effect as KeyframeEffect).setKeyframes([sized(from, to), frameOf(to)]);
+				(moving.effect as KeyframeEffect).setKeyframes([sized(from, to), sized(to, now)]);
 				goal = to;
 			} else go(to);
 		} else if (real !== undefined && arrived && !caught && isSolid(real)) return end();
