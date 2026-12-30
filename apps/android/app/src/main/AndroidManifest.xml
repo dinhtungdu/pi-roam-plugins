@@ -26,8 +26,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
-            <!-- Shared text, links, pictures and files go to Alfred; a link to Pi itself, such as a sign-in link, opens. -->
-            <intent-filter android:label="Ask Alfred">
+        </activity>
+        <!-- Shared to Pi Roam, or to Alfred in the share sheet's first row: a sheet over the app it came from. -->
+        <activity
+            android:name=".ShareActivity"
+            android:exported="true"
+            android:theme="@style/Share"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:windowSoftInputMode="stateVisible|adjustResize">
+            <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <action android:name="android.intent.action.SEND_MULTIPLE" />
                 <category android:name="android.intent.category.DEFAULT" />

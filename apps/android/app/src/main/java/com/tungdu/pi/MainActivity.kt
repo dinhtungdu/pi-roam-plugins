@@ -163,6 +163,7 @@ class MainActivity : Activity() {
             Toast.makeText(this, "Downloading $name", Toast.LENGTH_SHORT).show()
         }
 
+        Shortcuts.offerAlfred(this)
         if (savedInstanceState != null) web.restoreState(savedInstanceState)
         else if (address == null) askAddress(null) else web.loadUrl(address!!)
         handle(intent)

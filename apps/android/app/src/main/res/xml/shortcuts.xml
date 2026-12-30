@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Long-press the app's icon: change Pi's address or open a sign-in link. -->
+<!-- Long-press the app's icon: change Pi's address. Alfred in the share sheet's first row: what is shared goes to him. -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut
         android:shortcutId="address"
@@ -10,4 +10,8 @@
             android:targetPackage="com.tungdu.pi"
             android:targetClass="com.tungdu.pi.MainActivity" />
     </shortcut>
+    <share-target android:targetClass="com.tungdu.pi.ShareActivity">
+        <data android:mimeType="*/*" />
+        <category android:name="com.tungdu.pi.ALFRED" />
+    </share-target>
 </shortcuts>
