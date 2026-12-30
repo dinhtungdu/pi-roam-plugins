@@ -1,8 +1,0 @@
-{
-	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
-	"name": "tung.drive",
-	"version": "0.1.0",
-	"title": "Drive",
-	"description": "Lets an agent run the project's app in isolation and use it like a person, with pictures and a film.",
-	"requires": ["pi.environments", "pi.harness", "pi.sessions", "pi.things"]
-}

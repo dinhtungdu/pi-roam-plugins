@@ -7,7 +7,7 @@ import { ProgramError, run } from "../where.ts";
 
 it("is the same file in every plugin that has it", async () => {
 	const [worktrees, ...others] = await Promise.all(
-		["worktrees", "drive", "orbs"].map((name) =>
+		["worktrees", "orbs"].map((name) =>
 			readFile(new URL(`../../${name}/where.ts`, import.meta.url), "utf8"),
 		),
 	);

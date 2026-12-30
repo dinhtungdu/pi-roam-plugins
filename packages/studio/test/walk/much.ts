@@ -30,7 +30,7 @@ import { MyAssistants } from "../../../assistants/contract.ts";
 import { REPORT } from "../thread.ts";
 
 const ALL =
-	"studio,tutor,coordinator,replies,visuals,worktrees,titles,next,notify,selection,dictation,limits,drive,web,claude-agent";
+	"studio,tutor,coordinator,replies,visuals,worktrees,titles,next,notify,selection,dictation,limits,web,claude-agent";
 const ours = (process.env.PLUGINS ?? ALL).split(",").filter((name) => name !== "");
 const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 const TURNS = Number(process.env.TURNS ?? 250);

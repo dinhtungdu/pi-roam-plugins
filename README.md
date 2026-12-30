@@ -9,7 +9,6 @@ version, changelog and tests.
 | [`claude-agent`](packages/claude-agent) | Use Claude in Pi through the Claude Code on this machine, with its own sign-in |
 | [`coordinator`](packages/coordinator) | One chat that splits work into threads and shows how each is going. By Mario Zechner, adapted |
 | [`dictation`](packages/dictation) | Speak a message, or hold a voice chat with the agent. Voice mode is built on [Mario Zechner's](https://github.com/badlogic/pi-roam-voice) |
-| [`drive`](packages/drive) | Lets an agent run and use the project's app in isolation. Off since 28 Dec 2026: the `proof` skill does this now |
 | [`limits`](packages/limits) | Stops commands, models and tools that hang |
 | [`next`](packages/next) | Draws an arrow at the best thing to press next |
 | [`notes`](packages/notes) | Links an Obsidian note to a coordinator, project or session |

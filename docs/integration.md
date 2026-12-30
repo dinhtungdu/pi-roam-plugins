@@ -13,7 +13,6 @@ One concern each. Build a feature in the plugin that owns it.
 | Claude Agent | Claude through this machine's Claude Code | Which model a job uses |
 | Coordinator | One chat that hands work to threads, and their list. From Mario Zechner; its README names the commit | What a session is; worktrees |
 | Dictation | All speech with Pi: dictation in every long text field, sending it, and voice mode (from Mario Zechner) | Other ways to send |
-| Drive (off since 28 Dec 2026, replaced by the skill `proof`) | Running and using a project's app in isolation | What a run proves, and what to do about it |
 | Limits | An end to everything an agent waits for | How long a job should take |
 | Next | The one thing to press next | What a button does |
 | Notes | Which vault notes belong to a place, and how agents treat them | Writing notes (Obsidian); Pi's documents |
@@ -46,7 +45,6 @@ Only what the owner's README lists under "For other plugins". `test/apart.ts` ch
 | Assistants | `AskAssistant` | Selection |
 | Next | `data-next-from` | Replies |
 | Worktrees | `MovesFirst` | Orbs |
-| Drive | `find`, `start`, `use`, `record`, `stop`; its agent tools | Nobody yet |
 
 **The plugin that needs information owns the registry. Plugins that have it contribute.** Nobody checks whether another plugin is there. If
 the owner is off, contributions are just not read.
@@ -55,7 +53,7 @@ So for Archive: Replies decides when it shows, and asks its `ArchiveHolds`. Work
 Coordinator what they look after. A new plugin with a reason to keep a session adds its own, and nothing else changes.
 
 **Shared files are copied**, because a plugin's build can't use files outside it: `cheap.ts` and `turns.ts` (Replies, Titles, Next), `where.ts`
-(Worktrees, Drive, Orbs), `done.tsx` (Replies, Studio, Coordinator). Change every copy; a test compares them.
+(Worktrees, Orbs), `done.tsx` (Replies, Studio, Coordinator). Change every copy; a test compares them.
 
 ## Workarounds we keep
 
@@ -105,6 +103,7 @@ he really uses them.
 
 | Plugin | Removed | What it did, and why it went | Last commit |
 | --- | --- | --- | --- |
+| Drive | 30 Dec 2026 | Let an agent run and use a project's app in isolation. Off since 28 Dec 2026; the skill `proof` does this now | c97d7a9 |
 | Diff map | 29 Dec 2026 | Drew a session's change as a map of its architecture beside the chat, from Ron Sanzone's idea. Didn't feel right; we wait for Ron's own | 8d69f65 |
 | Prove | 27 Dec 2026 | A fresh agent tested each change. Too slow; AGENTS.md asks for it where it matters | 9aa4738 |
 | Tour | 27 Dec 2026 | Explained a large change in steps. Agents do this when asked | 18df786 |
