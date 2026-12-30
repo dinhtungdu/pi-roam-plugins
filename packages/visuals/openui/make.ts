@@ -2,8 +2,10 @@
 // file, and `prompt.ts`, what the agent is told about it. Shipped made, so installing the plugin installs none of OpenUI's
 // packages; React stays the page's own.
 import { readFileSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { build, type Plugin } from "esbuild";
 import { guide } from "../guide.ts";
+import { ICONS } from "./icons.ts";
 import { library } from "./own.ts";
 
 const here = (name: string) => new URL(name, import.meta.url);
@@ -40,9 +42,12 @@ const CHANGES: readonly (readonly [file: RegExp, from: string, to: string])[] = 
 		'createElement("style")',
 		'createElement("tung-style")',
 	],
-	// A formula by the browser itself, without KaTeX's fonts, which the page's rules refuse as well.
-	[/components\/Math\/Math\.mjs$/, 'output: "htmlAndMathml"', 'output: "mathml"'],
+	// A formula and a block of code are Pi's, whose KaTeX and code colors load at the first one on the page, not with the
+	// library: their own is renamed out of use, and Pi's is added under their name below (`OURS`).
+	[/components\/Math\/Math\.mjs$/, "function MathBlock(", "function TheirMathBlock("],
+	[/intelligent-ui-library\/dist\/components\/Code\/Code\.mjs$/, "function Code(", "function TheirCode("],
 	[/components\/Math\/Math\.mjs$/, 'import("katex/dist/katex.min.css")', "Promise.resolve()"],
+	// The library's own formulas in Markdown, by the browser itself, without KaTeX's fonts, which the page's rules refuse.
 	[/mathRenderer\.mjs$/, 'import "katex/dist/katex.min.css";', ""],
 	[
 		/mathRenderer\.mjs$/,
@@ -50,16 +55,60 @@ const CHANGES: readonly (readonly [file: RegExp, from: string, to: string])[] = 
 		'export default (options) => rehype_katex_default({ ...options, output: "mathml" })',
 	],
 ];
+/** What is added to a file of the library: Pi's formula and code block, under the names of the library's. */
+const OURS: readonly (readonly [file: RegExp, code: string])[] = [
+	[
+		/components\/Math\/Math\.mjs$/,
+		`import { Formula } from "@earendil-works/elanor-markdown/react";
+function MathBlock({ tex, inline }) {
+	return jsx(Formula, { tex: unescapeControls(tex), layout: inline ? "inline" : "display" });
+}`,
+	],
+	[
+		/intelligent-ui-library\/dist\/components\/Code\/Code\.mjs$/,
+		`import { CodeBlock } from "@earendil-works/elanor-markdown/react";
+function Code({ code, language }) {
+	return jsx(CodeBlock, { code: String(code ?? ""), language: language || null, open: false });
+}`,
+	],
+];
+
+/** What stands for a file of the library whole: plain code in its Markdown, and the icons of `icons.ts` alone. */
+const INSTEAD: readonly (readonly [file: RegExp, code: () => string])[] = [
+	// Prism with every language, 600 KB, for a renderer drawings don't use.
+	[
+		/CodeBlock\/PrismRenderer\.mjs$/,
+		() =>
+			'import { jsx } from "react/jsx-runtime";\nexport default ({ children }) => jsx("pre", { children: jsx("code", { children }) });',
+	],
+	[
+		/icons\/lucide\/lucideDynamicImports\.mjs$/,
+		() =>
+			`${ICONS.map((name, at) => `import i${at} from "lucide-react/dist/esm/icons/${name}.js";`).join("\n")}
+export default { ${ICONS.map((name, at) => `${JSON.stringify(name)}: () => Promise.resolve({ default: i${at} })`).join(", ")} };`,
+	],
+];
+
 const changed = new Set<string>();
 const changes: Plugin = {
 	name: "changes",
 	setup({ onLoad, onResolve }) {
 		onLoad({ filter: /@openuidev\/.*\.mjs$/ }, ({ path }) => {
+			const instead = INSTEAD.find(([file]) => file.test(path));
+			if (instead !== undefined) {
+				changed.add(`${instead[0]}`);
+				return { contents: instead[1](), loader: "js", resolveDir: dirname(path) };
+			}
 			let contents = readFileSync(path, "utf8");
 			for (const [file, from, to] of CHANGES)
 				if (file.test(path) && contents.includes(from)) {
 					contents = contents.replaceAll(from, to);
 					changed.add(`${file} ${from}`);
+				}
+			for (const [file, code] of OURS)
+				if (file.test(path)) {
+					contents += `\n${code}\n`;
+					changed.add(`${file}`);
 				}
 			return { contents, loader: "js" };
 		});
@@ -87,7 +136,11 @@ const { metafile } = await build({
 	plugins: [pageParts, pageReact, changes],
 	banner: { js: "/* OpenUI (MIT, Thesys Inc.) and what it uses, bundled by make.ts: see ../THIRD_PARTY.md. */" },
 });
-for (const name of [...CHANGES.map(([file, from]) => `${file} ${from}`), "button"])
+for (const name of [
+	...CHANGES.map(([file, from]) => `${file} ${from}`),
+	...[...OURS, ...INSTEAD].map(([file]) => `${file}`),
+	"button",
+])
 	if (!changed.has(name)) throw new Error(`The library is another now: nothing to change at ${name}`);
 
 // Whose code that is.

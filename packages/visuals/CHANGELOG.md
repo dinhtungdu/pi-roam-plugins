@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Pages load half as much of the library (1.5 MB, from 3 MB): formulas and code are drawn by Pi, which colors code as everywhere else, and icons are a set of about 260.
 - Answers are drawn with OpenUI's Intelligent UI library: lists to tick off, steps, timers, flashcards, drawings of how something works, and 59 functions to work things out with, right in the answer. Drawings from before show as code.
 
 ### Added

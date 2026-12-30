@@ -5,7 +5,6 @@ uses, bundled by `openui/make.ts`. `openui/prompt.ts` is made from OpenUI's own 
 
 | Package | Version | License |
 | --- | --- | --- |
-| @babel/runtime | 7.29.20 | MIT |
 | @date-fns/tz | 1.5.0 | MIT |
 | @floating-ui/core | 1.8.1 | MIT |
 | @floating-ui/dom | 1.8.1 | MIT |
@@ -57,8 +56,6 @@ uses, bundled by `openui/make.ts`. `openui/prompt.ts` is made from OpenUI's own 
 | @ungap/structured-clone | 1.4.0 | ISC |
 | bail | 2.0.2 | MIT |
 | ccount | 2.0.1 | MIT |
-| character-entities-legacy | 3.0.0 | MIT |
-| character-reference-invalid | 2.0.1 | MIT |
 | clsx | 2.1.1 | MIT |
 | comma-separated-tokens | 2.0.3 | MIT |
 | d3-array | 3.2.5 | ISC |
@@ -78,8 +75,6 @@ uses, bundled by `openui/make.ts`. `openui/prompt.ts` is made from OpenUI's own 
 | escape-string-regexp | 5.0.0 | MIT |
 | estree-util-is-identifier-name | 3.0.0 | MIT |
 | extend | 3.0.2 | MIT |
-| fault | 1.0.4 | MIT |
-| format | 0.2.2 | see its repository |
 | get-nonce | 1.0.1 | MIT |
 | hast-util-from-dom | 5.0.1 | ISC |
 | hast-util-from-html-isomorphic | 2.0.0 | MIT |
@@ -88,18 +83,12 @@ uses, bundled by `openui/make.ts`. `openui/prompt.ts` is made from OpenUI's own 
 | hast-util-to-text | 4.0.5 | MIT |
 | hast-util-whitespace | 3.0.0 | MIT |
 | hastscript | 9.0.3 | MIT |
-| highlight.js | 10.7.3 | BSD-3-Clause |
 | html-url-attributes | 3.0.1 | MIT |
 | inline-style-parser | 0.2.10 | MIT |
-| is-alphabetical | 2.0.1 | MIT |
-| is-alphanumerical | 2.0.1 | MIT |
-| is-decimal | 2.0.1 | MIT |
-| is-hexadecimal | 2.0.1 | MIT |
 | is-plain-obj | 4.1.0 | MIT |
 | katex | 0.16.47 | MIT |
 | lodash-es | 4.18.1 | MIT |
 | longest-streak | 3.1.0 | MIT |
-| lowlight | 1.20.0 | MIT |
 | lucide-react | 0.562.0 | ISC |
 | markdown-table | 3.1.0 | MIT |
 | mdast-util-find-and-replace | 3.0.5 | MIT |
@@ -144,15 +133,12 @@ uses, bundled by `openui/make.ts`. `openui/prompt.ts` is made from OpenUI's own 
 | micromark-util-resolve-all | 2.0.1 | MIT |
 | micromark-util-sanitize-uri | 2.0.1 | MIT |
 | micromark-util-subtokenize | 2.1.0 | MIT |
-| parse-entities | 4.0.2 | MIT |
 | property-information | 7.2.0 | MIT |
 | react-day-picker | 9.14.0 | MIT |
 | react-markdown | 10.1.0 | MIT |
 | react-remove-scroll | 2.7.2 | MIT |
 | react-remove-scroll-bar | 2.3.9 | MIT |
 | react-style-singleton | 2.2.3 | MIT |
-| react-syntax-highlighter | 16.1.2 | MIT |
-| refractor | 5.0.0 | MIT |
 | rehype-katex | 7.0.1 | MIT |
 | remark-breaks | 4.0.0 | MIT |
 | remark-gfm | 4.0.1 | MIT |

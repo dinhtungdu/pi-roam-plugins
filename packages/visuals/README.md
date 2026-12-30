@@ -42,7 +42,8 @@ press, and opens large with sound at the second. Paths inside lists, tables or s
 The instructions add about 3,500 tokens to each session's prompt, plus 150 for pictures. After the first request they come from the
 provider's cache. Only the main conversation gets them, not subagents.
 
-The library adds about 1 MB to the page's first load.
+The library adds 1.5 MB of script to every page (`openui/library.js`), as a plugin can't load code later. Formulas, code colors
+use Pi's own, which load at the first one; icons are the set in `openui/icons.ts`.
 
 ## How it works
 
@@ -65,8 +66,8 @@ viewer and sheets. Files are checked while the answer is being written, so a pic
 drawing leaves them out (`visuals.module.css`).
 
 **The library** is in `openui/`. `make.ts` bundles it into `library.js`, so installing the plugin installs no packages. It patches a
-few places, each named there. For example, Pi's page blocks `<style>` tags, so styles go through `sheet.ts`, and it blocks KaTeX's
-fonts, so the browser draws formulas. `own.ts` removes parts the page can't load (`Image`, `YouTube`, `HtmlView`) and adds `Choices`, `Ask`,
+few places, each named there. For example, Pi's page blocks `<style>` tags, so styles go through `sheet.ts`; `Math` and `Code` are
+Pi's `Formula` and `CodeBlock`, so KaTeX and Shiki aren't bundled; and only the icons of `icons.ts` are, not all of lucide. `own.ts` removes parts the page can't load (`Image`, `YouTube`, `HtmlView`) and adds `Choices`, `Ask`,
 `SessionCard` and copying. What a session's card looks like is the page's (`session-card.tsx`), so it changes without a rebuild.
 
 To update OpenUI: change its version in `package.json`, install, and run `npm run openui`. It stops if a place to patch is gone.
