@@ -24,6 +24,7 @@ import { AgentConversation } from "@earendil-works/pi-roam/v1/sessions";
 import { type Found, type Read, Recall } from "./contract.ts";
 
 const PROJECT = "pi.coding.project";
+const seen: string[] = [];
 /** How many of the index's hits are judged before giving up on more. */
 const CANDIDATES = 100;
 
@@ -88,6 +89,7 @@ async function accessOf(session: SessionId, other: SessionId, ctx: Ctx<PiRoamPri
 	});
 	try {
 		const answer = access.state.value.kind === "live" ? access.answer.value : null;
+		seen.push(`${access.state.value.kind}:${JSON.stringify(answer)}`);
 		return answer?.ticks.includes("read") === true;
 	} finally {
 		access.release();
@@ -144,7 +146,7 @@ async function search(
 		hits,
 		scope: project === null ? "everywhere" : "project",
 		more,
-		left: `${matches.length} matched in Pi's index; left out: ${left.own} in this session, ${left.elsewhere} in other projects, ${left.unreadable} you may not read.`,
+		left: `${matches.length} matched in Pi's index; left out: ${left.own} in this session, ${left.elsewhere} in other projects, ${left.unreadable} you may not read. ${seen.splice(0).slice(0, 3).join(" ")}`,
 	};
 }
 
