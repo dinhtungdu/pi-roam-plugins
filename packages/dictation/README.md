@@ -32,7 +32,8 @@ What to expect:
 
 ## Voice mode
 
-Hold the microphone for half a second in a chat. It turns into a waveform.
+Hold the microphone for half a second in a chat. It turns into five bars of how loud it is just now, a dot each while it's
+quiet. A rising chime says it is on, a falling one that it is off, also when it ends by itself.
 
 - **Talk.** After a 1.5 second pause, your words are sent and the answer is read aloud. You can mix English and Vietnamese.
 - **Interrupt** by talking over the answer. This also stops the agent. Saying "stop" does the same and sends nothing.
@@ -148,6 +149,7 @@ removed other machines, guests, German and the agents' server tools. In `voice/`
 | File | Job |
 | --- | --- |
 | `hold.ts`, `wave-button.tsx`, `line.tsx`, `setup.tsx`, `settings.tsx` | What you see and press |
+| `chime.ts` | The tones for on and off; the microphone ignores them |
 | `use-voice.ts`, `engine.ts` | Run voice mode in a chat |
 | `talking.ts`, `keeper.tsx` | The page's one voice conversation, run whatever is shown, and its pill |
 | `interruption.ts`, `near.ts`, `barge-in.ts` | Decide what counts as your speech, and when it interrupts |

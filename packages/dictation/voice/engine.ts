@@ -32,6 +32,7 @@ import { type Watchable, withAbortSignal } from "@earendil-works/pi-roam/v1";
 import type { Action, ConversationView } from "@earendil-works/pi-roam/v1/web";
 import { responses } from "./answers.ts";
 import { BargeInDetector, type BargeInPhase, Pcm16kResampler } from "./barge-in.ts";
+import { CHIME_MS, chime } from "./chime.ts";
 import { ECHO_TAIL_MS, Interruption, meaningful } from "./interruption.ts";
 import { Near } from "./near.ts";
 import { SpeechPlayback } from "./playback.ts";
@@ -406,6 +407,10 @@ export class VoiceEngine {
 		this.#running = true;
 		this.error = undefined;
 		this.audioBlocked = false;
+		// Its own chime isn't speech.
+		chime("on", () => {
+			this.#ignoreMicUntil = Math.max(this.#ignoreMicUntil, Date.now() + CHIME_MS);
+		});
 		this.#set("connecting");
 		this.#baseline = undefined;
 		this.#skip.clear();
@@ -461,6 +466,7 @@ export class VoiceEngine {
 		if (!this.#running) return;
 		this.#log("stop");
 		this.#running = false;
+		chime("off");
 		this.#transcripts.clear();
 		this.#release();
 		this.error = undefined;
@@ -582,6 +588,7 @@ export class VoiceEngine {
 		console.error(`[voice] ${message}`);
 		this.#log(`failed: ${message}`);
 		this.#flush();
+		if (this.#running) chime("off");
 		this.#running = false;
 		this.#release();
 		this.error = message;

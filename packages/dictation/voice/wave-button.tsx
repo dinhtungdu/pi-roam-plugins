@@ -1,5 +1,6 @@
-// Voice mode where the microphone was, while it is on: a waveform that moves with what is heard or said, and only then. A
-// press ends it; while an answer is read, the first press ends only the reading.
+// Voice mode where the microphone was, while it is on: five bars of how loud it was just now, as dictation's row draws
+// them, the newest at the end; a dot each while nothing is heard or said. A press ends it; while an answer is read, the
+// first press ends only the reading.
 import { IconButton } from "@earendil-works/elanor-react";
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useRef } from "react";
@@ -15,8 +16,10 @@ const LINES = [
 	{ x: 16, rest: 6, more: 7 },
 	{ x: 20, rest: 3, more: 4 },
 ] as const;
-/** How quickly a line follows the sound, of 1 a frame: up at once, down slowly. */
-const [UP, DOWN] = [0.35, 0.12];
+/** A bar so often, as in dictation's row (`wave.tsx`). */
+const EVERY_MS = 70;
+/** The tallest bar, of 24. */
+const TALL = 18;
 
 const ends = (high: number) => ({ y1: 12 - high / 2, y2: 12 + high / 2 });
 
@@ -47,16 +50,18 @@ export function WaveButton({ voice: { engine, end } }: { readonly voice: Voice }
 	const { phase, reading, audioBlocked } = engine;
 	useEffect(() => {
 		if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-		let heard = 0;
-		let frame = requestAnimationFrame(function draw() {
+		const levels = LINES.map(() => 0);
+		let last = 0;
+		let frame = requestAnimationFrame(function draw(at) {
 			frame = requestAnimationFrame(draw);
+			if (at - last < EVERY_MS) return;
+			last = at;
 			const sounds = ["listening", "hearing", "speaking"].includes(engine.phase);
 			// A room's own hiss moves nothing.
-			const level = sounds ? Math.min(1, Math.max(0, engine.level - 0.04) * 1.6) : 0;
-			heard += (level - heard) * (level > heard ? UP : DOWN);
+			levels.push(sounds ? Math.min(1, Math.max(0, engine.level - 0.04) * 1.6) : 0);
+			levels.shift();
 			for (const [n, line] of [...(lines.current?.children ?? [])].entries()) {
-				const { rest, more } = LINES[n] as (typeof LINES)[number];
-				const { y1, y2 } = ends(rest + more * heard);
+				const { y1, y2 } = ends((levels[n] ?? 0) * TALL);
 				line.setAttribute("y1", y1.toFixed(2));
 				line.setAttribute("y2", y2.toFixed(2));
 			}
@@ -90,11 +95,11 @@ export function WaveButton({ voice: { engine, end } }: { readonly voice: Voice }
 				ref={lines}
 				stroke="currentColor"
 				strokeLinecap="round"
-				strokeWidth="1.35"
+				strokeWidth="2"
 				viewBox="0 0 24 24"
 			>
-				{LINES.map(({ x, rest }) => (
-					<line key={x} x1={x} x2={x} {...ends(rest)} />
+				{LINES.map(({ x }) => (
+					<line key={x} x1={x} x2={x} {...ends(0)} />
 				))}
 			</svg>
 		</IconButton>
