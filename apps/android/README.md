@@ -7,8 +7,10 @@ How: while the page holds the microphone (voice mode or dictating), a foreground
 priority when not visible (`setRendererPriorityPolicy(IMPORTANT, false)`). The page's microphone requests are granted
 once Android's microphone permission is.
 
-- The first start asks for Pi's address (`https://kitchen.tungdu.com` filled in). Change it, or open a sign-in link, by
-  long-pressing the app's icon (**Change address**) or sharing a link to **Open in Pi Roam**; it is asked again when the page can't load.
+- The first start asks for Pi's address (`https://kitchen.tungdu.com` filled in). Change it by long-pressing the app's icon
+  (**Change address**); it is asked again when the page can't load. A link to Pi shared to the app, such as a sign-in link, opens in it.
+- Anything else shared to the app (**Ask Alfred** in the share sheet: text, links, pictures, files) waits for the page as
+  `PiRoamApp.shared()`, with a `piroamshare` event; Assistants opens Alfred's popup with it in his message box.
 - Links to other hosts open in their own app; file uploads use Android's picker.
 - Pi draws under the status and navigation bars in its own colours; the app gives it their size as `--safe-area-inset-*`, the properties Pi's host bridge sets for its apps.
 - Downloads land in Downloads: a link with a download name is fetched in the page and saved by the app with a notification that opens it, other attachments go to Android's downloader.

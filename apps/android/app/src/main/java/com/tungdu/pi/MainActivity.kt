@@ -142,6 +142,10 @@ class MainActivity : Activity() {
             /** What is copied: its text, and files (a copied picture) as base64. */
             @JavascriptInterface
             fun paste(): String = pasteClip().toString()
+
+            /** What was shared to the app from another, once, as `paste` gives it: Assistants puts it in Alfred's message box. */
+            @JavascriptInterface
+            fun shared(): String = (shared ?: "").also { shared = null }
         }, "PiRoamApp")
         // The page looks again when something is copied while the app is in front, or when it comes back to the front.
         clipboard.addPrimaryClipChangedListener { tellClip() }
@@ -174,6 +178,37 @@ class MainActivity : Activity() {
         if (hasFocus) tellClip()
     }
 
+    /** What the page is yet to take of what was shared. */
+    private var shared: String? = null
+
+    // A link to Pi itself, such as a sign-in link, opens in the app, so its cookie lands here; anything else goes to Alfred.
+    private fun share(intent: Intent) {
+        val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: ""
+        val link = Regex("https?://\\S+").find(text)?.value
+        val home = address?.let { Uri.parse(it).host }
+        if (link != null && (home == null || Uri.parse(link).host == home) && text.trim() == link) return open(link)
+        @Suppress("DEPRECATION")
+        val uris = if (intent.action == Intent.ACTION_SEND_MULTIPLE) intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM) ?: arrayListOf()
+        else listOfNotNull(intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM))
+        val files = JSONArray()
+        uris.forEach { uri -> fileOf(uri, contentResolver.getType(uri) ?: intent.type ?: "application/octet-stream")?.let { files.put(it) } }
+        val subject = intent.getStringExtra(Intent.EXTRA_SUBJECT)?.takeIf { it.isNotBlank() && !text.contains(it) }
+        val words = listOfNotNull(subject, text.takeIf { it.isNotBlank() }).joinToString("\n")
+        if (words.isEmpty() && files.length() == 0) return
+        shared = JSONObject().put("text", words).put("files", files).toString()
+        web.evaluateJavascript("dispatchEvent(new Event('piroamshare'))", null)
+    }
+
+    private fun fileOf(uri: Uri, mime: String): JSONObject? {
+        val bytes = runCatching { contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull() ?: return null
+        val name = runCatching {
+            contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+                if (it.moveToFirst()) it.getString(0) else null
+            }
+        }.getOrNull() ?: "Shared.${MimeTypeMap.getSingleton().getExtensionFromMimeType(mime) ?: "bin"}"
+        return JSONObject().put("name", name).put("mime", mime).put("data", Base64.encodeToString(bytes, Base64.NO_WRAP))
+    }
+
     private fun pasteClip(): JSONObject {
         val clip = clipboard.primaryClip ?: return JSONObject()
         val text = StringBuilder()
@@ -182,15 +217,8 @@ class MainActivity : Activity() {
             val item = clip.getItemAt(i)
             val uri = item.uri
             val mime = uri?.let { contentResolver.getType(it) }
-            if (uri != null && mime != null && !mime.startsWith("text/")) {
-                val bytes = runCatching { contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull() ?: continue
-                val name = runCatching {
-                    contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
-                        if (it.moveToFirst()) it.getString(0) else null
-                    }
-                }.getOrNull() ?: "Pasted.${MimeTypeMap.getSingleton().getExtensionFromMimeType(mime) ?: "bin"}"
-                files.put(JSONObject().put("name", name).put("mime", mime).put("data", Base64.encodeToString(bytes, Base64.NO_WRAP)))
-            } else text.append(item.coerceToText(this))
+            if (uri != null && mime != null && !mime.startsWith("text/")) fileOf(uri, mime)?.let { files.put(it) }
+            else text.append(item.coerceToText(this))
         }
         return JSONObject().put("text", text.toString()).put("files", files)
     }
@@ -203,8 +231,7 @@ class MainActivity : Activity() {
     private fun handle(intent: Intent?) {
         when (intent?.action) {
             ACTION_ADDRESS -> askAddress(null)
-            // A link shared to the app, such as a sign-in link, opens in it, so its cookie lands here.
-            Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)?.let { open(it) }
+            Intent.ACTION_SEND, Intent.ACTION_SEND_MULTIPLE -> share(intent)
             Intent.ACTION_VIEW -> intent.dataString?.let { open(it) }
         }
     }

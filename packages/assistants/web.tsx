@@ -13,6 +13,7 @@ import { ownFace } from "./own-face.ts";
 import { PermissionSheets, Permissions } from "./permissions.tsx";
 import { assistantsPlugin } from "./plugin.ts";
 import { AskHim, QuoteHand } from "./quote.tsx";
+import { Shares } from "./shared.tsx";
 
 export default defineFacet((_host, self) => {
 	self.contribute(Translations, messages.translations);
@@ -26,5 +27,6 @@ export default defineFacet((_host, self) => {
 	command(self, Ask);
 	pageHold(self, Assistants);
 	pageHold(self, PermissionSheets);
+	pageHold(self, Shares);
 	requestForm(self, MayI);
 });
