@@ -4,10 +4,10 @@
 
 import { type SessionId, sessionOf } from "@earendil-works/pi-roam/v1";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
-import { AppCannotShow, type AppProps, type Target } from "@earendil-works/pi-roam/v1/web";
+import { AppCannotShow, type AppProps, NotAvailable, type Target } from "@earendil-works/pi-roam/v1/web";
+import { SessionFrame } from "@earendil-works/pi-roam/v1/web/coding";
 import styles from "./app.module.css";
 import { CoordinatedWorkspace, CoordinatorApp } from "./contract.ts";
-import { GuestScreen } from "./guest.tsx";
 import { CoordinatorsHome } from "./home.tsx";
 import type { AppRoute, Focus } from "./route.ts";
 import { WorkspaceScreen } from "./workspace-screen.tsx";
@@ -25,7 +25,15 @@ export function CoordinatorAppView({ path, focus, route }: AppProps<AppRoute>) {
 		);
 	const last = path.at(-1);
 	const session = last?.kind === SessionWorkspace.name ? sessionOf(last.workspace) : undefined;
-	if (!at.present) return <GuestScreen session={session} />;
+	// A guest has one thread: the thread alone, the whole screen. The workspace's own address is Roam's to refuse them.
+	if (!at.present)
+		return session === undefined ? (
+			<NotAvailable />
+		) : (
+			<div className={styles.guest} data-coordinator-guest={session}>
+				<SessionFrame session={session} />
+			</div>
+		);
 	return (
 		<WorkspaceScreen
 			focus={focusOf(focus, at.workspace, session)}
