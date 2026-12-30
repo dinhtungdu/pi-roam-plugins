@@ -1,6 +1,5 @@
-// Voice mode where the microphone was, while it is on: five bars that stay where they are, each as tall as how loud it is
-// now times a share of its own drawn anew each step, so they differ as speech does without going along; a dot each while
-// nothing is heard or said. A press ends it; while an answer is read, the
+// Voice mode where the microphone was, while it is on: five bars of how loud it was just now, as dictation's row draws
+// them, the newest at the end; a dot each while nothing is heard or said. A press ends it; while an answer is read, the
 // first press ends only the reading.
 import { IconButton } from "@earendil-works/elanor-react";
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
@@ -17,12 +16,10 @@ const LINES = [
 	{ x: 16, rest: 6, more: 7 },
 	{ x: 20, rest: 3, more: 4 },
 ] as const;
-/** The tallest a bar grows, of 24. */
-const TALL = 18;
-/** A new height so often, as dictation's row takes a bar (`wave.tsx`). */
+/** A bar so often, as in dictation's row (`wave.tsx`). */
 const EVERY_MS = 70;
-/** The least share of the sound a bar shows: none is far below the others. */
-const LEAST = 0.35;
+/** The tallest bar, of 24. */
+const TALL = 18;
 
 const ends = (high: number) => ({ y1: 12 - high / 2, y2: 12 + high / 2 });
 
@@ -53,6 +50,7 @@ export function WaveButton({ voice: { engine, end } }: { readonly voice: Voice }
 	const { phase, reading, audioBlocked } = engine;
 	useEffect(() => {
 		if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		const levels = LINES.map(() => 0);
 		let last = 0;
 		let frame = requestAnimationFrame(function draw(at) {
 			frame = requestAnimationFrame(draw);
@@ -60,9 +58,10 @@ export function WaveButton({ voice: { engine, end } }: { readonly voice: Voice }
 			last = at;
 			const sounds = ["listening", "hearing", "speaking"].includes(engine.phase);
 			// A room's own hiss moves nothing.
-			const level = sounds ? Math.min(1, Math.max(0, engine.level - 0.04) * 1.6) : 0;
-			for (const line of lines.current?.children ?? []) {
-				const { y1, y2 } = ends(level * TALL * (LEAST + Math.random() * (1 - LEAST)));
+			levels.push(sounds ? Math.min(1, Math.max(0, engine.level - 0.04) * 1.6) : 0);
+			levels.shift();
+			for (const [n, line] of [...(lines.current?.children ?? [])].entries()) {
+				const { y1, y2 } = ends((levels[n] ?? 0) * TALL);
 				line.setAttribute("y1", y1.toFixed(2));
 				line.setAttribute("y2", y2.toFixed(2));
 			}
