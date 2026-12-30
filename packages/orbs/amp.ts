@@ -16,13 +16,12 @@ const command = () =>
 	[join(homedir(), ".local/bin/amp"), "/opt/homebrew/bin/amp", "/usr/local/bin/amp"].find(existsSync) ??
 	"amp";
 
-async function amp(args: readonly string[], signal?: AbortSignal): Promise<string> {
+async function amp(args: readonly string[]): Promise<string> {
 	try {
 		const running = run(command(), [...args], {
 			cwd: homedir(),
 			timeout: 60_000,
 			maxBuffer: 64 * 1024 * 1024,
-			...(signal === undefined ? {} : { signal }),
 		});
 		// `amp` waits for a prompt from an open stdin.
 		running.child.stdin?.end();
@@ -42,18 +41,11 @@ amp orb service start pi --port ${BRIDGE_PORT} --portal --title Pi --command 'ex
 `;
 
 /** Starts an orb's thread and answers its id at once; its orb starts on. */
-export async function startOrb(
-	{ size, project, title }: { readonly size: string; readonly project?: string; readonly title: string },
-	signal?: AbortSignal,
-): Promise<string> {
-	const said = await amp(
-		[
-			...["-ox", FIRST, "--orb-size", size, "--orb-provider", "builtin", "--mode", "low"],
-			...["--title", title, "--visibility", "private"],
-			...(project === undefined ? [] : ["--project", project]),
-		],
-		signal,
-	);
+export async function startOrb({ size, title }: { readonly size: string; readonly title: string }): Promise<string> {
+	const said = await amp([
+		...["-ox", FIRST, "--orb-size", size, "--orb-provider", "builtin", "--mode", "low"],
+		...["--title", title, "--visibility", "private"],
+	]);
 	const thread = THREAD.exec(said)?.[0];
 	if (thread === undefined) throw new PortalError(`Amp started no Orb: ${said.trim().slice(0, 300)}`);
 	return thread;
@@ -63,16 +55,16 @@ export async function startOrb(
  * The portal's address, once the orb's thread names it: it has a code and a port of its own. Amp refuses more than about
  * ten reads of a thread a minute.
  */
-export async function portalOf(thread: string, signal?: AbortSignal): Promise<string | undefined> {
-	const said = await amp(["threads", "export", thread], signal);
+export async function portalOf(thread: string): Promise<string | undefined> {
+	const said = await amp(["threads", "export", thread]);
 	// What `amp orb service start` printed, as JSON has it.
 	return /pi\.json\.\\n(https?:\/\/[^\s\\"/]+)/.exec(said)?.[1];
 }
 
 /** Signs in to a portal: a cookie for it alone, for up to 12 hours. */
-export async function signIn(url: string, signal?: AbortSignal): Promise<string> {
-	const link = (await amp(["portal", "login-url", url], signal)).trim().split(/\s+/).at(-1) ?? "";
-	const answer = await fetch(link, { redirect: "manual", ...(signal === undefined ? {} : { signal }) });
+export async function signIn(url: string): Promise<string> {
+	const link = (await amp(["portal", "login-url", url])).trim().split(/\s+/).at(-1) ?? "";
+	const answer = await fetch(link, { redirect: "manual" });
 	await answer.body?.cancel();
 	const cookie = answer.headers
 		.getSetCookie()

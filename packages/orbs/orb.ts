@@ -26,10 +26,8 @@ const PART = 2_000_000;
 export async function readyOrb(
 	portal: Portal,
 	daemonFor: (system: { readonly platform: string; readonly arch: string }) => string | undefined,
-	signal?: AbortSignal,
 ): Promise<{ readonly sha: string; readonly state: OrbState }> {
-	const more = signal === undefined ? {} : { signal };
-	const ask = async (path: string, how = {}) => await askPortal(portal, path, { ...more, ...how });
+	const ask = (path: string, how = {}) => askPortal(portal, path, how);
 	let first = await ask("/state");
 	if (first.headers.get("x-pi-orb") !== String(BRIDGE_VERSION)) {
 		await first.body?.cancel();
@@ -45,7 +43,6 @@ export async function readyOrb(
 	const state = (await (await ask(`/state?sha=${sha}`)).json()) as OrbState;
 	for (let from = 0; !state.daemon && from < daemon.length; from += PART) {
 		const sent = await askPortal(portal, `/daemon?sha=${sha}&from=${from}&size=${daemon.length}`, {
-			...more,
 			method: "PUT",
 			body: daemon.subarray(from, from + PART),
 		});
