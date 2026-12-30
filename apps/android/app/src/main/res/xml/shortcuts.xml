@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Long-press the app's icon: change Pi's address. Alfred in the share sheet's first row: what is shared goes to him. -->
+<!-- Long-press the app's icon: Scratch, or change Pi's address. Alfred in the share sheet's first row: what is shared goes to him. -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="scratch"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/scratch">
+        <intent
+            android:action="com.tungdu.pi.SCRATCH"
+            android:targetPackage="com.tungdu.pi"
+            android:targetClass="com.tungdu.pi.MainActivity" />
+    </shortcut>
     <shortcut
         android:shortcutId="address"
         android:icon="@mipmap/ic_launcher"

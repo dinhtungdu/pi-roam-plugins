@@ -14,6 +14,8 @@ once Android's microphone permission is.
   add a line, Send, and it goes to Alfred (Assistants' share route, signed in as the page is: the app keeps its token) while you stay where you
   were. Pictures and files, and the sheet's open button, go on to the app, where Alfred's popup takes them
   (`PiRoamApp.shared()`, with a `piroamshare` event). Long-press the app's icon for **Alfred** to send him a line from anywhere.
+- **Scratch** in the share sheet puts text, links, pictures and files straight into Scratch's list on Pi
+  (`packages/scratch`), with only a toast. Long-press the app's icon for **Scratch** to open the list.
 - Links to other hosts open in their own app; file uploads use Android's picker.
 - Pi draws under the status and navigation bars in its own colours; the app gives it their size as `--safe-area-inset-*`, the properties Pi's host bridge sets for its apps.
 - Downloads land in Downloads: a link with a download name is fetched in the page and saved by the app with a notification that opens it, other attachments go to Android's downloader.

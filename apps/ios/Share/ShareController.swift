@@ -3,8 +3,9 @@ import UIKit
 import UniformTypeIdentifiers
 
 /// What is shared from another app, as a sheet over it: the text, with room for a line of your own, and Send sends it to
-/// Alfred (Assistants' share route) while you stay where you were. Pictures and files, and a link to Pi itself, go on to the
-/// app, where Alfred's popup takes them.
+/// Alfred (Assistants' share route) while you stay where you were. **Add to Scratch** puts the text, or the pictures and files,
+/// in Scratch's list on Pi instead (`packages/scratch`). A link to Pi itself goes on to the app; so do pictures and files with
+/// **Open in Pi Roam**, where Alfred's popup takes them.
 final class ShareController: SLComposeServiceViewController {
     private var link: URL?
     /// A link to Pi itself shared alone, such as a sign-in link: the app opens it.
@@ -24,10 +25,13 @@ final class ShareController: SLComposeServiceViewController {
     override func isContentValid() -> Bool { ready && !sending && !message.isEmpty }
 
     override func configurationItems() -> [Any]! {
+        let scratch = SLComposeSheetConfigurationItem()!
+        scratch.title = "Add to Scratch"
+        scratch.tapHandler = { [weak self] in self?.toScratch() }
         let open = SLComposeSheetConfigurationItem()!
         open.title = "Open in Pi Roam"
         open.tapHandler = { [weak self] in self?.toApp() }
-        return [open]
+        return [scratch, open]
     }
 
     /// What the other app gave: its text, a link, and files.
@@ -52,8 +56,8 @@ final class ShareController: SLComposeServiceViewController {
             let home = Store.address?.host
             let alone = textView.text.trimmingCharacters(in: .whitespacesAndNewlines) == link?.absoluteString || words.isEmpty
             if alone, let link, home == nil || link.host == home { piLink = link }
-            // No Pi yet, files, or a link to Pi itself: the app opens them.
-            if home == nil || !files.isEmpty || piLink != nil { return toApp() }
+            // No Pi yet, or a link to Pi itself: the app opens them.
+            if home == nil || piLink != nil { return toApp() }
             ready = true
             validateContent()
         }
@@ -117,6 +121,58 @@ final class ShareController: SLComposeServiceViewController {
                 }
             }
         }.resume()
+    }
+
+    /// Puts what was shared in Scratch: each file by its file route, else the text by its add route, signed in as the page is.
+    private func toScratch() {
+        guard ready, !sending, let origin = Store.address else { return }
+        var requests: [URLRequest] = []
+        for file in files {
+            var query = URLComponents()
+            query.queryItems = [URLQueryItem(name: "name", value: file["name"]), URLQueryItem(name: "from", value: "iPhone")]
+            let body = file["data"].flatMap { Data(base64Encoded: $0) }
+            requests.append(scratchRequest(origin, "x/tung.scratch/file", query: query.percentEncodedQuery,
+                                           type: file["mime"] ?? "application/octet-stream", body: body))
+        }
+        if files.isEmpty, !message.isEmpty {
+            let body = try? JSONSerialization.data(withJSONObject: ["text": message, "from": "iPhone"])
+            requests.append(scratchRequest(origin, "x/tung.scratch/add", type: "application/json", body: body))
+        }
+        guard !requests.isEmpty else { return }
+        sending = true
+        validateContent()
+        // The controller is the main actor's, and so is this task: it awaits each answer, then shows what came.
+        Task { @MainActor in
+            var statuses: [Int] = []
+            for request in requests {
+                let status = ((try? await URLSession.shared.data(for: request))?.1 as? HTTPURLResponse)?.statusCode ?? 0
+                statuses.append(status)
+            }
+            sending = false
+            validateContent()
+            if statuses.allSatisfy({ $0 == 200 }) {
+                extensionContext?.completeRequest(returningItems: nil)
+            } else if statuses.contains(where: { $0 == 401 || $0 == 403 }) {
+                // Signed out here: the app opens once, and keeps its sign-in for the next share.
+                toApp()
+            } else {
+                let alert = UIAlertController(title: "Couldn't add it to Scratch", message: "Try again.", preferredStyle: .alert)
+                alert.addAction(UIAlertAction(title: "OK", style: .default))
+                present(alert, animated: true)
+            }
+        }
+    }
+
+    private func scratchRequest(_ origin: URL, _ path: String, query: String? = nil, type: String, body: Data?) -> URLRequest {
+        var url = URLComponents(url: origin.appendingPathComponent(path), resolvingAgainstBaseURL: false)!
+        url.percentEncodedQuery = query
+        var request = URLRequest(url: url.url!, timeoutInterval: 120)
+        request.httpMethod = "POST"
+        request.setValue(type, forHTTPHeaderField: "Content-Type")
+        request.setValue(origin.absoluteString, forHTTPHeaderField: "Origin")
+        if let token = Store.token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
+        request.httpBody = body
+        return request
     }
 
     /// Opens the app with what was shared, where Alfred's popup takes it (or a link to Pi opens). When iOS won't open it from

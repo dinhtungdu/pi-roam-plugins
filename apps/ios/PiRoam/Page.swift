@@ -121,6 +121,8 @@ final class Page: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
         switch type {
         case "alfred": give(#"{"text":""}"#)
         case "address": askAddress(nil)
+        // Scratch (`packages/scratch`): what is handed between devices.
+        case "scratch": Store.address.flatMap { URL(string: "/?app=tung.scratch.app", relativeTo: $0) }.map { web.load(URLRequest(url: $0)) }
         default: break
         }
     }

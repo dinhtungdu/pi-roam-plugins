@@ -237,6 +237,7 @@ class MainActivity : Activity() {
     private fun handle(intent: Intent?) {
         when (intent?.action) {
             ACTION_ADDRESS -> askAddress(null)
+            ACTION_SCRATCH -> address?.let { web.loadUrl("$it/?app=tung.scratch.app") }
             Intent.ACTION_SEND, Intent.ACTION_SEND_MULTIPLE -> share(intent)
             Intent.ACTION_VIEW -> intent.dataString?.let { open(it) }
         }
@@ -378,6 +379,8 @@ class MainActivity : Activity() {
     companion object {
         const val DEFAULT_ADDRESS = "https://kitchen.tungdu.com"
         const val ACTION_ADDRESS = "com.tungdu.pi.ADDRESS"
+        /** The app's icon held: Scratch (`packages/scratch`). */
+        const val ACTION_SCRATCH = "com.tungdu.pi.SCRATCH"
 
         // A link with a download name, clicked by a person or by the page's code, is fetched in the page (signed in, and
         // blob: addresses only the page can read) and handed to the app to save: a WebView saves nothing by itself.

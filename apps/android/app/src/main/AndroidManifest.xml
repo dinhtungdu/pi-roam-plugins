@@ -42,6 +42,22 @@
                 <data android:mimeType="*/*" />
             </intent-filter>
         </activity>
+        <!-- Scratch in the share sheet: what is shared goes into Scratch's list on Pi at once, with only a toast. -->
+        <activity
+            android:name=".ScratchShare"
+            android:exported="true"
+            android:label="Scratch"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:noHistory="true">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity>
         <service
             android:name=".VoiceService"
             android:exported="false"

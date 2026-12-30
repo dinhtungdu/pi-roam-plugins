@@ -56,6 +56,9 @@ targets:
           - UIApplicationShortcutItemType: alfred
             UIApplicationShortcutItemTitle: Alfred
             UIApplicationShortcutItemIconSymbolName: bubble.left
+          - UIApplicationShortcutItemType: scratch
+            UIApplicationShortcutItemTitle: Scratch
+            UIApplicationShortcutItemIconSymbolName: doc.on.clipboard
           - UIApplicationShortcutItemType: address
             UIApplicationShortcutItemTitle: Change address
             UIApplicationShortcutItemIconSymbolName: link

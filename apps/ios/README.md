@@ -14,6 +14,9 @@ hands the sound to the page as its `getUserMedia` stream. iOS shows its own micr
   goes to Alfred (Assistants' share route, signed in as the page is: the app keeps its token) while you stay where you were.
   Pictures and files, and **Open in Pi Roam** under the text, go on to the app, where Alfred's popup takes them
   (`PiRoamApp.shared()`, with a `piroamshare` event, as on Android). Long-press the app's icon for **Alfred**.
+- **Add to Scratch** in that sheet puts the text, or the pictures and files, into Scratch's list on Pi
+  (`packages/scratch`) and closes it. iOS gives an app one share entry, so this is a row in Pi Roam's sheet, where Android
+  has an entry of its own. Long-press the app's icon for **Scratch** to open the list.
 - Links to other hosts open in their own app. File uploads use iOS's picker, several files at once.
 - Pi draws under the status bar and home indicator; the app gives it their size as `--safe-area-inset-*` and
   `--titlebar-area-y`, as Android's does.
