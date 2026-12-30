@@ -38,6 +38,7 @@ import { MayI, MyAssistants, Whose } from "./contract.ts";
 import { messages } from "./messages.ts";
 import { memoryFirst } from "./persona.ts";
 import { assistantsPlugin } from "./plugin.ts";
+import { serveShare } from "./share.ts";
 import { SpeaksTo } from "./speaks-to.ts";
 import { type HouseRow, Houses, mayOf, serveHouses } from "./store.ts";
 
@@ -46,6 +47,7 @@ type Person = Extract<PiRoamPrincipal, { readonly kind: "person" }>;
 
 export default defineFacet((host, self) => {
 	serveHouses(host);
+	serveShare(host);
 	serveRequestTypes(self, [MayI]);
 	serveSelections(host, [Awake]);
 	host.serve(
