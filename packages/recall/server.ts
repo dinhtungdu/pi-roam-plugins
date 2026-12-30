@@ -1,11 +1,12 @@
 // Answers a session's agents with what was said in other sessions. Pi's own message index finds it (`SessionSearch`, which
-// only a person may ask, so it is asked as the Pi's owner), then every hit is judged as the asking agent: a session its
-// agents can't read, or one outside their project, is left out. A session in no project (Alfred's, at the top) looks
-// everywhere it may read. Reading goes through the other session's own conversation, as the asking agent, so Pi checks it.
-
+// only a person may ask, so it is asked as the Pi's owner); each hit is then read as somebody Pi lets read it: the asking
+// session's agents where a person gave them a role there, else the owner, but only while the owner works in the asking
+// session (holds Send there), so nothing reaches a session its owner isn't in. A session outside the asking one's project
+// is left out; a session in no project (Alfred's, at the top) looks everywhere. Pi checks each read itself.
 import type { Host as ChordHost } from "@earendil-works/chord";
 import {
 	allow,
+	type CallerKey,
 	type Ctx,
 	callerKeyOf,
 	constant,
@@ -24,7 +25,6 @@ import { AgentConversation } from "@earendil-works/pi-roam/v1/sessions";
 import { type Found, type Read, Recall } from "./contract.ts";
 
 const PROJECT = "pi.coding.project";
-const seen: string[] = [];
 /** How many of the index's hits are judged before giving up on more. */
 const CANDIDATES = 100;
 
@@ -34,8 +34,8 @@ export default defineFacet((host) => {
 		(_params, _principal, { session }, self) => {
 			const runtime = self.registry(ServerRuntime);
 			return {
-				search: (args, ctx) => search(runtime.value.host, session, args, ctx),
-				read: (args, ctx) => read(runtime.value.host, session, args, ctx),
+				search: async (args, ctx) => search(await asking(runtime.value.host, session, ctx), args, ctx),
+				read: async (args, ctx) => read(await asking(runtime.value.host, session, ctx), args, ctx),
 			};
 		},
 		{
@@ -51,78 +51,86 @@ export default defineFacet((host) => {
 
 type Host = ChordHost<PiRoamPrincipal>;
 
-/** What `fn` gets, asked as session `session`'s agents. */
-const asAgents = <T>(
-	host: Host,
-	session: SessionId,
-	ctx: Ctx<PiRoamPrincipal>,
-	fn: (ctx: Ctx<PiRoamPrincipal>) => Promise<T>,
-) => host.root(fn, ctx, { principal: { kind: "worker", session } });
+/** Who asks and for whom: the session, its agents, its owner if the owner works there, and its project. */
+type Asking = Awaited<ReturnType<typeof asking>>;
 
-/** Where `workspace` sits as `session`'s agents see it: its path from the top, or `null` where they may not see it. */
-async function pathOf(host: Host, session: SessionId, workspace: SessionId, ctx: Ctx<PiRoamPrincipal>) {
+async function asking(host: Host, session: SessionId, ctx: Ctx<PiRoamPrincipal>) {
+	const agents: PiRoamPrincipal = { kind: "worker", session };
+	const named = await (await ctx.get(People, {})).owner({}, ctx);
+	const owner: PiRoamPrincipal = { kind: "person", person: named.person, name: named.name };
+	const asked = { host, session, agents, owner: null as PiRoamPrincipal | null, project: null as string | null };
+	const works = await ticksOf(host, session, callerKeyOf({ kind: "person", person: named.person }), ctx);
+	if (works.includes("send")) asked.owner = owner;
+	const path = await pathAs(asked, agents, session, ctx);
+	asked.project = path?.findLast((row) => row.kind === PROJECT)?.workspace ?? null;
+	return asked;
+}
+
+/** The ticks `caller` holds on session `other`'s agents: asked as the server, as Pi lets a worker ask only of its own. */
+function ticksOf(host: Host, other: SessionId, callerKey: CallerKey, ctx: Ctx<PiRoamPrincipal>) {
+	return host.root(async (server) => {
+		const access = await server.get(SessionAccess, { session: other, callerKey });
+		try {
+			return (access.state.value.kind === "live" ? access.answer.value?.ticks : undefined) ?? [];
+		} finally {
+			access.release();
+		}
+	}, ctx);
+}
+
+/** Whom `other` is read as: the agents where they may, else the owner where they work here and may; `null`: nobody. */
+async function readerOf(asked: Asking, other: SessionId, ctx: Ctx<PiRoamPrincipal>) {
+	if ((await ticksOf(asked.host, other, callerKeyOf({ kind: "agent", session: asked.session }), ctx)).includes("read"))
+		return asked.agents;
+	if (asked.owner?.kind !== "person") return null;
+	const ticks = await ticksOf(asked.host, other, callerKeyOf({ kind: "person", person: asked.owner.person }), ctx);
+	return ticks.includes("read") ? asked.owner : null;
+}
+
+/** Where `workspace` sits as `principal` sees it: its path from the top, `null` where it may not. */
+async function pathAs(asked: Asking, principal: PiRoamPrincipal, workspace: SessionId, ctx: Ctx<PiRoamPrincipal>) {
 	try {
-		return await asAgents(host, session, ctx, async (as) => {
-			const located = (await as.get(Locate, { ...NOT_ASKED, workspace })).located.value;
-			return located.kind === "ready" ? located.path : null;
-		});
+		return await asked.host.root(
+			async (as) => {
+				const located = (await as.get(Locate, { ...NOT_ASKED, workspace })).located.value;
+				return located.kind === "ready" ? located.path : null;
+			},
+			ctx,
+			{ principal },
+		);
 	} catch {
 		return null;
 	}
 }
 
-/** The project `session` is in, `null` for none (then its agents look everywhere). */
-async function projectOf(host: Host, session: SessionId, ctx: Ctx<PiRoamPrincipal>) {
-	const path = await pathOf(host, session, session, ctx);
-	return path?.findLast((row) => row.kind === PROJECT)?.workspace ?? null;
-}
-
-/** Whether `session`'s agents may read `other`: asked as the server, as Pi lets a worker ask only of its own session. */
-function mayRead(host: Host, session: SessionId, other: SessionId, ctx: Ctx<PiRoamPrincipal>) {
-	return host.root((server) => accessOf(session, other, server), ctx);
-}
-
-async function accessOf(session: SessionId, other: SessionId, ctx: Ctx<PiRoamPrincipal>) {
-	const access = await ctx.get(SessionAccess, {
-		session: other,
-		callerKey: callerKeyOf({ kind: "agent", session }),
-	});
-	try {
-		const answer = access.state.value.kind === "live" ? access.answer.value : null;
-		seen.push(`${access.state.value.kind}:${JSON.stringify(answer)}`);
-		return answer?.ticks.includes("read") === true;
-	} finally {
-		access.release();
-	}
-}
-
 async function search(
-	host: Host,
-	session: SessionId,
+	asked: Asking,
 	{ query, limit = 10 }: { query: string; limit?: number },
 	ctx: Ctx<PiRoamPrincipal>,
 ): Promise<Found> {
-	const project = await projectOf(host, session, ctx);
-	const owner = await (await ctx.get(People, {})).owner({}, ctx);
-	const matches = await host.root(
+	const scope = asked.project === null ? "everywhere" : "project";
+	if (asked.owner === null)
+		return { hits: [], scope, more: false, left: "Nothing: the Pi's owner doesn't work in this session." };
+	const matches = await asked.host.root(
 		async (as) => (await as.get(SessionSearch, {})).search({ query, limit: CANDIDATES }, as),
 		ctx,
-		{ principal: { kind: "person", person: owner.person, name: owner.name } },
+		{ principal: asked.owner },
 	);
 	const readable = new Map<SessionId, boolean>();
 	const hits: Found["hits"] = [];
 	let more = false;
 	const left = { own: 0, elsewhere: 0, unreadable: 0 };
 	for (const match of matches) {
-		if (match.session === session) {
+		if (match.session === asked.session) {
 			left.own++;
 			continue;
 		}
-		if (project !== null && !match.place.path.some((row) => row.workspace === project)) {
+		if (asked.project !== null && !match.place.path.some((row) => row.workspace === asked.project)) {
 			left.elsewhere++;
 			continue;
 		}
-		if (!readable.has(match.session)) readable.set(match.session, await mayRead(host, session, match.session, ctx));
+		if (!readable.has(match.session))
+			readable.set(match.session, (await readerOf(asked, match.session, ctx)) !== null);
 		if (!readable.get(match.session)) {
 			left.unreadable++;
 			continue;
@@ -144,15 +152,14 @@ async function search(
 	}
 	return {
 		hits,
-		scope: project === null ? "everywhere" : "project",
+		scope,
 		more,
-		left: `${matches.length} matched in Pi's index; left out: ${left.own} in this session, ${left.elsewhere} in other projects, ${left.unreadable} you may not read. ${seen.splice(0).slice(0, 3).join(" ")}`,
+		left: `${matches.length} matched in Pi's index; left out: ${left.own} in this session, ${left.elsewhere} in other projects, ${left.unreadable} not readable from here.`,
 	};
 }
 
 async function read(
-	host: Host,
-	session: SessionId,
+	asked: Asking,
 	{
 		session: other,
 		conversation = "1",
@@ -161,28 +168,31 @@ async function read(
 	}: { session: SessionId; conversation?: string; entry?: number; around?: number },
 	ctx: Ctx<PiRoamPrincipal>,
 ): Promise<Read> {
-	const project = await projectOf(host, session, ctx);
-	const path = await pathOf(host, session, other, ctx);
-	if (path === null || !(await mayRead(host, session, other, ctx)))
-		throw forbidden("recall: you may not read that session");
-	if (project !== null && !path.some((row) => row.workspace === project))
+	const reader = await readerOf(asked, other, ctx);
+	const path = reader === null ? null : await pathAs(asked, reader, other, ctx);
+	if (reader === null || path === null) throw forbidden("recall: that session can't be read from here");
+	if (asked.project !== null && !path.some((row) => row.workspace === asked.project))
 		throw forbidden("recall: that session is in another project");
-	const items = await asAgents(host, session, ctx, async (as) => {
-		const it = withTicks(
-			await as.get(AgentConversation, { session: other, conversation: conversation as never }),
-			"read",
-		);
-		if (it === undefined) throw forbidden("recall: you may not read that session");
-		if (entry === undefined)
-			return (await it.entries({ order: "descending", limit: (around ?? 10) * 3 }, as)).items.reverse();
-		const side = around ?? 5;
-		const before = await it.entries({ maxEntry: entry as never, order: "descending", limit: side * 3 + 1 }, as);
-		const after = await it.entries({ minEntry: (entry + 1) as never, order: "ascending", limit: side * 3 }, as);
-		return [...before.items.reverse(), ...after.items];
-	});
+	const items = await asked.host.root(
+		async (as) => {
+			const it = withTicks(
+				await as.get(AgentConversation, { session: other, conversation: conversation as never }),
+				"read",
+			);
+			if (it === undefined) throw forbidden("recall: that session can't be read from here");
+			if (entry === undefined)
+				return (await it.entries({ order: "descending", limit: (around ?? 10) * 3 }, as)).items.reverse();
+			const side = around ?? 5;
+			const before = await it.entries({ maxEntry: entry as never, order: "descending", limit: side * 3 + 1 }, as);
+			const after = await it.entries({ minEntry: (entry + 1) as never, order: "ascending", limit: side * 3 }, as);
+			return [...before.items.reverse(), ...after.items];
+		},
+		ctx,
+		{ principal: reader },
+	);
 	const said = items.flatMap((item) => saidIn(item as Recorded));
-	const at = entry === undefined ? said.length : said.findIndex((one) => one.entry >= entry);
 	const side = around ?? (entry === undefined ? 10 : 5);
+	const at = entry === undefined ? said.length : said.findIndex((one) => one.entry >= entry);
 	const entries =
 		entry === undefined ? said.slice(-side) : said.slice(Math.max(0, at - side), Math.max(0, at) + side + 1);
 	return { session: other, title: path.at(-1)?.name ?? "", entries };
@@ -191,7 +201,6 @@ async function read(
 /** A transcript entry, as much of it as is read here. */
 type Recorded = {
 	id: number;
-	kind?: string;
 	model?: { role: string; content: string | { type: string; text?: string; name?: string }[] }[];
 };
 
