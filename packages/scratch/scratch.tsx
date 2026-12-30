@@ -140,6 +140,7 @@ export function ScratchAppView(_props: AppProps) {
 		// biome-ignore lint/a11y/noStaticElementInteractions: dropping is a pointer's alone
 		<div
 			className={styles.page}
+			data-tung-scratch=""
 			onDragLeave={(event) => event.currentTarget === event.target && setDragging(false)}
 			onDragOver={(event) => {
 				event.preventDefault();
@@ -176,28 +177,36 @@ export function ScratchAppView(_props: AppProps) {
 					value={text}
 				/>
 				<div className={styles.tools}>
-					<button className={styles.tool} onClick={() => picker.current?.click()} type="button">
+					<button
+						aria-label={t("file")}
+						className={styles.sign}
+						onClick={() => picker.current?.click()}
+						title={t("file")}
+						type="button"
+					>
 						<Icon name="clip" />
-						{t("file")}
 					</button>
 					<button
+						aria-label={t("password")}
 						aria-pressed={secret}
-						className={styles.tool}
+						className={styles.sign}
 						data-on={secret || undefined}
 						onClick={() => setSecret(!secret)}
+						title={t("password")}
 						type="button"
 					>
 						<Icon name="lock" />
-						{t("password")}
 					</button>
 					<span className={styles.grow} />
 					<button
-						className={styles.main}
+						aria-label={text.trim() === "" ? t("paste") : t("add")}
+						className={styles.send}
 						disabled={held === undefined}
 						onClick={() => void submit()}
+						title={text.trim() === "" ? t("paste") : t("add")}
 						type="button"
 					>
-						{text.trim() === "" ? t("paste") : t("add")}
+						<Icon name={text.trim() === "" ? "paste" : "send"} />
 					</button>
 				</div>
 				<input
@@ -533,6 +542,8 @@ const PATHS = {
 	trash: "M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13",
 	dots: "M6 12h.01M12 12h.01M18 12h.01",
 	edit: "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4",
+	paste: "M9 4.5h6v3H9zM9 6H7a2 2 0 00-2 2v11a2 2 0 002 2h10a2 2 0 002-2V8a2 2 0 00-2-2h-2M9 13h6M9 16.5h4",
+	send: "M12 19V5M6 11l6-6 6 6",
 } as const;
 type IconName = keyof typeof PATHS;
 

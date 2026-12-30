@@ -5,7 +5,7 @@ export const messages = scratchPlugin.messages({
 	en: {
 		app: "Scratch",
 		people: "Scratch is for people only.",
-		placeholder: "Type, or press Paste",
+		placeholder: "Type or paste",
 		file: "File",
 		password: "Password",
 		paste: "Paste",

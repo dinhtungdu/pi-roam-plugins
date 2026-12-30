@@ -47,21 +47,26 @@ button {
 	-webkit-tap-highlight-color: transparent;
 }
 
-/* The field: its focus shows on the whole box, never as a ring inside it. */
+/* The field, as Studio draws Pi's message box: a sheet of its own over the pane, which lifts as it is written in. Its focus
+ * shows on the whole sheet, never as a ring inside it. */
 .composer {
 	display: flex;
 	flex-direction: column;
 	padding: 8px;
 	border-radius: var(--scratch-field-radius);
-	background: var(--semantic-color-background-surface);
-	box-shadow: 0 0 0 1px var(--semantic-color-border-secondary);
-	transition: box-shadow 160ms ease;
+	background: var(--semantic-color-background-canvas);
+	box-shadow:
+		0 0 0 1px var(--semantic-color-border-secondary),
+		0 1px 1px rgb(0 0 0 / 3%),
+		0 2px 6px rgb(0 0 0 / 5%);
+	transition: box-shadow 260ms ease;
 }
 
 .composer:focus-within {
 	box-shadow:
 		0 0 0 1px var(--semantic-color-border-secondary),
-		0 2px 6px rgb(0 0 0 / 6%);
+		0 2px 4px rgb(0 0 0 / 4%),
+		0 10px 30px rgb(0 0 0 / 8%);
 }
 
 .composer[data-dragging] {
@@ -107,7 +112,63 @@ button {
 	flex: 1;
 }
 
-.tool,
+/* File and Password: grey signs alone, as the message box's own. */
+.sign {
+	display: grid;
+	flex: none;
+	place-items: center;
+	inline-size: var(--scratch-control);
+	block-size: var(--scratch-control);
+	padding: 0;
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-medium, 8px);
+	background: transparent;
+	color: var(--semantic-color-icon-secondary, var(--semantic-color-text-secondary));
+	cursor: pointer;
+	transition: background-color 160ms ease;
+}
+
+.sign:hover {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+}
+
+.sign:active {
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+
+.sign[data-on] {
+	color: var(--semantic-color-text-warning, #a8620a);
+}
+
+/* Paste, or Send once there are words: Studio's Send, round and ink, its sign alone. */
+.send {
+	display: grid;
+	flex: none;
+	place-items: center;
+	inline-size: var(--scratch-control);
+	block-size: var(--scratch-control);
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: var(--semantic-color-background-fill-primary);
+	color: var(--semantic-color-text-on-primary-fill);
+	cursor: pointer;
+	transition: scale 160ms ease;
+}
+
+.send:hover {
+	background: var(--semantic-color-background-fill-primary-hover);
+}
+
+.send:active {
+	scale: 0.92;
+}
+
+.send:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
 .act,
 .more,
 .undo {
@@ -126,27 +187,19 @@ button {
 	transition: background-color 160ms ease;
 }
 
-.tool .svg,
 .act .svg,
 .more .svg {
 	color: var(--semantic-color-icon-secondary, var(--semantic-color-text-secondary));
 }
 
-.tool:hover,
 .act:hover,
 .more:hover {
 	background: var(--semantic-color-background-fill-ghost-neutral-hover);
 }
 
-.tool:active,
 .act:active,
 .more:active {
 	background: var(--semantic-color-background-fill-ghost-neutral-active);
-}
-
-.tool[data-on],
-.tool[data-on] .svg {
-	color: var(--semantic-color-text-warning, #a8620a);
 }
 
 /* The one act of the page: ink. */
@@ -171,7 +224,7 @@ button {
 	cursor: default;
 }
 
-:is(.tool, .act, .more, .main, .undo, .press):focus-visible {
+:is(.sign, .send, .act, .more, .main, .undo, .press):focus-visible {
 	outline: 2px solid var(--semantic-color-focus-ring);
 	outline-offset: 2px;
 }
@@ -392,7 +445,7 @@ button {
 @media (prefers-reduced-motion: reduce) {
 	.composer,
 	.row,
-	.tool,
+	.sign,
 	.act,
 	.more {
 		transition: none;

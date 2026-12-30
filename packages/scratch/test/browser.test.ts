@@ -1,6 +1,6 @@
 // Scratch in a browser, as Tung uses it: add a text and a file, see both, take the file back, delete with Undo, and find
 // it all again on a second device. Skipped without PI_ROAM_BROWSER_TESTS=1 and CHROMIUM_BIN; SCRATCH_SHOTS=<folder> keeps
-// screenshots.
+// screenshots, SCRATCH_BESIDE=studio draws them with Studio on.
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { it } from "node:test";
@@ -9,11 +9,15 @@ import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
 import { BROWSER_SKIP, DESKTOP, openPage, owner, PHONE, type Viewport } from "@earendil-works/pi-roam/v1/testing";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
+const BESIDE = (process.env.SCRATCH_BESIDE ?? "")
+	.split(",")
+	.filter(Boolean)
+	.map((name) => fileURLToPath(new URL(`../../${name}/`, import.meta.url)));
 const APP = "/?app=tung.scratch.app";
 
 /** A page expression: the button reading `text`, clicked. */
 const press = (text: string) =>
-	`(() => { const b = [...document.querySelectorAll("button")].find((b) => (b.textContent.trim() || b.ariaLabel) === ${JSON.stringify(text)} && !b.disabled); b?.click(); return b !== undefined; })()`;
+	`(() => { const b = [...document.querySelectorAll("[data-tung-scratch] button")].find((b) => (b.textContent.trim() || b.ariaLabel) === ${JSON.stringify(text)} && !b.disabled); b?.click(); return b !== undefined; })()`;
 const rows = `document.querySelectorAll("[data-tung-scratch-item]").length`;
 
 for (const [name, viewport, scheme] of [
@@ -22,7 +26,7 @@ for (const [name, viewport, scheme] of [
 ] as [string, Viewport, "light" | "dark"][])
 	it(`adds, gives back and deletes, on a ${name}`, { skip: BROWSER_SKIP }, async () => {
 		const page = await openPage(
-			{ plugins: [ROOT], leaveOut: ["onboarding"], as: owner, viewport, colorScheme: scheme },
+			{ plugins: [ROOT, ...BESIDE], leaveOut: ["onboarding"], as: owner, viewport, colorScheme: scheme },
 			context,
 		);
 		const { browser } = page;
