@@ -73,8 +73,8 @@ export function usePlaces(): readonly Place[] {
 				// Only a form or a choice is answered by a message: no other drawing reads them, at every change of the page.
 				const answered = !writing && (text.includes("Form(") || text.includes("Choices("));
 				const said = answered ? after(block, transcript) : [];
-				const reply = lastOf(said, (one) => replyIn(text, one));
-				const picked = lastOf(said, (one) => choiceIn(text, one));
+				const reply = said.map((one) => replyIn(text, one)).find((one) => one !== undefined);
+				const picked = said.map((one) => choiceIn(text, one)).find((one) => one !== undefined);
 				if (
 					before?.code === text &&
 					before.writing === writing &&
@@ -171,14 +171,6 @@ function after(block: HTMLElement, transcript: HTMLElement): readonly string[] {
 		.filter((message) => (block.compareDocumentPosition(message) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0)
 		.map((message) => message.textContent ?? "")
 		.reverse();
-}
-
-function lastOf<T>(said: readonly string[], read: (text: string) => T | undefined): T | undefined {
-	for (const text of said) {
-		const found = read(text);
-		if (found !== undefined) return found;
-	}
-	return undefined;
 }
 
 /** Tells every element with words in `host` its own colour, again when its look changes (see `visuals.module.css`). */

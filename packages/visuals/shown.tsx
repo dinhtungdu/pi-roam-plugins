@@ -13,7 +13,6 @@ import {
 	type CSSProperties,
 	type FocusEvent,
 	memo,
-	useCallback,
 	useEffect,
 	useLayoutEffect,
 	useMemo,
@@ -72,21 +71,15 @@ const Shown = memo(function Shown({ place }: { readonly place: ShownPlace }) {
 	useLayoutEffect(() => {
 		paragraph.dataset.tungShown = stands;
 	}, [paragraph, stands]);
-	const has = useCallback(
-		(path: string, size: Size) => {
-			keepEnds([paragraph]);
-			sizes.set(sizeKey(place, path), size);
-			setSized((now) => ({ ...now, [path]: size }));
-		},
-		[paragraph, place],
-	);
-	const fails = useCallback(
-		(path: string) => {
-			keepEnds([paragraph]);
-			setBroken((now) => [...now, path]);
-		},
-		[paragraph],
-	);
+	const has = (path: string, size: Size) => {
+		keepEnds([paragraph]);
+		sizes.set(sizeKey(place, path), size);
+		setSized((now) => ({ ...now, [path]: size }));
+	};
+	const fails = (path: string) => {
+		keepEnds([paragraph]);
+		setBroken((now) => [...now, path]);
+	};
 	const items = there.flatMap(({ line, src, size, name }): Item[] =>
 		src === undefined || size === undefined ? [] : [{ src, ...size, alt: name, line }],
 	);
