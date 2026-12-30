@@ -13,7 +13,6 @@ import {
 	type CSSProperties,
 	type FocusEvent,
 	memo,
-	type SyntheticEvent,
 	useCallback,
 	useEffect,
 	useLayoutEffect,
@@ -267,12 +266,6 @@ function Picture({ name, src, eager, has, fails, opens }: Tile) {
 	);
 }
 
-/** The size of the film `event` is about, once it is read. */
-const sizeOf = ({ currentTarget }: SyntheticEvent<HTMLVideoElement>): Size => ({
-	width: currentTarget.videoWidth,
-	height: currentTarget.videoHeight,
-});
-
 function Film({ name, src, has, fails, opens }: Tile) {
 	const { t } = useMessages(messages);
 	const film = useRef<HTMLVideoElement>(null);
@@ -312,7 +305,9 @@ function Film({ name, src, has, fails, opens }: Tile) {
 					muted
 					onEnded={() => setPlays(false)}
 					onError={fails}
-					onLoadedMetadata={(event) => has(sizeOf(event))}
+					onLoadedMetadata={({ currentTarget: { videoWidth: width, videoHeight: height } }) =>
+						has({ width, height })
+					}
 					playsInline
 					preload="metadata"
 					ref={film}

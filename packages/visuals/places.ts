@@ -50,7 +50,6 @@ export function usePlaces(): readonly Place[] {
 			let changed = false;
 			const fresh: Place[] = [];
 			const seen = new Set<HTMLElement>();
-			const messages = [...document.querySelectorAll<HTMLElement>("[data-transcript-user]")];
 			for (const block of document.querySelectorAll<HTMLElement>(BLOCKS)) {
 				const code = block.querySelector("pre code");
 				const transcript = block.closest<HTMLElement>("[data-transcript]");
@@ -73,7 +72,7 @@ export function usePlaces(): readonly Place[] {
 				const before = known.get(block);
 				// Only a form or a choice is answered by a message: no other drawing reads them, at every change of the page.
 				const answered = !writing && (text.includes("Form(") || text.includes("Choices("));
-				const said = answered ? after(block, transcript, messages) : [];
+				const said = answered ? after(block, transcript) : [];
 				const reply = lastOf(said, (one) => replyIn(text, one));
 				const picked = lastOf(said, (one) => choiceIn(text, one));
 				if (
@@ -167,13 +166,9 @@ export function keepEnds(changing: readonly HTMLElement[]): void {
 }
 
 /** What `messages` after `block`, in its transcript, say: the latest first. */
-function after(block: HTMLElement, transcript: HTMLElement, messages: readonly HTMLElement[]): readonly string[] {
-	return messages
-		.filter(
-			(message) =>
-				(block.compareDocumentPosition(message) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0 &&
-				transcript.contains(message),
-		)
+function after(block: HTMLElement, transcript: HTMLElement): readonly string[] {
+	return [...transcript.querySelectorAll<HTMLElement>("[data-transcript-user]")]
+		.filter((message) => (block.compareDocumentPosition(message) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0)
 		.map((message) => message.textContent ?? "")
 		.reverse();
 }

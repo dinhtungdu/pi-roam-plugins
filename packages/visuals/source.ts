@@ -60,7 +60,9 @@ export function fieldsOf(root: unknown, name: string, state: Record<string, unkn
 		const live = typeof given === "object" && given !== null && "n" in given ? String(given.n) : undefined;
 		const label = typeof props.label === "string" && props.label !== "" ? props.label : undefined;
 		const key = [statementId, label].find((one) => one !== undefined && one in inForm);
-		const value = kept(live !== undefined ? state[live] : key !== undefined ? inForm[key] : given);
+		const stored = live !== undefined ? state[live] : key !== undefined ? inForm[key] : given;
+		// OpenUI keeps a field's value beside its component's name.
+		const value = typeof stored === "object" && stored !== null && "value" in stored ? stored.value : stored;
 		const option = Array.isArray(props.options) ? props.options.find((one) => one?.value === value) : undefined;
 		return [[label ?? wordsIn(live ?? statementId ?? typeName), option?.label ?? value]];
 	});
@@ -132,11 +134,6 @@ export function replyIn(code: string, text: string): Reply | undefined {
 		code.includes(call),
 	);
 	return fields.length > 0 || isButton ? { said, fields } : undefined;
-}
-
-/** A field's value, which OpenUI keeps beside its component's name. */
-function kept(field: unknown): unknown {
-	return typeof field === "object" && field !== null && "value" in field ? field.value : field;
 }
 
 function wordsOf(value: unknown): string {
