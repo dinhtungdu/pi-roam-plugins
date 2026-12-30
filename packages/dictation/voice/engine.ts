@@ -32,7 +32,7 @@ import { type Watchable, withAbortSignal } from "@earendil-works/pi-roam/v1";
 import type { Action, ConversationView } from "@earendil-works/pi-roam/v1/web";
 import { responses } from "./answers.ts";
 import { BargeInDetector, type BargeInPhase, Pcm16kResampler } from "./barge-in.ts";
-import { CHIME_MS, chime } from "./chime.ts";
+import { armChime, CHIME_MS, chime } from "./chime.ts";
 import { ECHO_TAIL_MS, Interruption, meaningful } from "./interruption.ts";
 import { Near } from "./near.ts";
 import { SpeechPlayback } from "./playback.ts";
@@ -407,10 +407,7 @@ export class VoiceEngine {
 		this.#running = true;
 		this.error = undefined;
 		this.audioBlocked = false;
-		// Its own chime isn't speech.
-		chime("on", () => {
-			this.#ignoreMicUntil = Math.max(this.#ignoreMicUntil, Date.now() + CHIME_MS);
-		});
+		armChime();
 		this.#set("connecting");
 		this.#baseline = undefined;
 		this.#skip.clear();
@@ -441,6 +438,10 @@ export class VoiceEngine {
 			// mode). Still within the tap's activation where the permission was given before: unlocked now; else the
 			// audio waits for the next tap (`audioBlocked`).
 			this.#playback.unlock();
+			// Its own chime isn't speech.
+			chime("on", this.#playback.context(), () => {
+				this.#ignoreMicUntil = Math.max(this.#ignoreMicUntil, Date.now() + CHIME_MS);
+			});
 			this.#log(`local STT started: browserRate=${micAudioContext.sampleRate} ${this.#describe(micAudioContext)}`);
 			// A suspended microphone context stops the microphone (its processor no longer runs).
 			micAudioContext.onstatechange = () => {
