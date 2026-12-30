@@ -6,14 +6,13 @@
 // opened stands on it, as Choose model does. On a desktop the box is Pi's own, and that line always there in Coding; in a chat
 // another app shows it is as on a phone. A small pane (`data-studio-small-chat`) has the phone's row on a desktop too: there the
 // cursor may be in the box while it is at rest, and the first letter opens it.
-import { Button, Composer, IconButton } from "@earendil-works/elanor-react";
+import { Composer, IconButton } from "@earendil-works/elanor-react";
 import { createPortal, KeyboardIcon, useMessages, useSheet } from "@earendil-works/pi-roam/v1/web";
 import { usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
 import type { AttacherProps } from "@earendil-works/pi-roam/v1/web/transcript";
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useUnread } from "./awake.ts";
 import styles from "./chat-foot.module.css";
-import * as clip from "./clip.ts";
 import { LineShown } from "./line-shown.ts";
 import { messages } from "./messages.ts";
 
@@ -52,12 +51,9 @@ export function ChatFoot({ report }: AttacherProps) {
 			<span hidden ref={find} />
 			{foot === undefined ? null : small ? (
 				<Foot foot={foot} phone={phone} />
-			) : (
-				<>
-					<Paste foot={foot} focus={() => toEnd(textOf(foot))} shown={true} />
-					{foot.closest("[data-coding-app]") === null ? <Line foot={foot} /> : null}
-				</>
-			)}
+			) : foot.closest("[data-coding-app]") === null ? (
+				<Line foot={foot} />
+			) : null}
 		</>
 	);
 }
@@ -262,52 +258,8 @@ function Foot({ foot, phone }: { readonly foot: HTMLElement; readonly phone: boo
 						</IconButton>,
 						keys,
 					)}
-			<Paste foot={foot} focus={write} shown={open} />
 		</>
 	);
-}
-
-/** Something new copied, offered over the open box: the keyboard stays the keyboard, as one may not want to paste it. */
-function Paste({
-	foot,
-	focus,
-	shown,
-}: {
-	readonly foot: HTMLElement;
-	readonly focus: () => void;
-	readonly shown: boolean;
-}) {
-	const { t } = useMessages(messages);
-	const copied = useSyncExternalStore(clip.subscribe, clip.copied);
-	const chip = useChipPlace(foot);
-	useEffect(() => {
-		const byHand = (event: Event) => event.isTrusted && event.target === textOf(foot) && clip.pastedByHand();
-		foot.addEventListener("paste", byHand);
-		return () => foot.removeEventListener("paste", byHand);
-	}, [foot]);
-	const paste = () => {
-		const field = textOf(foot);
-		if (field === null) return;
-		if (document.activeElement !== field) focus();
-		clip.pasteInto(field);
-	};
-	return chip === undefined || !shown || !copied
-		? null
-		: createPortal(
-				<Button
-					className={styles.paste}
-					data-studio-paste=""
-					density="compact"
-					hierarchy="secondary"
-					iconStart={<PasteIcon />}
-					onClick={paste}
-					// The cursor stays in the box, and a phone's keyboard up.
-					onPointerDown={(event) => event.preventDefault()}
-				>
-					{t("paste")}
-				</Button>,
-				chip,
-			);
 }
 
 /** The cursor at the end of the box. */
@@ -317,28 +269,6 @@ function toEnd(field: HTMLElement | null): void {
 	getSelection()?.selectAllChildren(field);
 	getSelection()?.collapseToEnd();
 }
-
-/** An element of ours over the box, for Paste. */
-function useChipPlace(foot: HTMLElement): HTMLElement | undefined {
-	const [place, setPlace] = useState<HTMLElement>();
-	useEffect(() => {
-		const composer = foot.querySelector("[data-composer]");
-		if (composer === null) return;
-		const made = document.createElement("div");
-		made.className = styles.chip ?? "";
-		composer.before(made);
-		setPlace(made);
-		return () => made.remove();
-	}, [foot]);
-	return place;
-}
-
-/** Elanor's ContentPasteIcon (Material Symbols, Apache-2.0), which Pi's API doesn't give, at KeyboardIcon's size. */
-const PasteIcon = () => (
-	<svg aria-hidden="true" fill="currentColor" height={20} viewBox="0 -960 960 960" width={20}>
-		<path d="M216-144q-29.7 0-50.85-21.15Q144-186.3 144-216v-528q0-29.7 21.15-50.85Q186.3-816 216-816h171q8-31 33.5-51.5T480-888q34 0 59.5 20.5T573-816h171q29.7 0 50.85 21.15Q816-773.7 816-744v528q0 29.7-21.15 50.85Q773.7-144 744-144H216Zm0-72h528v-528h-72v120H288v-120h-72v528Zm263.79-528q15.21 0 25.71-10.29t10.5-25.5q0-15.21-10.29-25.71t-25.5-10.5q-15.21 0-25.71 10.29t-10.5 25.5q0 15.21 10.29 25.71t25.5 10.5Z" />
-	</svg>
-);
 
 const textOf = (foot: HTMLElement) => foot.querySelector<HTMLElement>("[data-message]");
 

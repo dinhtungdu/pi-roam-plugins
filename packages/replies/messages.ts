@@ -17,5 +17,6 @@ export const messages = repliesPlugin.messages({
 		open: (name: string) => `Open ${name}`,
 		next: "Next session",
 		nextIs: (name: string) => `Next: ${name}`,
+		paste: "Paste",
 	},
 });

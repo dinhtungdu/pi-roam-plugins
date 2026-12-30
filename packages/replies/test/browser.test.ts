@@ -389,3 +389,67 @@ it(
 		}
 	},
 );
+
+it("has Paste first while something new is copied, also with no other pill", { skip: BROWSER_SKIP }, async () => {
+	const page = await openPage(
+		{ plugins: [ROOT, TEST_MODEL_PROVIDER], as: owner, viewport: DESKTOP, colorScheme: "light" },
+		context,
+	);
+	const { browser, server } = page;
+	const PASTE = "[data-tung-replies] [data-tung-paste]";
+	const pasteShown = `document.querySelector(${JSON.stringify(PASTE)}) !== null`;
+	// The Android app's bridge, as `apps/android` gives it.
+	const copy = (at: string, text: string) =>
+		browser.evaluate(`(() => {
+			window.PiRoamApp = { clip: () => ${JSON.stringify(at)}, paste: () => JSON.stringify({ text: ${JSON.stringify(text)}, files: [] }) };
+			dispatchEvent(new Event("piroamclipboard"));
+		})()`);
+	const shot = async (name: string) => {
+		if (process.env.REPLIES_SHOTS === undefined) return;
+		await new Promise((resolve) => setTimeout(resolve, 1_200));
+		await browser.screenshot(join(process.env.REPLIES_SHOTS, `${name}.png`));
+	};
+	try {
+		await page.open(`/?app=${CodingApp}`);
+		await browser.wait(`document.querySelector("[data-coding-rail]") !== null`);
+		const root = await browser.evaluate<WorkspaceId>(
+			`document.querySelector("[data-coding-rail]").dataset.codingRail`,
+		);
+		const script = [JSON.stringify({ key: KEY, replies: REPLIES }), "Done.", "Done again."];
+		const provider = await testModelProvider(server, { workspace: root, by: page.as, script }, context);
+		await server.host.root(async (ctx) => {
+			const by = { kind: "person", person: page.as.person } as const;
+			const model = { provider, model: ids.model("faux-1"), thinking: "off" } as const;
+			const input = { workspace: root, name: "Paste first", input: { model }, by };
+			await makeWorkspace(await ctx.get(Things, {}), SessionWorkspace, input, ctx);
+		}, context);
+		const row = `[...document.querySelectorAll("[data-coding-sidebar] a")].find((a) => a.textContent.includes("Paste first"))`;
+		await browser.wait(`${row} !== undefined`);
+		await browser.evaluate(`${row}.click()`);
+		await browser.wait(`document.querySelector(${JSON.stringify(BOX)}) !== null`);
+
+		// Nothing answered yet: Paste alone.
+		await copy("text/plain:1", "copied words");
+		await browser.wait(pasteShown);
+		await browser.click(PASTE);
+		await browser.wait(
+			`document.querySelector(${JSON.stringify(BOX)}).textContent.includes("copied words") && !(${pasteShown})`,
+		);
+
+		// With replies, it is the first pill.
+		await browser.click("[data-coding-session] [data-composer-send]");
+		await browser.wait(shows(...REPLIES));
+		await copy("text/plain:2", "more words");
+		await browser.wait(pasteShown);
+		assert.equal(
+			await browser.evaluate(
+				`document.querySelector("[data-tung-replies] fieldset").firstElementChild.matches("[data-tung-paste]")`,
+			),
+			true,
+		);
+		await shot("paste-first");
+		assert.deepEqual(browser.errors, []);
+	} finally {
+		await page.close(context);
+	}
+});

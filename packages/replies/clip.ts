@@ -1,6 +1,6 @@
-// What was copied and not yet pasted into a message box, for the phone's row to offer (`chat-foot.tsx`). The Android app says
-// it (`PiRoamApp` in `apps/android`), without reading it until it is pasted; a browser reads it once allowed to, which it is
-// asked the first time something is pasted into the box by hand. Safari asks at every read, so there nothing is looked at.
+// What was copied and not yet pasted, for Paste, the first pill (`pills.tsx`). The Android app says it (`PiRoamApp` in
+// `apps/android`), without reading it until it is pasted; a browser reads it once allowed to, which it is asked the first
+// time something is pasted on the page by hand. Safari asks at every read, so there nothing is looked at.
 
 /** The Android app's: `clip` names what is copied ("image:1767100000000") or nothing; `paste` gives it, as `Pasted`. */
 interface App {
@@ -66,6 +66,9 @@ export async function check(): Promise<void> {
 const watch = () => {
 	const visible = () => document.visibilityState === "visible" && check();
 	addEventListener("focus", check);
+	// A paste by hand: what it pasted is done with, and a browser that may still ask is asked now, while it means something.
+	const byHand = (event: Event) => event.isTrusted && pastedByHand();
+	document.addEventListener("paste", byHand);
 	// Copied on the page itself, which is in the clipboard once the event is over.
 	const copiedHere = () => setTimeout(check);
 	document.addEventListener("copy", copiedHere);
@@ -75,6 +78,7 @@ const watch = () => {
 	document.addEventListener("visibilitychange", visible);
 	return () => {
 		removeEventListener("focus", check);
+		document.removeEventListener("paste", byHand);
 		document.removeEventListener("copy", copiedHere);
 		document.removeEventListener("cut", copiedHere);
 		removeEventListener("piroamclipboard", check);
@@ -127,7 +131,7 @@ async function take(): Promise<DataTransfer | undefined> {
 	return data.items.length > 0 ? data : undefined;
 }
 
-/** Pastes what is copied into `field`, which has the cursor, as a paste by hand would. */
+/** Pastes what is copied into `field`, which has the cursor, as a paste by hand would (its event is no trusted one). */
 export async function pasteInto(field: HTMLElement): Promise<void> {
 	const data = await take().catch(() => undefined);
 	if (data !== undefined)
@@ -135,8 +139,7 @@ export async function pasteInto(field: HTMLElement): Promise<void> {
 	await done();
 }
 
-/** A paste by hand: what it pasted is done with, and a browser that may still ask is asked now, while it means something. */
-export async function pastedByHand(): Promise<void> {
+async function pastedByHand(): Promise<void> {
 	if (!hasApp() && (await allowed()) === "prompt") await navigator.clipboard.read().catch(() => undefined);
 	await done();
 }

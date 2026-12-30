@@ -20,9 +20,19 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import { FileLinks } from "@earendil-works/pi-roam/v1/web/files";
 import type { ComposerButtonProps } from "@earendil-works/pi-roam/v1/web/transcript";
-import { type MouseEvent, type TouchEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+	type MouseEvent,
+	type TouchEvent,
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+	useSyncExternalStore,
+} from "react";
 import { focusAboveKeyboard } from "./above-keyboard.ts";
 import { useArchive } from "./archive.tsx";
+import * as clip from "./clip.ts";
 import { Fitting, MyChoice, Replies, type Step, type Suggested } from "./contract.ts";
 import type { Asks, PillAction, Stuck, Where } from "./contract.web.ts";
 import { hush, say } from "./done.tsx";
@@ -37,7 +47,7 @@ type Writes = Pick<ComposerButtonProps, "insert" | "focus">;
 export function ReplyPills({ where, insert, focus }: ComposerButtonProps) {
 	const { session, conversation } = where;
 	// A new session's composer: nothing was answered yet.
-	if (session === undefined || conversation === undefined) return null;
+	if (session === undefined || conversation === undefined) return <PasteRow focus={focus} />;
 	return <Suggestions conversation={conversation} focus={focus} insert={insert} session={session} />;
 }
 
@@ -60,7 +70,7 @@ function Suggestions({
 	const { suggested = null, stepsOf } = hold.kind === "ready" ? hold.held.data : {};
 	const send = feed.kind === "ready" ? feed.held.can.send : undefined;
 	useTakesNextSteps(session, conversation, send === undefined ? undefined : off ? "off" : stepsOf);
-	if (!suggested || send === undefined) return null;
+	if (!suggested || send === undefined) return <PasteRow focus={writes.focus} />;
 	return (
 		<Pills
 			conversation={conversation}
@@ -118,9 +128,15 @@ function Pills({
 		return fitting.ids?.includes(action) && actions?.has(action) ? [{ ...step, action }] : [];
 	});
 	const { settled, tell } = useSettled(shown.filter(({ kind }) => kind === "do").length);
-	if (sent) return null;
+	if (sent) return <PasteRow focus={focus} />;
 	// Not one after the other: the row would move under the finger.
-	if (shown.length === 0 || fitting.ids === undefined) return mark;
+	if (shown.length === 0 || fitting.ids === undefined)
+		return (
+			<>
+				{mark}
+				<PasteRow focus={focus} />
+			</>
+		);
 	return (
 		<div className={styles.replies} data-studio-rests="" data-tung-replies="" ref={row}>
 			{mark}
@@ -135,6 +151,7 @@ function Pills({
 						if (event.deltaX === 0) event.currentTarget.scrollLeft += event.deltaY;
 					}}
 				>
+					<PastePill focus={focus} />
 					{shown.map((step) =>
 						step.kind === "say" ? (
 							<Pill
@@ -175,6 +192,53 @@ function Pills({
 		</div>
 	);
 }
+
+const useCopied = () => useSyncExternalStore(clip.subscribe, clip.copied);
+
+/** The row with Paste alone, where there is nothing else to offer. */
+function PasteRow({ focus }: Pick<Writes, "focus">) {
+	const { t } = useMessages(messages);
+	if (!useCopied()) return null;
+	return (
+		<div className={styles.replies} data-studio-rests="" data-tung-replies="">
+			<fieldset aria-label={t("suggested")} className={styles.pills}>
+				<PastePill focus={focus} />
+			</fieldset>
+		</div>
+	);
+}
+
+/** Paste, first in the row while something is copied and not yet pasted, as far as the browser can tell. */
+function PastePill({ focus }: Pick<Writes, "focus">) {
+	const { t } = useMessages(messages);
+	const copied = useCopied();
+	if (!copied) return null;
+	const paste = () => {
+		focus();
+		const field = document.activeElement;
+		if (field instanceof HTMLElement && field.isContentEditable) void clip.pasteInto(field);
+	};
+	return (
+		<Chip.Root
+			className={styles.pill}
+			data-tung-paste=""
+			render={<button onClick={paste} type="button" />}
+			variant="soft"
+		>
+			<span className={styles.sign}>
+				<PasteIcon />
+			</span>
+			<Chip.Label>{t("paste")}</Chip.Label>
+		</Chip.Root>
+	);
+}
+
+/** Elanor's ContentPasteIcon (Material Symbols, Apache-2.0), which Pi's API doesn't give. */
+const PasteIcon = () => (
+	<svg aria-hidden="true" fill="currentColor" height={20} viewBox="0 -960 960 960" width={20}>
+		<path d="M216-144q-29.7 0-50.85-21.15Q144-186.3 144-216v-528q0-29.7 21.15-50.85Q186.3-816 216-816h171q8-31 33.5-51.5T480-888q34 0 59.5 20.5T573-816h171q29.7 0 50.85 21.15Q816-773.7 816-744v528q0 29.7-21.15 50.85Q773.7-144 744-144H216Zm0-72h528v-528h-72v120H288v-120h-72v528Zm263.79-528q15.21 0 25.71-10.29t10.5-25.5q0-15.21-10.29-25.71t-25.5-10.5q-15.21 0-25.71 10.29t-10.5 25.5q0 15.21 10.29 25.71t25.5 10.5Z" />
+	</svg>
+);
 
 /**
  * The actions that may be done in `session` now, looked at as the row comes, as the person comes back to the page, and
