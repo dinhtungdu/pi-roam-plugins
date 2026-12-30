@@ -155,6 +155,7 @@ function askedIn({ question, choices }: Record<string, unknown>): string {
 }
 
 const WHY: Readonly<Record<Ability, string>> = {
+	read: "It reads what was said in other sessions.",
 	work: "It starts a session or gives one work.",
 	write: "It writes in another session.",
 	settings: "It changes how something is set here.",

@@ -12,6 +12,7 @@ export const messages = assistantsPlugin.messages({
 		permissions: "Permissions",
 		hint: (name: string) => `What ${name} may do`,
 		beyond: "In browsers and other apps, this is a request, not a block.",
+		read: "Read other sessions",
 		work: "Give sessions work",
 		write: "Write in other sessions",
 		settings: "Change settings",

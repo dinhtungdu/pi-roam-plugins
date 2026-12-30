@@ -14,6 +14,9 @@ Personal assistants you can call from any page. For now there is one: Alfred, a 
   The tutor still does the teaching and grading.
 - **He looks after sessions.** Ask for something and he gives a session the job, checks the result and tells you when it is done or
   needs you. He sends work back at most three times by himself. He stays out of what you write there.
+- **He recalls other sessions.** Ask "do you remember when we built X?" and he searches and reads what was said in your sessions, in
+  every project, as you may read them. Only he can: other agents see no session but their own. **Read other sessions** in Permissions
+  switches it.
 - **He remembers** things on one page, "What Alfred remembers". You can edit it under Memory.
 - **He reminds you**, if the Automation plugin is on. With Notify, reminders reach your phone.
 - **He stands at the top of his popup** and shows how things are: tea when free, a covered tray while working, a letter for a new answer,
@@ -27,7 +30,7 @@ the quote in his message box, not sent. It draws nothing where there is nobody t
 
 ## Permissions
 
-Open **Permissions** in his menu. You choose Free, Ask me or Never for each: give sessions work, write in other sessions, change
+Open **Permissions** in his menu. You choose Free, Ask me or Never for each: read other sessions, give sessions work, write in other sessions, change
 settings, delete, write to other people. The last two start as Ask me.
 
 A call that needs your yes waits on Pi's approval card, which only an Admin can answer. `abilities.ts` recognises calls by Pi's tools
@@ -53,6 +56,7 @@ The plugin stores only his memory. His model is the default for new sessions; ch
 | `worker.ts`, `persona.ts` | His instructions, what you are looking at, calls that wait for a yes, and how each session's run ended |
 | `abilities.ts`, `permissions.tsx` | Sort calls by permission, and the sheet to set them |
 | `caring.ts`, `caring-tools.ts` | The sessions he looks after. He catches up on what ended while Pi was off |
+| `recall.ts` | Searching and reading your other sessions, as you |
 | `assistants.tsx`, `place.ts`, `to-write.ts`, `looking.ts` | The face in the bar, the popup and what he is told about the page |
 | `ask.ts`, `quote.tsx` | Asking him about words on the page |
 | `figure.tsx`, `face.tsx`, `props.ts`, `bubble.tsx`, `mine.ts` | His drawings and speech |

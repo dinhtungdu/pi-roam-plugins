@@ -41,6 +41,7 @@ it("knows which say a call falls under", () => {
 	const of = (name: string, args = {}) => needOf(name, args, "his-page")?.ability;
 	assert.equal(of("pi__sessions__session__make"), "work");
 	assert.equal(of("tung__assistants__sessions__hand_over"), "work");
+	assert.equal(of("tung__assistants__sessions__search"), "read");
 	assert.equal(of("pi__agent_to_agent__messages__send"), "write");
 	assert.equal(of("pi__agent_to_agent__messages__answer"), undefined);
 	assert.equal(of("pi__sessions__session__configure"), "settings");

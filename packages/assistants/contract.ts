@@ -15,6 +15,7 @@ import {
 import { Ability, May, Say } from "./abilities.ts";
 import { messages } from "./messages.ts";
 import { assistantsPlugin } from "./plugin.ts";
+import { Found, Read, ReadFrom, SearchFor } from "./recall.ts";
 
 export const SELECTED_MAX = 4_000;
 
@@ -62,7 +63,7 @@ export const TASK_MAX = 50_000;
 
 /** What a session's own worker asks and tells of the assistants: whose it is (`character` `""` in all but theirs), and how it went. */
 export const Whose = assistantsPlugin.remote("whose", {
-	version: 2,
+	version: 3,
 	params: { session: SessionId },
 	hostAddress: () => Server(),
 	admission: obj({}),
@@ -79,6 +80,9 @@ export const Whose = assistantsPlugin.remote("whose", {
 			obj({ name: str(), rounds: int() }),
 		),
 		letGo: method(obj({ session: SessionId }), bool()),
+		/** What was said in the person's other sessions, and around one of its messages: as the person, in his session alone. */
+		search: method(SearchFor, Found),
+		read: method(ReadFrom, Read),
 		/** A run of the calling session's main conversation ended. */
 		ended: method(Ended),
 	},

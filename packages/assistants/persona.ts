@@ -13,6 +13,7 @@ const SAYS = {
 	never: "never, whoever asks for it; the person can change that under Permissions in your menu",
 } as const;
 const KINDS = {
+	read: "Search and read what was said in the person's other sessions",
 	work: "Start a session and give it work",
 	write: "Write in another session, or stop it",
 	settings: "Change how something is set here: settings, names, places, plugins",

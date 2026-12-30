@@ -7,17 +7,26 @@ import { obj, oneOf, type Static } from "@earendil-works/pi-roam/v1";
 export const Say = oneOf("free", "ask", "never");
 export type Say = Static<typeof Say>;
 
-/** `work`: start sessions and give them work; `write`: write in others or stop them; `people`: reach another person, or let one in. */
-export const ABILITIES = ["work", "write", "settings", "delete", "people"] as const;
+/** `read`: search and read what was said in other sessions; `work`: start sessions and give them work; `write`: write in others or stop them; `people`: reach another person, or let one in. */
+export const ABILITIES = ["read", "work", "write", "settings", "delete", "people"] as const;
 export type Ability = (typeof ABILITIES)[number];
 export const Ability = oneOf(...ABILITIES);
-export const May = obj({ work: Say, write: Say, settings: Say, delete: Say, people: Say });
+export const May = obj({ read: Say, work: Say, write: Say, settings: Say, delete: Say, people: Say });
 export type May = Static<typeof May>;
 
-export const AT_FIRST: May = { work: "free", write: "free", settings: "free", delete: "ask", people: "ask" };
+export const AT_FIRST: May = {
+	read: "free",
+	work: "free",
+	write: "free",
+	settings: "free",
+	delete: "ask",
+	people: "ask",
+};
 
 /** Pi's and our own tools by their whole names. His own reminders, his memory, and what an archive brings back, are nobody's say. */
 const TOOLS: Readonly<Record<string, Ability>> = {
+	tung__assistants__sessions__search: "read",
+	tung__assistants__sessions__read: "read",
 	pi__sessions__session__make: "work",
 	pi__coding__project__make: "work",
 	tung__coordinator__workspace__make: "work",

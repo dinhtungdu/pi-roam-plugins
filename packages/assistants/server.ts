@@ -38,6 +38,7 @@ import { MayI, MyAssistants, Whose } from "./contract.ts";
 import { messages } from "./messages.ts";
 import { memoryFirst } from "./persona.ts";
 import { assistantsPlugin } from "./plugin.ts";
+import { read, search } from "./recall.ts";
 import { serveShare } from "./share.ts";
 import { SpeaksTo } from "./speaks-to.ts";
 import { type HouseRow, Houses, mayOf, serveHouses } from "./store.ts";
@@ -55,6 +56,16 @@ export default defineFacet((host, self) => {
 		({ session }, _principal, _admitted, self) => {
 			const houses = self.get(Houses, {});
 			const runtime = self.registry(ServerRuntime);
+			/** The person whose assistant lives here; only an assistant's session has one. */
+			const personAt = async (ctx: Server): Promise<Person> => {
+				const [house] = (await houses.rows.at.page({ session }, 1, ctx)).items;
+				if (house === undefined) throw forbidden("assistants: only an assistant reads other sessions");
+				return { kind: "person", person: house.person, name: "" };
+			};
+			const as =
+				(ctx: Server) =>
+				<T>(fn: (ctx: Server) => Promise<T>, principal: Person) =>
+					runtime.value.host.root(fn, ctx, { principal });
 			return {
 				now: async (_args, ctx) => {
 					const [house] = (await houses.rows.at.page({ session }, 1, ctx)).items;
@@ -75,6 +86,8 @@ export default defineFacet((host, self) => {
 					}, ctx);
 				},
 				handOver: (given, ctx) => runtime.value.host.root((server) => handOver(session, given, server), ctx),
+				search: async (args, ctx) => search(as(ctx), await personAt(ctx), session, args),
+				read: async (args, ctx) => read(as(ctx), await personAt(ctx), args),
 				letGo: async ({ session: other }, ctx) => {
 					const [care] = (await houses.cares.one.page({ session: other }, 1, ctx)).items;
 					if (care?.by !== session) return false;
