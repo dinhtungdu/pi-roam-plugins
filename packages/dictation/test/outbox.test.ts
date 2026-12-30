@@ -122,7 +122,8 @@ it("keeps two in the order they were said, and doesn't hold up another conversat
 
 it("goes on with it in a Pi started anew, and tries again what fails for a moment", async () => {
 	const before = await fresh();
-	before.now.ready = new Promise(() => {});
+	const { promise, resolve } = Promise.withResolvers<void>();
+	before.now.ready = promise;
 	await before.put(ONE, 0, 1);
 	await before.outbox.take(ANN, ONE, order());
 	await before.put(TWO, 0, 2);
@@ -133,6 +134,7 @@ it("goes on with it in a Pi started anew, and tries again what fails for a momen
 	await until(() => next.sent.length === 2);
 	assert.deepEqual(words(next.sent), ["1", "2"]);
 	assert.equal(before.sent.length, 0);
+	resolve();
 });
 
 it("brings back what isn't sent, with why, and keeps all of it", async () => {
