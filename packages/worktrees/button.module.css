@@ -15,7 +15,7 @@
 	white-space: nowrap;
 }
 
-.button > :has(> svg) {
+.button > [class*="button-module_icon"] {
 	align-self: center;
 	inline-size: 16px;
 	block-size: 16px;
@@ -48,12 +48,12 @@
 }
 
 /* It was to have a copy and has none. */
-.button[data-tung-worktree-wrong] > :has(> svg) {
+.button[data-tung-worktree-wrong] > [class*="button-module_icon"] {
 	color: var(--semantic-color-icon-on-secondary-fill-warning);
 }
 
 .button[class]:is(:hover, [aria-pressed="true"]),
-.button:is(:hover, [aria-pressed="true"]) > :has(> svg) {
+.button:is(:hover, [aria-pressed="true"]) > [class*="button-module_icon"] {
 	color: var(--semantic-color-text-primary);
 }
 

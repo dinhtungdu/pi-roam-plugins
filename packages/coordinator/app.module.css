@@ -235,7 +235,7 @@
 }
 
 /* The name stands over it already. */
-.frame :has(> [data-coding-session-header]) {
+.frame [class*="_frameHead"]:has(> [data-coding-session-header]) {
 	display: none;
 }
 
@@ -692,7 +692,7 @@
 
 /* A thread's report in the chat: Pi's bubble and the sender's line over it give way to one line. */
 :root:root [data-transcript-user]:has(.report),
-:root:root [data-transcript-user] > :has(.report) {
+:root:root [data-transcript-user] > [class*="_rows_bubble"]:has(.report) {
 	display: block;
 	max-inline-size: none;
 	padding: 0;

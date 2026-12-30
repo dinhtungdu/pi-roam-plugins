@@ -15,6 +15,12 @@ const AREAS =
 	'textarea[class*="text-area-module_textarea"]:not([class*="text-area-module_monospace"], [spellcheck="false"], [data-html-widgets-make] *)';
 
 type Place = { readonly key: number; readonly area: HTMLTextAreaElement; readonly host: HTMLElement };
+/** On the field's parent, which the row is laid in: a `:has()` asking for it was tried on every element of the page. */
+const HOLDS = "data-tung-dictate-area";
+const leave = ({ host }: Place) => {
+	host.parentElement?.removeAttribute(HOLDS);
+	host.remove();
+};
 let keys = 0;
 
 /** What was said in a field that is gone, by where it is for: it waits there for the next one. */
@@ -38,10 +44,11 @@ export function Areas() {
 					host.className = styles.foot ?? "";
 					area.style.setProperty("--tung-rows", String(area.rows));
 					area.after(host);
+					area.parentElement?.setAttribute(HOLDS, "");
 					return { key: keys++, area, host };
 				});
 			if (fresh.length === 0 && stay.length === known.length) return;
-			for (const place of known) if (!stay.includes(place)) place.host.remove();
+			for (const place of known) if (!stay.includes(place)) leave(place);
 			known = [...stay, ...fresh];
 			setPlaces(known);
 		};
@@ -50,7 +57,7 @@ export function Areas() {
 		look();
 		return () => {
 			page.disconnect();
-			for (const { host } of known) host.remove();
+			for (const place of known) leave(place);
 		};
 	}, []);
 	return places.map(({ key, area, host }) => createPortal(<Foot area={area} host={host} />, host, String(key)));

@@ -1,9 +1,14 @@
+.add,
+.add > * {
+	min-inline-size: 0;
+}
+
 /* The recording takes the row's whole room, its ends where Attach and Send were; those wait under it. */
-:has(> * > .bar) {
+[class*="_composer_controls"]:has(> * > .bar) {
 	position: relative;
 }
 
-:has(> * > .bar) > * {
+[class*="_composer_controls"]:has(> * > .bar) > * {
 	visibility: hidden;
 }
 
@@ -17,7 +22,7 @@
 }
 
 /* What went wrong is as long as it is: the row grows with its words, and the rest is out of it meanwhile. */
-:has(> * > .wrong) > :not(:has(> .wrong)) {
+[class*="_composer_controls"]:has(> * > .wrong) > :not([class*="_composer_entry"]:has(> .wrong)) {
 	display: none;
 }
 
@@ -43,7 +48,7 @@
 }
 
 /* A second tap on Send finds nothing under it: Pi has Stop there while an agent works. */
-:has(> * > .spent) {
+[class*="_composer_controls"]:has(> * > .spent) {
 	position: relative;
 }
 
@@ -178,11 +183,6 @@
 .offer > time,
 .again {
 	flex: none;
-}
-
-.add,
-.add > * {
-	min-inline-size: 0;
 }
 
 .add[class] {

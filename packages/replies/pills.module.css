@@ -20,7 +20,7 @@
  * It stays one line: a second would lie on the answer's last words, as the list keeps the room of one. The names and
  * the subagents' bar get shorter instead.
  */
-[data-main-foot]:has(.replies .pill) > :has(> [data-coding-here]) {
+[data-main-foot]:has(.replies .pill) > [class*="_coding_dockLine"]:has(> [data-coding-here]) {
 	flex-wrap: nowrap;
 
 	& > [data-coding-here]:has([data-coding-here-part="here"]) {
@@ -60,7 +60,7 @@
 		padding-inline-end: var(--replies-icons);
 	}
 
-	& > :has(> [data-coding-here]) {
+	& > [class*="_coding_dockLine"]:has(> [data-coding-here]) {
 		gap: 0;
 		inset-block: 0 auto;
 		/* Out to the field's edge, where the field hangs out. */
@@ -70,7 +70,7 @@
 	}
 
 	/* No fade: nothing scrolls under them. */
-	& > :has(> [data-coding-here])::before {
+	& > [class*="_coding_dockLine"]:has(> [data-coding-here])::before {
 		content: none;
 	}
 
@@ -108,7 +108,7 @@
 }
 
 [data-attach-drop]:has(.replies .pill):not(:has([data-subagents-bar], [data-coding-here-part]))
-	> :has([data-main-foot]) {
+	> [class*="_coding_conversation"]:has([data-main-foot]) {
 	--transcript-dock-overlap: 0px;
 }
 

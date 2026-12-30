@@ -279,7 +279,9 @@
 
 /* It is one line, however long a name in it is: beside a plugin's button the model's asks for less and grows to its full
  * length while there is room. Pi puts the row's end on a second line instead. How a button gives way is its own. */
-:root [data-composer-footer]:has(> [class*="_composer_entry"] > *) > :has(> [data-providers-picker]) {
+:root
+	[data-composer-footer]:has(> [class*="_composer_entry"] > *)
+	> :is([class*="_footer_pickers"], [data-composer-footer]):has(> [data-providers-picker]) {
 	flex: 1000 1 8rem;
 	max-inline-size: max-content;
 }

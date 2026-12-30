@@ -42,7 +42,7 @@
 		}
 	}
 
-	& label > :has([data-coding-answer]) {
+	& label > [class*="selection-control-and-label-module_control"]:has([data-coding-answer]) {
 		margin-inline-start: -4px;
 	}
 }

@@ -112,6 +112,10 @@ first, as the two often differ.
 
 - **`:has()` can be slow.** One that looked for a bare element (`:not(:has(button))`), in a rule with others nested in it, cost Safari 0.3 s for each long chat
   (3771e4a). Remove rules one by one to find such a one. In Chrome, any of four `:has()` rules of Pi's restyles the whole page at each change.
+- **A `:has()` needs something before it** (30 December 2026). `:has(> x)` alone, or `> :not(:has(x))`, is tried on every element, and then
+  almost any change, a streamed word or a sheet opening, restyles the whole page in Chrome. Put a class or attribute in front
+  (`[class*="_rows_bubble"]:has(…)`). A mark that changes often goes on `<html>` from code, not into `:root:has()`, and no rule under it ends
+  in a bare `*`. Showing the list of sessions went from 29 to 12 ms of style. CSS modules rename `#id`: write `[id="root"]`.
 - **Pi's code colouring** blocks the page for 1.1 s, then 0.75 s, in Safari on a Mac, once per start. `idle.ts` delays it until after the first chat.
 - **His iPhone has iOS 27** (28 December 2026), so Pi's chat list uses its Safari 27 path there.
 - **Playwright's WebKit is newer than his iPhone.** It supported `d` in a style sheet; his Safari didn't, and icons broke. Don't use features only the newest

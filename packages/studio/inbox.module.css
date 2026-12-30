@@ -2,11 +2,11 @@
  * one column at its end whether or not a row has a menu. What it does and says stays Pi's. */
 
 /* Its rows light up past their words, which stand under the page's title; the page, which scrolls, has the room. */
-:root :is([data-coding-inbox], :has(> [data-coding-inbox])) {
+:root :is([data-coding-inbox], [class*="_coding_splitScreen"]:has(> [data-coding-inbox])) {
 	--hosted-gutter: 12px;
 }
 
-:root :has(> [data-coding-inbox]) {
+:root [class*="_coding_splitScreen"]:has(> [data-coding-inbox]) {
 	margin-inline-start: -12px;
 }
 
@@ -30,14 +30,14 @@
 	border: 0;
 	border-radius: var(--studio-corner);
 
-	& > :has(> [class*="_inbox_rowHeader"]) {
+	& > [class*="stack-module_root"]:has(> [class*="_inbox_rowHeader"]) {
 		display: grid;
 		grid-template-columns: var(--inbox-icon) minmax(0, 1fr) auto;
 		gap: 1px 12px;
 	}
 
 	/* Taken back, it is a line as high as the others' first. */
-	& > :not(:has(> [class*="_inbox_rowHeader"])) {
+	& > [class*="stack-module_root"]:not(:has(> [class*="_inbox_rowHeader"])) {
 		min-block-size: 44px;
 	}
 

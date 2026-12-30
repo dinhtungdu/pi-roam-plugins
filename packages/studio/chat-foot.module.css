@@ -14,7 +14,7 @@
 :root [data-studio-chat="rest"] {
 	position: relative;
 
-	& > :has(> * > [data-main-foot]) {
+	& > [class*="_column_host"]:has(> * > [data-main-foot]) {
 		position: absolute;
 		z-index: 3;
 		inset-block-end: 0;
@@ -217,7 +217,7 @@
 
 /* Of Coding's own line over the box those who are there now and the agents at work stand beside the pill. Who may come in is
  * over the open box, and behind the session's name. */
-:root [data-studio-chat="rest"] [data-main-foot] > :has(> [data-coding-here]) {
+:root [data-studio-chat="rest"] [data-main-foot] > [class*="_coding_dockLine"]:has(> [data-coding-here]) {
 	position: static;
 	order: 2;
 	flex: 1 1 5rem;
@@ -241,7 +241,7 @@
 :root
 	[data-studio-chat="rest"]
 	[data-main-foot]:has([data-composer-below] [data-studio-rests=""])
-	> :has(> [data-coding-here]) {
+	> [class*="_coding_dockLine"]:has(> [data-coding-here]) {
 	flex: 0 1 auto;
 	max-inline-size: 30%;
 
@@ -366,7 +366,7 @@
 /* Their list, over the row it opens from: as wide as the message box, and each of its lines as high as a finger wants it,
  * so that all of them, the first and the last too, have the same room. */
 @media (width < 48rem) {
-	:root :has(> [data-subagents-list]) {
+	:root [class*="_subagents_trayPlace"] {
 		--subagents-tray-gap: 8px;
 	}
 
@@ -427,7 +427,7 @@
 /* What needs all of the row has it alone. */
 :root [data-studio-chat="rest"] [data-main-foot]:has([data-studio-rests="row"]) {
 	& [data-studio-rests=""]:not([data-composer-field] *),
-	& > :has(> [data-coding-here]),
+	& > [class*="_coding_dockLine"]:has(> [data-coding-here]),
 	& .keys {
 		display: none;
 	}

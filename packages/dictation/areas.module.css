@@ -1,6 +1,6 @@
 /* The microphone's row in a field for longer words (`areas.tsx`): over the field's foot, which the field keeps free with its
  * lower edge, as words that scroll go under its padding but never under an edge. */
-:where(:has(> .foot)) {
+:where([data-tung-dictate-area]) {
 	position: relative;
 }
 

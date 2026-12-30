@@ -6,7 +6,7 @@
 	display: block;
 }
 
-:root:root [data-transcript-user] > :has(> [data-studio-said]) {
+:root:root [data-transcript-user] > [class*="_rows_bubble"]:has(> [data-studio-said]) {
 	display: block;
 	max-inline-size: none;
 	padding: 0;
@@ -15,18 +15,21 @@
 	scale: none;
 }
 
-:root:root :has(> [data-studio-said="folded"]) > :not([data-studio-said]) {
+:root:root [class*="_rows_bubble"]:has(> [data-studio-said="folded"]) > :not([data-studio-said]) {
 	display: none;
 }
 
 /* Its time is in the line, and the whole of it is there: nothing is left to show more of. */
 :root:root
-	:has(> [data-studio-said="open"])
-	> :is(:has(> time), :has(> button[aria-controls])):not([data-studio-said]) {
+	[class*="_rows_bubble"]:has(> [data-studio-said="open"])
+	> :is([class*="message-module_info"], [class*="message-module_toggle"]):is(
+		:has(> time),
+		:has(> button[aria-controls])
+	):not([data-studio-said]) {
 	display: none;
 }
 
-:root:root :has(> [data-studio-said="open"]) > [id]:not([data-studio-said]) {
+:root:root [class*="_rows_bubble"]:has(> [data-studio-said="open"]) > [id]:not([data-studio-said]) {
 	max-block-size: none;
 	margin-block: 4px;
 	padding: 8px 12px;
@@ -39,7 +42,7 @@
 }
 
 /* The room Pi keeps for the time in the last line of the words. */
-:root:root :has(> [data-studio-said="open"]) > [id] ::after {
+:root:root [class*="_rows_bubble"]:has(> [data-studio-said="open"]) > [id] ::after {
 	content: none;
 }
 

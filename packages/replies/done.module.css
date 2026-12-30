@@ -80,7 +80,7 @@
 	scale: none;
 }
 
-:root:root:root .undo.undo :is(svg, :has(> svg)) {
+:root:root:root .undo.undo :is(svg, [class*="button-module_icon"]) {
 	inline-size: 16px;
 	block-size: 16px;
 	color: var(--semantic-color-text-primary);

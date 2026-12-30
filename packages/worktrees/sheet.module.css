@@ -18,7 +18,7 @@
 	gap: var(--semantic-dimension-space-gap-medium);
 }
 
-.standing > * > :has(> svg) {
+.standing > * > [class*="_rows_noteIcon"] {
 	align-self: flex-start;
 	align-items: center;
 	justify-content: center;
@@ -32,11 +32,11 @@
 	block-size: 16px;
 }
 
-.standing > [data-waits] > :has(> svg) {
+.standing > [data-waits] > [class*="_rows_noteIcon"] {
 	color: var(--tung-waits);
 }
 
-.standing > [data-trouble] > :has(> svg) {
+.standing > [data-trouble] > [class*="_rows_noteIcon"] {
 	color: var(--semantic-color-text-negative);
 }
 
@@ -70,7 +70,7 @@
 	--tung-mood: var(--tung-waits);
 }
 
-.standing > [data-tung-worktree-mood] > :has(> svg) {
+.standing > [data-tung-worktree-mood] > [class*="_rows_noteIcon"] {
 	align-self: center;
 	color: var(--tung-mood);
 }
