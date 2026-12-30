@@ -226,6 +226,7 @@ export function ScratchAppView(_props: AppProps) {
 								setNote({ text: t("deleted"), undo: item.id });
 							}}
 							onDownloading={() => setNote({ text: `${t("downloading")} ${item.name}` })}
+							onEdit={(text) => void action.overlap((ctx) => held.plain.edit({ id: item.id, text }, ctx))}
 							onPin={(pinned) => void action.overlap((ctx) => held.plain.pin({ id: item.id, pinned }, ctx))}
 							t={t}
 						/>
@@ -316,6 +317,7 @@ function Row({
 	onCopied,
 	onDeleted,
 	onDownloading,
+	onEdit,
 	onPin,
 	t,
 }: {
@@ -323,10 +325,13 @@ function Row({
 	readonly onCopied: () => void;
 	readonly onDeleted: () => void;
 	readonly onDownloading: () => void;
+	readonly onEdit: (text: string) => void;
 	readonly onPin: (pinned: boolean) => void;
 	readonly t: Say;
 }) {
 	const [open, setOpen] = useState(false);
+	/** The words while they are edited, in the row itself; `undefined` while they aren't. */
+	const [editing, setEditing] = useState<string>();
 	const [shown, setShown] = useState(false);
 	const [whole, setWhole] = useState(false);
 	const picture = item.kind === "file" && item.type.startsWith("image/");
@@ -413,11 +418,61 @@ function Row({
 		acts.push(
 			<Act icon="open" key="open" label={t("open")} onPress={() => window.open(thumb, "_blank", "noopener")} />,
 		);
+	if (item.kind !== "file")
+		acts.push(
+			<Act
+				icon="edit"
+				key="edit"
+				label={t("edit")}
+				onPress={() => {
+					setOpen(false);
+					setEditing(item.text);
+				}}
+			/>,
+		);
 	if (item.kind !== "secret")
 		acts.push(
 			<Act icon="pin" key="pin" label={item.pinned ? t("unpin") : t("pin")} onPress={() => onPin(!item.pinned)} />,
 		);
 	acts.push(<Act danger icon="trash" key="delete" label={t("delete")} onPress={onDeleted} />);
+
+	if (editing !== undefined) {
+		const save = () => {
+			if (editing.trim() !== "" && editing !== item.text) onEdit(editing);
+			setEditing(undefined);
+		};
+		return (
+			<div className={styles.row} data-editing="" data-tung-scratch-item={item.id}>
+				<div className={styles.editing}>
+					<span className={styles.icon}>
+						<Icon name={kind} />
+					</span>
+					<div className={styles.body}>
+						<textarea
+							aria-label={t("edit")}
+							className={styles.field}
+							data-secret={item.kind === "secret" || undefined}
+							onChange={(event) => setEditing(event.target.value)}
+							onKeyDown={(event) => {
+								if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) save();
+								if (event.key === "Escape") setEditing(undefined);
+							}}
+							ref={(area) => area?.focus({ preventScroll: true })}
+							value={editing}
+						/>
+						<div className={styles.editTools}>
+							<button className={styles.act} onClick={() => setEditing(undefined)} type="button">
+								{t("cancel")}
+							</button>
+							<button className={styles.main} onClick={save} type="button">
+								{t("save")}
+							</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		);
+	}
 
 	return (
 		<div className={styles.row} data-tung-scratch-item={item.id}>
@@ -477,6 +532,7 @@ const PATHS = {
 	eye: "M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z",
 	trash: "M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13",
 	dots: "M6 12h.01M12 12h.01M18 12h.01",
+	edit: "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4",
 } as const;
 type IconName = keyof typeof PATHS;
 

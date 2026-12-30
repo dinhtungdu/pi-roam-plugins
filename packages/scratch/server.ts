@@ -58,6 +58,8 @@ export default defineFacet((host) => {
 					change(id, ctx, (row) => ({ ...row, pinned: row.kind !== "secret" && pinned })),
 				remove: ({ id }, ctx) => change(id, ctx, (row) => ({ ...row, gone: Date.now() })),
 				restore: ({ id }, ctx) => change(id, ctx, (row) => ({ ...row, gone: 0 })),
+				edit: ({ id, text }, ctx) =>
+					change(id, ctx, (row) => (row.kind === "file" || text.trim() === "" ? row : { ...row, text })),
 			};
 		},
 		{

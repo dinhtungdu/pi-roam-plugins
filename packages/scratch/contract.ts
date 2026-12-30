@@ -50,6 +50,8 @@ export const MyScratch = scratchPlugin.remote("mine", {
 		/** Hidden at once, gone for good a minute later unless `restore` takes it back. */
 		remove: method(obj({ id: str() })),
 		restore: method(obj({ id: str() })),
+		/** A text's or a password's words, changed. */
+		edit: method(obj({ id: str(), text: str() })),
 	},
 });
 

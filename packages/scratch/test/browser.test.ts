@@ -93,6 +93,15 @@ for (const [name, viewport, scheme] of [
 			await browser.wait(press("Undo"));
 			await browser.wait(`${rows} === 4`);
 
+			// A text is edited in its row: "…", Edit, the words, Save.
+			await browser.click('[data-tung-scratch-item]:last-child [aria-label="More"]');
+			await browser.wait(press("Edit"));
+			await browser.wait(`document.querySelector("[data-editing] textarea") === document.activeElement`);
+			await browser.type("[data-editing] textarea", ", and edited");
+			await shot("editing");
+			await browser.wait(press("Save"));
+			await browser.wait(`document.body.textContent.includes("copied on the phone, and edited")`);
+
 			// Another device of his: the same list.
 			await page.open(APP);
 			await browser.wait(`${rows} === 4`);

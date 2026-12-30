@@ -290,6 +290,41 @@ button {
 	font-size: var(--primitive-dimension-font-size-200, 0.75rem);
 }
 
+/* An item edited in its row: its words in a field like the one above, Cancel and Save under them. */
+.row[data-editing]:hover {
+	background: transparent;
+}
+
+.editing {
+	display: flex;
+	grid-column: 1 / -1;
+	align-items: flex-start;
+	gap: 12px;
+	/* Pi's two-line row: 9 over and under its words. */
+	padding: 9px 12px;
+}
+
+.editing .body {
+	flex: 1;
+	padding-block-start: 0;
+}
+
+.editing .field {
+	min-block-size: 96px;
+	/* Its words where the row's words were: 4 under its edge, and in by the field's own 8. */
+	padding: 4px 8px;
+	border-radius: var(--semantic-dimension-radius-large, 14px);
+	background: var(--semantic-color-background-surface);
+	box-shadow: 0 0 0 1px var(--semantic-color-border-secondary);
+}
+
+.editTools {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	margin-top: 8px;
+}
+
 .more {
 	justify-content: center;
 	inline-size: var(--scratch-control);
