@@ -95,8 +95,9 @@
 	min-block-size: 0;
 }
 
-/* His name stands over it already, and the chat alone needs no tabs: they come with a second view. */
-.chat :is([data-coding-session-header], [data-pane-tabs]:not(:has([data-pane-tab] ~ [data-pane-tab]))) {
+/* His name stands over it already, and the chat alone needs no tabs: they come with a second view, beside it (a divider) or behind it. */
+.chat [data-coding-session-header],
+.chat:not(:has([data-pane-divider])) [data-pane-tabs]:not(:has([data-pane-tab] ~ [data-pane-tab])) {
 	display: none;
 }
 
