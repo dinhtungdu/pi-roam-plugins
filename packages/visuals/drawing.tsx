@@ -23,7 +23,6 @@ export function Drawings() {
 	useFilledBefore();
 	const places = usePlaces();
 	const mode = useSyncExternalStore(followScheme, schemeNow);
-	if (places.length === 0) return null;
 	return places.map((place) => createPortal(<Drawing mode={mode} place={place} />, place.host, String(place.key)));
 }
 
