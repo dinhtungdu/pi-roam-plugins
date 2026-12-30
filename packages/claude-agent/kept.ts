@@ -76,7 +76,7 @@ export class Kept {
 	}
 
 	async #continued(history: readonly Item[], owner: string | undefined, model: string): Promise<Resume | undefined> {
-		const sessions = (await this.#sessions(history[0]?.key ?? "")).filter(
+		const sessions = (await this.#sessions(history[0].key)).filter(
 			(one) =>
 				one.model === model &&
 				one.known.length >= history.length &&

@@ -57,7 +57,7 @@ const usable = (all: readonly unknown[]) =>
 async function read(file: string): Promise<Fetched | undefined> {
 	try {
 		const { models, written, at } = JSON.parse(await readFile(file, "utf8"));
-		return { models: usable(models), written: Number(written), at: Number(at) };
+		return { models: usable(models), written, at };
 	} catch {
 		// None yet, or nothing that can be read: the next one takes its place.
 		return undefined;
