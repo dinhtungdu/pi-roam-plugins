@@ -13,6 +13,7 @@ import type { AttacherProps } from "@earendil-works/pi-roam/v1/web/transcript";
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useUnread } from "./awake.ts";
 import styles from "./chat-foot.module.css";
+import * as clip from "./clip.ts";
 import { LineShown } from "./line-shown.ts";
 import { messages } from "./messages.ts";
 
@@ -246,22 +247,41 @@ function Foot({ foot, phone }: { readonly foot: HTMLElement; readonly phone: boo
 		return () => listening.abort();
 	}, [foot, chat, phone]);
 	const left = useEffectEvent(() => empty && leave());
+	// Something copied puts Paste where the keyboard is: it pastes and opens the box as the keyboard does, to write on.
+	const copied = useSyncExternalStore(clip.subscribe, clip.copied);
+	useEffect(() => {
+		const byHand = (event: Event) => event.isTrusted && event.target === textOf(foot) && clip.pastedByHand();
+		foot.addEventListener("paste", byHand);
+		return () => foot.removeEventListener("paste", byHand);
+	}, [foot]);
+	const paste = () => {
+		write();
+		const field = textOf(foot);
+		if (field !== null && field !== undefined) clip.pasteInto(field);
+	};
 
 	return keys === undefined
 		? null
 		: createPortal(
 				<IconButton
-					aria-label={t("write")}
+					aria-label={copied ? t("pasteAndWrite") : t("write")}
 					className={styles.keyboard}
 					data-studio-write=""
 					hierarchy="tertiary"
-					onClick={write}
+					onClick={copied ? paste : write}
 				>
-					<KeyboardIcon />
+					{copied ? <PasteIcon /> : <KeyboardIcon />}
 				</IconButton>,
 				keys,
 			);
 }
+
+/** Elanor's ContentPasteIcon (Material Symbols, Apache-2.0), which Pi's API doesn't give, at KeyboardIcon's size. */
+const PasteIcon = () => (
+	<svg aria-hidden="true" fill="currentColor" height={20} viewBox="0 -960 960 960" width={20}>
+		<path d="M216-144q-29.7 0-50.85-21.15Q144-186.3 144-216v-528q0-29.7 21.15-50.85Q186.3-816 216-816h171q8-31 33.5-51.5T480-888q34 0 59.5 20.5T573-816h171q29.7 0 50.85 21.15Q816-773.7 816-744v528q0 29.7-21.15 50.85Q773.7-144 744-144H216Zm0-72h528v-528h-72v120H288v-120h-72v528Zm263.79-528q15.21 0 25.71-10.29t10.5-25.5q0-15.21-10.29-25.71t-25.5-10.5q-15.21 0-25.71 10.29t-10.5 25.5q0 15.21 10.29 25.71t25.5 10.5Z" />
+	</svg>
+);
 
 const textOf = (foot: HTMLElement) => foot.querySelector<HTMLElement>("[data-message]");
 

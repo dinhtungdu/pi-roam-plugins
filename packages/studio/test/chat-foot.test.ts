@@ -471,3 +471,34 @@ it(
 );
 
 run();
+
+it("has Paste in the keyboard's place while something new is copied", { skip: BROWSER_SKIP }, async () => {
+	const { browser, close } = await chat();
+	const label = (is: string) => `document.querySelector("${WRITE}").getAttribute("aria-label") === "${is}"`;
+	const has = (words: string) => `document.querySelector("${TEXT}").textContent.includes("${words}")`;
+	try {
+		await browser.wait(state("rest"));
+		// The Android app's bridge, as `apps/android` gives it.
+		await browser.evaluate(`(() => {
+			window.copied = { at: "text/plain:1", text: "copied words" };
+			window.PiRoamApp = {
+				clip: () => window.copied.at,
+				paste: () => JSON.stringify({ text: window.copied.text, files: window.copied.files ?? [] }),
+			};
+			dispatchEvent(new Event("piroamclipboard"));
+		})()`);
+		await browser.wait(label("Paste and write"));
+		await browser.click(WRITE);
+		await browser.wait(`${state("open")} && ${focused} && ${has("copied words")} && ${label("Write a message")}`);
+		await browser.evaluate(`(() => {
+			window.copied = { at: "image/png:2", files: [{ name: "shot.png", mime: "image/png", data: btoa("png") }] };
+			dispatchEvent(new Event("piroamclipboard"));
+		})()`);
+		await browser.wait(label("Paste and write"));
+		await browser.click(WRITE);
+		await browser.wait(`${has("shot.png")} && ${label("Write a message")}`);
+		assert.deepEqual(browser.errors, []);
+	} finally {
+		await close();
+	}
+});

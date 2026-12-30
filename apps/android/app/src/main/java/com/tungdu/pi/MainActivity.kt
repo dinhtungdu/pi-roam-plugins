@@ -31,6 +31,10 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.EditText
+import android.content.ClipboardManager
+import android.provider.OpenableColumns
+import org.json.JSONArray
+import org.json.JSONObject
 
 /** Pi in a full-screen WebView that keeps running, and hearing, while the phone is locked. */
 class MainActivity : Activity() {
@@ -126,7 +130,21 @@ class MainActivity : Activity() {
 
             @JavascriptInterface
             fun save(name: String, mime: String, base64: String) = saveDownload(name, mime, Base64.decode(base64, Base64.DEFAULT))
+
+            /** What is copied, by its kind and when, without reading it: Android shows its "pasted" note only for a read. */
+            @JavascriptInterface
+            fun clip(): String {
+                val about = clipboard.primaryClipDescription ?: return ""
+                val kinds = (0 until about.mimeTypeCount).map { about.getMimeType(it) }
+                return "${kinds.firstOrNull { !it.startsWith("text/") } ?: "text"}:${about.timestamp}"
+            }
+
+            /** What is copied: its text, and files (a copied picture) as base64. */
+            @JavascriptInterface
+            fun paste(): String = pasteClip().toString()
         }, "PiRoamApp")
+        // The page looks again when something is copied while the app is in front, or when it comes back to the front.
+        clipboard.addPrimaryClipChangedListener { tellClip() }
         // A link the page doesn't catch, such as an address answered as an attachment: Android's downloader, signed in.
         web.setDownloadListener { url, userAgent, disposition, mime, _ ->
             if (!url.startsWith("http")) return@setDownloadListener
@@ -144,6 +162,37 @@ class MainActivity : Activity() {
         if (savedInstanceState != null) web.restoreState(savedInstanceState)
         else if (address == null) askAddress(null) else web.loadUrl(address!!)
         handle(intent)
+    }
+
+    private val clipboard get() = getSystemService(ClipboardManager::class.java)
+
+    private fun tellClip() = runOnUiThread { web.evaluateJavascript("dispatchEvent(new Event('piroamclipboard'))", null) }
+
+    // Android lets an app read the clipboard only while its window has the focus.
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) tellClip()
+    }
+
+    private fun pasteClip(): JSONObject {
+        val clip = clipboard.primaryClip ?: return JSONObject()
+        val text = StringBuilder()
+        val files = JSONArray()
+        for (i in 0 until clip.itemCount) {
+            val item = clip.getItemAt(i)
+            val uri = item.uri
+            val mime = uri?.let { contentResolver.getType(it) }
+            if (uri != null && mime != null && !mime.startsWith("text/")) {
+                val bytes = runCatching { contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull() ?: continue
+                val name = runCatching {
+                    contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+                        if (it.moveToFirst()) it.getString(0) else null
+                    }
+                }.getOrNull() ?: "Pasted.${MimeTypeMap.getSingleton().getExtensionFromMimeType(mime) ?: "bin"}"
+                files.put(JSONObject().put("name", name).put("mime", mime).put("data", Base64.encodeToString(bytes, Base64.NO_WRAP)))
+            } else text.append(item.coerceToText(this))
+        }
+        return JSONObject().put("text", text.toString()).put("files", files)
     }
 
     override fun onNewIntent(intent: Intent) {
