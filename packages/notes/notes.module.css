@@ -67,3 +67,49 @@
 .link:hover {
 	text-decoration: underline;
 }
+
+/* A note over the page: most of the window, the text its own scroll. */
+.modal.modal {
+	display: flex;
+	flex-direction: column;
+	inline-size: min(48rem, calc(100vw - 2rem));
+	block-size: min(56rem, calc(100dvh - 4rem));
+	max-block-size: none;
+	padding: 0;
+	overflow: hidden;
+}
+
+.head {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+	padding: var(--semantic-dimension-space-padding-small) var(--semantic-dimension-space-padding-small)
+		var(--semantic-dimension-space-padding-small) var(--semantic-dimension-space-padding-xx-large);
+}
+
+.title {
+	flex: 1;
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.body {
+	flex: 1;
+	min-block-size: 0;
+	overflow: auto;
+	padding: 0 var(--semantic-dimension-space-padding-xx-large) var(--semantic-dimension-space-padding-xx-large);
+}
+
+@media (width < 48rem) {
+	.modal.modal {
+		inline-size: calc(100vw - 1rem);
+		block-size: calc(100dvh - 2rem);
+	}
+
+	.body {
+		padding-inline: var(--semantic-dimension-space-padding-large);
+	}
+}

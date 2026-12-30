@@ -65,3 +65,20 @@ export function linkedNote(raw: string): string | undefined {
 		return undefined;
 	}
 }
+
+/** The file a modal route's piece names: a full path to a Markdown file, with no way up; none for any other. */
+export function fileOfPiece(piece: readonly string[]): string | undefined {
+	if (piece.length === 0 || piece.some((part) => part === "." || part === ".." || part.includes("\\")))
+		return undefined;
+	const path = `/${piece.join("/")}`;
+	return path.endsWith(".md") ? path : undefined;
+}
+
+/** The piece of the modal route's address for the file at `path`. */
+export const pieceOfFile = (path: string): string[] => path.split("/").filter(Boolean);
+
+/** The address that shows the file at `path` over the page, on the Pi at `base`: every part of the path encoded. */
+export const fileAddress = (base: string, path: string) =>
+	`${base.replace(/\/+$/, "")}/?modal=tung.notes.note/${pieceOfFile(path)
+		.map((part) => encodeURIComponent(part).replace(/[()]/g, (c) => (c === "(" ? "%28" : "%29")))
+		.join("/")}`;

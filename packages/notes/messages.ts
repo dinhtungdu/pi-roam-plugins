@@ -14,6 +14,7 @@ export const messages = notesPlugin.messages({
 		gone: (name: string) => `Can’t find “${name}”. It may have been renamed or moved.`,
 		tooLarge: "This note is too large to show.",
 		needsUse: "You need access to this machine to choose a note.",
+		close: "Close",
 	},
 	de: {
 		kindTitle: "Notiz",
@@ -28,5 +29,6 @@ export const messages = notesPlugin.messages({
 		gone: (name: string) => `„${name}“ nicht gefunden. Vielleicht wurde sie umbenannt oder verschoben.`,
 		tooLarge: "Diese Notiz ist zu groß zum Anzeigen.",
 		needsUse: "Du brauchst Zugriff auf dieses Gerät, um eine Notiz zu wählen.",
+		close: "Schließen",
 	},
 });

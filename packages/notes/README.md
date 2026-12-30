@@ -9,6 +9,8 @@ Links a note from your Obsidian vault to a coordinator, project or session. It i
 - **Agents know about it**, there and in every session below. They follow the vault's `AGENTS.md`. They change the note only
   when you ask, or when keeping it current is their job, as it is for a coordinator.
 - **`@`** in a message can name the note.
+- **Any note an agent hands you opens whole in Pi**, over the page you're on, even one never put at a place. Agents link it as
+  `?modal=tung.notes.note/<its full path>` instead of giving the bare path, which would only open beside a chat.
 - **If the file is renamed or moved**, Pi says so and lets you pick it again.
 
 ## How it works

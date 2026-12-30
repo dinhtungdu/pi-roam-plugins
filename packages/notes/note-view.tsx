@@ -77,27 +77,41 @@ function useNote(workspace: Workspace, { machine, vault, note }: NoteAt) {
 
 export function NoteScreen({ held, workspace }: ThingViewProps<typeof NoteKind, typeof NOTE_READ>) {
 	const { at } = held.data;
-	return at === null ? null : <Note at={at} held={held} workspace={workspace} />;
+	const choose = useChoosing(held.can.edit, at ?? undefined, workspace);
+	return at === null ? null : <NoteText at={at} choose={choose} inVault workspace={workspace} />;
 }
 
-function Note({ at, held, workspace }: { readonly at: NoteAt; readonly held: Held; readonly workspace: Workspace }) {
+/**
+ * The note at `at`, read through `workspace`'s Files and followed. `inVault`: `at.vault` is an Obsidian vault, so Edit in
+ * Obsidian and its `[[links]]` open there. `choose`: another note is chosen there, for a note put at a place.
+ */
+export function NoteText({
+	at,
+	workspace,
+	inVault,
+	choose,
+}: {
+	readonly at: NoteAt;
+	readonly workspace: Workspace;
+	readonly inVault: boolean;
+	readonly choose?: Choosing;
+}) {
 	const { t } = useMessages(messages);
 	const { now, error } = useNote(workspace, at);
 	const text = now?.kind === "text" ? now.text : undefined;
 	const markdown = useMemo(() => (text === undefined ? undefined : shown(text)), [text]);
-	const choose = useChoosing(held.can.edit, at, workspace);
 	return (
 		<div className={styles.view} data-notes-view="">
 			{now?.kind === "gone" ? (
 				<div className={styles.gone} data-notes-gone="">
 					<Text>{t("gone", nameOf(at.note))}</Text>
-					{choose.open === undefined ? null : (
+					{choose?.open === undefined ? null : (
 						<Button hierarchy="secondary" onClick={choose.open}>
 							{t("choose")}
 						</Button>
 					)}
 				</div>
-			) : (
+			) : inVault ? (
 				<div className={styles.bar}>
 					<ButtonLink
 						className={styles.edit}
@@ -110,17 +124,17 @@ function Note({ at, held, workspace }: { readonly at: NoteAt; readonly held: Hel
 						{t("edit")}
 					</ButtonLink>
 				</div>
-			)}
+			) : null}
 			{now?.kind === "tooLarge" ? <Text>{t("tooLarge")}</Text> : null}
 			{markdown === undefined ? null : (
 				<div className={styles.text} data-notes-text="">
-					<Vault value={at}>
+					<Vault value={inVault ? at : undefined}>
 						<Markdown breaks components={COMPONENTS} text={markdown} />
 					</Vault>
 				</div>
 			)}
 			<ErrorLine text={error} />
-			{choose.sheet}
+			{choose?.sheet}
 		</div>
 	);
 }
@@ -139,6 +153,8 @@ function NoteLink(props: MarkdownLinkProps) {
 	);
 }
 const COMPONENTS = { link: NoteLink };
+
+type Choosing = ReturnType<typeof useChoosing>;
 
 /** The sheet in which another note is chosen; `open` only for who may. */
 function useChoosing(edit: Held["can"]["edit"], at: NoteAt | undefined, workspace: Workspace) {

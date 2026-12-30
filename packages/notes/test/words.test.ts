@@ -9,7 +9,7 @@ import { NodeExecutionEnv } from "@earendil-works/pi-roam/v1/worker";
 import { NotePath } from "../contract.ts";
 import { told } from "../told.ts";
 import { notesIn, vaultsIn, vaultsOn } from "../vaults.ts";
-import { inObsidian, linkedNote, matching, nameOf, shown } from "../words.ts";
+import { fileAddress, fileOfPiece, inObsidian, linkedNote, matching, nameOf, shown } from "../words.ts";
 
 const found = (...notes: string[]) =>
 	notes.map((note, index) => ({ vault: "/v", note, modified: 1_000 - index }) as never);
@@ -77,4 +77,17 @@ it("tells agents where each note is, and nothing without one", () => {
 	const text = told([{ name: 'The "café"', at: { vault: "/v a" as never, note: "Café.md" } }])!;
 	assert.match(text, /<note name="The &quot;café&quot;" path="\/v a\/Café\.md" vault="\/v a" \/>/);
 	assert.match(text, /AGENTS\.md/);
+});
+
+it("links a note to the page that shows it over Pi's, and reads that address back", () => {
+	const path = "/Users/tung/Library/Mobile Documents/vault/Clippings/Inside (the) Mind.md";
+	const address = fileAddress("https://pi.example/", path);
+	assert.equal(
+		address,
+		"https://pi.example/?modal=tung.notes.note/Users/tung/Library/Mobile%20Documents/vault/Clippings/Inside%20%28the%29%20Mind.md",
+	);
+	const piece = new URL(address).searchParams.get("modal")!.split("/").slice(1).map(decodeURIComponent);
+	assert.equal(fileOfPiece(piece), path);
+	assert.equal(fileOfPiece(["Users", "..", "etc", "x.md"]), undefined);
+	assert.equal(fileOfPiece(["Users", "tung", "notes.txt"]), undefined);
 });

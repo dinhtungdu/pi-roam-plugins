@@ -27,3 +27,13 @@ export function told(notes: readonly Named[]): string | undefined {
 	if (notes.length === 0) return undefined;
 	return ["Notes that people put here:", ...notes.map(lineOf), "", KEEPING].join("\n");
 }
+
+/**
+ * How every agent hands a person a Markdown file, of a vault or not: as a link that shows it over Pi's page (`fileAddress`),
+ * never as its bare path, which opens only beside a chat. `base`: where Pi's addresses start for the person.
+ */
+export const linking = (
+	base: string,
+) => `When you hand a person a Markdown note on This device (one you wrote, clipped or found, in their Obsidian vault
+or not), link it so Pi shows it whole: \`[Its name](${base.replace(/\/+$/, "")}/?modal=tung.notes.note/FULL/PATH.md)\`, the file's full path without
+its first \`/\`, each part encoded as in a URL (a space \`%20\`, \`(\` \`%28\`, \`)\` \`%29\`). Give that link instead of the bare path.`;

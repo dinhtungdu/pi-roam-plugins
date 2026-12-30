@@ -28,6 +28,9 @@ export type NoteAt = Static<typeof NoteAt>;
 
 export const NoteView = notesPlugin.view("note");
 
+/** Any Markdown file on This device, shown over whatever page is open: `?modal=tung.notes.note/<its full path>` (`words.ts`). */
+export const NoteModalRoute = notesPlugin.modalRoute("note");
+
 export const NoteKind = notesPlugin.thing("note", {
 	version: 1,
 	make: { atLeast: editor },

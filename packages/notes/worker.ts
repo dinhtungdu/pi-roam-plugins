@@ -1,19 +1,22 @@
 import {
 	agentTool,
 	compareNames,
+	contribute,
 	defineFacet,
 	obj,
 	opt,
+	PublicBase,
 	str,
 	Workspace,
 	WorkspaceId,
 	withTicks,
 } from "@earendil-works/pi-roam/v1";
 import { MachineId } from "@earendil-works/pi-roam/v1/environments";
-import { chord } from "@earendil-works/pi-roam/v1/worker";
+import { chord, defineExtension, section } from "@earendil-works/pi-roam/v1/worker";
 import {
 	answered,
 	defineTool,
+	HarnessPlugins,
 	MAKER_NOTE,
 	makeAsAgents,
 	type SessionObjects,
@@ -23,9 +26,23 @@ import {
 } from "@earendil-works/pi-roam/v1/worker/harness";
 import { thingMention } from "@earendil-works/pi-roam/v1/worker/mentions";
 import { NoteId, NoteKind, NotePath } from "./contract.ts";
-import { KEEPING, lineOf, told } from "./told.ts";
+import { notesPlugin } from "./plugin.ts";
+import { KEEPING, lineOf, linking, told } from "./told.ts";
 
-export default defineFacet((_host, self) => {
+/** Where Pi's addresses start when it has no public one: the page's own, as Pi serves it on This device. */
+const LOCAL = "http://localhost:3141";
+
+export default defineFacet((host, self) => {
+	// Every agent: how to hand a person a note so that it opens in Pi.
+	contribute(host, notesPlugin.id("linking"), (own) => {
+		const base = own.get(PublicBase, {});
+		own.contribute(HarnessPlugins, [
+			defineExtension({
+				name: notesPlugin.id("linking"),
+				sections: [section("note_links", () => linking(base.base.value ?? base.host.value ?? LOCAL))],
+			}),
+		]);
+	});
 	thingHarness(self, NoteKind, (things) => ({
 		prompt: [
 			{
