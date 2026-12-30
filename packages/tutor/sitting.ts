@@ -3,7 +3,6 @@ import {
 	type Ctx,
 	type FacetHost,
 	method,
-	nullable,
 	obj,
 	PersonId,
 	type PiRoamPrincipal,
@@ -29,8 +28,6 @@ export const Sitting = tutorPlugin.local("sitting", {
 	params: { topic: TopicId },
 	members: {
 		open: method(Open, WorkspaceId),
-		/** The latest lesson, whether it still goes on or not. */
-		last: method(obj({}), nullable(WorkspaceId)),
 	},
 });
 
@@ -40,7 +37,6 @@ export function serveSitting(host: FacetHost<PiRoamPrincipal>): void {
 		const runtime = self.registry(ServerRuntime);
 		let last: Promise<unknown> = Promise.resolve();
 		return {
-			last: async () => stored.value.value.session,
 			open: (args, ctx) => {
 				const run = last.then(() => open(args, ctx));
 				last = run.catch(() => undefined);

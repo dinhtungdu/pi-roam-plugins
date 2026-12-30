@@ -6,7 +6,6 @@
 // it. `test/tutor.test.ts` holds the two to each other. With that plugin off nothing reads it.
 import {
 	contribute,
-	eq,
 	type FacetHost,
 	method,
 	obj,
@@ -14,20 +13,16 @@ import {
 	plugin,
 	queries,
 	query,
-	reportError,
 	SessionId,
-	sessionOf,
 } from "@earendil-works/pi-roam/v1";
 import { SessionRemoved } from "@earendil-works/pi-roam/v1/server/sessions";
 import { TopicId } from "./contract.ts";
-import { NoteStore } from "./note-store.ts";
 import { tutorPlugin } from "./plugin.ts";
-import { Sitting } from "./sitting.ts";
 
 export type OffAtFirst = readonly { readonly session: SessionId }[];
 export const OffAtFirst = plugin("tung.replies").registry<OffAtFirst, OffAtFirst>("off-at-first", { version: 1 });
 
-/** At most as many sessions are told of, the newest first, and as many topics looked at for those of before. */
+/** At most as many sessions are told of, the newest first. */
 const MAX = 1_000;
 
 const MADE = { session: SessionId, topic: TopicId };
@@ -43,7 +38,7 @@ export const TutorSessions = tutorPlugin.local("sessions", {
 	version: 1,
 	params: {},
 	members: {
-		made: queries(Made, { all: obj({}), of: obj({ topic: TopicId }) }),
+		made: queries(Made, { all: obj({}) }),
 		add: method(Made),
 		drop: method(obj({ session: SessionId })),
 	},
@@ -59,7 +54,6 @@ export function serveSessions(host: FacetHost<PiRoamPrincipal>): void {
 				{
 					// A session's id begins with when it was made.
 					all: (_params: Record<string, never>) => query(Rows).orderBy((row) => row.session, "desc"),
-					of: ({ topic }: { topic: TopicId }) => query(Rows).where((row) => eq(row.topic, topic)),
 				},
 			),
 			add: (row, ctx) =>
@@ -83,21 +77,5 @@ export function serveSessions(host: FacetHost<PiRoamPrincipal>): void {
 			),
 		);
 		self.contribute(SessionRemoved, async (session, ctx) => void (await sessions.drop({ session }, ctx)));
-		// Those made before they were kept here: each topic's last lesson and its keeper.
-		self.onLive(async (ctx) => {
-			const notes = await ctx.get(NoteStore, {});
-			for (const { topic } of (await notes.linked.all.page({}, MAX, ctx)).items) {
-				if ((await sessions.made.of.page({ topic }, 1, ctx)).items.length > 0) continue;
-				try {
-					const lesson = await (await ctx.get(Sitting, { topic })).last({}, ctx);
-					const keeper = (await notes.keeping.one.page({ topic }, 1, ctx)).items[0]?.session ?? null;
-					for (const session of [lesson, keeper])
-						if (session !== null) await sessions.add({ session: sessionOf(session), topic }, ctx);
-				} catch (error) {
-					if (ctx.abortSignal?.aborted) return;
-					reportError("tutor: finding a topic's sessions of before", error);
-				}
-			}
-		});
 	});
 }
