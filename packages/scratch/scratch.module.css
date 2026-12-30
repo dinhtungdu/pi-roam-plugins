@@ -1,0 +1,367 @@
+/* Scratch's page: a field like Pi's message box, and a list of rows without borders (docs/look.md). */
+.page {
+	--scratch-control: 32px;
+	--scratch-act: 28px;
+	--scratch-icon: 16px;
+	--scratch-field-radius: 20px;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	inline-size: 100%;
+	max-inline-size: 42rem;
+	min-block-size: 100%;
+	margin-inline: auto;
+	padding: 16px 24px 32px;
+	color: var(--semantic-color-text-primary);
+}
+
+/* A phone: 44 to press, icons of 20, 12 at both sides. */
+@media (width < 48rem) {
+	.page {
+		--scratch-control: 44px;
+		--scratch-act: 36px;
+		--scratch-icon: 20px;
+		padding: 8px 12px 32px;
+	}
+}
+
+.name {
+	margin: 0 0 16px;
+	font: var(--semantic-typography-ui-primary);
+	font-size: var(--semantic-typography-heading-app-2-font-size, 1.25rem);
+	font-weight: 600;
+}
+
+/* A phone has the page's name in Pi's bar already. */
+@media (width < 48rem) {
+	.name {
+		display: none;
+	}
+}
+
+.svg {
+	flex: none;
+	inline-size: var(--scratch-icon);
+	block-size: var(--scratch-icon);
+}
+
+button {
+	-webkit-tap-highlight-color: transparent;
+}
+
+/* The field: its focus shows on the whole box, never as a ring inside it. */
+.composer {
+	display: flex;
+	flex-direction: column;
+	padding: 8px;
+	border-radius: var(--scratch-field-radius);
+	background: var(--semantic-color-background-surface);
+	box-shadow: 0 0 0 1px var(--semantic-color-border-secondary);
+	transition: box-shadow 160ms ease;
+}
+
+.composer:focus-within {
+	box-shadow:
+		0 0 0 1px var(--semantic-color-border-secondary),
+		0 2px 6px rgb(0 0 0 / 6%);
+}
+
+.composer[data-dragging] {
+	box-shadow: 0 0 0 2px var(--semantic-color-focus-ring);
+}
+
+.field,
+.field:focus,
+.field:focus-visible {
+	display: block;
+	box-sizing: border-box;
+	inline-size: 100%;
+	min-block-size: 48px;
+	max-block-size: 40vh;
+	/* The words line up with the tools' words under them. */
+	padding: 4px 8px;
+	border: 0;
+	outline: none;
+	box-shadow: none;
+	appearance: none;
+	resize: none;
+	background: transparent;
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-primary);
+	field-sizing: content;
+}
+
+.field::placeholder {
+	color: var(--semantic-color-text-secondary);
+}
+
+.field[data-secret] {
+	-webkit-text-security: disc;
+}
+
+.tools {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.grow {
+	flex: 1;
+}
+
+.tool,
+.act,
+.more,
+.undo {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	block-size: var(--scratch-control);
+	padding: 0 8px;
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-medium, 8px);
+	background: transparent;
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-secondary);
+	font-weight: 500;
+	cursor: pointer;
+	transition: background-color 160ms ease;
+}
+
+.tool .svg,
+.act .svg,
+.more .svg {
+	color: var(--semantic-color-icon-secondary, var(--semantic-color-text-secondary));
+}
+
+.tool:hover,
+.act:hover,
+.more:hover {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+}
+
+.tool:active,
+.act:active,
+.more:active {
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+
+.tool[data-on],
+.tool[data-on] .svg {
+	color: var(--semantic-color-text-warning, #a8620a);
+}
+
+/* The one act of the page: ink. */
+.main {
+	block-size: var(--scratch-control);
+	padding: 0 16px;
+	border: 0;
+	border-radius: calc(var(--scratch-field-radius) - 8px);
+	background: var(--semantic-color-background-fill-primary);
+	color: var(--semantic-color-text-on-primary-fill);
+	font: var(--semantic-typography-ui-secondary);
+	font-weight: 500;
+	cursor: pointer;
+}
+
+.main:hover {
+	background: var(--semantic-color-background-fill-primary-hover);
+}
+
+.main:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+:is(.tool, .act, .more, .main, .undo, .press):focus-visible {
+	outline: 2px solid var(--semantic-color-focus-ring);
+	outline-offset: 2px;
+}
+
+.empty {
+	margin: 32px 0;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	text-align: center;
+}
+
+/* Rows: the whole row copies; its sign under the page's name, the light past its words. */
+.list {
+	display: flex;
+	flex-direction: column;
+	margin: 24px -12px 0;
+}
+
+.row {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	align-items: start;
+	border-radius: var(--semantic-dimension-radius-medium, 8px);
+	transition: background-color 160ms ease;
+}
+
+.row:hover {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+}
+
+.press {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	min-inline-size: 0;
+	/* Pi's two-line row: 9 over and under its words. */
+	padding: 9px 0 9px 12px;
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-medium, 8px);
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+}
+
+.press:active {
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+
+.icon {
+	display: grid;
+	flex: none;
+	place-items: center;
+	inline-size: 32px;
+	block-size: 32px;
+	border-radius: var(--semantic-dimension-radius-medium, 8px);
+	background: var(--semantic-color-background-fill-secondary);
+	color: var(--semantic-color-icon-secondary, var(--semantic-color-text-secondary));
+}
+
+.icon .svg {
+	inline-size: 16px;
+	block-size: 16px;
+}
+
+.body {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-inline-size: 0;
+	/* Its first line stands in the middle of the 32 of the sign beside it. */
+	padding-block-start: 4px;
+	font: var(--semantic-typography-ui-primary);
+}
+
+.text {
+	display: -webkit-box;
+	overflow: hidden;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+}
+
+.text[data-whole] {
+	display: block;
+}
+
+.link {
+	overflow: hidden;
+	color: var(--semantic-color-text-link);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.secret {
+	font-family: var(--primitive-font-family-mono, ui-monospace, monospace);
+	letter-spacing: 0.15em;
+}
+
+.thumb {
+	display: block;
+	max-inline-size: 100%;
+	max-block-size: min(33vh, 18rem);
+	border-radius: var(--semantic-dimension-radius-large, 14px);
+}
+
+.thumbSpace {
+	block-size: 96px;
+}
+
+.meta {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	font-size: var(--primitive-dimension-font-size-200, 0.75rem);
+}
+
+.more {
+	justify-content: center;
+	inline-size: var(--scratch-control);
+	/* Its middle on the sign's: 9 down, then half of what the 32 and the control differ by. */
+	margin: calc(9px + (32px - var(--scratch-control)) / 2) 4px 0 0;
+	padding: 0;
+}
+
+.acts {
+	display: flex;
+	flex-wrap: wrap;
+	grid-column: 1 / -1;
+	gap: 6px;
+	/* Under the words, past the sign and its gap (12 + 32 + 12), less a button's own 8. */
+	padding: 0 0 8px 48px;
+}
+
+.act {
+	block-size: var(--scratch-act);
+}
+
+.act[data-danger],
+.act[data-danger] .svg {
+	color: var(--semantic-color-text-error, #c2342b);
+}
+
+/* Done: one pill, the words in second ink, the action in ink 16 away (packages/studio/done.module.css's look). */
+.note {
+	position: fixed;
+	z-index: 50;
+	inset-block-end: calc(env(safe-area-inset-bottom, 0px) + 16px);
+	inset-inline-start: 50%;
+	display: flex;
+	align-items: center;
+	min-block-size: 44px;
+	border-radius: 22px;
+	background: var(--semantic-color-background-canvas);
+	box-shadow:
+		0 0 0 1px var(--semantic-color-border-secondary),
+		0 6px 20px rgb(0 0 0 / 12%);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-primary);
+	white-space: nowrap;
+	transform: translateX(-50%);
+}
+
+.said {
+	/* Its ends as round as they are far, as Studio's pill. */
+	padding: 8px 20px;
+}
+
+.said:not(:last-child) {
+	padding-inline-end: 0;
+}
+
+.undo {
+	block-size: 44px;
+	/* 16 from the words, 20 to the round end. */
+	padding: 0 20px 0 16px;
+	border-radius: 0 22px 22px 0;
+	font: var(--semantic-typography-ui-primary);
+	font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.composer,
+	.row,
+	.tool,
+	.act,
+	.more {
+		transition: none;
+	}
+}

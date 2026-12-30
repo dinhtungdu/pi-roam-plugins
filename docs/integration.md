@@ -19,6 +19,7 @@ One concern each. Build a feature in the plugin that owns it.
 | Notify | What reaches the phone, and when | |
 | Orbs | A session's Amp Orb: starting it, reaching it, letting it sleep, putting it away | Worktrees, pushing, and what the agent does there |
 | Replies | The best next step: words or an action | What a session is; plugins that know tell it |
+| Scratch | Short-lived things handed from one of your devices to another | Notes; Pi's documents and files |
 | Selection | What you can do with selected chat text | |
 | Studio | The look, navigation, Home's list, and how calm a chat is | What other plugins' lines or Home rows mean |
 | Titles | Short words for the agent's work: a session's name, and what each run of steps did | How a chat's rows look (Studio) |

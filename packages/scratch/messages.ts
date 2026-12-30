@@ -1,0 +1,38 @@
+// Scratch's texts people read.
+import { scratchPlugin } from "./plugin.ts";
+
+export const messages = scratchPlugin.messages({
+	en: {
+		app: "Scratch",
+		people: "Scratch is for people only.",
+		placeholder: "Type, or press Paste",
+		file: "File",
+		password: "Password",
+		paste: "Paste",
+		add: "Add",
+		remove: "Remove",
+		empty: "What you add here shows on your other devices for a day. Tap an item to copy it.",
+		more: "More",
+		show: "Show",
+		hide: "Hide",
+		showAll: "Show all",
+		showLess: "Show less",
+		open: "Open",
+		pin: "Pin",
+		unpin: "Unpin",
+		delete: "Delete",
+		undo: "Undo",
+		copied: "Copied",
+		pasted: "Added",
+		deleted: "Deleted",
+		downloading: "Downloading",
+		clipboardEmpty: "The clipboard is empty",
+		holdToPaste: "Press and hold in the field, then Paste",
+		pinned: "Pinned",
+		minutesLeft: (n: number) => `${n} min left`,
+		hoursLeft: (n: number) => `${n} h left`,
+		characters: (n: string) => `${n} characters`,
+		tooLarge: (name: string, size: string) => `${name} is ${size}, more than Scratch takes (100 MB).`,
+		sendFailed: "Couldn't add it. Try again.",
+	},
+});
