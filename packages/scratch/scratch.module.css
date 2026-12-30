@@ -32,11 +32,9 @@
 	font-weight: 600;
 }
 
-/* A phone has the page's name in Pi's bar already. */
-@media (width < 48rem) {
-	.name {
-		display: none;
-	}
+/* With the bar's own 4, its words begin where the list's signs do (as packages/tutor/page-head.module.css). */
+.inBar {
+	padding-inline-start: 8px;
 }
 
 .svg {

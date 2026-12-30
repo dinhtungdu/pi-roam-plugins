@@ -33,6 +33,10 @@ for (const [name, viewport, scheme] of [
 		try {
 			await page.open(APP);
 			await browser.wait(`document.querySelector("textarea") !== null`);
+			// Its name: over the field on a desktop, in Pi's bar on a phone.
+			await browser.wait(
+				`[...document.querySelectorAll("h1, [data-title-bar] *")].some((e) => e.textContent.trim() === "Scratch")`,
+			);
 			await shot("empty");
 
 			// A long prompt, typed or pasted into the field: the button says Add, and the item is there.

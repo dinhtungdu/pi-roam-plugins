@@ -1,7 +1,15 @@
 // The Scratch app: a field that takes what is pasted, typed or picked, and the list under it, newest first. A press on a row
 // copies it (a file: downloads it); "…" unfolds the rest. Deleted shows Undo for seven seconds (docs/look.md, "Done").
 import { PAGE_SIGN_IN_STORAGE, SIGN_IN_STORAGE } from "@earendil-works/pi-roam/v1";
-import { type AppProps, ErrorLine, useAction, useHeld, useMessages } from "@earendil-works/pi-roam/v1/web";
+import {
+	type AppProps,
+	ErrorLine,
+	useAction,
+	useHeld,
+	useMessages,
+	useNarrowViewport,
+} from "@earendil-works/pi-roam/v1/web";
+import { TitleBarTitle, useSharedPhoneBar } from "@earendil-works/pi-roam/v1/web/chrome";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { endOf, FILE_PATH, type Item, MAX_FILE, MyScratch } from "./contract.ts";
 import { messages } from "./messages.ts";
@@ -122,6 +130,9 @@ export function ScratchAppView(_props: AppProps) {
 	});
 
 	const [dragging, setDragging] = useState(false);
+	// On a phone the page's name is in Pi's bar, as Tutor's and Coordinator's are; a bar shared with a host shows none.
+	const shared = useSharedPhoneBar();
+	const inBar = useNarrowViewport() && !shared;
 	if (hold.kind === "failed") return <ErrorLine text={hold.error} />;
 	const items = held?.data.items ?? [];
 
@@ -141,7 +152,11 @@ export function ScratchAppView(_props: AppProps) {
 				for (const file of event.dataTransfer.files) void addFile(file);
 			}}
 		>
-			<h1 className={styles.name}>{t("app")}</h1>
+			{inBar ? (
+				<TitleBarTitle title={<span className={styles.inBar}>{t("app")}</span>} />
+			) : (
+				<h1 className={styles.name}>{t("app")}</h1>
+			)}
 			<div className={styles.composer} data-dragging={dragging || undefined}>
 				<textarea
 					className={styles.field}
