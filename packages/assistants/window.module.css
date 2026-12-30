@@ -102,6 +102,34 @@
 	display: none;
 }
 
+/* Something opened beside his chat (Pi opens files and things there; nothing keeps it from doing so in his popup): a quiet
+   card with its title and a clear close, and no way to add more views. */
+.chat :is([data-coding-add], [data-pane-group-menu]) {
+	display: none;
+}
+
+.chat [data-pane-group]:not(:has([data-pane-tab="transcript"])) {
+	margin: 0 var(--semantic-dimension-space-padding-small) var(--semantic-dimension-space-padding-small) 0;
+	border-radius: 12px;
+	background: var(--semantic-color-background-canvas);
+	box-shadow: 0 0 0 1px var(--semantic-color-border-edge);
+}
+
+.chat [data-pane-group]:not(:has([data-pane-tab="transcript"])) [data-pane-tab] {
+	--semantic-color-background-fill-ghost: transparent;
+	box-shadow: none;
+	background: none;
+}
+
+.chat [data-pane-group]:not(:has([data-pane-tab="transcript"])) [data-pane-title] {
+	font-weight: 600;
+}
+
+.chat [data-pane-close] {
+	opacity: 1;
+	visibility: visible;
+}
+
 /* In dots, as he is. */
 .tail {
 	position: fixed;
