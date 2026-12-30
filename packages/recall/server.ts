@@ -110,11 +110,21 @@ async function search(
 	const readable = new Map<SessionId, boolean>();
 	const hits: Found["hits"] = [];
 	let more = false;
+	const left = { own: 0, elsewhere: 0, unreadable: 0 };
 	for (const match of matches) {
-		if (match.session === session) continue;
-		if (project !== null && !match.place.path.some((row) => row.workspace === project)) continue;
+		if (match.session === session) {
+			left.own++;
+			continue;
+		}
+		if (project !== null && !match.place.path.some((row) => row.workspace === project)) {
+			left.elsewhere++;
+			continue;
+		}
 		if (!readable.has(match.session)) readable.set(match.session, await mayRead(host, session, match.session, ctx));
-		if (!readable.get(match.session)) continue;
+		if (!readable.get(match.session)) {
+			left.unreadable++;
+			continue;
+		}
 		if (hits.length === limit) {
 			more = true;
 			break;
@@ -130,7 +140,12 @@ async function search(
 			snippet: match.snippet,
 		});
 	}
-	return { hits, scope: project === null ? "everywhere" : "project", more };
+	return {
+		hits,
+		scope: project === null ? "everywhere" : "project",
+		more,
+		left: `${matches.length} matched in Pi's index; left out: ${left.own} in this session, ${left.elsewhere} in other projects, ${left.unreadable} you may not read.`,
+	};
 }
 
 async function read(

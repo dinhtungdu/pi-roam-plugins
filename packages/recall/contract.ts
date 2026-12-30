@@ -38,6 +38,7 @@ export const Found = obj({
 	hits: described(arr(Hit), "Best first."),
 	scope: described(oneOf("project", "everywhere"), "Where it looked: your project's sessions, or all you may read."),
 	more: described(bool(), "More matched than fit: narrow the query or raise the limit."),
+	left: described(str(), "What matched but was left out, and why."),
 });
 export type Found = Static<typeof Found>;
 
