@@ -1,4 +1,5 @@
 import AVFoundation
+import ObjectiveC
 import UIKit
 import WebKit
 
@@ -21,6 +22,7 @@ final class Page: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
         content.addScriptMessageHandler(self, contentWorld: .page, name: "microphone")
         microphone.heard = { [weak self] sound in self?.web.evaluateJavaScript("__piRoam.heard('\(sound)')") }
         web = WKWebView(frame: .zero, configuration: config)
+        hideFormBar()
         // Pi draws edge to edge, under the status bar and the home indicator, in its own colours: it keeps its header and tab
         // bar clear of them by --safe-area-inset-* and its header by --titlebar-area-y, which the app sets, as Android's does.
         web.scrollView.contentInsetAdjustmentBehavior = .never
@@ -30,6 +32,24 @@ final class Page: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
         web.navigationDelegate = self
         web.uiDelegate = self
         view = web
+    }
+
+    /// WebKit's bar over the keyboard (previous, next, done) means nothing to Pi, whose message box sends: its page view is
+    /// given a class of its own that has no such bar.
+    private func hideFormBar() {
+        guard let content = web.scrollView.subviews.first(where: { NSStringFromClass(type(of: $0)).hasPrefix("WKContent") }),
+              let base = object_getClass(content) else { return }
+        let name = NSStringFromClass(base) + "_PiRoam"
+        var bare: AnyClass? = NSClassFromString(name)
+        if bare == nil, let made = objc_allocateClassPair(base, name, 0) {
+            let none: @convention(block) (AnyObject) -> UIView? = { _ in nil }
+            let getter = #selector(getter: UIResponder.inputAccessoryView)
+            guard let method = class_getInstanceMethod(UIView.self, getter) else { return }
+            class_addMethod(made, getter, imp_implementationWithBlock(none), method_getTypeEncoding(method))
+            objc_registerClassPair(made)
+            bare = made
+        }
+        if let bare { object_setClass(content, bare) }
     }
 
     override func viewDidLoad() {
@@ -271,6 +291,17 @@ final class Page: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
           if (name === "top") s.setProperty("--titlebar-area-y", value)
         }
       }
+      // No autocorrect in Pi's fields: iOS then leaves out its row of suggested words over the keyboard.
+      const FIELDS = 'textarea,input:not([type]),input[type=text],input[type=search],[contenteditable]:not([contenteditable=false])'
+      const plain = (target) => {
+        const field = target instanceof Element && target.closest(FIELDS)
+        if (!field || field.getAttribute("autocorrect") === "off") return
+        field.setAttribute("autocorrect", "off")
+        field.setAttribute("autocomplete", "off")
+        field.setAttribute("spellcheck", "false")
+      }
+      // Before the field takes the focus, as the keyboard is made then.
+      for (const kind of ["touchstart", "mousedown", "focusin"]) addEventListener(kind, (event) => plain(event.target), true)
       window.__piRoam = {
         share(json) { shared = json; dispatchEvent(new Event("piroamshare")) },
         insets,
