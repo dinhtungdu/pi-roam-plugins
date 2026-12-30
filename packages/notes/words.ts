@@ -76,12 +76,6 @@ export function fileOfPiece(piece: readonly string[]): string | undefined {
 /** The piece of the modal route's address for the file at `path`. */
 export const pieceOfFile = (path: string): string[] => path.split("/").filter(Boolean);
 
-/** The address that shows the file at `path` over the page, on the Pi at `base`: every part of the path encoded. */
-export const fileAddress = (base: string, path: string) =>
-	`${base.replace(/\/+$/, "")}/?modal=tung.notes.note/${pieceOfFile(path)
-		.map((part) => encodeURIComponent(part).replace(/[()]/g, (c) => (c === "(" ? "%28" : "%29")))
-		.join("/")}`;
-
 /**
  * The note `[[target]]` leads to among `notes` (paths in one vault), as Obsidian finds it: that path, else a note of that
  * name, the one nearest the top first; none when no note has it.

@@ -9,7 +9,7 @@ import { NodeExecutionEnv } from "@earendil-works/pi-roam/v1/worker";
 import { NotePath } from "../contract.ts";
 import { told } from "../told.ts";
 import { notesIn, vaultsIn, vaultsOn } from "../vaults.ts";
-import { fileAddress, fileOfPiece, inMarkup, linkedNote, matching, nameOf, resolved, shown } from "../words.ts";
+import { fileOfPiece, inMarkup, linkedNote, matching, nameOf, resolved, shown } from "../words.ts";
 
 const found = (...notes: string[]) =>
 	notes.map((note, index) => ({ vault: "/v", note, modified: 1_000 - index }) as never);
@@ -81,13 +81,10 @@ it("tells agents where each note is, and nothing without one", () => {
 	assert.match(text, /AGENTS\.md/);
 });
 
-it("links a note to the page that shows it over Pi's, and reads that address back", () => {
+it("reads back the address of the page that shows a note over Pi's", () => {
 	const path = "/Users/tung/Library/Mobile Documents/vault/Clippings/Inside (the) Mind.md";
-	const address = fileAddress("https://pi.example/", path);
-	assert.equal(
-		address,
-		"https://pi.example/?modal=tung.notes.note/Users/tung/Library/Mobile%20Documents/vault/Clippings/Inside%20%28the%29%20Mind.md",
-	);
+	const address =
+		"https://pi.example/?modal=tung.notes.note/Users/tung/Library/Mobile%20Documents/vault/Clippings/Inside%20%28the%29%20Mind.md";
 	const piece = new URL(address).searchParams.get("modal")!.split("/").slice(1).map(decodeURIComponent);
 	assert.equal(fileOfPiece(piece), path);
 	assert.equal(fileOfPiece(["Users", "..", "etc", "x.md"]), undefined);

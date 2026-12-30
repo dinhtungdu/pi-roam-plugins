@@ -39,7 +39,7 @@ export const notePiece: RouteShape<string> = {
 };
 
 /**
- * For the page's life: a press on a note's link (`fileAddress`, in an answer or anywhere) opens it over the page shown, in
+ * For the page's life: a press on a note's link (in an answer or anywhere) opens it over the page shown, in
  * this tab, instead of a new one at Pi's front page. A press asking for a new tab (a modifier, the middle button) still gets one.
  */
 export function NoteLinks() {

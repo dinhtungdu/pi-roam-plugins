@@ -29,7 +29,7 @@ export function told(notes: readonly Named[]): string | undefined {
 }
 
 /**
- * How every agent hands a person a Markdown file, of a vault or not: as a link that shows it over Pi's page (`fileAddress`),
+ * How every agent hands a person a Markdown file, of a vault or not: as a link that shows it over Pi's page,
  * never as its bare path, which opens only beside a chat. `base`: where Pi's addresses start for the person.
  */
 export const linking = (
