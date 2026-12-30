@@ -8,12 +8,14 @@ import { BeginDictation } from "./begin.ts";
 import { Begin, Dictate } from "./dictate.tsx";
 import { messages } from "./messages.ts";
 import { dictationPlugin } from "./plugin.ts";
+import { VoiceKeeper } from "./voice/keeper.tsx";
 import { VoiceSettings } from "./voice/settings.tsx";
 import { WaveIcon } from "./voice/wave-button.tsx";
 
 export default defineFacet((_host, self) => {
 	composerPart(self, { slot: "controls", part: dictationPlugin.id("dictate"), component: Dictate });
 	pageHold(self, Areas);
+	pageHold(self, VoiceKeeper);
 	preferenceSection(self, {
 		name: "voice",
 		title: messages.message("voiceMode"),

@@ -50,6 +50,11 @@ export const messages = dictationPlugin.messages({
 		speaking: "Speaking",
 		voiceEnd: "End voice mode",
 		voiceQuiet: "Stop reading",
+		voiceTrouble: "Not working",
+		voiceBack: (name: string) => `Back to ${name}`,
+		// Hold where voice mode is on elsewhere: it is in one place at a time.
+		voiceElsewhere: (name: string) => `Voice mode is on with ${name}. End it there first.`,
+		voiceElsewhereNameless: "Voice mode is on in another chat. End it there first.",
 		// Its first time.
 		setupWhat: "This downloads 1.1 GB, once. What you say stays on Pi's machine.",
 		setupLicence:

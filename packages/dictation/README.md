@@ -41,7 +41,9 @@ Hold the microphone for half a second in a chat. It turns into a waveform.
 - **Some sound is ignored:** noise, "um", a lone "okay" or "yeah" (unless the agent just asked something), and voices much
   quieter than yours, such as a TV. This goes by loudness, so you may need to come closer. Ignored speech isn't kept.
   Dictate anything you can't lose.
-- Opening another chat pauses it. Starting a dictation ends it.
+- **It goes on wherever you go:** other sessions, other apps, Alfred's popup closed. It stays with the chat you began it in,
+  and a pill at the top of the page says with whom: press it to go back, or its cross to end it. While it is on, holding the
+  microphone in another chat says so instead of starting. Starting a dictation ends it.
 - **The first time**, you accept the voices' licence, once for this Pi. Then it downloads 1.1 GB of models, or reuses the ones
   from Mario's plugin.
 - **Preferences > Voice mode** has the voice, speed and pause length.
@@ -147,6 +149,7 @@ removed other machines, guests, German and the agents' server tools. In `voice/`
 | --- | --- |
 | `hold.ts`, `wave-button.tsx`, `line.tsx`, `setup.tsx`, `settings.tsx` | What you see and press |
 | `use-voice.ts`, `engine.ts` | Run voice mode in a chat |
+| `talking.ts`, `keeper.tsx` | The page's one voice conversation, run whatever is shown, and its pill |
 | `interruption.ts`, `near.ts`, `barge-in.ts` | Decide what counts as your speech, and when it interrupts |
 | `playback.ts`, `speech-text.ts`, `answers.ts`, `transcripts.ts`, `protocol.ts`, `policy.ts` | Parts of the engine |
 | `one-microphone.ts` | One microphone at a time per page |

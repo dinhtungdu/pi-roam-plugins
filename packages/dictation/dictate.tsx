@@ -18,9 +18,10 @@ import { Outgoing } from "./route.ts";
 import { leaving, resend, send as sendIt } from "./sending.ts";
 import { Sent } from "./sent.tsx";
 import { useHold } from "./voice/hold.ts";
-import { VoiceLine } from "./voice/line.tsx";
+import { ElsewhereLine, VoiceLine } from "./voice/line.tsx";
 import { SetupSheet } from "./voice/setup.tsx";
-import { useVoice } from "./voice/use-voice.ts";
+import { endTalk, keyOf, startTalk, useBox, useTalk, useTalkVoice } from "./voice/talking.ts";
+import { useVoiceSetup } from "./voice/use-voice.ts";
 import { WaveButton, WaveIcon } from "./voice/wave-button.tsx";
 import { clock } from "./wave.tsx";
 
@@ -71,7 +72,18 @@ export function Dictate({ where, focus }: ComposerButtonProps) {
 	const host = useHost();
 	const field = useField();
 	const root = useRef<HTMLSpanElement>(null);
-	const voice = useVoice(session, conversation);
+	// Voice mode runs in the page's keeper (`voice/keeper.tsx`), here only while it was begun here.
+	const key = keyOf(session, conversation);
+	useBox(key);
+	const setup = useVoiceSetup(session, conversation);
+	const talking = useTalk();
+	const voice = useTalkVoice(key);
+	const [elsewhere, setElsewhere] = useState(false);
+	useEffect(() => {
+		if (!elsewhere) return;
+		const timer = setTimeout(() => setElsewhere(false), SAID_MS);
+		return () => clearTimeout(timer);
+	}, [elsewhere]);
 	const sheet = useSheet();
 	const [recording, setRecording] = useState(() => kept.get(place));
 	const [nothing, setNothing] = useState(false);
@@ -204,7 +216,8 @@ export function Dictate({ where, focus }: ComposerButtonProps) {
 		if (!matchMedia("(pointer: coarse)").matches) focus();
 	};
 	const start = () => {
-		voice?.end();
+		// One microphone: what it hears would go to the voice conversation.
+		endTalk();
 		const next = new Recording(place);
 		const before = recording?.read();
 		// Tried again it is for the same quote.
@@ -268,11 +281,13 @@ export function Dictate({ where, focus }: ComposerButtonProps) {
 		else box.back(recording, around);
 	};
 	const talk =
-		voice &&
-		(() => {
-			voice.begin();
-			if (voice.setup.state !== "ready") sheet.open(SETUP);
-		});
+		setup === undefined || session === undefined || conversation === undefined
+			? undefined
+			: () => {
+					if (talking !== undefined && talking.key !== key) return setElsewhere(true);
+					startTalk(session, conversation);
+					if (setup.state !== "ready") sheet.open(SETUP);
+				};
 	// Set up with the sheet open: there is nothing more for it to say.
 	const talks = voice?.on === true && sheet.isOpen(SETUP);
 	useEffect(() => {
@@ -283,11 +298,14 @@ export function Dictate({ where, focus }: ComposerButtonProps) {
 			{inside}
 			<span hidden ref={root} />
 			{voice === undefined ? null : <VoiceLine near={root} voice={voice} />}
+			{elsewhere && talking !== undefined && talking.key !== key ? (
+				<ElsewhereLine near={root} session={talking.session} />
+			) : null}
 			{voice !== undefined && sheet.isOpen(SETUP) ? (
 				<SetupSheet
 					close={() => {
 						// Not accepted: it doesn't begin by itself one day.
-						if (voice.setup.state === "unasked") voice.end();
+						if (voice.setup.state === "unasked") endTalk();
 						sheet.close();
 					}}
 					voice={voice}

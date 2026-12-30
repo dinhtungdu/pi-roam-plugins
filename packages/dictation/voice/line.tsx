@@ -1,6 +1,7 @@
 // What voice mode has to say in words, over the field: how far its set-up is where somebody waits for it, and what is wrong
 // while it is. That it works is seen in the waveform.
-import { createPortal, ErrorLine, useMessages } from "@earendil-works/pi-roam/v1/web";
+import type { SessionId } from "@earendil-works/pi-roam/v1";
+import { createPortal, ErrorLine, useMessages, useWorkspace } from "@earendil-works/pi-roam/v1/web";
 import type { RefObject } from "react";
 import styles from "../dictate.module.css";
 import { messages } from "../messages.ts";
@@ -29,3 +30,27 @@ export function VoiceLine({ near, voice }: { readonly near: RefObject<HTMLElemen
 		place,
 	);
 }
+
+/** Over the field where voice mode was held for while it is on with somebody else. */
+export function ElsewhereLine({
+	near,
+	session,
+}: {
+	readonly near: RefObject<HTMLElement | null>;
+	readonly session: SessionId;
+}) {
+	const { t } = useMessages(messages);
+	const held = useWorkspace(session, INFO);
+	const name = held.kind === "ready" ? held.held.data.info.name : "";
+	const place = usePlace(near, true);
+	if (place === undefined) return null;
+	return createPortal(
+		<div className={styles.line} data-tung-voice-line="elsewhere">
+			<WaveIcon />
+			<output>{name ? t("voiceElsewhere", name) : t("voiceElsewhereNameless")}</output>
+		</div>,
+		place,
+	);
+}
+
+const INFO = ["info"] as const;

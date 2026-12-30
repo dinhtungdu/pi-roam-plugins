@@ -1,6 +1,6 @@
-// Voice mode in a conversation's message box: its engine, begun by a hold and ended by a press, and the conversation as the
-// engine uses it. Leaving the conversation suspends it, coming back starts it again until it is turned off; closing the
-// page ends it. After Mario Zechner's voice mode (voice-button.tsx).
+// Voice mode's engine for the page's one voice conversation (`talking.ts`), run by the keeper (`keeper.tsx`) whatever is
+// shown, and the conversation as the engine uses it. It goes on until it is ended; closing the page ends it. After Mario
+// Zechner's voice mode (voice-button.tsx).
 import { type Context, reportError, type SessionId } from "@earendil-works/pi-roam/v1";
 import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
 import { AgentConversation } from "@earendil-works/pi-roam/v1/sessions";
@@ -21,12 +21,10 @@ import {
 } from "./names.ts";
 import { lendMicrophone, takeMicrophone } from "./one-microphone.ts";
 import type { LogBatch } from "./protocol.ts";
+import { forgetTalk, isTalk } from "./talking.ts";
 
 const SETUP = ["setup"] as const;
 const NOTHING = [] as const;
-
-/** Where it is on in this page, or will be once it is set up: `<session>/<conversation>`. */
-const wanted = new Set<string>();
 
 export type Voice = {
 	readonly engine: VoiceEngine;
@@ -34,8 +32,6 @@ export type Voice = {
 	readonly on: boolean;
 	/** It begins by itself once it is set up. */
 	readonly waits: boolean;
-	/** In a press, as a browser wants it for the microphone and the sound. */
-	readonly begin: () => void;
 	readonly end: () => void;
 	readonly accept: () => void;
 };
@@ -102,10 +98,10 @@ export function useVoice(session: SessionId | undefined, conversation: Conversat
 		void engine.start();
 	});
 	const end = () => {
-		wanted.delete(key);
 		engine.stop();
 		// What went wrong is no news any more.
 		engine.error = undefined;
+		forgetTalk(key);
 		changed();
 	};
 	useEffect(() => () => engine.stop(), [engine]);
@@ -113,7 +109,7 @@ export function useVoice(session: SessionId | undefined, conversation: Conversat
 	useEffect(() => {
 		if (!ready) return;
 		const look = () => {
-			if (!document.hidden && wanted.has(key) && engine.phase !== "error") start();
+			if (!document.hidden && isTalk(key) && engine.phase !== "error") start();
 		};
 		const soon = setTimeout(look);
 		document.addEventListener("visibilitychange", look);
@@ -147,12 +143,7 @@ export function useVoice(session: SessionId | undefined, conversation: Conversat
 		engine,
 		setup,
 		on,
-		waits: wanted.has(key) && !on,
-		begin: () => {
-			wanted.add(key);
-			if (ready) start();
-			changed();
-		},
+		waits: isTalk(key) && !on,
 		end,
 		accept: () => void ask((ctx) => held.plain.setUp(ctx)),
 	};
@@ -193,4 +184,21 @@ async function sendLog(batch: LogBatch): Promise<void> {
 	});
 	// A refusal is final; what the server couldn't take is sent again.
 	if (answer.status >= 500) throw new Error(`HTTP ${answer.status}`);
+}
+
+/** Its set-up, where somebody could talk in this conversation: as `useVoice` says, without an engine. */
+export function useVoiceSetup(
+	session: SessionId | undefined,
+	conversation: ConversationKey | undefined,
+): Setup | undefined {
+	const at = useMemo(
+		() => (session === undefined || conversation === undefined ? undefined : { session, conversation }),
+		[session, conversation],
+	);
+	const service = useHeld(VoiceService, at && {}, SETUP);
+	const talk = useHeld(AgentConversation, at, NOTHING);
+	const setup = service.kind === "ready" ? service.held.data.setup : undefined;
+	const sends = talk.kind === "ready" && talk.held.can.send !== undefined;
+	if (setup === undefined || !sends || navigator.mediaDevices === undefined) return undefined;
+	return setup;
 }

@@ -1,0 +1,106 @@
+/* In the page's bar, in the middle, as Replies' notice (`packages/replies/done.module.css`): over nothing one writes in. */
+.place {
+	position: fixed;
+	z-index: 50;
+	inset-block-start: calc(env(safe-area-inset-top, 0px) + 4px);
+	inset-inline: 16px;
+	display: flex;
+	justify-content: center;
+	pointer-events: none;
+}
+
+.pill {
+	/* Half its height. */
+	--round: 22px;
+	display: flex;
+	align-items: stretch;
+	max-inline-size: 100%;
+	min-block-size: 44px;
+	border-radius: var(--round);
+	background: var(--semantic-color-background-canvas);
+	box-shadow:
+		0 0 0 1px var(--semantic-color-border-secondary),
+		0 6px 20px rgb(0 0 0 / 12%);
+	font: var(--semantic-typography-ui-primary);
+	pointer-events: auto;
+}
+
+.pill button {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	border: 0;
+	background: none;
+	color: var(--semantic-color-text-primary);
+	font: inherit;
+	cursor: pointer;
+}
+
+.back {
+	min-inline-size: 0;
+	padding: 0 12px 0 16px;
+	border-radius: var(--round) 0 0 var(--round);
+}
+
+.back > svg {
+	flex: none;
+	color: var(--semantic-color-text-link);
+}
+
+.name {
+	min-inline-size: 0;
+	overflow: hidden;
+	font-weight: 500;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.state {
+	flex: none;
+	color: var(--semantic-color-text-secondary);
+}
+
+.end {
+	position: relative;
+	flex: none;
+	justify-content: center;
+	/* As high as it is wide: one press. */
+	inline-size: 44px;
+	border-radius: 0 var(--round) var(--round) 0;
+}
+
+.end::before {
+	content: "";
+	position: absolute;
+	inset-block: calc(50% - 8px);
+	inset-inline-start: 0;
+	inline-size: 1px;
+	background: var(--semantic-color-border-secondary);
+}
+
+.end > svg {
+	inline-size: 16px;
+	block-size: 16px;
+}
+
+.pill button:hover {
+	background: var(--semantic-color-background-secondary);
+}
+
+/* On a phone it stands in the bar between its two buttons, which stay to be pressed. */
+@media (width < 48rem) {
+	.place {
+		/* The bar's button at each end, 44, with 12 from the edge. */
+		inset-inline: 56px;
+	}
+
+	.pill {
+		font-size: 14px;
+	}
+
+	/* A phone's bar has room for one of the two: the page's name is back when this goes. */
+	:root:has(.pill) [data-title-bar-slot="title"] {
+		visibility: hidden;
+	}
+}
