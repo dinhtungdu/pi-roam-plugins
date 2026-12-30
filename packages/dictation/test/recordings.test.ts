@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { it } from "node:test";
 import { SetupError } from "../hearing.ts";
 import { Recordings } from "../recordings.ts";
-import { cutOf, RATE, samplesOf, silent, spokenIn, wavOf, wordsIn } from "../sound.ts";
+import { cutOf, RATE, samplesOf, silent, spokenIn, wavOf, wordsOf } from "../sound.ts";
 
 const ID = "01a2abe1-f809-4088-897c-76cbb2b6a6f1";
 /** Hears each byte as a second of sound, and says the seconds. */
@@ -117,5 +117,5 @@ it("cuts in the quietest breath, and knows a voice from none", () => {
 	assert.ok(Math.abs(spokenIn(samples) - 14.5) < 0.1, `${spokenIn(samples)}`);
 	assert.equal(spokenIn(new Int16Array(RATE).fill(3000)), 0, "a hum speaks not");
 	assert.deepEqual([silent(new Int16Array(RATE).fill(2)), silent(new Int16Array(RATE).fill(8))], [true, false]);
-	assert.equal(wordsIn("Đổi tên cái nút, don't. 我们去"), 9);
+	assert.equal(wordsOf("Đổi tên cái nút, don't. 我们去").length, 9);
 });

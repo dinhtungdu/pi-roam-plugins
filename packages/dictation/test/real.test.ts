@@ -10,7 +10,7 @@ import { after, it } from "node:test";
 import { NodeExecutionEnv } from "@earendil-works/pi-roam/v1/server";
 import { Hearing } from "../hearing.ts";
 import { Recordings } from "../recordings.ts";
-import { wordsIn } from "../sound.ts";
+import { wordsOf } from "../sound.ts";
 import { NO_VOICE } from "./speech.ts";
 
 const options = { skip: NO_VOICE, timeout: 100_000 };
@@ -79,7 +79,7 @@ it("writes down five minutes, all of them", options, async (t) => {
 		(_, n) => `Step ${n + 100}. ${n % 2 ? "Open the settings" : "Run the tests"} and look at the result.`,
 	);
 	const { text, ms } = await heard(speak("long", "Samantha", said.join(" ")));
-	t.diagnostic(`${ms} ms, ${wordsIn(text)} of ${wordsIn(said.join(" "))} words`);
+	t.diagnostic(`${ms} ms, ${wordsOf(text).length} of ${wordsOf(said.join(" ")).length} words`);
 	const steps = said.filter((_, n) => text.includes(`${n + 100}`));
 	assert.ok(steps.length >= 60, `${steps.length} of 62: ${text}`);
 });

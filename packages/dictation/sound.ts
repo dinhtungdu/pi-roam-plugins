@@ -108,9 +108,6 @@ export function spokenIn(samples: Int16Array): number {
 }
 
 /** Words, and signs where a language writes without spaces. */
-export const wordsIn = (text: string): number =>
-	text.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]|[\p{L}\p{N}\p{M}]+/gu)?.length ?? 0;
-
 export const wordsOf = (text: string): string[] =>
 	text.toLowerCase().match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]|[\p{L}\p{N}\p{M}]+/gu) ?? [];
 

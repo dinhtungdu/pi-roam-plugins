@@ -303,13 +303,6 @@ export class SpeechPlayback {
 		});
 	}
 
-	failPcmStream(message: string): void {
-		this.#clearActivePcmStream(true);
-		this.#deps.onSpeakingChange(false);
-		this.#deps.setMicInputBlockedUntil(Date.now() + 500);
-		this.#deps.log(`PCM stream failed: ${message}`);
-	}
-
 	/** Ends everything and closes the context (voice mode off). */
 	close(): void {
 		this.#interruptTtsOnly();

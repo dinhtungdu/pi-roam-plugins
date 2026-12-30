@@ -201,8 +201,6 @@ export class VoiceEngine {
 	heard: string | undefined;
 	/** The sentence being said now. */
 	saying: string | undefined;
-	/** The last error and when it happened (kept after `error` clears, for the settings sheet). */
-	lastError: { message: string; at: number } | undefined;
 	/** The browser holds the audio back (a suspended AudioContext): a tap on the waveform calls `unblock()`. */
 	audioBlocked = false;
 
@@ -526,12 +524,6 @@ export class VoiceEngine {
 				.then(() => this.#checkContext(context));
 	}
 
-	/** Ends samples played without voice mode: closes the playback context. */
-	endSamples(): void {
-		if (this.#running) return;
-		this.#playback.close();
-	}
-
 	#release(): void {
 		clearTimeout(this.#reconnect);
 		clearTimeout(this.#heardTimer);
@@ -593,7 +585,6 @@ export class VoiceEngine {
 		this.#running = false;
 		this.#release();
 		this.error = message;
-		this.lastError = { message, at: Date.now() };
 		this.#set("error");
 	}
 
@@ -603,7 +594,6 @@ export class VoiceEngine {
 		this.#log(`error: ${message}`);
 		this.#flush();
 		this.error = message;
-		this.lastError = { message, at: Date.now() };
 		clearTimeout(this.#errorTimer);
 		if (!sticky)
 			this.#errorTimer = setTimeout(() => {
