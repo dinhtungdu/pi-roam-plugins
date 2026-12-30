@@ -9,7 +9,13 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { deflateSync } from "node:zlib";
-import { BACKGROUND_CONTEXT as context, sessionOf, until, type WorkspaceId, withTicks } from "@earendil-works/pi-roam/v1";
+import {
+	BACKGROUND_CONTEXT as context,
+	sessionOf,
+	until,
+	type WorkspaceId,
+	withTicks,
+} from "@earendil-works/pi-roam/v1";
 import { Project } from "@earendil-works/pi-roam/v1/coding";
 import { makeThing, makeWorkspace, OneThing, Things } from "@earendil-works/pi-roam/v1/server";
 import { SessionControl, SessionDefaultsKind, SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
@@ -23,10 +29,10 @@ import {
 	TEST_MODEL_PROVIDER,
 	testModelProvider,
 } from "@earendil-works/pi-roam/v1/testing";
+import { MyAssistants } from "../../../assistants/contract.ts";
 import { CoordinatedWorkspace } from "../../../coordinator/contract.ts";
 import { TopicKind, TutorSpace } from "../../../tutor/contract.ts";
 import { ANSWERS } from "../../../visuals/test/answers.ts";
-import { MyAssistants } from "../../../assistants/contract.ts";
 import { REPORT } from "../thread.ts";
 
 const ALL =
@@ -197,16 +203,27 @@ await say(things.busy, "Roll it out");
 let alfred: WorkspaceId | undefined;
 if (ours.includes("assistants") && process.env.ALFRED !== "none") {
 	const turns = Number(process.env.ALFRED_TURNS ?? 40);
-	const his = await model("His", Array.from({ length: turns }, (_, nth) => `Of course. Item ${nth + 1} is in hand: **the shop** has it, and I put a note in your diary.\n\n- It is due on Friday.\n- Nothing else waits on it.`));
+	const his = await model(
+		"His",
+		Array.from(
+			{ length: turns },
+			(_, nth) =>
+				`Of course. Item ${nth + 1} is in hand: **the shop** has it, and I put a note in your diary.\n\n- It is due on Friday.\n- Nothing else waits on it.`,
+		),
+	);
 	const defaults = await until(
 		(await server.host.get(OneThing, { kind: SessionDefaultsKind.name }, context)).thing,
 		(id) => id !== "",
 		context,
 	);
 	alfred = await (await server.client(page.as, context)).root(async (ctx) => {
-		const ref = await ctx.get(SessionDefaultsKind.contract, { workspace: pi, thing: ids.thing(defaults, SessionDefaultsKind) });
+		const ref = await ctx.get(SessionDefaultsKind.contract, {
+			workspace: pi,
+			thing: ids.thing(defaults, SessionDefaultsKind),
+		});
 		await withTicks(ref, "edit")!.setFields({ model: his }, ctx);
-		return (await (await ctx.get(MyAssistants, {})).call({ character: "alfred" }, ctx)).session as unknown as WorkspaceId;
+		return (await (await ctx.get(MyAssistants, {})).call({ character: "alfred" }, ctx))
+			.session as unknown as WorkspaceId;
 	}, context);
 	for (let turn = 0; turn < turns; turn++) {
 		await say(alfred, `Please see to item ${turn + 1}.`);

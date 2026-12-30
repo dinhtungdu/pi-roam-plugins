@@ -24,7 +24,6 @@ export function useSwitch() {
 			title: text(title),
 			Icon: THIN[id] ?? icon,
 			now: id === now,
-			path: id === StudioHome ? homePath([], StudioHome) : at(id),
 			href: href(id === StudioHome ? homePath([], StudioHome) : at(id)),
 		})),
 		/** Home from anywhere, and from Home back to the app left for it. */
