@@ -181,16 +181,16 @@ async function read(
 			);
 			if (it === undefined) throw forbidden("recall: that session can't be read from here");
 			if (entry === undefined)
-				return (await it.entries({ order: "descending", limit: (around ?? 10) * 3 }, as)).items.reverse();
+				return (await it.entries({ order: "descending", limit: (around ?? 10) * 3 }, as)).items;
 			const side = around ?? 5;
 			const before = await it.entries({ maxEntry: entry as never, order: "descending", limit: side * 3 + 1 }, as);
 			const after = await it.entries({ minEntry: (entry + 1) as never, order: "ascending", limit: side * 3 }, as);
-			return [...before.items.reverse(), ...after.items];
+			return [...before.items, ...after.items];
 		},
 		ctx,
 		{ principal: reader },
 	);
-	const said = items.flatMap((item) => saidIn(item as Recorded));
+	const said = items.flatMap((item) => saidIn(item as Recorded)).sort((a, b) => a.entry - b.entry);
 	const side = around ?? (entry === undefined ? 10 : 5);
 	const at = entry === undefined ? said.length : said.findIndex((one) => one.entry >= entry);
 	const entries =
