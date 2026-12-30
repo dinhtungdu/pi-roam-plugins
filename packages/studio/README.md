@@ -49,7 +49,7 @@ Makes Pi simpler to get around and calmer to look at.
 
 At rest, a chat ends in one row: suggested replies, then a pill with the keyboard and the microphone. Stop shows while the
 agent works, and a button to jump to the end shows while there is more below. The keyboard opens the full message box. It
-closes again when you leave it empty. While something new is copied, the open box has Paste over it: it pastes the text
+closes again when you leave it empty. While something new is copied, the open box has Paste over it, on a desktop too: it pastes the text
 or picture, and the keyboard stays the keyboard. The Android app tells what is copied; Chrome does once you allow it to see the
 clipboard, which it asks the first time you paste into the box. Safari can't tell, so there it isn't offered.
 

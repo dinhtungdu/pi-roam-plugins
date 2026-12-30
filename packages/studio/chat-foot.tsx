@@ -52,9 +52,12 @@ export function ChatFoot({ report }: AttacherProps) {
 			<span hidden ref={find} />
 			{foot === undefined ? null : small ? (
 				<Foot foot={foot} phone={phone} />
-			) : foot.closest("[data-coding-app]") === null ? (
-				<Line foot={foot} />
-			) : null}
+			) : (
+				<>
+					<Paste foot={foot} focus={() => toEnd(textOf(foot))} shown={true} />
+					{foot.closest("[data-coding-app]") === null ? <Line foot={foot} /> : null}
+				</>
+			)}
 		</>
 	);
 }
@@ -151,11 +154,7 @@ function Foot({ foot, phone }: { readonly foot: HTMLElement; readonly phone: boo
 	const leave = useEffectEvent(() => open && !isUnder(foot) && close());
 	const write = () => {
 		begin();
-		const field = textOf(foot);
-		field?.focus({ preventScroll: true });
-		if (field === null || field === undefined) return;
-		getSelection()?.selectAllChildren(field);
-		getSelection()?.collapseToEnd();
+		toEnd(textOf(foot));
 	};
 
 	useEffect(() => {
@@ -247,21 +246,6 @@ function Foot({ foot, phone }: { readonly foot: HTMLElement; readonly phone: boo
 		return () => listening.abort();
 	}, [foot, chat, phone]);
 	const left = useEffectEvent(() => empty && leave());
-	// Something new copied is offered over the open box, so the keyboard stays the keyboard: one may not want to paste it.
-	const copied = useSyncExternalStore(clip.subscribe, clip.copied);
-	const chip = useChipPlace(foot);
-	useEffect(() => {
-		const byHand = (event: Event) => event.isTrusted && event.target === textOf(foot) && clip.pastedByHand();
-		foot.addEventListener("paste", byHand);
-		return () => foot.removeEventListener("paste", byHand);
-	}, [foot]);
-	const paste = () => {
-		const field = textOf(foot);
-		if (field === null || field === undefined) return;
-		if (document.activeElement !== field) write();
-		clip.pasteInto(field);
-	};
-
 	return (
 		<>
 			{keys === undefined
@@ -278,25 +262,60 @@ function Foot({ foot, phone }: { readonly foot: HTMLElement; readonly phone: boo
 						</IconButton>,
 						keys,
 					)}
-			{chip === undefined || !open || !copied
-				? null
-				: createPortal(
-						<Button
-							className={styles.paste}
-							data-studio-paste=""
-							density="compact"
-							hierarchy="secondary"
-							iconStart={<PasteIcon />}
-							onClick={paste}
-							// The cursor stays in the box, and the keyboard up.
-							onPointerDown={(event) => event.preventDefault()}
-						>
-							{t("paste")}
-						</Button>,
-						chip,
-					)}
+			<Paste foot={foot} focus={write} shown={open} />
 		</>
 	);
+}
+
+/** Something new copied, offered over the open box: the keyboard stays the keyboard, as one may not want to paste it. */
+function Paste({
+	foot,
+	focus,
+	shown,
+}: {
+	readonly foot: HTMLElement;
+	readonly focus: () => void;
+	readonly shown: boolean;
+}) {
+	const { t } = useMessages(messages);
+	const copied = useSyncExternalStore(clip.subscribe, clip.copied);
+	const chip = useChipPlace(foot);
+	useEffect(() => {
+		const byHand = (event: Event) => event.isTrusted && event.target === textOf(foot) && clip.pastedByHand();
+		foot.addEventListener("paste", byHand);
+		return () => foot.removeEventListener("paste", byHand);
+	}, [foot]);
+	const paste = () => {
+		const field = textOf(foot);
+		if (field === null) return;
+		if (document.activeElement !== field) focus();
+		clip.pasteInto(field);
+	};
+	return chip === undefined || !shown || !copied
+		? null
+		: createPortal(
+				<Button
+					className={styles.paste}
+					data-studio-paste=""
+					density="compact"
+					hierarchy="secondary"
+					iconStart={<PasteIcon />}
+					onClick={paste}
+					// The cursor stays in the box, and a phone's keyboard up.
+					onPointerDown={(event) => event.preventDefault()}
+				>
+					{t("paste")}
+				</Button>,
+				chip,
+			);
+}
+
+/** The cursor at the end of the box. */
+function toEnd(field: HTMLElement | null): void {
+	if (field === null) return;
+	field.focus({ preventScroll: true });
+	getSelection()?.selectAllChildren(field);
+	getSelection()?.collapseToEnd();
 }
 
 /** An element of ours over the box, for Paste. */

@@ -66,11 +66,17 @@ export async function check(): Promise<void> {
 const watch = () => {
 	const visible = () => document.visibilityState === "visible" && check();
 	addEventListener("focus", check);
+	// Copied on the page itself, which is in the clipboard once the event is over.
+	const copiedHere = () => setTimeout(check);
+	document.addEventListener("copy", copiedHere);
+	document.addEventListener("cut", copiedHere);
 	// The app tells when its window has the focus again, or something new was copied while it had.
 	addEventListener("piroamclipboard", check);
 	document.addEventListener("visibilitychange", visible);
 	return () => {
 		removeEventListener("focus", check);
+		document.removeEventListener("copy", copiedHere);
+		document.removeEventListener("cut", copiedHere);
 		removeEventListener("piroamclipboard", check);
 		document.removeEventListener("visibilitychange", visible);
 	};
