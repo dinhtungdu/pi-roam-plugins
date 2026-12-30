@@ -18,36 +18,37 @@
 
 	/* While the list shows, the page lies over the drawer's layer, which comes after it in the body, and lets it be
 	 * seen where the pane has moved off it. The bars don't cover the list. */
-	:root:has([data-coding-drawer-kept][data-studio-shown]) body > :has([data-frame]) {
+	:root[data-studio-list-shown] body > [id="root"] {
 		position: relative;
 		z-index: 1;
 		pointer-events: none;
 	}
 
-	/* Touches pass the page where the list is seen; the bars and the pane take theirs. */
-	:root:has([data-coding-drawer-kept][data-studio-shown]) [data-frame] > * {
+	/* Touches pass the page where the list is seen; the bars and the pane take theirs. Always, and as weak as can be: a
+	 * rule that ends in `*` under the mark restyled the whole page each time the list showed. */
+	:where([data-frame]) > * {
 		pointer-events: auto;
 	}
 
 	/* The moved pane stays inside the screen: overflowing it, it made the phone widen the page, and a sheet opened from
 	 * the list (a row's ⋯) was laid out below the screen. */
-	:root:root:has([data-coding-drawer-kept][data-studio-shown]) [data-frame] {
+	:root:root[data-studio-list-shown] [data-frame] {
 		background: transparent;
 		overflow: clip;
 	}
 
 	/* A sheet opened from the list lies over the page, which lies over the list's layer. */
-	:root:has([data-coding-drawer-kept][data-studio-shown]) :has(> [role="dialog"][data-nested]) {
+	:root[data-studio-list-shown] :is([role="presentation"], [data-base-ui-portal]):has(> [role="dialog"][data-nested]) {
 		z-index: 2;
 	}
 
 	/* A tap on the pane meanwhile closes the list (`slide.ts`). */
-	:root:has([data-coding-drawer-kept][data-studio-shown]) [data-frame] > main {
+	:root[data-studio-list-shown] [data-frame] > main {
 		overflow: clip;
 		box-shadow: var(--studio-edge);
 	}
 
-	:root:has([data-coding-drawer][data-open]:not([data-ending-style])) [data-frame] > main {
+	:root[data-studio-list-open] [data-frame] > main {
 		transform: translateX(var(--studio-list-width));
 	}
 

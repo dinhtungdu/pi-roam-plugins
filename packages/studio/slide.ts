@@ -16,6 +16,9 @@ const PANE = "[data-frame] > main";
 const OPEN = "[data-coding-drawer][data-open]:not([data-ending-style])";
 const UNDER = "data-studio-under";
 const SHOWN = "data-studio-shown";
+/** The same two states on the page's root, for the style sheet: a `:root:has()` there restyled the whole page at each. */
+const PAGE_SHOWN = "data-studio-list-shown";
+const PAGE_OPEN = "data-studio-list-open";
 const TAPS = ["pointerdown", "mousedown", "click"] as const;
 /** Pi's swipe's, so both take the same touches and end the same way (coding/drawer-swipe.ts, drag-gesture.ts). */
 const DECIDE = 6;
@@ -71,8 +74,15 @@ export function SlideOver() {
 			element?.style.removeProperty("transform");
 			element?.style.removeProperty("transition");
 		};
-		/** Whether the list is seen: open, or a swipe or a settle shows it. */
-		const mark = () => list?.toggleAttribute(SHOWN, !list.hidden || swipe?.taken === true || settling !== undefined);
+		/** Whether the list is seen: open, or a swipe or a settle shows it; and whether Pi has it open. */
+		const mark = () => {
+			const shown = list !== null && (!list.hidden || swipe?.taken === true || settling !== undefined);
+			list?.toggleAttribute(SHOWN, shown);
+			const root = document.documentElement;
+			if (root.hasAttribute(PAGE_SHOWN) !== shown) root.toggleAttribute(PAGE_SHOWN, shown);
+			const open = list?.matches(OPEN) === true;
+			if (root.hasAttribute(PAGE_OPEN) !== open) root.toggleAttribute(PAGE_OPEN, open);
+		};
 		/** Laid between the bars, also while it is closed, so it never shows a frame over them as it opens. */
 		const place = () => {
 			const shown = pane();
@@ -97,8 +107,10 @@ export function SlideOver() {
 			if (found === list) return;
 			moved.disconnect();
 			list = found;
-			if (found !== null) moved.observe(found, { attributes: true, attributeFilter: ["hidden"] });
+			if (found !== null)
+				moved.observe(found, { attributes: true, attributeFilter: ["hidden", "data-open", "data-ending-style"] });
 			place();
+			mark();
 		};
 		const changed = new MutationObserver(watch);
 		changed.observe(document.body, { subtree: true, childList: true });
@@ -246,6 +258,7 @@ export function SlideOver() {
 			cancelAnimationFrame(frame);
 			clearTimeout(settling);
 			for (const name of [UNDER, SHOWN, "data-base-ui-swipe-ignore"]) list?.removeAttribute(name);
+			for (const name of [PAGE_SHOWN, PAGE_OPEN]) document.documentElement.removeAttribute(name);
 			for (const name of ["top", "height", "left"]) list?.style.removeProperty(name);
 			clear(pane());
 		};
