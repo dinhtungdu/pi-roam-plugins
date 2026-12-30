@@ -76,8 +76,12 @@ async function projectOf(host: Host, session: SessionId, ctx: Ctx<PiRoamPrincipa
 	return path?.findLast((row) => row.kind === PROJECT)?.workspace ?? null;
 }
 
-/** Whether `session`'s agents may read `other`. */
-async function mayRead(session: SessionId, other: SessionId, ctx: Ctx<PiRoamPrincipal>) {
+/** Whether `session`'s agents may read `other`: asked as the server, as Pi lets a worker ask only of its own session. */
+function mayRead(host: Host, session: SessionId, other: SessionId, ctx: Ctx<PiRoamPrincipal>) {
+	return host.root((server) => accessOf(session, other, server), ctx);
+}
+
+async function accessOf(session: SessionId, other: SessionId, ctx: Ctx<PiRoamPrincipal>) {
 	const access = await ctx.get(SessionAccess, {
 		session: other,
 		callerKey: callerKeyOf({ kind: "agent", session }),
@@ -109,7 +113,7 @@ async function search(
 	for (const match of matches) {
 		if (match.session === session) continue;
 		if (project !== null && !match.place.path.some((row) => row.workspace === project)) continue;
-		if (!readable.has(match.session)) readable.set(match.session, await mayRead(session, match.session, ctx));
+		if (!readable.has(match.session)) readable.set(match.session, await mayRead(host, session, match.session, ctx));
 		if (!readable.get(match.session)) continue;
 		if (hits.length === limit) {
 			more = true;
@@ -142,7 +146,8 @@ async function read(
 ): Promise<Read> {
 	const project = await projectOf(host, session, ctx);
 	const path = await pathOf(host, session, other, ctx);
-	if (path === null || !(await mayRead(session, other, ctx))) throw forbidden("recall: you may not read that session");
+	if (path === null || !(await mayRead(host, session, other, ctx)))
+		throw forbidden("recall: you may not read that session");
 	if (project !== null && !path.some((row) => row.workspace === project))
 		throw forbidden("recall: that session is in another project");
 	const items = await asAgents(host, session, ctx, async (as) => {
