@@ -40,6 +40,9 @@ Your next call works in the copy, its dependencies are installed, and it is clea
 One suite, but separate plugins, and deep ones: a small plain interface with much behind it.
 
 - Look in `docs/pi-core.md` first. Pi's own part, setting or command is used, extended or set; never a second one beside it.
+- Tung, 30 Dec 2026: we prefer doing things the correct way. Before you build, ask: does what I add have a kind with a way in already
+  (an action as Archive is one, a pill, a registry)? Then it goes in that way, as the others of its kind do, also where a shortcut
+  beside it is quicker. Say so when that way doesn't fit, instead of building around it.
 - A plugin has one concern, the first sentence of its README. What belongs to another's concern is built there.
 - What it offers the others stands under "## For other plugins" in its README, in words of its own concern, in one file:
   a registry, a mark, a kind, a component. It needs nobody: with all others off it works, or its README says what it lacks.
