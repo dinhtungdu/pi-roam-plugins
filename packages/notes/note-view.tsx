@@ -22,7 +22,7 @@ import type { NoteAt, NoteKind } from "./contract.ts";
 import { messages } from "./messages.ts";
 import { NotePick } from "./note-pick.tsx";
 import styles from "./notes.module.css";
-import { inObsidian, linkedNote, nameOf, shown } from "./words.ts";
+import { inMarkup, inObsidian, linkedNote, nameOf, shown } from "./words.ts";
 
 export const NOTE_READ = ["at"] as const;
 const NO_READ = [] as const;
@@ -83,14 +83,16 @@ export function NoteScreen({ held, workspace }: ThingViewProps<typeof NoteKind, 
 
 /**
  * The note at `at`, read through `workspace`'s Files and followed. `inVault`: `at.vault` is an Obsidian vault, so Edit in
- * Obsidian and its `[[links]]` open there. `choose`: another note is chosen there, for a note put at a place.
+ * Obsidian and its `[[links]]` open there; `markup`: Edit opens Markup instead. `choose`: another note is chosen there, for a note put at a place.
  */
 export function NoteText({
 	at,
 	workspace,
 	inVault,
 	choose,
+	markup = false,
 }: {
+	readonly markup?: boolean;
 	readonly at: NoteAt;
 	readonly workspace: Workspace;
 	readonly inVault: boolean;
@@ -118,10 +120,10 @@ export function NoteText({
 						data-notes-edit=""
 						density="compact"
 						hierarchy="tertiary"
-						href={inObsidian(at, at.note)}
+						href={markup ? inMarkup(at.note) : inObsidian(at, at.note)}
 						iconStart={<EditIcon />}
 					>
-						{t("edit")}
+						{t(markup ? "editInMarkup" : "edit")}
 					</ButtonLink>
 				</div>
 			) : null}

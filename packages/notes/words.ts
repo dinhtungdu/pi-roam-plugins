@@ -36,6 +36,9 @@ export function matching(notes: readonly FoundNote[], query: string, most: numbe
 export const inObsidian = ({ vault }: Pick<NoteAt, "vault">, note: string) =>
 	`obsidian://open?vault=${encodeURIComponent(vault.slice(vault.lastIndexOf("/") + 1))}&file=${encodeURIComponent(note)}`;
 
+/** Opens `note` (its path in Markup's notes folder, which is the vault) in Markup, the notes app on this Mac. */
+export const inMarkup = (note: string) => `markup://open?path=${encodeURIComponent(note)}`;
+
 /** What stands in a local link's address for one of Obsidian's. */
 const LINK = "note:";
 const asAddress = (note: string) =>
