@@ -327,6 +327,7 @@ function Panel({
 	const narrow = useNarrowViewport();
 	const pull = usePull(panel, narrow, goes, close);
 	useReadyToWrite(panel, session !== "");
+	useRoomBeside(panel, big, setBig);
 	return (
 		<section
 			aria-label={him.name}
@@ -379,6 +380,47 @@ function Panel({
 		</section>
 	);
 }
+
+/**
+ * A view opened beside his chat (a file, a note: Pi opens them there) gets room: he fills the window while it is open, and
+ * goes back to small when it closes, if he was small before. Pi has no way to keep views from opening in a borrowed chat.
+ */
+function useRoomBeside(panel: RefObject<HTMLElement | null>, big: boolean, setBig: (big: boolean) => void) {
+	// He grew for the view; made small by hand while it is open, he stays small until it closes.
+	const grew = useRef(false);
+	const declined = useRef(false);
+	const latest = useRef({ big, setBig });
+	latest.current = { big, setBig };
+	useEffect(() => {
+		const element = panel.current;
+		if (element === null) return;
+		const look = () => {
+			const { big, setBig } = latest.current;
+			if (!besideIn(element)) {
+				declined.current = false;
+				if (grew.current) {
+					grew.current = false;
+					if (big) setBig(false);
+				}
+			} else if (!big && !declined.current) {
+				grew.current = true;
+				setBig(true);
+			}
+		};
+		look();
+		const watch = new MutationObserver(look);
+		watch.observe(element, { childList: true, subtree: true });
+		return () => watch.disconnect();
+	}, [panel]);
+	useEffect(() => {
+		if (big || !grew.current) return;
+		grew.current = false;
+		declined.current = besideIn(panel.current);
+	}, [big, panel]);
+}
+
+/** Whether a view shows beside his chat in `element`. */
+const besideIn = (element: HTMLElement | null) => element?.querySelector("[data-pane-divider]") != null;
 
 /** Two corners pointing in: the way back from Expand, drawn as Pi's own icons are. */
 function SmallerIcon() {

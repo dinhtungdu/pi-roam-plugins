@@ -95,9 +95,10 @@
 	min-block-size: 0;
 }
 
-/* His name stands over it already, and the chat alone needs no tabs: they come with a second view, beside it (a divider) or behind it. */
+/* His name stands over it already, and his chat alone needs no tab, nor "+" for more views: a view opened beside it keeps
+   its own tabs, with its close. */
 .chat [data-coding-session-header],
-.chat:not(:has([data-pane-divider])) [data-pane-tabs]:not(:has([data-pane-tab] ~ [data-pane-tab])) {
+.chat [data-pane-tabs]:has([data-pane-tab="transcript"]):not(:has([data-pane-tab] ~ [data-pane-tab])) {
 	display: none;
 }
 
