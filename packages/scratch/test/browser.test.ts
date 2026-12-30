@@ -39,18 +39,28 @@ for (const [name, viewport, scheme] of [
 			);
 			await shot("empty");
 
+			// Paste with the field empty adds what is copied at once: here as the Android app gives it, which refuses a call
+			// taken off its object, as Android's own bridge does.
+			await browser.evaluate(
+				`window.PiRoamApp = { paste() { if (this !== window.PiRoamApp) throw new Error("detached"); return JSON.stringify({ text: "copied on the phone", files: [] }); } }`,
+			);
+			await browser.wait(press("Paste"));
+			await browser.wait(`${rows} === 1`);
+			assert.ok((await browser.evaluate<string>("document.body.textContent")).includes("copied on the phone"));
+			await browser.evaluate("delete window.PiRoamApp");
+
 			// A long prompt, typed or pasted into the field: the button says Add, and the item is there.
 			const prompt = "You are a careful reviewer. ".repeat(12).trim();
 			await browser.type("textarea", prompt);
 			await browser.wait(press("Add"));
-			await browser.wait(`${rows} === 1`);
+			await browser.wait(`${rows} === 2`);
 			assert.equal(await browser.evaluate<string>(`document.querySelector("textarea").value`), "");
 
 			// A password: hidden behind dots.
 			await browser.wait(press("Password"));
 			await browser.type("textarea", "hunter2");
 			await browser.wait(press("Add"));
-			await browser.wait(`${rows} === 2`);
+			await browser.wait(`${rows} === 3`);
 			assert.ok(!(await browser.evaluate<string>("document.body.textContent")).includes("hunter2"));
 
 			// A file, as the picker and the phones send it; and its bytes back, signed in as the page.
@@ -60,7 +70,7 @@ for (const [name, viewport, scheme] of [
 				return answer.status;
 			})()`);
 			assert.equal(sent, 200);
-			await browser.wait(`${rows} === 3`);
+			await browser.wait(`${rows} === 4`);
 			const back = await browser.evaluate<string>(`(async () => {
 				const token = sessionStorage.getItem("pi-roam.page-sign-in") ?? localStorage.getItem("pi.sign-in");
 				const id = document.querySelector("[data-tung-scratch-item]").dataset.tungScratchItem;
@@ -78,14 +88,14 @@ for (const [name, viewport, scheme] of [
 			// "…" unfolds a row's acts; Delete hides it, Undo brings it back.
 			await browser.click('[data-tung-scratch-item] [aria-label="More"]');
 			await browser.wait(press("Delete"));
-			await browser.wait(`${rows} === 2`);
+			await browser.wait(`${rows} === 3`);
 			await shot("deleted");
 			await browser.wait(press("Undo"));
-			await browser.wait(`${rows} === 3`);
+			await browser.wait(`${rows} === 4`);
 
 			// Another device of his: the same list.
 			await page.open(APP);
-			await browser.wait(`${rows} === 3`);
+			await browser.wait(`${rows} === 4`);
 			assert.ok((await browser.evaluate<string>("document.body.textContent")).includes("notes.txt"));
 
 			// The field shows its focus on its box, never as a ring of its own inside it.

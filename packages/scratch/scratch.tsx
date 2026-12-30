@@ -88,21 +88,20 @@ export function ScratchAppView(_props: AppProps) {
 		if (answer?.ok !== true) return setError(t("sendFailed"));
 		setNote({ text: t("pasted") });
 	};
+	// Each way of reading what is copied on its own, the first that gives something winning: the Android app's (no leave
+	// asked), then the browser's text (Chrome asks once; Safari shows its Paste bubble), then its pictures.
 	const paste = async () => {
 		setError(undefined);
-		try {
-			const pasted = readApp();
-			const files = pasted?.files ?? (await clipboardFiles());
-			for (const file of files) await addFile(file);
-			if (files.length > 0) return;
-			const value = pasted?.text ?? (await navigator.clipboard.readText());
-			if (value.trim() === "") return setNote({ text: t("clipboardEmpty") });
-			if (await addText(value, secret)) setSecret(false);
-			setNote({ text: t("pasted") });
-		} catch {
+		const got = (await attempt(readApp)) ?? (await attempt(readText)) ?? (await attempt(readFiles));
+		if (got === undefined) {
 			field.current?.focus();
-			setNote({ text: t("holdToPaste") });
+			return setNote({ text: t("holdToPaste") });
 		}
+		for (const file of got.files) await addFile(file);
+		if (got.files.length > 0) return;
+		if (got.text.trim() === "") return setNote({ text: t("clipboardEmpty") });
+		if (await addText(got.text, secret)) setSecret(false);
+		setNote({ text: t("pasted") });
 	};
 	const submit = async () => {
 		if (text.trim() === "") return paste();
@@ -255,25 +254,40 @@ export function ScratchAppView(_props: AppProps) {
 	);
 }
 
-function readApp(): { text?: string; files?: File[] } | undefined {
+type Got = { text: string; files: File[] };
+
+/** `read`'s answer, or `undefined` when it can't read or reads nothing. */
+async function attempt(read: () => Got | undefined | Promise<Got | undefined>): Promise<Got | undefined> {
+	try {
+		const got = await read();
+		return got !== undefined && (got.text.trim() !== "" || got.files.length > 0) ? got : undefined;
+	} catch {
+		return undefined;
+	}
+}
+
+function readApp(): Got | undefined {
 	const read = app()?.paste;
 	if (typeof read !== "function") return undefined;
-	const pasted = JSON.parse(read() || "{}") as Pasted;
+	const pasted = JSON.parse(read.call(app()) || "{}") as Pasted;
 	const files = (pasted.files ?? []).map(
 		({ name, mime, data }) => new File([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], name, { type: mime }),
 	);
 	return { text: pasted.text ?? "", files };
 }
 
-async function clipboardFiles(): Promise<File[]> {
-	if (typeof navigator.clipboard.read !== "function") return [];
+async function readText(): Promise<Got> {
+	return { text: await navigator.clipboard.readText(), files: [] };
+}
+
+async function readFiles(): Promise<Got> {
 	const files: File[] = [];
 	for (const entry of await navigator.clipboard.read()) {
 		const type = entry.types.find((each) => !each.startsWith("text/"));
 		if (type === undefined) continue;
 		files.push(new File([await entry.getType(type)], `Pasted.${type.split("/")[1] ?? "bin"}`, { type }));
 	}
-	return files;
+	return { text: "", files };
 }
 
 async function copy(text: string): Promise<void> {
