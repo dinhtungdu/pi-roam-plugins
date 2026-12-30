@@ -1,25 +1,24 @@
 // How long a command may run: what one that names no limit, or too long a one, gets.
 // Values in, values out.
 
-/** In seconds: what a command gets that names none, and the most it may ask for. */
-export type Limit = { readonly usual: number; readonly most: number };
-
 const MINUTE = 60;
 
-export const LIMIT: Limit = { usual: 10 * MINUTE, most: 60 * MINUTE };
+/** In seconds: what a command gets that names none, and the most it may ask for. */
+const USUAL = 10 * MINUTE;
+const MOST = 60 * MINUTE;
 
 export type Verdict =
 	| { readonly kind: "runs"; readonly seconds: number }
 	| { readonly kind: "refused"; readonly why: string };
 
 /** Whether a command that asks for `asked` seconds runs, and for how long at most. */
-export function verdictOn(asked: unknown, { usual, most }: Limit): Verdict {
-	if (asked === undefined || asked === null) return { kind: "runs", seconds: usual };
+export function verdictOn(asked: unknown): Verdict {
+	if (asked === undefined || asked === null) return { kind: "runs", seconds: USUAL };
 	// Pi says itself what is wrong with one that is no time.
-	if (typeof asked !== "number" || !(asked > 0) || asked <= most) return { kind: "runs", seconds: asked as number };
+	if (typeof asked !== "number" || !(asked > 0) || asked <= MOST) return { kind: "runs", seconds: asked as number };
 	return {
 		kind: "refused",
-		why: `a command may run ${inWords(most)} here at most, and this one asks for ${inWords(asked)}. ${ELSEWHERE}`,
+		why: `a command may run ${inWords(MOST)} here at most, and this one asks for ${inWords(asked)}. ${ELSEWHERE}`,
 	};
 }
 
@@ -40,6 +39,5 @@ export function inWords(seconds: number): string {
 }
 
 /** What every agent is told at the start, so that no limit comes as a surprise. */
-export const told = ({ usual, most }: Limit): string =>
-	`Every bash command here ends by itself, with all it started: after ${inWords(usual)}, or after its own \`timeout\` in seconds, \
-${inWords(most)} at most. While one runs you read no message, so keep them short.`;
+export const TOLD = `Every bash command here ends by itself, with all it started: after ${inWords(USUAL)}, or after its own \`timeout\` in seconds, \
+${inWords(MOST)} at most. While one runs you read no message, so keep them short.`;

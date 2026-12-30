@@ -4,13 +4,11 @@ import { aboutOf, runningIn } from "../long.ts";
 import { marked, processesIn, strays, treeOf } from "../processes.ts";
 import { ended, verdictOn } from "../rules.ts";
 
-const LIMIT = { usual: 300, most: 900 };
-
 it("gives a command without a limit one, and refuses one that is too long", () => {
-	assert.deepEqual(verdictOn(undefined, LIMIT), { kind: "runs", seconds: 300 });
-	assert.deepEqual(verdictOn(900, LIMIT), { kind: "runs", seconds: 900 });
-	const refused = verdictOn(901, LIMIT);
-	assert.match(refused.kind === "refused" ? refused.why : "", /15 minutes here at most.*background/);
+	assert.deepEqual(verdictOn(undefined), { kind: "runs", seconds: 600 });
+	assert.deepEqual(verdictOn(3600), { kind: "runs", seconds: 3600 });
+	const refused = verdictOn(3601);
+	assert.match(refused.kind === "refused" ? refused.why : "", /60 minutes here at most.*background/);
 	assert.match(ended(300, 1), /limit of 5 minutes.*1 process was left/);
 });
 

@@ -14,7 +14,7 @@ import { HarnessPlugins, SessionHarness, SessionSettings } from "@earendil-works
 import { Guard } from "./guard.ts";
 import { limitsPlugin } from "./plugin.ts";
 import { marked } from "./processes.ts";
-import { ended, LIMIT, told, verdictOn } from "./rules.ts";
+import { ended, TOLD, verdictOn } from "./rules.ts";
 import { Runs } from "./runs.ts";
 import { OVERTIME } from "./silence.ts";
 
@@ -63,7 +63,7 @@ export default defineFacet((host) => {
 					section("command-limits", async ({ conversationId }) => {
 						// Before all else a request needs, such as a summary of what came before.
 						runs.goes(conversationId);
-						return told(LIMIT);
+						return TOLD;
 					}),
 				],
 				hooks: [
@@ -80,7 +80,7 @@ export default defineFacet((host) => {
 					hook(ToolTask, {
 						beforeTool: async (call, api, context) => {
 							if (call.name !== BASH || typeof call.arguments.command !== "string") return undefined;
-							const verdict = verdictOn(call.arguments.timeout, LIMIT);
+							const verdict = verdictOn(call.arguments.timeout);
 							if (verdict.kind === "refused") return { block: verdict.why };
 							const { seconds } = verdict;
 							const mark = `limit:${crypto.randomUUID()}`;
