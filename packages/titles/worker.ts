@@ -102,7 +102,7 @@ export default defineFacet((host) => {
 		let turn: Promise<void> = Promise.resolve();
 
 		/** The title a cheap model writes, `undefined` when no model can be asked. */
-		const ask = async (content: string, api: RunEndApi, context: Context, signal: AbortSignal) => {
+		const ask = async (content: string, api: RunEndApi, context: Context) => {
 			const durable = harness.value?.durable;
 			const conversation = await durable?.conversation(api.conversationId, context);
 			const chosen = (await conversation?.agent(context))?.model;
@@ -122,7 +122,7 @@ export default defineFacet((host) => {
 				model,
 				{ systemPrompt: INSTRUCTIONS, messages: [{ role: "user", content, timestamp: Date.now() }] },
 				// Asked once: nothing would read a cache entry.
-				{ signal, cacheRetention: "none" },
+				{ signal: context.abortSignal, cacheRetention: "none" },
 			);
 			// What it cost counts whatever came of it.
 			await durable.commit(
@@ -154,7 +154,6 @@ export default defineFacet((host) => {
 				quoted(first, await recentTurns(api, answer, context), again ? name : undefined),
 				api,
 				context,
-				signal,
 			);
 			if (next === undefined) return;
 			await worker.root(async (ctx) => {
