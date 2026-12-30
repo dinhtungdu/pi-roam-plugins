@@ -89,18 +89,7 @@ export function serveNoteStore(host: FacetHost<PiRoamPrincipal>): void {
 		return {
 			linked: self.queries(
 				linked,
-				{
-					reads: ["topic", "workspace", "person", "personName", "path", "question", "seen"],
-					map: ({ topic, workspace, person, personName, path, question, seen }) => ({
-						topic,
-						workspace,
-						person,
-						personName,
-						path,
-						question,
-						seen,
-					}),
-				},
+				{ map: (row) => ({ ...row }) },
 				{
 					one: ({ topic }: { topic: TopicId }) => query(LinkedRows).where((row) => eq(row.topic, topic)),
 					all: (_params: Record<string, never>) => query(LinkedRows).orderBy((row) => row.topic, "asc"),
@@ -108,16 +97,7 @@ export function serveNoteStore(host: FacetHost<PiRoamPrincipal>): void {
 			),
 			keeping: self.queries(
 				keeping,
-				{
-					reads: ["topic", "session", "dueAt", "since", "answeredAt"],
-					map: ({ topic, session, dueAt, since, answeredAt }) => ({
-						topic,
-						session: session ?? null,
-						dueAt,
-						since,
-						answeredAt,
-					}),
-				},
+				{ map: (row) => ({ ...row, session: row.session ?? null }) },
 				{
 					one: ({ topic }: { topic: TopicId }) => query(KeepingRows).where((row) => eq(row.topic, topic)),
 					all: (_params: Record<string, never>) => query(KeepingRows).orderBy((row) => row.topic, "asc"),
