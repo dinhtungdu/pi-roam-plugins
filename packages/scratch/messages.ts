@@ -9,7 +9,7 @@ export const messages = scratchPlugin.messages({
 		file: "File",
 		password: "Password",
 		paste: "Paste",
-		add: "Add",
+		add: "Send",
 		remove: "Remove",
 		empty: "What you add here shows on your other devices for a day. Tap an item to copy it.",
 		more: "More",

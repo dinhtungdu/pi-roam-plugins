@@ -104,7 +104,7 @@ export function ScratchAppView(_props: AppProps) {
 		setNote({ text: t("pasted") });
 	};
 	const submit = async () => {
-		if (text.trim() === "") return paste();
+		if (text.trim() === "") return;
 		if (await addText(text, secret)) {
 			setText("");
 			setSecret(false);
@@ -197,16 +197,26 @@ export function ScratchAppView(_props: AppProps) {
 					>
 						<Icon name="lock" />
 					</button>
-					<span className={styles.grow} />
 					<button
-						aria-label={text.trim() === "" ? t("paste") : t("add")}
-						className={styles.send}
+						aria-label={t("paste")}
+						className={styles.sign}
 						disabled={held === undefined}
-						onClick={() => void submit()}
-						title={text.trim() === "" ? t("paste") : t("add")}
+						onClick={() => void paste()}
+						title={t("paste")}
 						type="button"
 					>
-						<Icon name={text.trim() === "" ? "paste" : "send"} />
+						<Icon name="paste" />
+					</button>
+					<span className={styles.grow} />
+					<button
+						aria-label={t("add")}
+						className={styles.send}
+						disabled={held === undefined || text.trim() === ""}
+						onClick={() => void submit()}
+						title={t("add")}
+						type="button"
+					>
+						<Icon name="send" />
 					</button>
 				</div>
 				<input

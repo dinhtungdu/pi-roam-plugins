@@ -56,15 +56,16 @@ for (const [name, viewport, scheme] of [
 			// A long prompt, typed or pasted into the field: the button says Add, and the item is there.
 			const prompt = "You are a careful reviewer. ".repeat(12).trim();
 			await browser.type("textarea", prompt);
-			await browser.wait(press("Add"));
+			await browser.wait(press("Send"));
 			await browser.wait(`${rows} === 2`);
 			assert.equal(await browser.evaluate<string>(`document.querySelector("textarea").value`), "");
 
 			// A password: hidden behind dots.
 			await browser.wait(press("Password"));
 			await browser.type("textarea", "hunter2");
-			await browser.wait(press("Add"));
+			await browser.wait(press("Send"));
 			await browser.wait(`${rows} === 3`);
+			await browser.wait(`document.querySelector("textarea").value === ""`);
 			assert.ok(!(await browser.evaluate<string>("document.body.textContent")).includes("hunter2"));
 
 			// A file, as the picker and the phones send it; and its bytes back, signed in as the page.
