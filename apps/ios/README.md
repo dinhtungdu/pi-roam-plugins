@@ -29,7 +29,7 @@ hands the sound to the page as its `getUserMedia` stream. iOS shows its own micr
 - **Pi's notifications (Notify).** A web view in an app has no Web Push. Remote notifications need Apple's push service, which
   needs the paid Apple Developer Program. Keep Pi on the Home Screen from Safari for them.
 - **Updating itself from a download.** iOS installs apps only from Xcode, TestFlight, the App Store or a sideloading app.
-- **Paste in the keyboard's place.** iOS asks before every read of what another app copied, and refuses it from the web view,
+- **Paste over the open box.** iOS asks before every read of what another app copied, and refuses it from the web view,
   so Studio leaves pasting to the page, as in Safari.
 - **Alfred in the share sheet's first row.** Move **Pi Roam** to the front of the app row with **Edit**.
 

@@ -19,7 +19,7 @@ once Android's microphone permission is.
 - Links to other hosts open in their own app; file uploads use Android's picker.
 - Pi draws under the status and navigation bars in its own colours; the app gives it their size as `--safe-area-inset-*`, the properties Pi's host bridge sets for its apps.
 - Downloads land in Downloads: a link with a download name is fetched in the page and saved by the app with a notification that opens it, other attachments go to Android's downloader.
-- What is copied is told to the page without reading it (`PiRoamApp.clip()`, and a `piroamclipboard` event when it may have changed), and read only when it is pasted (`PiRoamApp.paste()`): Studio puts Paste in the keyboard's place for it.
+- What is copied is told to the page without reading it (`PiRoamApp.clip()`, and a `piroamclipboard` event when it may have changed), and read only when it is pasted (`PiRoamApp.paste()`): Studio offers Paste over the open box for it.
 - Back goes back in the page, or puts the app away.
 
 ## Build

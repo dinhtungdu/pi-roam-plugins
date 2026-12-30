@@ -451,3 +451,18 @@
 .keyboard[class] {
 	-webkit-tap-highlight-color: transparent;
 }
+
+/* Paste, over the open box while something new is copied (`chat-foot.tsx`). */
+.chip {
+	display: flex;
+	padding-block-end: 6px;
+}
+
+.chip:empty,
+:root [data-studio-chat="rest"] .chip {
+	display: none;
+}
+
+.paste[class] {
+	-webkit-tap-highlight-color: transparent;
+}

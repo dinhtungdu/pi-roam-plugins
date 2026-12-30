@@ -6,7 +6,7 @@
 // opened stands on it, as Choose model does. On a desktop the box is Pi's own, and that line always there in Coding; in a chat
 // another app shows it is as on a phone. A small pane (`data-studio-small-chat`) has the phone's row on a desktop too: there the
 // cursor may be in the box while it is at rest, and the first letter opens it.
-import { Composer, IconButton } from "@earendil-works/elanor-react";
+import { Button, Composer, IconButton } from "@earendil-works/elanor-react";
 import { createPortal, KeyboardIcon, useMessages, useSheet } from "@earendil-works/pi-roam/v1/web";
 import { usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
 import type { AttacherProps } from "@earendil-works/pi-roam/v1/web/transcript";
@@ -247,33 +247,71 @@ function Foot({ foot, phone }: { readonly foot: HTMLElement; readonly phone: boo
 		return () => listening.abort();
 	}, [foot, chat, phone]);
 	const left = useEffectEvent(() => empty && leave());
-	// Something copied puts Paste where the keyboard is: it pastes and opens the box as the keyboard does, to write on.
+	// Something new copied is offered over the open box, so the keyboard stays the keyboard: one may not want to paste it.
 	const copied = useSyncExternalStore(clip.subscribe, clip.copied);
+	const chip = useChipPlace(foot);
 	useEffect(() => {
 		const byHand = (event: Event) => event.isTrusted && event.target === textOf(foot) && clip.pastedByHand();
 		foot.addEventListener("paste", byHand);
 		return () => foot.removeEventListener("paste", byHand);
 	}, [foot]);
 	const paste = () => {
-		write();
 		const field = textOf(foot);
-		if (field !== null && field !== undefined) clip.pasteInto(field);
+		if (field === null || field === undefined) return;
+		if (document.activeElement !== field) write();
+		clip.pasteInto(field);
 	};
 
-	return keys === undefined
-		? null
-		: createPortal(
-				<IconButton
-					aria-label={copied ? t("pasteAndWrite") : t("write")}
-					className={styles.keyboard}
-					data-studio-write=""
-					hierarchy="tertiary"
-					onClick={copied ? paste : write}
-				>
-					{copied ? <PasteIcon /> : <KeyboardIcon />}
-				</IconButton>,
-				keys,
-			);
+	return (
+		<>
+			{keys === undefined
+				? null
+				: createPortal(
+						<IconButton
+							aria-label={t("write")}
+							className={styles.keyboard}
+							data-studio-write=""
+							hierarchy="tertiary"
+							onClick={write}
+						>
+							<KeyboardIcon />
+						</IconButton>,
+						keys,
+					)}
+			{chip === undefined || !open || !copied
+				? null
+				: createPortal(
+						<Button
+							className={styles.paste}
+							data-studio-paste=""
+							density="compact"
+							hierarchy="secondary"
+							iconStart={<PasteIcon />}
+							onClick={paste}
+							// The cursor stays in the box, and the keyboard up.
+							onPointerDown={(event) => event.preventDefault()}
+						>
+							{t("paste")}
+						</Button>,
+						chip,
+					)}
+		</>
+	);
+}
+
+/** An element of ours over the box, for Paste. */
+function useChipPlace(foot: HTMLElement): HTMLElement | undefined {
+	const [place, setPlace] = useState<HTMLElement>();
+	useEffect(() => {
+		const composer = foot.querySelector("[data-composer]");
+		if (composer === null) return;
+		const made = document.createElement("div");
+		made.className = styles.chip ?? "";
+		composer.before(made);
+		setPlace(made);
+		return () => made.remove();
+	}, [foot]);
+	return place;
 }
 
 /** Elanor's ContentPasteIcon (Material Symbols, Apache-2.0), which Pi's API doesn't give, at KeyboardIcon's size. */

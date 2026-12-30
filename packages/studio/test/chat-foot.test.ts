@@ -472,9 +472,10 @@ it(
 
 run();
 
-it("has Paste in the keyboard's place while something new is copied", { skip: BROWSER_SKIP }, async () => {
+it("offers Paste over the open box while something new is copied, and keeps the keyboard", { skip: BROWSER_SKIP }, async () => {
 	const { browser, close } = await chat();
-	const label = (is: string) => `document.querySelector("${WRITE}").getAttribute("aria-label") === "${is}"`;
+	const PASTE = "[data-studio-paste]";
+	const chip = `document.querySelector("${PASTE}") !== null`;
 	const has = (words: string) => `document.querySelector("${TEXT}").textContent.includes("${words}")`;
 	try {
 		await browser.wait(state("rest"));
@@ -487,16 +488,19 @@ it("has Paste in the keyboard's place while something new is copied", { skip: BR
 			};
 			dispatchEvent(new Event("piroamclipboard"));
 		})()`);
-		await browser.wait(label("Paste and write"));
+		await browser.wait(`document.querySelector("${WRITE}").getAttribute("aria-label") === "Write a message"`);
+		assert.equal(await browser.evaluate(chip), false);
 		await browser.click(WRITE);
-		await browser.wait(`${state("open")} && ${focused} && ${has("copied words")} && ${label("Write a message")}`);
+		await browser.wait(`${state("open")} && ${focused} && ${chip} && !${has("copied words")}`);
+		await browser.click(PASTE);
+		await browser.wait(`${focused} && ${has("copied words")} && !${chip}`);
 		await browser.evaluate(`(() => {
 			window.copied = { at: "image/png:2", files: [{ name: "shot.png", mime: "image/png", data: btoa("png") }] };
 			dispatchEvent(new Event("piroamclipboard"));
 		})()`);
-		await browser.wait(label("Paste and write"));
-		await browser.click(WRITE);
-		await browser.wait(`${has("shot.png")} && ${label("Write a message")}`);
+		await browser.wait(chip);
+		await browser.click(PASTE);
+		await browser.wait(`${has("shot.png")} && !${chip}`);
 		assert.deepEqual(browser.errors, []);
 	} finally {
 		await close();
