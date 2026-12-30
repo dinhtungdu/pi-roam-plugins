@@ -1,0 +1,48 @@
+# Pi Roam for iPhone
+
+Pi in a plain web view that keeps hearing while the phone is locked, so voice mode (Dictation) works from the lock screen.
+The same app as [`apps/android`](../android) on the other phone.
+
+How: WebKit ends a page's own microphone as soon as the app leaves the screen, and gives no new one until it is back. So
+the app records the microphone itself (`Microphone.swift`, allowed in the background by the `audio` background mode) and
+hands the sound to the page as its `getUserMedia` stream. iOS shows its own microphone sign while it is on; no notification.
+
+- The first start asks for Pi's address (`https://kitchen.tungdu.com` filled in). Change it with a long press on the app's
+  icon (**Change address**); it is asked again when the page can't load. Only the origin is kept, so a sign-in link pasted
+  there signs in once and isn't opened again. A link to Pi shared to the app opens in it.
+- Shared text and links (**Pi Roam** in the share sheet) open a sheet over the app they came from: add a line, **Send**, and it
+  goes to Alfred (Assistants' share route, signed in as the page is: the app keeps its token) while you stay where you were.
+  Pictures and files, and **Open in Pi Roam** under the text, go on to the app, where Alfred's popup takes them
+  (`PiRoamApp.shared()`, with a `piroamshare` event, as on Android). Long-press the app's icon for **Alfred**.
+- Links to other hosts open in their own app. File uploads use iOS's picker, several files at once.
+- Pi draws under the status bar and home indicator; the app gives it their size as `--safe-area-inset-*` and
+  `--titlebar-area-y`, as Android's does.
+- Downloads land in Files, under **On My iPhone › Pi Roam**: named as the page names them, a second copy numbered before
+  its extension, the type's extension added when the name has none. Each opens once saved, and waits in a notification that
+  opens it (or **Show in Files**).
+
+## What Android has and iOS can't
+
+- **Pi's notifications (Notify).** A web view in an app has no Web Push. Remote notifications need Apple's push service, which
+  needs the paid Apple Developer Program. Keep Pi on the Home Screen from Safari for them.
+- **Updating itself from a download.** iOS installs apps only from Xcode, TestFlight, the App Store or a sideloading app.
+- **Paste in the keyboard's place.** iOS asks before every read of what another app copied, and refuses it from the web view,
+  so Studio leaves pasting to the page, as in Safari.
+- **Alfred in the share sheet's first row.** Move **Pi Roam** to the front of the app row with **Edit**.
+
+## Build
+
+Xcode 27 and XcodeGen (`brew install xcodegen`):
+
+```sh
+cd apps/ios
+xcodegen
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project PiRoam.xcodeproj -scheme PiRoam \
+  -destination 'platform=iOS Simulator,name=iPhone 17' build
+```
+
+## Install
+
+Signed with Tung's free personal team (`2SK6735C5G`), so it runs on his own phone and stops opening 7 days after each
+install. With the phone on a cable, in developer mode: open `PiRoam.xcodeproj`, pick the phone, Run. Or refresh it with
+SideStore. A free team allows 3 such apps on a phone at once. TestFlight needs the paid program.

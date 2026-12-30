@@ -1,6 +1,7 @@
 # Pi Roam for Android
 
-Pi in a plain WebView that keeps running while the phone is locked, so voice mode (Dictation) keeps hearing.
+Pi in a plain WebView that keeps running while the phone is locked, so voice mode (Dictation) keeps hearing. The same app
+as [`apps/ios`](../ios) on the other phone.
 
 How: while the page holds the microphone (voice mode or dictating), a foreground service of type microphone with a plain
 "Listening" notification, which Android requires, and a partial wake lock; the WebView is never paused (`onPause`, `pauseTimers`) when the app goes away, and its renderer keeps the app's

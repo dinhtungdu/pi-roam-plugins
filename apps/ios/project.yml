@@ -1,0 +1,88 @@
+# Run `xcodegen` here to make PiRoam.xcodeproj (not kept in Git).
+name: PiRoam
+options:
+  bundleIdPrefix: com.tungdu
+  deploymentTarget:
+    iOS: "18.0"
+settings:
+  base:
+    DEVELOPMENT_TEAM: 2SK6735C5G
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  PiRoam:
+    type: application
+    platform: iOS
+    sources: [PiRoam, Shared]
+    dependencies:
+      - target: Share
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tungdu.pi
+        PRODUCT_NAME: Pi Roam
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_ENTITLEMENTS: PiRoam/PiRoam.entitlements
+    entitlements:
+      path: PiRoam/PiRoam.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.tungdu.pi]
+    info:
+      path: PiRoam/Info.plist
+      properties:
+        CFBundleDisplayName: Pi Roam
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Default
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).Scene
+        # So the page keeps hearing while the phone is locked, as long as it holds the microphone.
+        UIBackgroundModes: [audio]
+        NSMicrophoneUsageDescription: Pi's voice mode and dictation listen through the microphone.
+        NSCameraUsageDescription: Take a photo or video to attach to a message.
+        # Downloads show in Files, under On My iPhone > Pi Roam.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        # The share extension opens the app with what it can't send itself.
+        CFBundleURLTypes:
+          - CFBundleURLSchemes: [piroam]
+        # Long-press on the app's icon.
+        UIApplicationShortcutItems:
+          - UIApplicationShortcutItemType: alfred
+            UIApplicationShortcutItemTitle: Alfred
+            UIApplicationShortcutItemIconSymbolName: bubble.left
+          - UIApplicationShortcutItemType: address
+            UIApplicationShortcutItemTitle: Change address
+            UIApplicationShortcutItemIconSymbolName: link
+  Share:
+    type: app-extension
+    platform: iOS
+    sources: [Share, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tungdu.pi.share
+        PRODUCT_NAME: Share
+        CODE_SIGN_ENTITLEMENTS: Share/Share.entitlements
+    entitlements:
+      path: Share/Share.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.tungdu.pi]
+    info:
+      path: Share/Info.plist
+      properties:
+        CFBundleDisplayName: Pi Roam
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsText: true
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsImageWithMaxCount: 20
+              NSExtensionActivationSupportsMovieWithMaxCount: 20
+              NSExtensionActivationSupportsFileWithMaxCount: 20

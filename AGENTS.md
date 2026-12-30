@@ -23,6 +23,11 @@ it in the running app (the skill `proof`, on a test Pi) before you call it done.
 Tung keeps track of his plugins on the board "Our Pi setup" in this project (board 01a2b4c2-484f-743e-b6d1-ad8196e402a9): green keep, orange decide, blue being built,
 gray taken out. Whoever adds a plugin, takes one out or changes what it is for changes its card there too, if his session may.
 
+## The phone apps
+
+`apps/android` and `apps/ios` are one app on two phones. A change to one goes to the other in the same commit, checked on
+it, or the README of the phone that can't have it says why.
+
 ## A worktree for each session
 
 Work in a copy of your own, never in the project's own folder: his running Pi loads from it, so nothing uncommitted stays there. If you
