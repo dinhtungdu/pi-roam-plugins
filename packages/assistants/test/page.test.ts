@@ -116,7 +116,7 @@ describe("Alfred", { concurrency: 3 }, () => {
 						const [seen, panel] = [[], document.querySelector("[data-assistant-panel]")];
 						const begun = performance.now();
 						const look = () => {
-							if (!panel.isConnected) return done(seen);
+							if (!panel.isConnected || !panel.checkVisibility()) return done(seen);
 							const { left, right, top, bottom, width } = panel.getBoundingClientRect();
 							seen.push([performance.now() - begun, width, (left + right) / 2, (top + bottom) / 2]);
 							requestAnimationFrame(look);
@@ -207,7 +207,7 @@ describe("Alfred", { concurrency: 3 }, () => {
 						"back where it was",
 					);
 					// Beside it, and by him.
-					const gone = `document.querySelector("[data-assistant-panel]") === null`;
+					const gone = `document.querySelector("[data-assistant-panel]")?.checkVisibility() !== true`;
 					await into(`[data-assistant-veil]`);
 					await browser.wait(gone);
 					await browser.click("[data-assistant]");
@@ -227,7 +227,7 @@ describe("Alfred", { concurrency: 3 }, () => {
 				);
 				if (name === "phone") await browser.evaluate("history.back()");
 				else await into("[data-assistant-close]");
-				await browser.wait(`document.querySelector("[data-assistant-panel]") === null`);
+				await browser.wait(`document.querySelector("[data-assistant-panel]")?.checkVisibility() !== true`);
 				// He goes on by himself: what he says comes out of his face in the bar.
 				if (name !== "phone") {
 					await browser.wait(
@@ -267,7 +267,7 @@ describe("Alfred", { concurrency: 3 }, () => {
 				await pause(500);
 				await browser.click("[data-assistant-memory]");
 				await browser.wait(
-					`document.querySelector("[data-assistant-panel]") === null && [...document.querySelectorAll("textarea, [contenteditable], main")].some((each) => (each.value ?? each.textContent).includes("Nothing yet."))`,
+					`document.querySelector("[data-assistant-panel]")?.checkVisibility() !== true && [...document.querySelectorAll("textarea, [contenteditable], main")].some((each) => (each.value ?? each.textContent).includes("Nothing yet."))`,
 				);
 				await shot("6-memory");
 				if (others.length > 0) {

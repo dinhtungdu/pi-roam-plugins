@@ -20,7 +20,7 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import { TitleBarItem } from "@earendil-works/pi-roam/v1/web/chrome";
 import { SessionFrame } from "@earendil-works/pi-roam/v1/web/coding";
-import { type CSSProperties, type RefObject, useEffect, useRef, useState } from "react";
+import { Activity, type CSSProperties, type RefObject, useEffect, useRef, useState } from "react";
 import { Bubble } from "./bubble.tsx";
 import { CAST } from "./cast.ts";
 import type { Character } from "./character.ts";
@@ -105,6 +105,20 @@ function Assistant({
 	// Expanded, he fills the window and is still the popup over the page.
 	const [big, setBig] = useState(false);
 	const place = usePlace(stand, side, narrow, there, big);
+	// Once called, his popup stays on the page out of sight while it is closed (React's `Activity`: its effects are ended, so
+	// it reads nothing and takes no key), and comes back without building his chat anew, which took a phone over half a second.
+	const [kept, setKept] = useState(false);
+	if (there && !kept) setKept(true);
+	// It is drawn out of sight once the page has nothing else to do, so the first call is as quick.
+	useEffect(() => {
+		if (session === "" || kept) return;
+		if (typeof requestIdleCallback !== "function") {
+			const timer = setTimeout(() => setKept(true), 3_000);
+			return () => clearTimeout(timer);
+		}
+		const idle = requestIdleCallback(() => setKept(true), { timeout: 5_000 });
+		return () => cancelIdleCallback(idle);
+	}, [session, kept]);
 	const toggle = () => {
 		if (atHis) return;
 		if (open) return close();
@@ -171,39 +185,42 @@ function Assistant({
 					</span>
 				</TitleBarItem>
 			)}
-			{there
+			{/* On his own page his chat is there already: a second one of it would answer for it. */}
+			{kept && !atHis
 				? createPortal(
-						<div
-							className={styles.popup}
-							data-goes={shows ? undefined : ""}
-							onAnimationEnd={({ target }) => {
-								if (!shows && target instanceof Element && target.matches("[data-assistant-panel]")) gone();
-							}}
-						>
-							<button
-								aria-label={t("close")}
-								className={styles.veil}
-								data-assistant-veil=""
-								onClick={close}
-								style={place?.veil}
-								tabIndex={-1}
-								type="button"
-							/>
-							{place?.tail === undefined ? null : (
-								<span aria-hidden="true" className={styles.tail} data-side={side} style={place.tail} />
-							)}
-							<Panel
-								big={big}
-								close={close}
-								error={call.error}
-								goes={!shows}
-								him={him}
-								mood={mood}
-								place={place?.popup}
-								session={session}
-								setBig={setBig}
-							/>
-						</div>,
+						<Activity mode={there ? "visible" : "hidden"}>
+							<div
+								className={styles.popup}
+								data-goes={shows ? undefined : ""}
+								onAnimationEnd={({ target }) => {
+									if (!shows && target instanceof Element && target.matches("[data-assistant-panel]")) gone();
+								}}
+							>
+								<button
+									aria-label={t("close")}
+									className={styles.veil}
+									data-assistant-veil=""
+									onClick={close}
+									style={place?.veil}
+									tabIndex={-1}
+									type="button"
+								/>
+								{place?.tail === undefined ? null : (
+									<span aria-hidden="true" className={styles.tail} data-side={side} style={place.tail} />
+								)}
+								<Panel
+									big={big}
+									close={close}
+									error={call.error}
+									goes={!shows}
+									him={him}
+									mood={mood}
+									place={place?.popup}
+									session={session}
+									setBig={setBig}
+								/>
+							</div>
+						</Activity>,
 						document.body,
 					)
 				: null}

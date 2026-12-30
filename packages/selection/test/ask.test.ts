@@ -91,7 +91,7 @@ describe("Ask Alfred", { concurrency: 2 }, () => {
 						await shot(`${time}-written`);
 					} else {
 						await browser.click("[data-assistant-close]");
-						await browser.wait(`document.querySelector("[data-assistant-panel]") === null`);
+						await browser.wait(`document.querySelector("[data-assistant-panel]")?.checkVisibility() !== true`);
 					}
 				}
 				assert.deepEqual(browser.errors, []);
