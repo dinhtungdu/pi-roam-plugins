@@ -229,16 +229,6 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 			return standing;
 		};
 
-		/** The session's worktree with how many commits the base lacks; `undefined` where nothing was made, or not all is committed. */
-		const workOf = async (session: SessionId, ctx: Ctx<PiRoamPrincipal>) => {
-			const tree = await treeOf(session, ctx);
-			if (tree === undefined || tree.path === "") return undefined;
-			const git = await repositoriesAt(session, tree.machine, ctx);
-			const { dirty, ahead } = await git.standing(tree.path, tree.base, ctx);
-			if (dirty > 0 || (ahead === 0 && !(await git.worked(tree.path, tree.branch, ctx)))) return undefined;
-			return { tree, ahead };
-		};
-
 		/** How the session's work stands now, and keeps it for the lists of sessions. */
 		const endingOf = async (session: SessionId, ctx: Ctx<PiRoamPrincipal>): Promise<Ending> => {
 			const tree = await treeOf(session, ctx);
@@ -246,21 +236,22 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 			const [kept] = (await store.endings.one.page({ session }, 1, ctx)).items;
 			const git = await repositoriesAt(session, tree.machine, ctx);
 			const head = await git.head(tree.path, ctx);
-			const now = await endingAt(session, kept?.head === head ? kept : undefined, ctx);
+			const now = await endingAt(tree, git, kept?.head === head ? kept : undefined, ctx);
 			if (kept?.head !== head || kept.at !== now.at || kept.number !== now.number)
 				await store.putEnding({ session, base: tree.base, head, ...now }, ctx);
 			return now;
 		};
-		/** `kept`: how it stood at this very commit before. */
+		/** `kept`: how it stood at this very commit before. Nothing to end where not all is committed, or nothing was done. */
 		const endingAt = async (
-			session: SessionId,
+			tree: Tree,
+			git: Repositories,
 			kept: Ending | undefined,
 			ctx: Ctx<PiRoamPrincipal>,
 		): Promise<Ending> => {
-			const work = await workOf(session, ctx);
-			if (work === undefined) return NO_ENDING;
-			const { tree, ahead } = work;
-			const { pulls } = await goes(session, ctx);
+			const { session } = tree;
+			const { dirty, ahead } = await git.standing(tree.path, tree.base, ctx);
+			if (dirty > 0 || (ahead === 0 && !(await git.worked(tree.path, tree.branch, ctx)))) return NO_ENDING;
+			const { pulls } = await settingsOf(session, ctx);
 			let pull: Pull | undefined;
 			let unsent = 0;
 			if (pulls || (await store.requests.one.page({ session }, 1, ctx)).items.length > 0)
