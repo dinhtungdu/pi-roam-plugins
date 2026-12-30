@@ -12,7 +12,7 @@ import {
 	untilAborted,
 } from "@earendil-works/pi-roam/v1";
 import type { TopicId } from "./contract.ts";
-import { Keeper, notesCommand } from "./keeper.ts";
+import { Keeper } from "./keeper.ts";
 import { type Keeping, type Linked, NoteStore } from "./note-store.ts";
 import { answerUnder } from "./note-text.ts";
 import { tutorPlugin } from "./plugin.ts";
@@ -80,11 +80,7 @@ async function look(resting: Map<TopicId, number>, ctx: Ctx<PiRoamPrincipal>): P
 	for (const row of linked) {
 		const { topic } = row;
 		const kept = keeping.get(topic);
-		// Linked by the version before keepers: its note is due.
-		if (kept === undefined) {
-			if ((await notesCommand()) !== undefined) await store.change({ topic, dueAt: Date.now() }, ctx);
-			continue;
-		}
+		if (kept === undefined) continue;
 		// One piece of work at a time; one that never ended doesn't hold up the next for good.
 		if (kept.since > FAILED && Date.now() - kept.since < TAKES) continue;
 		// A person asking again (`keep`) ends the rest.
