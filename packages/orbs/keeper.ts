@@ -116,6 +116,13 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 		const asServer = <T>(does: (ctx: Ctx<PiRoamPrincipal>) => Promise<T>, context: Context) =>
 			runtime.value.host.root(does, context);
 
+		const callerKey = callerKeyOf({ kind: "server" });
+		/** What kind of machine `thing` is, as the server sees it from `workspace`. */
+		const kindOf = async (workspace: WorkspaceId, thing: MachineId, ctx: Ctx<PiRoamPrincipal>) =>
+			(await things.answerOf({ workspace, thing, callerKey }, ctx))?.kind;
+		const parentOf = async (session: SessionId, ctx: Ctx<PiRoamPrincipal>) =>
+			(await ctx.get(Workspace, { workspace: session })).info.value.parent;
+
 		const rowOf = async (session: SessionId, ctx: Ctx<PiRoamPrincipal>) =>
 			(await store.orbs.one.page({ session }, 1, ctx)).items[0];
 		const ofThing = async (thing: string, ctx: Ctx<PiRoamPrincipal>) => {
@@ -125,19 +132,14 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 		};
 		/** Whether the machine is the one that stands for a fresh orb. */
 		const isFresh = async (session: SessionId, machine: MachineId, ctx: Ctx<PiRoamPrincipal>) => {
-			const callerKey = callerKeyOf({ kind: "server" });
-			const answer = await things.answerOf({ workspace: session, thing: machine, callerKey }, ctx);
-			if (answer?.kind !== OrbKind.name) return false;
+			if ((await kindOf(session, machine, ctx)) !== OrbKind.name) return false;
 			return (await store.orbs.of.page({ thing: machine }, 1, ctx)).items.length === 0;
 		};
 
 		/** The folder on this Mac the orb's copy is made from; `""`: it isn't on this Mac, or not in a repository. */
 		const sourceOf = async ({ session, from, backMachine, backFolder }: OrbRow, ctx: Ctx<PiRoamPrincipal>) => {
 			if (from === "" || backMachine === "") return "";
-			const callerKey = callerKeyOf({ kind: "server" });
-			const thing = backMachine as string as MachineId;
-			const back = await things.answerOf({ workspace: session, thing, callerKey }, ctx);
-			return back?.kind === ThisDevice.name ? backFolder : "";
+			return (await kindOf(session, backMachine as string as MachineId, ctx)) === ThisDevice.name ? backFolder : "";
 		};
 
 		const cookies = new Map<string, Promise<string>>();
@@ -283,7 +285,7 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 
 		/** What was chosen for this session where it was begun, once; else for all. */
 		const sizeFor = async (session: SessionId, ctx: Ctx<PiRoamPrincipal>): Promise<Size> => {
-			const { parent } = (await ctx.get(Workspace, { workspace: session })).info.value;
+			const parent = await parentOf(session, ctx);
 			if (parent !== null && parent !== undefined) {
 				const [next] = (await store.next.one.page({ workspace: parent }, 1, ctx)).items;
 				if (next !== undefined) await store.forgetNext({ workspace: parent }, ctx);
@@ -356,7 +358,7 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 		const backOf = async (session: SessionId, ctx: Ctx<PiRoamPrincipal>): Promise<Place> => {
 			const at = await locationOf(session, ctx);
 			if (at !== null && !(await isFresh(session, at.machine, ctx))) return at;
-			const { parent } = (await ctx.get(Workspace, { workspace: session })).info.value;
+			const parent = await parentOf(session, ctx);
 			if (parent === null || parent === undefined) return undefined;
 			return folderOf(parent, ctx);
 		};
@@ -365,9 +367,7 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 			const { location } = await nearestDefaults(workspace, ctx);
 			if (location?.kind === "folder") {
 				const { machine, folder } = location.location;
-				const callerKey = callerKeyOf({ kind: "server" });
-				const answer = await things.answerOf({ workspace, thing: machine, callerKey }, ctx);
-				if (answer?.kind !== OrbKind.name) {
+				if ((await kindOf(workspace, machine, ctx)) !== OrbKind.name) {
 					await store.remember({ workspace, machine, folder }, ctx);
 					return { machine, folder };
 				}
@@ -379,10 +379,10 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 		/** The session at work in an orb that is only being started: whatever it does there waits. */
 		const place = async (session: SessionId, context: Context) => {
 			const back = await asServer((ctx) => backOf(session, ctx), context);
-			const scratch = await asServer(async (ctx) => {
-				const { parent } = (await ctx.get(Workspace, { workspace: session })).info.value;
-				return parent === (await things.pi({}, ctx));
-			}, context);
+			const scratch = await asServer(
+				async (ctx) => (await parentOf(session, ctx)) === (await things.pi({}, ctx)),
+				context,
+			);
 			const code = scratch ? undefined : await codeOf(session, back, context);
 			const folder = scratch ? SCRATCH : `${SCRATCH}/repo`;
 			const by = { kind: "person", person: await asServer((ctx) => things.owner({}, ctx), context) } as const;
@@ -413,7 +413,7 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 			const at = await locationOf(session, ctx);
 			if (at === null || !(await isFresh(session, at.machine, ctx))) {
 				// Its place's folder is remembered for when an orb is made the default there.
-				const { parent } = (await ctx.get(Workspace, { workspace: session })).info.value;
+				const parent = await parentOf(session, ctx);
 				if (parent !== null && parent !== undefined) await folderOf(parent, ctx);
 				return false;
 			}
@@ -471,10 +471,7 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 			folder: async ({ workspace }, ctx) => {
 				const { location } = await nearestDefaults(workspace, ctx);
 				const machine = location?.kind === "folder" ? location.location.machine : location?.machine;
-				const callerKey = callerKeyOf({ kind: "server" });
-				const answer =
-					machine === undefined ? undefined : await things.answerOf({ workspace, thing: machine, callerKey }, ctx);
-				const orb = answer?.kind === OrbKind.name;
+				const orb = machine !== undefined && (await kindOf(workspace, machine, ctx)) === OrbKind.name;
 				if (workspace === (await things.pi({}, ctx))) return { orb, at: null };
 				return { orb, at: (await folderOf(workspace, ctx)) ?? null };
 			},
@@ -516,9 +513,6 @@ export function serveHooks(host: FacetHost<PiRoamPrincipal>): void {
 	contribute(host, orbsPlugin.id("hooks"), (self) => {
 		const keeper = self.get(Keeper, {});
 		const runtime = self.registry(ServerRuntime);
-		const before = async (session: SessionId, context: Context) => {
-			await runtime.value.host.root((ctx) => keeper.starting({ session }, ctx), context);
-		};
 		self.contribute(SessionRemoved, async (session, ctx) => {
 			await keeper.gone({ session }, ctx);
 		});
@@ -526,7 +520,8 @@ export function serveHooks(host: FacetHost<PiRoamPrincipal>): void {
 			WorkerRunnerWraps,
 			(inner): WorkerRunner => ({
 				start: async (address, context) => {
-					await before(address.params.session, context);
+					const { session } = address.params;
+					await runtime.value.host.root((ctx) => keeper.starting({ session }, ctx), context);
 					return inner.start(address, context);
 				},
 				stop: (session) => inner.stop(session),
