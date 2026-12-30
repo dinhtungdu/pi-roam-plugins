@@ -29,8 +29,16 @@
 		pointer-events: auto;
 	}
 
+	/* The moved pane stays inside the screen: overflowing it, it made the phone widen the page, and a sheet opened from
+	 * the list (a row's ⋯) was laid out below the screen. */
 	:root:root:has([data-coding-drawer-kept][data-studio-shown]) [data-frame] {
 		background: transparent;
+		overflow: clip;
+	}
+
+	/* A sheet opened from the list lies over the page, which lies over the list's layer. */
+	:root:has([data-coding-drawer-kept][data-studio-shown]) :has(> [role="dialog"][data-nested]) {
+		z-index: 2;
 	}
 
 	/* A tap on the pane meanwhile closes the list (`slide.ts`). */
