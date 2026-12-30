@@ -46,9 +46,7 @@ async function fetched(origin: string): Promise<Fetched> {
 		signal: AbortSignal.timeout(PATIENCE),
 	});
 	if (!response.ok) throw new Error(`pi.dev answered ${response.status}`);
-	const body: unknown = await response.json();
-	const listed = typeof body === "object" && body !== null && "models" in body ? body.models : body;
-	const models = usable(Array.isArray(listed) ? listed : Object.values(listed ?? {}));
+	const models = usable(await response.json());
 	if (models.length === 0) throw new Error("pi.dev's answer has no model in it");
 	return { models, written: Date.parse(response.headers.get("last-modified") ?? "") || 0, at: Date.now() };
 }
