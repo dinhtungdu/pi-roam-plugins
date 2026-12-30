@@ -7,9 +7,7 @@ import { ProgramError, run } from "../where.ts";
 
 it("is the same file in every plugin that has it", async () => {
 	const [worktrees, ...others] = await Promise.all(
-		["worktrees", "orbs"].map((name) =>
-			readFile(new URL(`../../${name}/where.ts`, import.meta.url), "utf8"),
-		),
+		["worktrees", "orbs"].map((name) => readFile(new URL(`../../${name}/where.ts`, import.meta.url), "utf8")),
 	);
 	for (const other of others) assert.equal(other, worktrees);
 });
