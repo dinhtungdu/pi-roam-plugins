@@ -15,9 +15,14 @@ import {
 	useThings,
 	useWorkspace,
 } from "@earendil-works/pi-roam/v1/web";
-import { CommandScopeProvider, type ModalRouteProps, useOverlayCommandScope } from "@earendil-works/pi-roam/v1/web/kit";
+import {
+	CommandScopeProvider,
+	type ModalRouteProps,
+	openModalRoute,
+	useOverlayCommandScope,
+} from "@earendil-works/pi-roam/v1/web/kit";
 import { useEffect, useEffectEvent, useState } from "react";
-import type { NoteAt } from "./contract.ts";
+import { type NoteAt, NoteModalRoute } from "./contract.ts";
 import { messages } from "./messages.ts";
 import { NoteText } from "./note-view.tsx";
 import styles from "./notes.module.css";
@@ -32,6 +37,48 @@ export const notePiece: RouteShape<string> = {
 	},
 	format: pieceOfFile,
 };
+
+/**
+ * For the page's life: a press on a note's link (`fileAddress`, in an answer or anywhere) opens it over the page shown, in
+ * this tab, instead of a new one at Pi's front page. A press asking for a new tab (a modifier, the middle button) still gets one.
+ */
+export function NoteLinks() {
+	useEffect(() => {
+		const press = (event: MouseEvent) => {
+			if (
+				event.defaultPrevented ||
+				event.button !== 0 ||
+				event.metaKey ||
+				event.ctrlKey ||
+				event.shiftKey ||
+				event.altKey
+			)
+				return;
+			const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+			const path = link === null ? undefined : fileOfLink(link.getAttribute("href") ?? "");
+			if (path === undefined) return;
+			event.preventDefault();
+			event.stopPropagation();
+			openModalRoute(NoteModalRoute, pieceOfFile(path));
+		};
+		document.addEventListener("click", press, { capture: true });
+		return () => document.removeEventListener("click", press, { capture: true });
+	}, []);
+	return null;
+}
+
+/** The file a note's link shows (an address written by anyone: a trust boundary); none for any other link. */
+function fileOfLink(href: string): string | undefined {
+	const url = URL.parse(href, location.href);
+	const modal = url?.protocol.startsWith("http") ? url.searchParams.get("modal") : null;
+	if (modal === null || modal === undefined || !modal.startsWith(`${NoteModalRoute}/`)) return undefined;
+	return fileOfPiece(
+		modal
+			.slice(NoteModalRoute.length + 1)
+			.split("/")
+			.filter(Boolean),
+	);
+}
 
 const INFO = ["info"] as const;
 const NO_READ = [] as const;
