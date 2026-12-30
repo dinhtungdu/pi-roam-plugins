@@ -58,7 +58,7 @@ function keeper(name: string, server = file, others?: string) {
 		...(others === undefined ? {} : { others }),
 		onProgress: (progress) => said.push(progress),
 		log: (line) => lines.push(line),
-		firstRetryMs: 50,
+		waitMs: 50,
 	});
 	return { own, at, said, lines, phase: () => said.at(-1)?.phase };
 }

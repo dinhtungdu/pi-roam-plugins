@@ -14,11 +14,11 @@ const START_MS = 30_000;
 const ANSWER_MS = 10_000;
 const STOP_MS = 3_000;
 
-/** How often its download is asked about. */
-const POLL_MS = 1_000;
-
-/** The wait before a dead server is started again: doubled each time, from the first again once one ran a minute. */
-const FIRST_RETRY_MS = 1_000;
+/**
+ * How often its download is asked about, and the first wait before a dead server is started again: doubled each time,
+ * from the first again once one ran a minute.
+ */
+const WAIT_MS = 1_000;
 const LAST_RETRY_MS = 60_000;
 const STEADY_MS = 60_000;
 
@@ -87,7 +87,7 @@ type OwnOptions = {
 	readonly env?: Readonly<Record<string, string>>;
 	readonly onProgress: (progress: OwnProgress) => void;
 	readonly log: (line: string) => void;
-	readonly firstRetryMs?: number;
+	readonly waitMs?: number;
 };
 
 /** Keeps the server running while it is wanted (`want`), telling each change (`onProgress`). */
@@ -158,7 +158,7 @@ export class OwnProcess {
 	}
 
 	async #run(): Promise<void> {
-		const first = this.#options.firstRetryMs ?? FIRST_RETRY_MS;
+		const first = this.#options.waitMs ?? WAIT_MS;
 		let wait = first;
 		while (this.#wanted) {
 			const started = Date.now();
@@ -258,7 +258,7 @@ export class OwnProcess {
 				await this.#ask("POST", "/models/download");
 				asked = true;
 			}
-			await this.#pause(POLL_MS);
+			await this.#pause(this.#options.waitMs ?? WAIT_MS);
 		}
 	}
 
