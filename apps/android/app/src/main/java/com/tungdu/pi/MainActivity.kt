@@ -341,7 +341,12 @@ class MainActivity : Activity() {
     @Deprecated("Activity's own")
     override fun onActivityResult(code: Int, result: Int, data: Intent?) {
         if (code == REQUEST_FILE) {
-            fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data))
+            // Several picked come in clipData, which parseResult ignores: it returns only the first.
+            val clip = data?.clipData
+            val picked = if (result == RESULT_OK && clip != null && clip.itemCount > 0) {
+                Array(clip.itemCount) { clip.getItemAt(it).uri }
+            } else WebChromeClient.FileChooserParams.parseResult(result, data)
+            fileCallback?.onReceiveValue(picked)
             fileCallback = null
         } else super.onActivityResult(code, result, data)
     }
