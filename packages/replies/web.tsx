@@ -8,12 +8,13 @@ import { offered } from "./contract.web.ts";
 import { SaysDone } from "./done.tsx";
 import { messages } from "./messages.ts";
 import { OPENS } from "./opens.tsx";
+import { PASTES } from "./paste.tsx";
 import { ReplyPills } from "./pills.tsx";
 import { repliesPlugin } from "./plugin.ts";
 import { KeepsChoice, SWITCH } from "./switch.tsx";
 
 export default defineFacet((_host, self) => {
-	collect(self, Components, offered([ARCHIVES, ...OPENS]));
+	collect(self, Components, offered([PASTES, ARCHIVES, ...OPENS]));
 	composerPart(self, { slot: "below", part: repliesPlugin.id("pills"), component: ReplyPills });
 	pageHold(self, KeepsChoice);
 	pageHold(self, SaysDone);

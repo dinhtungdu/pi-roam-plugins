@@ -20,26 +20,17 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import { FileLinks } from "@earendil-works/pi-roam/v1/web/files";
 import type { ComposerButtonProps } from "@earendil-works/pi-roam/v1/web/transcript";
-import {
-	type MouseEvent,
-	type TouchEvent,
-	useCallback,
-	useEffect,
-	useMemo,
-	useRef,
-	useState,
-	useSyncExternalStore,
-} from "react";
+import { type MouseEvent, type TouchEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { focusAboveKeyboard } from "./above-keyboard.ts";
 import { useArchive } from "./archive.tsx";
-import * as clip from "./clip.ts";
 import { Fitting, MyChoice, Replies, type Step, type Suggested } from "./contract.ts";
 import type { Asks, PillAction, Stuck, Where } from "./contract.web.ts";
 import { hush, say } from "./done.tsx";
-import { ARCHIVE } from "./ids.ts";
+import { ARCHIVE, PASTE } from "./ids.ts";
 import { KeyMark } from "./mark.tsx";
 import { messages } from "./messages.ts";
 import { useTakesNextSteps } from "./next-steps.ts";
+import { Box, useCopied } from "./paste.tsx";
 import styles from "./pills.module.css";
 
 type Writes = Pick<ComposerButtonProps, "insert" | "focus">;
@@ -47,8 +38,12 @@ type Writes = Pick<ComposerButtonProps, "insert" | "focus">;
 export function ReplyPills({ where, insert, focus }: ComposerButtonProps) {
 	const { session, conversation } = where;
 	// A new session's composer: nothing was answered yet.
-	if (session === undefined || conversation === undefined) return <PasteRow focus={focus} />;
-	return <Suggestions conversation={conversation} focus={focus} insert={insert} session={session} />;
+	if (session === undefined || conversation === undefined) return null;
+	return (
+		<Box.Provider value={focus}>
+			<Suggestions conversation={conversation} focus={focus} insert={insert} session={session} />
+		</Box.Provider>
+	);
 }
 
 const READ = ["suggested", "stepsOf"] as const;
@@ -70,7 +65,7 @@ function Suggestions({
 	const { suggested = null, stepsOf } = hold.kind === "ready" ? hold.held.data : {};
 	const send = feed.kind === "ready" ? feed.held.can.send : undefined;
 	useTakesNextSteps(session, conversation, send === undefined ? undefined : off ? "off" : stepsOf);
-	if (!suggested || send === undefined) return <PasteRow focus={writes.focus} />;
+	if (!suggested || send === undefined) return <PasteRow conversation={conversation} session={session} />;
 	return (
 		<Pills
 			conversation={conversation}
@@ -127,14 +122,16 @@ function Pills({
 		const action = step.action === ARCHIVE ? (fitting.ending ?? ARCHIVE) : step.action;
 		return fitting.ids?.includes(action) && actions?.has(action) ? [{ ...step, action }] : [];
 	});
-	const { settled, tell } = useSettled(shown.filter(({ kind }) => kind === "do").length);
-	if (sent) return <PasteRow focus={focus} />;
+	// Paste is first wherever it can be done: the page alone knows, so no model offers it.
+	const all: readonly Step[] = actions?.has(PASTE) ? [{ kind: "do", action: PASTE }, ...shown] : shown;
+	const { settled, tell } = useSettled(all.filter(({ kind }) => kind === "do").length);
+	if (sent) return <PasteRow conversation={conversation} session={session} />;
 	// Not one after the other: the row would move under the finger.
 	if (shown.length === 0 || fitting.ids === undefined)
 		return (
 			<>
 				{mark}
-				<PasteRow focus={focus} />
+				<PasteRow conversation={conversation} session={session} />
 			</>
 		);
 	return (
@@ -151,8 +148,7 @@ function Pills({
 						if (event.deltaX === 0) event.currentTarget.scrollLeft += event.deltaY;
 					}}
 				>
-					<PastePill focus={focus} />
-					{shown.map((step) =>
+					{all.map((step) =>
 						step.kind === "say" ? (
 							<Pill
 								focus={focus}
@@ -193,52 +189,32 @@ function Pills({
 	);
 }
 
-const useCopied = () => useSyncExternalStore(clip.subscribe, clip.copied);
-
 /** The row with Paste alone, where there is nothing else to offer. */
-function PasteRow({ focus }: Pick<Writes, "focus">) {
+function PasteRow({ session, conversation }: { readonly session: SessionId; readonly conversation: ConversationKey }) {
 	const { t } = useMessages(messages);
+	const doing = useAction();
 	if (!useCopied()) return null;
 	return (
 		<div className={styles.replies} data-studio-rests="" data-tung-replies="">
 			<fieldset aria-label={t("suggested")} className={styles.pills}>
-				<PastePill focus={focus} />
+				<Offered id={PASTE}>
+					{(action) => (
+						<ActionPill
+							action={action}
+							doing={doing}
+							onKnown={nothing}
+							onStuck={nothing}
+							stillFits={fitsAlone}
+							where={{ session, conversation }}
+						/>
+					)}
+				</Offered>
 			</fieldset>
 		</div>
 	);
 }
-
-/** Paste, first in the row while something is copied and not yet pasted, as far as the browser can tell. */
-function PastePill({ focus }: Pick<Writes, "focus">) {
-	const { t } = useMessages(messages);
-	const copied = useCopied();
-	if (!copied) return null;
-	const paste = () => {
-		focus();
-		const field = document.activeElement;
-		if (field instanceof HTMLElement && field.isContentEditable) void clip.pasteInto(field);
-	};
-	return (
-		<Chip.Root
-			className={styles.pill}
-			data-tung-paste=""
-			render={<button onClick={paste} type="button" />}
-			variant="soft"
-		>
-			<span className={styles.sign}>
-				<PasteIcon />
-			</span>
-			<Chip.Label>{t("paste")}</Chip.Label>
-		</Chip.Root>
-	);
-}
-
-/** Elanor's ContentPasteIcon (Material Symbols, Apache-2.0), which Pi's API doesn't give. */
-const PasteIcon = () => (
-	<svg aria-hidden="true" fill="currentColor" height={20} viewBox="0 -960 960 960" width={20}>
-		<path d="M216-144q-29.7 0-50.85-21.15Q144-186.3 144-216v-528q0-29.7 21.15-50.85Q186.3-816 216-816h171q8-31 33.5-51.5T480-888q34 0 59.5 20.5T573-816h171q29.7 0 50.85 21.15Q816-773.7 816-744v528q0 29.7-21.15 50.85Q773.7-144 744-144H216Zm0-72h528v-528h-72v120H288v-120h-72v528Zm263.79-528q15.21 0 25.71-10.29t10.5-25.5q0-15.21-10.29-25.71t-25.5-10.5q-15.21 0-25.71 10.29t-10.5 25.5q0 15.21 10.29 25.71t25.5 10.5Z" />
-	</svg>
-);
+const nothing = () => {};
+const fitsAlone = async () => [PASTE];
 
 /**
  * The actions that may be done in `session` now, looked at as the row comes, as the person comes back to the page, and
@@ -360,22 +336,25 @@ function ActionPill({
 				{look}
 			</Chip.Root>
 		);
+	// Paste acts within the press: a phone raises its keyboard only for a focus made then.
 	const run = () =>
-		doing.run(async (context) => {
-			hush();
-			// It goes by itself where it no longer fits.
-			if (!(await stillFits(context)).includes(id)) return;
-			try {
-				const done = await press.run(context);
-				if (done === undefined) return;
-				if ("stuck" in done) return onStuck({ ...done, id });
-				say({ done: typeof archive === "function" ? await archive(done.said, context) : done });
-				if (there.current) setSpent(true);
-			} catch (error) {
-				// In the page's bar: a line of its own here would move the row away from what stands beside it.
-				say({ failed: error });
-			}
-		});
+		id === PASTE
+			? press.run(BACKGROUND_CONTEXT)
+			: doing.run(async (context) => {
+					hush();
+					// It goes by itself where it no longer fits.
+					if (!(await stillFits(context)).includes(id)) return;
+					try {
+						const done = await press.run(context);
+						if (done === undefined) return;
+						if ("stuck" in done) return onStuck({ ...done, id });
+						say({ done: typeof archive === "function" ? await archive(done.said, context) : done });
+						if (there.current) setSpent(true);
+					} catch (error) {
+						// In the page's bar: a line of its own here would move the row away from what stands beside it.
+						say({ failed: error });
+					}
+				});
 	return (
 		<Chip.Root
 			className={styles.pill}

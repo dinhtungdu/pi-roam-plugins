@@ -9,12 +9,12 @@ After each answer, shows the best next steps as pills above the message box.
 
 The best pill comes first. The row scrolls sideways and goes away when the agent starts working.
 
-**Paste** comes before them all while something new is copied, also when there is nothing else to offer. A press pastes the text or
-picture into the box. The Android app tells what is copied; Chrome does once you allow it to see the clipboard, which it asks the
+**Paste** comes before them all while something new is copied, also when there is nothing else to offer. The Android app tells what is copied; Chrome does once you allow it to see the clipboard, which it asks the
 first time you paste on the page by hand. Safari and Firefox can't tell, so it isn't offered there.
 
 | Action | Does | From |
 | --- | --- | --- |
+| Paste | pastes what you copied into the box. It comes first, while something new is copied | Pi |
 | Archive | puts the finished session away, with Undo | Pi |
 | See changes | opens Pi's Changes | Pi |
 | Open Report.md | opens the file the answer names | Pi |

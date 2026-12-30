@@ -5,3 +5,4 @@ export const ARCHIVE = repliesPlugin.id("archive");
 export const CHANGES = repliesPlugin.id("changes");
 export const FILE = repliesPlugin.id("file");
 export const NEXT = repliesPlugin.id("next");
+export const PASTE = repliesPlugin.id("paste");

@@ -396,7 +396,7 @@ it("has Paste first while something new is copied, also with no other pill", { s
 		context,
 	);
 	const { browser, server } = page;
-	const PASTE = "[data-tung-replies] [data-tung-paste]";
+	const PASTE = `[data-tung-replies] [data-tung-action$="paste"]`;
 	const pasteShown = `document.querySelector(${JSON.stringify(PASTE)}) !== null`;
 	// The Android app's bridge, as `apps/android` gives it.
 	const copy = (at: string, text: string) =>
@@ -443,7 +443,7 @@ it("has Paste first while something new is copied, also with no other pill", { s
 		await browser.wait(pasteShown);
 		assert.equal(
 			await browser.evaluate(
-				`document.querySelector("[data-tung-replies] fieldset").firstElementChild.matches("[data-tung-paste]")`,
+				`document.querySelector("[data-tung-replies] fieldset").firstElementChild.matches('[data-tung-action$="paste"]')`,
 			),
 			true,
 		);
