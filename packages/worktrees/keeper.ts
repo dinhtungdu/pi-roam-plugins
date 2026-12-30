@@ -585,13 +585,10 @@ export function serveWorktrees(host: FacetHost<PiRoamPrincipal>): void {
 	host.serve(Worktrees, (_params, self) => {
 		const keeper = self.get(Keeper, {});
 		const store = self.get(TreeStore, {});
-		const hasTree = async (session: SessionId, ctx: Ctx<PiRoamPrincipal>) => {
-			const tree = (await store.trees.one.page({ session }, 1, ctx)).items[0];
-			return tree !== undefined && tree.path !== "";
-		};
 		return {
 			standing: async ({ session }, ctx) => {
-				if (!(await hasTree(session, ctx))) return { dirty: 0, ahead: 0 };
+				const [tree] = (await store.trees.one.page({ session }, 1, ctx)).items;
+				if (tree === undefined || tree.path === "") return { dirty: 0, ahead: 0 };
 				const { dirty, ahead } = await keeper.look({ session }, ctx);
 				return { dirty, ahead };
 			},
