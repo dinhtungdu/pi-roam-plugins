@@ -50,8 +50,9 @@
 	.figure[data-assistant-does="tea"] .cup {
 		animation: sip 17s steps(1) 4s infinite;
 	}
+	/* In a pixel's steps, as the rest of him moves: smooth, the steam had the page painted at every frame while he rests. */
 	.steam {
-		animation: steam 2.4s ease-in-out infinite;
+		animation: steam 2.4s steps(4) infinite;
 	}
 	.later {
 		animation-delay: 1.2s;
@@ -70,7 +71,7 @@
 		animation: none;
 	}
 	.sleep > path {
-		animation: rise 4.4s ease-in-out infinite;
+		animation: rise 4.4s steps(5) infinite;
 	}
 	.sleep > path + path {
 		animation-delay: 0.8s;
