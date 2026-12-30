@@ -106,6 +106,10 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 			});
 			return turn;
 		};
+		const callerKey = callerKeyOf({ kind: "server" });
+		/** What kind of machine `thing` is, as the server sees it from `workspace`. */
+		const kindOf = async (workspace: WorkspaceId, thing: MachineId, ctx: Ctx<PiRoamPrincipal>) =>
+			(await things.answerOf({ workspace, thing, callerKey }, ctx))?.kind;
 		const treeOf = async (session: SessionId, ctx: Ctx<PiRoamPrincipal>) =>
 			(await store.trees.one.page({ session }, 1, ctx)).items[0];
 		const allTrees = async (ctx: Ctx<PiRoamPrincipal>) => {
@@ -293,9 +297,8 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 		/** Looking there would wake the tree's machine for nobody. */
 		const sleeps = async ({ session, machine }: Pick<Tree, "session" | "machine">, ctx: Ctx<PiRoamPrincipal>) => {
 			if (first.value.length === 0) return false;
-			const callerKey = callerKeyOf({ kind: "server" });
-			const answer = await things.answerOf({ workspace: session, thing: machine, callerKey }, ctx);
-			return first.value.some((one) => one.machine === answer?.kind);
+			const kind = await kindOf(session, machine, ctx);
+			return first.value.some((one) => one.machine === kind);
 		};
 		const tidy = async (context: Context) => {
 			await asServer(async (ctx) => {
@@ -522,11 +525,7 @@ export function serveKeeper(host: FacetHost<PiRoamPrincipal>): void {
 				const at = await asServer(async (server) => {
 					const { location } = await nearestDefaults(workspace, server);
 					const machine = location?.kind === "folder" ? location.location.machine : location?.machine;
-					const callerKey = callerKeyOf({ kind: "server" });
-					const kind =
-						machine === undefined
-							? undefined
-							: (await things.answerOf({ workspace, thing: machine, callerKey }, server))?.kind;
+					const kind = machine === undefined ? undefined : await kindOf(workspace, machine, server);
 					const mover = first.value.find((one) => one.machine === kind);
 					if (mover !== undefined) return mover.folderOf(workspace, server);
 					return location?.kind === "folder" ? location.location : undefined;
