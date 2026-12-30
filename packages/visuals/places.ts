@@ -71,7 +71,9 @@ export function usePlaces(): readonly Place[] {
 				}
 				seen.add(block);
 				const before = known.get(block);
-				const said = writing ? [] : after(block, transcript, messages);
+				// Only a form or a choice is answered by a message: no other drawing reads them, at every change of the page.
+				const answered = !writing && (text.includes("Form(") || text.includes("Choices("));
+				const said = answered ? after(block, transcript, messages) : [];
 				const reply = lastOf(said, (one) => replyIn(text, one));
 				const picked = lastOf(said, (one) => choiceIn(text, one));
 				if (
