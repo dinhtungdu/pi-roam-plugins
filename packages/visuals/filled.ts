@@ -12,8 +12,6 @@ const Filled = plugin(visualsPlugin.name).pageSlot<Kept | null>("filled", {
 	initial: null,
 	stored: { version: 1, parse: (value) => (value === null || isKept(value) ? value : undefined) },
 });
-/** Where all of it was before, as a list of each drawing's part and what was in it. */
-const BEFORE = "tung.visuals.filled";
 const DATE = "$date";
 
 /** What the drawing `key` was left with, and what keeps it as it is now. `nth`: another one is another start. */
@@ -46,31 +44,6 @@ export function useFilled(key: string): {
 			slot.set(written(state));
 		},
 	};
-}
-
-/** Takes what was kept before over into the slot, once, and lets go of the old when the page knows whose it is. */
-export function useFilledBefore(): void {
-	const host = useHost();
-	const me = useMe();
-	const [before] = useState(() => {
-		const old = kept(localStorage.getItem(BEFORE));
-		for (const [part, value] of old) slotOf(host, Filled, part).set(value);
-		return old;
-	});
-	const known = me?.kind === "person";
-	useEffect(() => {
-		if (known && before.length > 0) localStorage.removeItem(BEFORE);
-	}, [known, before]);
-}
-
-function kept(stored: string | null): [string, Kept][] {
-	try {
-		const list: unknown = JSON.parse(stored ?? "[]");
-		if (!Array.isArray(list)) return [];
-		return list.filter((one) => Array.isArray(one) && typeof one[0] === "string" && isKept(one[1]));
-	} catch {
-		return [];
-	}
 }
 
 /** `state` as JSON, a date told from its words. */

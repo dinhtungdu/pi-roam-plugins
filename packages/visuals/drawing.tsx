@@ -9,7 +9,7 @@ import { CheckIcon, ErrorLine, useAction, useHeld, useLinks, useMessages } from 
 import type { ActionEvent, ParseResult } from "@openuidev/react-lang";
 import { memo, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { useFilled, useFilledBefore } from "./filled.ts";
+import { useFilled } from "./filled.ts";
 import { messages } from "./messages.ts";
 import { BuiltinActionType, COPY, library, Picked, Renderer, SessionCards, ThemeProvider } from "./openui/library.js";
 import { type Place, usePlaces } from "./places.ts";
@@ -20,7 +20,6 @@ import styles from "./visuals.module.css";
 
 /** Every drawing on the page, each in its block. */
 export function Drawings() {
-	useFilledBefore();
 	const places = usePlaces();
 	const mode = useSyncExternalStore(followScheme, schemeNow);
 	return places.map((place) => createPortal(<Drawing mode={mode} place={place} />, place.host, String(place.key)));
