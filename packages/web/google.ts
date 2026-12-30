@@ -10,6 +10,7 @@ import { spawn } from "node:child_process";
 import { access, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { homedir, tmpdir, userInfo } from "node:os";
 import { basename, join } from "node:path";
+import { Gate } from "./engine.ts";
 import { type Rested, restedOn } from "./summary.ts";
 
 const MODEL = "gemini-4-hydrogen-low";
@@ -76,8 +77,7 @@ export class Google {
 	#looking: Promise<boolean> | undefined;
 	#there = false;
 	#restsUntil = 0;
-	#running = 0;
-	readonly #waiting: (() => void)[] = [];
+	readonly #gate = new Gate(AT_ONCE);
 	readonly #clearing = new Set<Promise<void>>();
 
 	constructor({ program, patience = PATIENCE }: GoogleHow = {}) {
@@ -122,13 +122,7 @@ export class Google {
 		const late = AbortSignal.timeout(this.#patience);
 		const until = signal === undefined ? late : AbortSignal.any([signal, late]);
 		try {
-			await this.#turn(until);
-			try {
-				return await this.#run(query, until);
-			} finally {
-				this.#running--;
-				this.#waiting.shift()?.();
-			}
+			return await this.#gate.through(until, () => this.#run(query, until));
 		} catch (error) {
 			signal?.throwIfAborted();
 			const trouble =
@@ -143,26 +137,6 @@ export class Google {
 	/** Once nothing of its runs is left to take away. */
 	async cleared(): Promise<void> {
 		while (this.#clearing.size > 0) await Promise.all(this.#clearing);
-	}
-
-	async #turn(until: AbortSignal): Promise<void> {
-		while (this.#running >= AT_ONCE) {
-			until.throwIfAborted();
-			await new Promise<void>((resolve, reject) => {
-				const go = () => {
-					until.removeEventListener("abort", leave);
-					resolve();
-				};
-				const leave = () => {
-					this.#waiting.splice(this.#waiting.indexOf(go), 1);
-					reject(until.reason);
-				};
-				this.#waiting.push(go);
-				until.addEventListener("abort", leave, { once: true });
-			});
-		}
-		until.throwIfAborted();
-		this.#running++;
 	}
 
 	async #run(query: string, until: AbortSignal): Promise<readonly Rested[]> {

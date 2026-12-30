@@ -23,31 +23,18 @@ const MOST_BYTES = 16 * 1024 * 1024;
 
 export type Limits = { readonly longest?: number; readonly pageSeconds?: number };
 
-export class Engine {
-	readonly #folder: string;
-	readonly #limits: Limits;
-	#readable: readonly string[] | undefined;
+/** Lets so many through at once: the others wait for their turn, or leave at a Stop. */
+export class Gate {
+	readonly #most: number;
 	#running = 0;
 	readonly #waiting: (() => void)[] = [];
 
-	/** `folder`: this plugin's own, where its packages are found from. */
-	constructor(folder: string, limits: Limits = {}) {
-		this.#folder = folder;
-		this.#limits = limits;
+	constructor(most: number) {
+		this.#most = most;
 	}
 
-	async ask(ask: Ask, service: ServiceId, key: string | undefined, signal?: AbortSignal): Promise<Answer> {
-		await this.#turn(signal);
-		try {
-			return await this.#run(ask, service, key, signal);
-		} finally {
-			this.#running--;
-			this.#waiting.shift()?.();
-		}
-	}
-
-	async #turn(signal: AbortSignal | undefined): Promise<void> {
-		while (this.#running >= AT_ONCE) {
+	async through<T>(signal: AbortSignal | undefined, work: () => Promise<T>): Promise<T> {
+		while (this.#running >= this.#most) {
 			signal?.throwIfAborted();
 			await new Promise<void>((resolve, reject) => {
 				const go = () => {
@@ -64,6 +51,29 @@ export class Engine {
 		}
 		signal?.throwIfAborted();
 		this.#running++;
+		try {
+			return await work();
+		} finally {
+			this.#running--;
+			this.#waiting.shift()?.();
+		}
+	}
+}
+
+export class Engine {
+	readonly #folder: string;
+	readonly #limits: Limits;
+	#readable: readonly string[] | undefined;
+	readonly #gate = new Gate(AT_ONCE);
+
+	/** `folder`: this plugin's own, where its packages are found from. */
+	constructor(folder: string, limits: Limits = {}) {
+		this.#folder = folder;
+		this.#limits = limits;
+	}
+
+	ask(ask: Ask, service: ServiceId, key: string | undefined, signal?: AbortSignal): Promise<Answer> {
+		return this.#gate.through(signal, () => this.#run(ask, service, key, signal));
 	}
 
 	/** The folders the program may read: its own files, and every `node_modules` its packages are in. */
