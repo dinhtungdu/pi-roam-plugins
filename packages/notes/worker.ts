@@ -19,7 +19,6 @@ import {
 	HarnessPlugins,
 	MAKER_NOTE,
 	makeAsAgents,
-	type SessionObjects,
 	thingHarness,
 	thingTools,
 	WORKSPACE_FROM,
@@ -59,7 +58,37 @@ export default defineFacet((host, self) => {
 	}));
 	thingTools(self, NoteKind, {
 		description: "Notes: puts a note of the person's Obsidian vault at a place, where its agents know of it.",
-		tools: ({ here }) => [make(here)],
+		tools: ({ here }) => [
+			defineTool({
+				name: "make",
+				description:
+					`Puts a note that is already in a vault in your session, or in a place (${WORKSPACE_FROM}); the file stays where it is. ` +
+					"`vault` the vault's folder (the one that holds `.obsidian`), a full path; `note` the file's path in it, such as `Daily/12-26.md`; " +
+					`\`machine\` the \`pi__environments__this_device\` from ${agentTool(Workspace.name, "things")}. Answers \`{ thing }\`. ${MAKER_NOTE}`,
+				parameters: obj({
+					workspace: opt(WorkspaceId),
+					name: str({ min: 1, max: 200 }),
+					machine: MachineId,
+					vault: str({ min: 1, max: 1_000, pattern: "^/" }),
+					note: NotePath,
+				}),
+				structuredOutputSchema: obj({ thing: NoteId }),
+				execute: async ({ workspace, name, machine, vault, note }, _api, context) =>
+					answered({
+						thing: await chord(
+							(ctx) =>
+								makeAsAgents(
+									here,
+									workspace,
+									NoteKind,
+									{ name, input: { machine, vault: vault as never, note } },
+									ctx,
+								),
+							context,
+						),
+					}),
+			}),
+		],
 	});
 	thingMention(self, NoteKind, {
 		expand: async (note) => {
@@ -70,35 +99,3 @@ export default defineFacet((host, self) => {
 		},
 	});
 });
-
-function make(here: SessionObjects["here"]) {
-	return defineTool({
-		name: "make",
-		description:
-			`Puts a note that is already in a vault in your session, or in a place (${WORKSPACE_FROM}); the file stays where it is. ` +
-			"`vault` the vault's folder (the one that holds `.obsidian`), a full path; `note` the file's path in it, such as `Daily/12-26.md`; " +
-			`\`machine\` the \`pi__environments__this_device\` from ${agentTool(Workspace.name, "things")}. Answers \`{ thing }\`. ${MAKER_NOTE}`,
-		parameters: obj({
-			workspace: opt(WorkspaceId),
-			name: str({ min: 1, max: 200 }),
-			machine: MachineId,
-			vault: str({ min: 1, max: 1_000, pattern: "^/" }),
-			note: NotePath,
-		}),
-		structuredOutputSchema: obj({ thing: NoteId }),
-		execute: async ({ workspace, name, machine, vault, note }, _api, context) =>
-			answered({
-				thing: await chord(
-					(ctx) =>
-						makeAsAgents(
-							here,
-							workspace,
-							NoteKind,
-							{ name, input: { machine, vault: vault as never, note } },
-							ctx,
-						),
-					context,
-				),
-			}),
-	});
-}
