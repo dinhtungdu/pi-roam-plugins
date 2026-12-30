@@ -4,7 +4,7 @@
 // the provider kind's request code, and each request authorized by the provider's thing as the session's agents (Use).
 //
 // The same file in packages/replies, packages/titles, packages/next: a plugin's build takes nothing from a folder beside
-// it. A test in the other two holds them to the one in packages/replies, letter for letter.
+// it. `test/apart.ts` holds them to each other, letter for letter.
 import {
 	type Api,
 	type Context,
