@@ -135,7 +135,7 @@ export class Repositories {
 			return;
 		}
 		await this.#fresh(root, spare, files, context);
-		const head = (await this.#must(root, ["rev-parse", "HEAD"], context)).trim();
+		const head = await this.head(root, context);
 		await this.#must(spare, ["checkout", "--quiet", "--detach", head], context, SLOW);
 		await this.#write(noteOf(root), { files }, context);
 	}
@@ -143,7 +143,7 @@ export class Repositories {
 	/** A worktree at `path` on the new `branch`, from what the main folder has committed. The spare, when there is one. */
 	async make(root: string, path: string, branch: string, context: Context): Promise<void> {
 		const files = await this.#ignored(root, context);
-		const head = (await this.#must(root, ["rev-parse", "HEAD"], context)).trim();
+		const head = await this.head(root, context);
 		const spare = spareOf(root);
 		if (await this.exists(spare, context)) {
 			try {
@@ -549,11 +549,11 @@ export function topmost(listed: readonly string[]): string[] {
 	});
 }
 
-/** Git's own words, without its prefixes and hints. */
 /** What git, ssh and gh say when the server can't be reached: nothing is wrong with the work. */
 export const OFFLINE =
 	/could not resolve (host|proxy)|(failed|couldn't|could not) (to )?connect to|connection (timed out|refused)|operation timed out|network is (down|unreachable)|error connecting to/i;
 
+/** Git's own words, without its prefixes and hints. */
 function said({ err, out }: Out): ProgramError {
 	const lines = `${err}\n${out}`.split("\n").map((line) => line.trim());
 	const words =

@@ -39,7 +39,7 @@ function useStartFolder(workspace: WorkspaceId): Found | undefined {
  * Whether a session begun now starts in an orb: Amp Orb picked in the start screen's sentence, or nothing picked where the
  * place's default is an orb.
  */
-export function useOrbHere(workspace: WorkspaceId): boolean {
+function useOrbHere(workspace: WorkspaceId): boolean {
 	const found = useStartFolder(workspace);
 	const [said, setSaid] = useState<"orb" | "other" | "none">("none");
 	useEffect(() => {

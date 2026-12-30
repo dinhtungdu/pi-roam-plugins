@@ -94,7 +94,7 @@ const HOME = process.env.TUNG_ORBS_HOME ?? "/home/user";
 /** Where Amp itself works in an orb: a project is in its `repo`, a session of no project in this one. */
 const SCRATCH = `${HOME}/workspace`;
 /** What a ready orb's `problem` says when the project has no address to clone from. */
-export const NO_ORIGIN = "none";
+const NO_ORIGIN = "none";
 
 const StartingEnv = startingEnvOf({ RemoteExecutionEnv, NodeExecutionEnv });
 const FreshEnv = freshEnvOf({ RemoteExecutionEnv, NodeExecutionEnv });

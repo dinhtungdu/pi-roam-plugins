@@ -1,7 +1,7 @@
 // How the sessions of a place work with worktrees: whether new ones start in one, and how finished work goes out. A
 // thing of Pi's as its own settings are: the nearest at or above a place counts, and it shows in that place's Settings.
 // Data only: every facet imports it.
-import { admin, bool, editor, type IdOf, method, obj, opt, type Static, viewer } from "@earendil-works/pi-roam/v1";
+import { admin, bool, editor, method, obj, opt, type Static, viewer } from "@earendil-works/pi-roam/v1";
 import { messages } from "./messages.ts";
 import { worktreesPlugin } from "./plugin.ts";
 
@@ -46,4 +46,3 @@ export const SettingsKind = worktreesPlugin.thing("settings", {
 	input: Change,
 	seed: { name: SETTINGS_NAME, input: {} },
 });
-export type SettingsId = IdOf<typeof SettingsKind>;
