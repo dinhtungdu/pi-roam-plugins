@@ -112,7 +112,7 @@ final class Page: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
         case "share": takeShared()
         case "open":
             let link = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "url" }?.value
-            link.map(open)
+            if let link { open(link) }
         default: break
         }
     }
@@ -241,15 +241,14 @@ final class Page: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
         listen(message.body as? [String: Any], reply)
     }
 
-    /// Opens the microphone for the page (`{ rate, echo }`), or closes it (`null`). iOS shows that it is on by itself.
+    /// Opens the microphone for the page (`{ rate }`), or closes it (`null`). iOS shows that it is on by itself.
     private func listen(_ ask: [String: Any]?, _ reply: @escaping (Any?, String?) -> Void) {
         guard let ask, let rate = ask["rate"] as? Double else {
             microphone.stop()
             return reply(true, nil)
         }
-        let echo = ask["echo"] as? Bool ?? true
         AVAudioApplication.requestRecordPermission { allowed in
-            DispatchQueue.main.async { reply(allowed && self.microphone.start(rate: rate, echoCancellation: echo), nil) }
+            DispatchQueue.main.async { reply(allowed && self.microphone.start(rate: rate), nil) }
         }
     }
 
@@ -296,11 +295,14 @@ final class Page: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
         if (!constraints || !constraints.audio || constraints.video) return get(constraints)
         const context = new AudioContext()
         context.resume()
-        const echo = constraints.audio === true || constraints.audio.echoCancellation !== false
-        if (!(await post("microphone", { rate: context.sampleRate, echo }))) {
+        if (!(await post("microphone", { rate: context.sampleRate }))) {
           context.close()
           throw new DOMException("The microphone isn't allowed", "NotAllowedError")
         }
+        // iOS may hold the context back (no tap, or the microphone starting interrupted it): it is started again.
+        const wake = () => { if (context.state !== "running" && context.state !== "closed") context.resume().catch(() => {}) }
+        context.onstatechange = wake
+        wake()
         const chunks = []
         let offset = 0
         // Half a second at most waits, so a page that was held back doesn't hear the past.
@@ -331,7 +333,7 @@ final class Page: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
         track.stop = () => { stop(); end() }
         track.addEventListener("ended", end)
         track.applyConstraints = async () => {}
-        track.getSettings = () => ({ deviceId: "piroam", echoCancellation: echo, sampleRate: context.sampleRate, channelCount: 1 })
+        track.getSettings = () => ({ deviceId: "piroam", echoCancellation: false, sampleRate: context.sampleRate, channelCount: 1 })
         return sink.stream
       }
     })()
