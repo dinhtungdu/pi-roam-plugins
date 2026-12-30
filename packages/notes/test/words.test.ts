@@ -9,7 +9,7 @@ import { NodeExecutionEnv } from "@earendil-works/pi-roam/v1/worker";
 import { NotePath } from "../contract.ts";
 import { told } from "../told.ts";
 import { notesIn, vaultsIn, vaultsOn } from "../vaults.ts";
-import { fileAddress, fileOfPiece, inObsidian, linkedNote, matching, nameOf, shown } from "../words.ts";
+import { fileAddress, fileOfPiece, inMarkup, linkedNote, matching, nameOf, resolved, shown } from "../words.ts";
 
 const found = (...notes: string[]) =>
 	notes.map((note, index) => ({ vault: "/v", note, modified: 1_000 - index }) as never);
@@ -38,10 +38,12 @@ it("shows a note without its front matter, with its links", () => {
 	assert.equal(linkedNote("Daily/12-26.md#x"), "Daily/12-26.md");
 	assert.equal(linkedNote("#part"), undefined);
 	assert.equal(linkedNote("%"), undefined);
-	assert.equal(
-		inObsidian({ vault: "/Users/a/My vault" as never }, "✱ A&B.md"),
-		`obsidian://open?vault=My%20vault&file=${encodeURIComponent("✱ A&B.md")}`,
-	);
+	assert.equal(inMarkup("Daily/✱ A&B.md"), `markup://open?path=${encodeURIComponent("Daily/✱ A&B.md")}`);
+	const notes = ["Deep/Down/A.md", "Top/A.md", "B.md", "Daily/12-26.md"];
+	assert.equal(resolved(notes, "A"), "Top/A.md");
+	assert.equal(resolved(notes, "B"), "B.md");
+	assert.equal(resolved(notes, "Daily/12-26"), "Daily/12-26.md");
+	assert.equal(resolved(notes, "C"), undefined);
 });
 
 it("reads Obsidian's list of vaults and the notes in them, and nothing hidden", async () => {

@@ -124,7 +124,7 @@ function OnThisDevice({ workspace, path }: { readonly workspace: WorkspaceId; re
 	const machine = devices.kind === "ready" ? (devices.rows.at(-1)?.thing as MachineId | undefined) : undefined;
 	const found = useVault(workspace, machine, path);
 	if (devices.kind === "ready" && machine === undefined) return <ErrorLine text={t("needsUse")} />;
-	return found === undefined ? null : <NoteText at={found.at} inVault={found.inVault} markup workspace={workspace} />;
+	return found === undefined ? null : <NoteText at={found.at} inVault={found.inVault} workspace={workspace} />;
 }
 
 /**

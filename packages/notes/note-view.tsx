@@ -18,11 +18,11 @@ import {
 	ValueRow,
 } from "@earendil-works/pi-roam/v1/web";
 import { createContext, use, useEffect, useEffectEvent, useMemo, useState } from "react";
-import type { NoteAt, NoteKind } from "./contract.ts";
+import { type NoteAt, type NoteKind, VaultNotes } from "./contract.ts";
 import { messages } from "./messages.ts";
 import { NotePick } from "./note-pick.tsx";
 import styles from "./notes.module.css";
-import { inMarkup, inObsidian, linkedNote, nameOf, shown } from "./words.ts";
+import { inMarkup, linkedNote, nameOf, resolved, shown } from "./words.ts";
 
 export const NOTE_READ = ["at"] as const;
 const NO_READ = [] as const;
@@ -82,17 +82,15 @@ export function NoteScreen({ held, workspace }: ThingViewProps<typeof NoteKind, 
 }
 
 /**
- * The note at `at`, read through `workspace`'s Files and followed. `inVault`: `at.vault` is an Obsidian vault, so Edit in
- * Obsidian and its `[[links]]` open there; `markup`: Edit opens Markup instead. `choose`: another note is chosen there, for a note put at a place.
+ * The note at `at`, read through `workspace`'s Files and followed. `inVault`: `at.vault` is the vault, so Edit and its
+ * `[[links]]` open in Markup `choose`: another note is chosen there, for a note put at a place.
  */
 export function NoteText({
 	at,
 	workspace,
 	inVault,
 	choose,
-	markup = false,
 }: {
-	readonly markup?: boolean;
 	readonly at: NoteAt;
 	readonly workspace: Workspace;
 	readonly inVault: boolean;
@@ -120,17 +118,17 @@ export function NoteText({
 						data-notes-edit=""
 						density="compact"
 						hierarchy="tertiary"
-						href={markup ? inMarkup(at.note) : inObsidian(at, at.note)}
+						href={inMarkup(at.note)}
 						iconStart={<EditIcon />}
 					>
-						{t(markup ? "editInMarkup" : "edit")}
+						{t("edit")}
 					</ButtonLink>
 				</div>
 			) : null}
 			{now?.kind === "tooLarge" ? <Text>{t("tooLarge")}</Text> : null}
 			{markdown === undefined ? null : (
 				<div className={styles.text} data-notes-text="">
-					<Vault value={inVault ? at : undefined}>
+					<Vault value={inVault ? { at, workspace } : undefined}>
 						<Markdown breaks components={COMPONENTS} text={markdown} />
 					</Vault>
 				</div>
@@ -141,15 +139,37 @@ export function NoteText({
 	);
 }
 
-const Vault = createContext<NoteAt | undefined>(undefined);
+const Vault = createContext<{ readonly at: NoteAt; readonly workspace: Workspace } | undefined>(undefined);
 
-/** A link to another note opens it in Obsidian; any other is Pi's. */
+/**
+ * A link to another note opens it in Markup; any other is Pi's. `[[Name]]` names no folder, so a press first finds the
+ * note's path among the vault's notes, as Obsidian would; a person who may not list them gets the name at the top.
+ */
 function NoteLink(props: MarkdownLinkProps) {
 	const vault = use(Vault);
 	const note = props.target.kind === "local" ? linkedNote(props.target.raw) : undefined;
+	const machine = vault?.at.machine;
+	const hold = useHeld(
+		VaultNotes,
+		vault === undefined || machine === undefined ? undefined : { workspace: vault.workspace, machine },
+		NO_READ,
+	);
+	const action = useAction();
 	if (vault === undefined || note === undefined) return <markdownComponents.link {...props} />;
+	const direct = note.endsWith(".md") ? note : `${note}.md`;
+	const open = async (event: React.MouseEvent) => {
+		const list = hold.kind === "ready" ? hold.held.plain : undefined;
+		if (list === undefined || note.endsWith(".md")) return;
+		event.preventDefault();
+		const result = await action.run((ctx) => list.list({}, ctx));
+		const mine =
+			result.kind === "done"
+				? result.value.notes.filter((each) => each.vault === vault.at.vault).map((each) => each.note)
+				: [];
+		location.href = inMarkup(resolved(mine, note) ?? direct);
+	};
 	return (
-		<a className={styles.link} data-notes-link={note} href={inObsidian(vault, note)}>
+		<a className={styles.link} data-notes-link={note} href={inMarkup(direct)} onClick={open}>
 			{props.children}
 		</a>
 	);

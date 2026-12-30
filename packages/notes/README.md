@@ -4,8 +4,8 @@ Links a note from your Obsidian vault to a coordinator, project or session. It i
 
 - **Add one:** Context → Add → **Note** in a coordinator, **+ New** elsewhere. Search ignores accents: "mo quan" finds
   "Mở quán".
-- **Read it in Pi.** The page updates when the file changes. **Edit in Obsidian** opens it there, and so do its links to other
-  notes. The vault needs the same name on each device.
+- **Read it in Pi.** The page updates when the file changes. **Edit in Markup** opens it there, and so do its links to other
+  notes. Markup's notes folder must be the vault.
 - **Agents know about it**, there and in every session below. They follow the vault's `AGENTS.md`. They change the note only
   when you ask, or when keeping it current is their job, as it is for a coordinator.
 - **`@`** in a message can name the note.

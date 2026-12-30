@@ -1,5 +1,5 @@
-// A note's words and names: how one is found, what of it is shown, and its address in Obsidian.
-import type { FoundNote, NoteAt } from "./contract.ts";
+// A note's words and names: how one is found, what of it is shown, and its address in Markup.
+import type { FoundNote } from "./contract.ts";
 
 /** `text` as it is looked for: without accents, as they are seldom typed on the way to a note ("mo quan" is "Mở quán"). */
 const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").replace(/[đĐ]/g, "d").toLowerCase();
@@ -31,10 +31,6 @@ export function matching(notes: readonly FoundNote[], query: string, most: numbe
 		.slice(0, most)
 		.map(({ each }) => each);
 }
-
-/** Opens `note` in Obsidian, on whichever device it is pressed: a vault has the same name on all of them. */
-export const inObsidian = ({ vault }: Pick<NoteAt, "vault">, note: string) =>
-	`obsidian://open?vault=${encodeURIComponent(vault.slice(vault.lastIndexOf("/") + 1))}&file=${encodeURIComponent(note)}`;
 
 /** Opens `note` (its path in Markup's notes folder, which is the vault) in Markup, the notes app on this Mac. */
 export const inMarkup = (note: string) => `markup://open?path=${encodeURIComponent(note)}`;
@@ -85,3 +81,13 @@ export const fileAddress = (base: string, path: string) =>
 	`${base.replace(/\/+$/, "")}/?modal=tung.notes.note/${pieceOfFile(path)
 		.map((part) => encodeURIComponent(part).replace(/[()]/g, (c) => (c === "(" ? "%28" : "%29")))
 		.join("/")}`;
+
+/**
+ * The note `[[target]]` leads to among `notes` (paths in one vault), as Obsidian finds it: that path, else a note of that
+ * name, the one nearest the top first; none when no note has it.
+ */
+export function resolved(notes: readonly string[], target: string): string | undefined {
+	const want = target.endsWith(".md") ? target : `${target}.md`;
+	if (notes.includes(want)) return want;
+	return notes.filter((note) => note.endsWith(`/${want}`)).sort((a, b) => a.length - b.length)[0];
+}

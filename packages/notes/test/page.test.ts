@@ -140,7 +140,7 @@ describe("a note", { concurrency: 2 }, () => {
 				assert.match(text, /the bar list/);
 				assert.equal(
 					await b.evaluate(`document.querySelector("[data-notes-edit]").getAttribute("href").normalize("NFC")`),
-					`obsidian://open?vault=vault&file=${encodeURIComponent("Mở quán cà phê.md")}`,
+					`markup://open?path=${encodeURIComponent("Mở quán cà phê.md")}`,
 				);
 				await narrow();
 				await shot("5-note");
