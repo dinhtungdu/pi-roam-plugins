@@ -1,5 +1,6 @@
-// Whether nobody but an owner of this Pi writes in a session. Antigravity's sign-in is one person's and may not be shared,
-// so its search answers only there. Carried over from packages/claude-agent/whose.ts; a test holds the two together.
+// Whose sessions may be answered with the owner's own sign-in: only those where nobody but an owner of this Pi writes. A
+// personal sign-in, such as a Claude plan or Antigravity's, is for the person who has it, and what somebody else asks in a
+// session would be asked with it. The same file in packages/claude-agent, packages/web.
 import {
 	type Ctx,
 	type PersonId,

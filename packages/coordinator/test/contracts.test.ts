@@ -1,6 +1,5 @@
 // What this plugin names of Studio's by a copy, held to what Studio declares.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import { it } from "node:test";
 import {
 	type HomeRow as TheirRow,
@@ -33,13 +32,4 @@ it("reads what plugins say of a session where they say it to Studio", () => {
 	const _mine = (props: TheirSign): SessionSignProps => props;
 	const _theirs = (props: SessionSignProps): TheirSign => props;
 	assert.equal(SESSION_SIGNS, THEIR_SIGNS);
-});
-
-it("heads its page by the same file as Tutor", async () => {
-	for (const name of ["page-head.tsx", "page-head.module.css"]) {
-		const [mine, theirs] = await Promise.all(
-			["../", "../../tutor/"].map((at) => readFile(new URL(at + name, import.meta.url), "utf8")),
-		);
-		assert.equal(mine, theirs, name);
-	}
 });

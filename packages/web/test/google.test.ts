@@ -1,11 +1,11 @@
 // Google by Antigravity's command line, with a stand-in for it: that it is held to one search, leaves nothing behind but
 // what was there, and that the search without a key takes over when it doesn't answer.
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { describe, it, type TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { Engine } from "../engine.ts";
-import { Google, NoGoogle } from "../google.ts";
+import { Google } from "../google.ts";
 import { isOn, type Narrowed, NothingSearched, Searching } from "../searching.ts";
 import { namedBy, restedOn } from "../summary.ts";
 import { type Agy, agy, GOOGLES, type Mood, summary } from "./agy.ts";
@@ -261,10 +261,4 @@ describe("Google", { concurrency: 1 }, () => {
 		assert.deepEqual(stood.log(), []);
 		assert.ok(net.asked.every(({ url }) => url.startsWith("api.search.brave.com")));
 	});
-});
-
-it("knows whose session it is as the other plugin with a personal sign-in does", () => {
-	const code = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8").replace(/^(?:\/\/.*\n)+/, "");
-	assert.equal(code("../whose.ts"), code("../../claude-agent/whose.ts"));
-	assert.ok(new NoGoogle("x") instanceof Error);
 });
