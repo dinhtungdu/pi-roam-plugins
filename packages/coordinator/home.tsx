@@ -26,7 +26,12 @@ export function CoordinatorsHome() {
 	const pi = usePiToMakeIn();
 	const waiting = useWaitingByPlace();
 	const sheet = useSheet();
-	const rows = useMemo(() => (list.kind === "ready" ? sorted(list.rows, waiting) : NONE), [list, waiting]);
+	// Those that have something waiting first, then the last active.
+	const rows = useMemo(() => {
+		if (list.kind !== "ready") return NONE;
+		const waits = ({ workspace }: RolePlaceRow) => (waiting.has(workspace) ? 1 : 0);
+		return [...list.rows].sort((a, b) => waits(b) - waits(a) || lastActive(a, b));
+	}, [list, waiting]);
 	const { working } = useWorking(rows);
 	const begins =
 		pi === undefined
@@ -57,12 +62,6 @@ export function CoordinatorsHome() {
 
 const NEW = "new";
 const NONE: readonly RolePlaceRow[] = [];
-
-/** `rows` with those that have something waiting first, then the last active. */
-function sorted(rows: readonly RolePlaceRow[], waiting: ReadonlyMap<WorkspaceId, string>): readonly RolePlaceRow[] {
-	const waits = ({ workspace }: RolePlaceRow) => (waiting.has(workspace) ? 1 : 0);
-	return [...rows].sort((a, b) => waits(b) - waits(a) || lastActive(a, b));
-}
 
 /** What waits longest for the reader in each place: the first question of a session right below it. */
 function useWaitingByPlace(): ReadonlyMap<WorkspaceId, string> {

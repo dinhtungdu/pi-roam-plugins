@@ -21,7 +21,7 @@ import {
 } from "@earendil-works/pi-roam/v1";
 import type { ModelChoice } from "@earendil-works/pi-roam/v1/harness";
 import { makeWorkspace, Things } from "@earendil-works/pi-roam/v1/server";
-import { SessionControl, type SessionSummary, SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
+import { SessionControl, SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import type { ThreadLook } from "./contract.ts";
 import { MAKER } from "./maker.ts";
 import { ThreadMessages } from "./own.ts";
@@ -212,7 +212,13 @@ export function look(
 					return {
 						thread: session,
 						name,
-						state: working.has(session) ? "working" : row?.asking === true ? "asking" : stateOf(summary),
+						state: working.has(session)
+							? "working"
+							: row?.asking === true
+								? "asking"
+								: summary?.run === "busy"
+									? "working"
+									: (summary?.run ?? "idle"),
 						line: row?.line ?? "",
 						...(row === undefined || row.plan.steps.length === 0 ? {} : { plan: row.plan }),
 						resolved: row?.resolved ?? false,
@@ -225,12 +231,6 @@ export function look(
 		},
 		ctx,
 	);
-}
-
-/** A session's run as the agents read it. */
-function stateOf(summary: SessionSummary | null): ThreadLook["state"] {
-	if (summary === null) return "idle";
-	return summary.run === "busy" ? "working" : summary.run;
 }
 
 /** A thread's own line and steps; refused for a session that is no thread of this Coordinator. */
