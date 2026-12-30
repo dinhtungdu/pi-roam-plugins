@@ -47,5 +47,14 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project PiR
 ## Install
 
 Signed with Tung's free personal team (`2SK6735C5G`), so it runs on his own phone and stops opening 7 days after each
-install. With the phone on a cable, in developer mode: open `PiRoam.xcodeproj`, pick the phone, Run. Or refresh it with
-SideStore. A free team allows 3 such apps on a phone at once. TestFlight needs the paid program.
+install; install it again before then. His iPhone Air is paired with the Mac over Wi-Fi, so no cable is needed:
+
+```sh
+cd apps/ios && xcodegen
+export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+xcodebuild -project PiRoam.xcodeproj -scheme PiRoam -destination 'id=00008150-000643291EF0401C' \
+  -derivedDataPath build -allowProvisioningUpdates build
+xcrun devicectl device install app --device 00008150-000643291EF0401C "build/Build/Products/Debug-iphoneos/Pi Roam.app"
+```
+
+A free team allows 3 such apps on a phone at once. TestFlight needs the paid program.

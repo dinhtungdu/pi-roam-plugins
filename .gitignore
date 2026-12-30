@@ -5,3 +5,4 @@ packages/dictation/bin/
 apps/ios/PiRoam.xcodeproj/
 apps/ios/*/Info.plist
 apps/ios/*/*.entitlements
+apps/ios/build/
