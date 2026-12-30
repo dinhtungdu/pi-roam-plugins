@@ -32,8 +32,8 @@ What to expect:
 
 ## Voice mode
 
-Hold the microphone for half a second in a chat. It turns into five bars of how loud it is just now, a dot each while it's
-quiet. A rising chime says it is on, a falling one that it is off, also when it ends by itself.
+Hold the microphone for half a second in a chat. It turns into five bars that stay in place and grow from a dot with how
+loud it is now. A rising chime says it is on, a falling one that it is off, also when it ends by itself.
 
 - **Talk.** After a 1.5 second pause, your words are sent and the answer is read aloud. You can mix English and Vietnamese.
 - **Interrupt** by talking over the answer. This also stops the agent. Saying "stop" does the same and sends nothing.

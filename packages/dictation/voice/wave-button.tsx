@@ -1,5 +1,5 @@
-// Voice mode where the microphone was, while it is on: five bars of how loud it was just now, as dictation's row draws
-// them, the newest at the end; a dot each while nothing is heard or said. A press ends it; while an answer is read, the
+// Voice mode where the microphone was, while it is on: five bars that stand still and grow from a dot with how loud it is
+// now, the middle one tallest; a dot each while nothing is heard or said. A press ends it; while an answer is read, the
 // first press ends only the reading.
 import { IconButton } from "@earendil-works/elanor-react";
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
@@ -16,10 +16,10 @@ const LINES = [
 	{ x: 16, rest: 6, more: 7 },
 	{ x: 20, rest: 3, more: 4 },
 ] as const;
-/** A bar so often, as in dictation's row (`wave.tsx`). */
-const EVERY_MS = 70;
-/** The tallest bar, of 24. */
-const TALL = 18;
+/** How tall each bar grows at the loudest, of 24: the middle most. */
+const TALL = [8, 14, 18, 14, 8] as const;
+/** How quickly a bar follows the sound, of 1 a frame: up at once, down a little slower. */
+const [UP, DOWN] = [0.5, 0.2];
 
 const ends = (high: number) => ({ y1: 12 - high / 2, y2: 12 + high / 2 });
 
@@ -50,18 +50,15 @@ export function WaveButton({ voice: { engine, end } }: { readonly voice: Voice }
 	const { phase, reading, audioBlocked } = engine;
 	useEffect(() => {
 		if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-		const levels = LINES.map(() => 0);
-		let last = 0;
-		let frame = requestAnimationFrame(function draw(at) {
+		let heard = 0;
+		let frame = requestAnimationFrame(function draw() {
 			frame = requestAnimationFrame(draw);
-			if (at - last < EVERY_MS) return;
-			last = at;
 			const sounds = ["listening", "hearing", "speaking"].includes(engine.phase);
 			// A room's own hiss moves nothing.
-			levels.push(sounds ? Math.min(1, Math.max(0, engine.level - 0.04) * 1.6) : 0);
-			levels.shift();
+			const level = sounds ? Math.min(1, Math.max(0, engine.level - 0.04) * 1.6) : 0;
+			heard += (level - heard) * (level > heard ? UP : DOWN);
 			for (const [n, line] of [...(lines.current?.children ?? [])].entries()) {
-				const { y1, y2 } = ends((levels[n] ?? 0) * TALL);
+				const { y1, y2 } = ends(heard * (TALL[n] ?? 0));
 				line.setAttribute("y1", y1.toFixed(2));
 				line.setAttribute("y2", y2.toFixed(2));
 			}
