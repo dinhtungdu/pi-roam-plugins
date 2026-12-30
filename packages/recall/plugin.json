@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "tung.recall",
+	"version": "0.1.0",
+	"title": "Recall",
+	"description": "Lets agents search and read what was said in other sessions of their project.",
+	"requires": ["pi.harness", "pi.search", "pi.sessions"]
+}
