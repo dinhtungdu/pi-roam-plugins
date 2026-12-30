@@ -18,6 +18,7 @@ One concern each. Build a feature in the plugin that owns it.
 | Notes | Which vault notes belong to a place, and how agents treat them | Writing notes (Obsidian); Pi's documents |
 | Notify | What reaches the phone, and when | |
 | Orbs | A session's Amp Orb: starting it, reaching it, letting it sleep, putting it away | Worktrees, pushing, and what the agent does there |
+| Recall | Agents searching and reading what was said in other sessions | A session's own history (Pi's context tools) |
 | Replies | The best next step: words or an action | What a session is; plugins that know tell it |
 | Scratch | Short-lived things handed from one of your devices to another | Notes; Pi's documents and files |
 | Selection | What you can do with selected chat text | |
@@ -74,6 +75,9 @@ These copy or work against Pi on purpose. Check them again when Pi changes.
 - **Titles puts its words over Pi's in a run's line** (`titles/doings.tsx`), by `data-scroll-anchor`, `data-transcript-activity` and the Ticker's
   class, because Pi lets no plugin draw that line. If one changes, Pi's words show.
 - **Small models are chosen by price.** Pi has no setting for one.
+- **Recall searches Pi's message index as the Pi's owner**, as Pi lets only people search it, and reads a session as the owner
+  where its agents have no role there, but only while the owner works in the asking session. Pi gives agents no role on
+  their sibling sessions by default.
 - **Web uses `node:child_process`**, not `ExecutionEnv`. Its processes are part of the plugin, not a session's commands, and need an empty
   environment and Node's permission flags.
 - **Web and Claude Agent both have the "whose session" rule** (`whose.ts`), because both use one person's sign-in. A test compares them.
