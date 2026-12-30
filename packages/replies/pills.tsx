@@ -232,7 +232,7 @@ function useSettled(count: number) {
 }
 
 function ActionPill({
-	action,
+	action: { id, title, icon: Icon, use: useIt, archives },
 	doing,
 	where,
 	stillFits,
@@ -247,47 +247,10 @@ function ActionPill({
 	readonly onKnown: (id: string) => void;
 	readonly onStuck: (stuck: Stuck & { readonly id: string }) => void;
 }) {
-	return action.archives === undefined ? (
-		<Doing
-			action={action}
-			archive={undefined}
-			doing={doing}
-			onKnown={onKnown}
-			onStuck={onStuck}
-			stillFits={stillFits}
-			where={where}
-		/>
-	) : (
-		<DoingAway
-			action={action}
-			doing={doing}
-			onKnown={onKnown}
-			onStuck={onStuck}
-			stillFits={stillFits}
-			where={where}
-		/>
-	);
-}
-
-type DoingProps = Parameters<typeof ActionPill>[0];
-
-/** One that ends with the session in the Archive: only for whoever may put it there. */
-function DoingAway(props: DoingProps) {
-	const archive = useArchive(props.where.session);
-	return <Doing {...props} archive={archive} />;
-}
-
-function Doing({
-	action: { id, title, icon: Icon, use: useIt, archives },
-	doing,
-	where,
-	stillFits,
-	onKnown,
-	onStuck,
-	archive,
-}: DoingProps & { readonly archive: ReturnType<typeof useArchive> }) {
 	const text = useMessageText();
 	const does = useIt(where);
+	// One that ends with the session in the Archive: only for whoever may put it there.
+	const archive = useArchive(archives === undefined ? undefined : where.session);
 	const press = archives && typeof archive !== "function" ? archive : does;
 	// Done once it goes: the same again is no next step.
 	const [spent, setSpent] = useState(false);

@@ -9,15 +9,16 @@ import { messages } from "./messages.ts";
 const INFO = ["info"] as const;
 const NO_READ = [] as const;
 
-/** Puts `session` away and says `said`; "wait" until it is known whether the person may. */
+/** Puts `session` away and says `said`; "wait" until it is known whether the person may; nothing for no session. */
 export function useArchive(
-	session: SessionId,
+	session: SessionId | undefined,
 ): ((said: MessageData, context: Context) => Promise<Done>) | "wait" | undefined {
-	const workspace = session as string as WorkspaceId;
+	const workspace = session as string | undefined as WorkspaceId | undefined;
 	const own = useWorkspace(workspace, INFO);
 	const parent = own.kind === "ready" ? (own.held.data.info.parent ?? undefined) : undefined;
 	const above = useWorkspace(parent, NO_READ);
 	const links = useLinks();
+	if (workspace === undefined) return undefined;
 	if (own.kind === "loading" || (parent !== undefined && above.kind === "loading")) return "wait";
 	const move = above.kind === "ready" ? above.held.can.move : undefined;
 	if (move === undefined || parent === undefined) return undefined;
