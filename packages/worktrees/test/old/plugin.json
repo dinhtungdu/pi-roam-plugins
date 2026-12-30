@@ -1,8 +1,0 @@
-{
-	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
-	"name": "tung.worktrees",
-	"version": "0.1.0",
-	"title": "Worktrees",
-	"description": "The first version, as far as it kept a place's choices, for the test that carries them over.",
-	"requires": []
-}

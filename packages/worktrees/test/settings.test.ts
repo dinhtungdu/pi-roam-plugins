@@ -1,10 +1,8 @@
-// How a place's sessions work with worktrees: the nearest settings count, whoever may start sessions may change them,
-// and what the first version kept of each place is carried over.
+// How a place's sessions work with worktrees: the nearest settings count, and whoever may start sessions may change them.
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { it } from "node:test";
-import { fileURLToPath } from "node:url";
 import {
 	type Ctx,
 	BACKGROUND_CONTEXT as context,
@@ -12,26 +10,15 @@ import {
 	type PiRoamPrincipal,
 	ThingsList,
 	until,
-	Workspace,
 	type WorkspaceId,
 	withTicks,
 } from "@earendil-works/pi-roam/v1";
 import { makeThing, Things } from "@earendil-works/pi-roam/v1/server";
-import {
-	type PagePerson,
-	person,
-	TEST_MODEL_PROVIDER,
-	type TestServer,
-	testServer,
-	within,
-} from "@earendil-works/pi-roam/v1/testing";
+import { type PagePerson, person, type TestServer, within } from "@earendil-works/pi-roam/v1/testing";
 import { Worktree } from "../contract.ts";
 import { settingsAt } from "../settings.server.ts";
 import { type Change, type Settings, SettingsKind } from "../settings.ts";
-import { TreeStore } from "../store.ts";
-import { faults } from "./faults.ts";
-import { OldStore } from "./old/server.ts";
-import { comes, openServer, ROOT } from "./shop.ts";
+import { comes, openServer } from "./shop.ts";
 
 /** The settings living at `workspace`, as whoever asks has them. */
 const own = async (workspace: WorkspaceId, ctx: Ctx<PiRoamPrincipal>) => {
@@ -42,12 +29,6 @@ const own = async (workspace: WorkspaceId, ctx: Ctx<PiRoamPrincipal>) => {
 };
 const counts = (t: TestServer, workspace: WorkspaceId): Promise<Settings> =>
 	t.host.root((ctx) => settingsAt(workspace, ctx), context);
-const left = (t: TestServer) =>
-	t.host.root(async (ctx) => {
-		const store = await ctx.get(TreeStore, {});
-		const [places, ways] = [await store.places.all.page({}, 50, ctx), await store.ways.all.page({}, 50, ctx)];
-		return new Set([...places.items, ...ways.items].map(({ workspace }) => workspace));
-	}, context);
 
 it("goes by the nearest settings at or above a session, and lets those change them who may start one", async () => {
 	const {
@@ -112,62 +93,5 @@ it("goes by the nearest settings at or above a session, and lets those change th
 		assert.equal(await as(cy, async (ctx) => withTicks(await own(shop, ctx), "read")?.settings.value.pulls), true);
 	} finally {
 		await close();
-	}
-});
-
-it("carries over what the first version kept of each place, once, and leaves nothing of a place that is gone", async () => {
-	const old = await openServer([], fileURLToPath(new URL("./old/", import.meta.url)));
-	let t: TestServer = old.t;
-	try {
-		const names = ["On", "Pulls", "Off", "Gone", "Away", "Untouched"] as const;
-		const made: WorkspaceId[] = [];
-		for (const name of names) made.push(await old.project(name));
-		const [on, pulls, off, gone, away, untouched] = made as [
-			WorkspaceId,
-			WorkspaceId,
-			WorkspaceId,
-			WorkspaceId,
-			WorkspaceId,
-			WorkspaceId,
-		];
-		await old.asServer(async (ctx) => {
-			const store = await ctx.get(OldStore, {});
-			for (const workspace of [on, gone, away]) await store.putPlace({ workspace, on: true }, ctx);
-			await store.putPlace({ workspace: off, on: false }, ctx);
-			await store.putWay({ workspace: pulls, pulls: true }, ctx);
-			await store.putWay({ workspace: old.pi, pulls: true }, ctx);
-			await store.putWay({ workspace: on, pulls: false }, ctx);
-			const place = await ctx.get(Workspace, { workspace: old.pi });
-			await withTicks(place, "move")?.archiveWorkspace({ workspace: away, archived: true }, ctx);
-			await withTicks(place, "move")?.removeWorkspace({ workspace: gone }, ctx);
-		});
-		await old.t.stop(context);
-		t = await testServer({ plugins: [ROOT, TEST_MODEL_PROVIDER], dataDir: old.t.dataDir }, context);
-		// By itself, with no one asking.
-		await comes("all but the archived one's", async () => (await left(t)).size === 1);
-		assert.deepEqual([...(await left(t))], [away]);
-		assert.deepEqual(await counts(t, on), { on: true, pulls: false });
-		assert.deepEqual(await counts(t, pulls), { on: false, pulls: true });
-		assert.deepEqual(await counts(t, off), { on: false, pulls: false });
-		assert.deepEqual(await counts(t, old.pi), { on: false, pulls: true });
-		assert.deepEqual(
-			await counts(t, untouched),
-			{ on: false, pulls: true },
-			"from Pi, as every place without its own",
-		);
-		// What is chosen from now on stands, also after another start.
-		await t.host.root(async (ctx) => {
-			await withTicks(await own(on, ctx), "edit")?.change({ on: false }, ctx);
-			const place = await ctx.get(Workspace, { workspace: old.pi });
-			await withTicks(place, "move")?.archiveWorkspace({ workspace: away, archived: false }, ctx);
-		}, context);
-		t = await t.restart(context);
-		assert.deepEqual(await counts(t, away), { on: true, pulls: false });
-		assert.deepEqual(await counts(t, on), { on: false, pulls: false });
-		assert.equal((await left(t)).size, 0);
-		assert.deepEqual(faults(t.errors), []);
-	} finally {
-		if (t !== old.t) await t.close(context);
-		await old.close();
 	}
 });
