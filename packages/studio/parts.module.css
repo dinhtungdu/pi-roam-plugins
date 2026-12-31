@@ -204,7 +204,8 @@
 	color: var(--semantic-color-text-secondary);
 	font: 500 var(--studio-text) / 18px var(--semantic-font-family-ui);
 	min-block-size: 28px;
-	padding-inline: 12px;
+	/* As far from the face before it as the icons are from each other. */
+	padding-inline: 8px 12px;
 }
 
 :root [data-account]:hover {

@@ -3,7 +3,6 @@
 	display: inline-flex;
 	flex: none;
 	align-items: center;
-	gap: 1px;
 	isolation: isolate;
 }
 
@@ -55,13 +54,14 @@
 	block-size: 16px;
 }
 
-/* Many apps: their icons, and the name of the one in use. */
+/* Many apps: their icons, and the name of the one in use. An icon alone takes as much room as one of what is no app's, so
+ * all of them stand at the same pitch. */
 .apps[data-crowded] .app > svg {
 	display: block;
 }
 
 .apps[data-crowded] .app:not([aria-current]) {
-	padding-inline: 6px;
+	padding-inline: 8px;
 }
 
 .apps[data-crowded] .app:not([aria-current]) > span {
@@ -88,7 +88,7 @@
 	transition: color var(--studio-quick);
 }
 
-.app + .global {
+.apps:not([data-crowded]) .app + .global {
 	margin-inline-start: 6px;
 }
 
@@ -181,7 +181,7 @@
 /* A phone on its side: the session's name needs the room more than the app in use, which its ground tells. */
 @media (48rem <= width < 60rem) {
 	.apps[data-crowded] .app[aria-current] {
-		padding-inline: 6px;
+		padding-inline: 8px;
 	}
 
 	.apps[data-crowded] .app[aria-current] > span {
