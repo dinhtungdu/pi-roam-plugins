@@ -276,6 +276,7 @@ function ThingRowsOf({
 		<Rest
 			close={close}
 			menu={shown}
+			whole
 			onDialog={(dialog) => {
 				acts.ask(
 					dialog.kind === "remove"
@@ -449,17 +450,22 @@ export function Rest({
 	menu,
 	close,
 	onDialog,
+	whole = false,
 }: {
 	readonly menu: RowMenu | undefined;
 	readonly close: () => void;
 	readonly onDialog: (dialog: Dialog) => void;
+	/** All of it, where no usual few stand above. */
+	readonly whole?: boolean;
 }) {
 	const text = useMessageText();
 	const action = useAction();
+	const runs =
+		whole && menu?.kind === "ready" ? [menu.items, menu.end].filter((run) => run.length > 0) : parted(menu).rest;
 	return (
 		<>
 			<ErrorLine text={action.error} />
-			{parted(menu).rest.map((run) => (
+			{runs.map((run) => (
 				<RowList key={run[0]?.id}>
 					{run.map((item) => {
 						const row = {
