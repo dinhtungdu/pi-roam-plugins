@@ -14,10 +14,8 @@
 	border-radius: var(--studio-corner);
 	background: light-dark(rgb(22 22 20 / 0.075), rgb(255 255 255 / 0.11));
 	opacity: 0;
-	transition:
-		transform var(--studio-glide),
-		inline-size var(--studio-glide),
-		opacity var(--studio-quick);
+	/* Where it stands goes along with the tab under it, frame by frame (`lifted.ts`). */
+	transition: opacity var(--studio-quick);
 }
 
 .lifted[data-on] {
