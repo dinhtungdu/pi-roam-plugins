@@ -28,6 +28,9 @@ Personal assistants you can call from any page. For now there is one: Alfred, a 
 `AskAssistant` (`ask.ts`): a component that draws your button and gives it `ask(quote)`, his name and his face. `ask` opens his popup with
 the quote in his message box, not sent. It draws nothing where there is nobody to ask. Copy the declaration.
 
+`@Alfred` (`mention.ts`): a mention type in every message box. Its subject is `{ session }`, his own, so a plugin that takes mentions knows
+where he is reached without knowing of him. Comments asks him that way.
+
 ## Permissions
 
 Open **Permissions** in his menu. You choose Free, Ask me or Never for each: read other sessions, give sessions work, write in other sessions, change

@@ -7,6 +7,7 @@ import { AskAssistant } from "./ask.ts";
 import { Ask, Assistants, OwnFaces } from "./assistants.tsx";
 import { MayI } from "./contract.ts";
 import { ItsActs, Memory } from "./its-acts.tsx";
+import { assistantMention } from "./mention-web.ts";
 import { messages } from "./messages.ts";
 import { ownActs } from "./own-acts.ts";
 import { ownFace } from "./own-face.ts";
@@ -25,6 +26,7 @@ export default defineFacet((_host, self) => {
 	]);
 	self.contribute(CodingRailActions, [Memory, Permissions]);
 	command(self, Ask);
+	assistantMention(self);
 	pageHold(self, Assistants);
 	pageHold(self, PermissionSheets);
 	pageHold(self, Shares);

@@ -4,5 +4,5 @@
 	"version": "0.1.0",
 	"title": "Assistants",
 	"description": "Alfred, an assistant you can call from any page. He sees what you look at, remembers, reminds you and looks after sessions.",
-	"requires": ["pi.coding", "pi.harness", "pi.prompt", "pi.sessions", "pi.transcript"]
+	"requires": ["pi.coding", "pi.harness", "pi.mentions", "pi.prompt", "pi.sessions", "pi.transcript"]
 }

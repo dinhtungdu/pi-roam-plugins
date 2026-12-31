@@ -11,6 +11,7 @@ One concern each. Build a feature in the plugin that owns it.
 | --- | --- | --- |
 | Assistants | Personal assistants: what they know, may do, and which sessions they look after | Work split into parts (Coordinator); schedules (Automation) |
 | Claude Agent | Claude through this machine's Claude Code | Which model a job uses |
+| Comments | Threads at a place in a page or document, and who is asked in them | Changing the page (its agent does); what a stranger sees (Links) |
 | Coordinator | One chat that hands work to threads, and their list. From Mario Zechner; its README names the commit | What a session is; worktrees |
 | Dictation | All speech with Pi: dictation in every long text field, sending it, and voice mode (from Mario Zechner) | Other ways to send |
 | Limits | An end to everything an agent waits for | How long a job should take |
@@ -43,6 +44,8 @@ Only what the owner's README lists under "For other plugins". `test/apart.ts` ch
 | Studio | `data-studio-rests`, `data-studio-chat` | Dictation, Replies, Limits, Notify, Coordinator |
 | Studio | `ownFace`, `ownActs`, ids ending in `.every-page` | Assistants |
 | Notify | `SpeaksTo` | Assistants |
+| Assistants | `@Alfred`, a mention whose subject has his `session` | Comments, by its rule for any mention with a `session` |
+| Comments | `PageFiles` | Nobody yet; widgets and documents are in it |
 | Links | `PublicViews` | Nobody yet; widgets' own view is in it |
 | Dictation | `BeginDictation` | Selection |
 | Assistants | `AskAssistant` | Selection |

@@ -28,14 +28,25 @@ import {
 	withRequestInvocation,
 } from "@earendil-works/pi-roam/v1/worker";
 import { HarnessPlugins, SessionHarness, SessionSettings, shownText } from "@earendil-works/pi-roam/v1/worker/harness";
+import { mentionExpander } from "@earendil-works/pi-roam/v1/worker/mentions";
 import { type Ability, type May, needOf } from "./abilities.ts";
 import { caringTools, personWroteAt } from "./caring-tools.ts";
 import { characterOf } from "./cast.ts";
 import { type Ended, MayI, Whose } from "./contract.ts";
+import { AssistantMention } from "./mention.ts";
 import { lookedAfter, lookingAt, persona } from "./persona.ts";
 import { assistantsPlugin } from "./plugin.ts";
 
-export default defineFacet((host) => {
+export default defineFacet((host, own) => {
+	mentionExpander(own, AssistantMention, {
+		ids: ({ session }) => [["session", session]],
+		available: () => ({ kind: "readable" }),
+		expand: async () => ({
+			kind: "expanded",
+			attributes: [["note", "the person's own assistant, who lives in that session"]],
+			content: [],
+		}),
+	});
 	contribute(host, assistantsPlugin.id("himself"), (self) => {
 		const settings = self.registry(SessionSettings);
 		const runtime = self.registry(WorkerRuntime);
