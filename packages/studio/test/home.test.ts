@@ -179,6 +179,34 @@ it(
 	},
 );
 
+for (const viewport of [DESKTOP, PHONE])
+	it(`leads back to Home by Back from what it opened, on ${sized(viewport)}`, { skip: BROWSER_SKIP }, async () => {
+		const world = await homeWorld({ viewport });
+		const { browser, page } = world;
+		try {
+			const made = await much(world);
+			await page.open("/");
+			await browser.wait(has("last", "Lisbon packing list"));
+			for (const path of [made.notes, made.board, made.baking]) {
+				const row = `${HOME} a[href*="${path}"]`;
+				await browser.wait(there(row));
+				await browser.evaluate(`document.querySelector(${JSON.stringify(row)}).scrollIntoView({ block: "center" })`);
+				await browser.click(row);
+				await browser.wait(`location.pathname.includes(${JSON.stringify(path)}) && !${there(HOME)}`);
+				// The bar's Home is there to press, and the browser's (or a phone's) Back leads to Home as well.
+				await browser.wait(there('[data-studio-app="tung.studio.home"]'));
+				await browser.evaluate("history.back()");
+				await browser.wait(there(`${HOME} [data-studio-group]`));
+				await browser.evaluate("history.forward()");
+				await browser.wait(`location.pathname.includes(${JSON.stringify(path)}) && !${there(HOME)}`);
+				await goHome(world);
+			}
+			assert.deepEqual(browser.errors, []);
+		} finally {
+			await world.close();
+		}
+	});
+
 it("has the sessions alone where the other plugins are off", { skip: BROWSER_SKIP }, async () => {
 	const world = await homeWorld({ viewport: DESKTOP, beside: [] });
 	const { browser, page } = world;
