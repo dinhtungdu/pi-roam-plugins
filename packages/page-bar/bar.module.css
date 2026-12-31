@@ -1,0 +1,56 @@
+/* The row of icons, in Elanor's tokens alone. */
+
+.place {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 4px;
+	margin-inline-start: auto;
+}
+
+.place .button {
+	position: relative;
+	color: var(--semantic-color-icon-secondary);
+}
+
+.place .button[aria-pressed="true"],
+.place .button[aria-expanded="true"] {
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
+	color: var(--semantic-color-icon-primary);
+}
+
+/* Its number stands beside the icon: Pi's panes cut off what stands out over a button. */
+.place .button[data-counts] {
+	gap: 4px;
+	inline-size: auto;
+	padding-inline: 4px 6px;
+}
+
+.count {
+	font: 500 12px / 16px var(--semantic-font-family-ui);
+	font-variant-numeric: tabular-nums;
+}
+
+/* A finger has 44 to press, though the row stays as low as the bar. */
+@media (width < 48rem) {
+	.place .button {
+		inline-size: 36px;
+		block-size: 36px;
+	}
+
+	.place .button[data-counts] {
+		padding-inline: 8px;
+	}
+
+	.place .button::after {
+		content: "";
+		position: absolute;
+		inset: -4px;
+	}
+
+	.place {
+		gap: 8px;
+		/* Its last icon ends as far from the edge as the first one of the bar begins: (36 - 24) / 2. */
+		margin-inline-end: -6px;
+	}
+}

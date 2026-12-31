@@ -21,6 +21,7 @@ import {
 } from "@earendil-works/pi-roam/v1/testing";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
+const BAR = fileURLToPath(new URL("../../page-bar/", import.meta.url));
 const SHOTS = process.env.COMMENTS_SHOTS;
 const WITH = process.env.COMMENTS_WITH;
 const HTML = `<!doctype html><meta name="viewport" content="width=device-width"><style>body{font:16px/1.5 system-ui;margin:24px;max-width:640px}</style>
@@ -31,7 +32,7 @@ for (const viewport of [DESKTOP, PHONE])
 	describe(`comments, on ${viewport === PHONE ? "a phone" : "a desktop"}`, { skip: BROWSER_SKIP }, () => {
 		it("are threads at places of a page, answered by Pi", async () => {
 			const page = await openPage(
-				{ plugins: [ROOT, TEST_MODEL_PROVIDER, ...(WITH === undefined ? [] : [WITH])], as: owner, viewport },
+				{ plugins: [ROOT, BAR, TEST_MODEL_PROVIDER, ...(WITH === undefined ? [] : [WITH])], as: owner, viewport },
 				context,
 			);
 			const b = page.browser;
@@ -80,9 +81,9 @@ for (const viewport of [DESKTOP, PHONE])
 				}, context);
 				assert.ok(sessionOf(session as never));
 				await page.open(targetPath([pi, session], { kind: "thing", workspace: session, thing: widget }));
-				await there("[data-comments-mode=off]");
+				await there("[data-page-button=comment]");
 				await shot("1-bar");
-				await press("[data-comments-mode]");
+				await press("[data-page-button=comment]");
 				await b.wait(`document.querySelector("iframe") !== null`);
 				await new Promise((done) => setTimeout(done, 600));
 				const spot = await b.evaluate<{ x: number; y: number }>(
@@ -110,21 +111,21 @@ for (const viewport of [DESKTOP, PHONE])
 				await b.wait(
 					`document.querySelector("[data-comments-panel]") === null && document.querySelector("[data-comments-place]") === null`,
 				);
-				await press("[data-comments-more]");
-				await there("[data-comments-all]");
-				await press("[data-comments-all]");
+				await press("[data-page-button=more]");
+				await there("[data-page-more=all-comments]");
+				await press("[data-page-more=all-comments]");
 				await there("[data-comments-row]");
 				await shot("5-all");
 				await press("[data-comments-row]");
 				await there("[data-comments-done=yes]");
 				await press("[data-comments-done]");
 				await there("[data-comments-done=no]");
-				await press("[data-comments-mode]");
+				await press("[data-page-button=comment]");
 				await shot("6-off");
 
 				await page.open(targetPath([pi, session], { kind: "thing", workspace: session, thing: note }));
-				await there("[data-comments-mode=off]");
-				await press("[data-comments-mode]");
+				await there("[data-page-button=comment]");
+				await press("[data-page-button=comment]");
 				await new Promise((done) => setTimeout(done, 300));
 				await b.evaluate(
 					`(() => { const p = document.querySelector("[data-markdown-documents-text] p"); const r = document.createRange(); r.setStart(p.firstChild, 6); r.setEnd(p.firstChild, 15); getSelection().removeAllRanges(); getSelection().addRange(r); p.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); })()`,

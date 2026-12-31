@@ -1,8 +1,0 @@
-// The one icon Pi Roam doesn't offer plugins, in the shape of those it does: Google Material Symbols' "content_copy", Apache-2.0.
-export function CopyIcon() {
-	return (
-		<svg aria-hidden="true" fill="currentColor" height={20} viewBox="0 -960 960 960" width={20}>
-			<path d="M360-240q-29.7 0-50.85-21.15Q288-282.3 288-312v-480q0-29.7 21.15-50.85Q330.3-864 360-864h384q29.7 0 50.85 21.15Q816-821.7 816-792v480q0 29.7-21.15 50.85Q773.7-240 744-240H360Zm0-72h384v-480H360v480ZM216-96q-29.7 0-50.85-21.15Q144-138.3 144-168v-552h72v552h456v72H216Z" />
-		</svg>
-	);
-}

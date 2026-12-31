@@ -1,17 +1,12 @@
-// The pages on the screen that can be commented on. Pi gives a plugin no place in a page's own bar, so they are found by the marks Pi
-// puts on them, and this is the one file that knows those: where they look otherwise some day, there are no comments, and nothing else breaks.
+// The pages on the screen. Pi gives a plugin no place in a page's own bar, so they are found by the marks Pi puts on them, and this is
+// the one file that knows those: where they look otherwise some day, the row of icons is gone, and nothing else breaks.
 import type { ThingId, WorkspaceId } from "@earendil-works/pi-roam/v1";
+import type { Page } from "./page-tools.ts";
 
-export type Page = {
-	readonly key: string;
-	readonly kind: "widget" | "document";
-	readonly workspace: WorkspaceId;
-	readonly thing: ThingId;
-	/** The view, and the bar over it. */
-	readonly view: HTMLElement;
-	readonly bar: HTMLElement;
-};
+/** A page with the bar over it. */
+export type Barred = Page & { readonly bar: HTMLElement };
 
+const PAGE = { widget: "iframe", document: "[data-markdown-documents-text]" } as const;
 const VIEWS = "[data-html-widgets-view],[data-markdown-documents-view]";
 
 const ids = new WeakMap<Element, number>();
@@ -33,7 +28,7 @@ function addressed(): { readonly workspace: string | undefined; readonly thing: 
 	return { workspace: parts[end - 1], thing: parts[end] === "t" && isId(parts[end + 1]) ? parts[end + 1] : undefined };
 }
 
-export function pagesNow(): Page[] {
+export function pagesNow(): Barred[] {
 	const { workspace, thing: whole } = addressed();
 	if (workspace === undefined) return [];
 	return [...document.querySelectorAll<HTMLElement>(VIEWS)].flatMap((view) => {
@@ -50,6 +45,7 @@ export function pagesNow(): Page[] {
 				thing: thing as ThingId,
 				view,
 				bar,
+				page: () => view.querySelector<HTMLElement>(PAGE[kind]),
 			} as const,
 		];
 	});

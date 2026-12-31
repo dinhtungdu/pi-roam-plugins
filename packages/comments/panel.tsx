@@ -1,19 +1,19 @@
 // What is open over the page: a thread at its place, a new one, or the list of all. Beside the place where there is room, from the
 // bottom of the screen on a phone.
 import { Markdown } from "@earendil-works/elanor-markdown/react";
-import { IconButton } from "@earendil-works/elanor-react";
+import { IconButton, Tooltip } from "@earendil-works/elanor-react";
 import { type SessionId, sessionOf, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { PartyMention } from "@earendil-works/pi-roam/v1/mentions";
 import { ROOT_MAIN, SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { CheckIcon, CloseIcon, HistoryIcon, useMessages, useWorkspace } from "@earendil-works/pi-roam/v1/web";
-import { PersonInitial } from "@earendil-works/pi-roam/v1/web/chrome";
 import { useMainConversation } from "@earendil-works/pi-roam/v1/web/sessions";
+import { SettingsDetailSheet } from "@earendil-works/pi-roam/v1/web/things";
 import { Composer, type ComposerHandle, type ComposerSegment } from "@earendil-works/pi-roam/v1/web/transcript";
-import { type CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Calls } from "./calls.ts";
 import styles from "./comments.module.css";
 import type { Anchor, Message, Thread } from "./contract.ts";
+import { AgentFace, AuthorFace } from "./face.tsx";
 import { messages } from "./messages.ts";
 import { mentionsOf, wordsOf } from "./parts.ts";
 import type { Box } from "./probe.ts";
@@ -25,6 +25,10 @@ export type Open =
 
 const WIDTH = 360;
 const APART = 8;
+/** What stands over a place: its number. */
+const PIN = 16;
+/** How long a page takes to scroll to a place. */
+const SETTLES = 500;
 /** The least a thread is worth opening under its place for. */
 const ROOM = 320;
 
@@ -33,76 +37,62 @@ export function Panel({
 	boxes,
 	threads,
 	view,
-	narrow,
-	lost,
-	lostOnes,
+	sheet,
+	isLost,
 	workspace,
 	calls,
 	onOpen,
+	onClose,
 }: {
 	readonly open: Open;
-	readonly boxes: readonly Box[] | null | undefined;
+	readonly boxes: readonly Box[] | undefined;
 	readonly threads: readonly Thread[];
 	readonly view: HTMLElement;
-	readonly narrow: boolean;
-	/** Its place isn't in this version. */
-	readonly lost: boolean;
-	readonly lostOnes: readonly string[];
+	/** On a phone: whether Pi has the sheet open by now. */
+	readonly sheet: boolean | undefined;
+	/** Whether a thread's place isn't in this version. */
+	readonly isLost: (id: string) => boolean;
 	readonly workspace: WorkspaceId;
 	readonly calls: Calls | undefined;
-	readonly onOpen: (open: Open | undefined) => void;
+	readonly onOpen: (open: Open) => void;
+	readonly onClose: () => void;
 }) {
 	const { t } = useMessages(messages);
 	const thread = open.kind === "thread" ? threads.find(({ id }) => id === open.id) : undefined;
 	const anchor = open.kind === "new" ? open.anchor : thread?.anchor;
-	// Its place at the time it opened: a page that scrolls under it, or grows, doesn't take it along.
 	const key = open.kind === "thread" ? open.id : open.kind === "new" ? open.key : "all";
-	const [place, setPlace] = useState<{ readonly key: string; readonly style: CSSProperties }>();
-	useLayoutEffect(() => {
-		if (narrow) return;
-		setPlace((now) =>
-			now?.key === key && now.style.insetInlineEnd === undefined ? now : { key, style: placeIn(view, boxes) },
-		);
-	}, [narrow, key, view, boxes]);
+	const title = open.kind === "all" ? t("all") : anchor?.quote || t("picture");
+	const style = usePlace(view, boxes, key, sheet !== undefined);
 	const body = (
 		<section
+			aria-label={title}
 			className={styles.panel}
 			data-comments-panel={open.kind}
-			data-sheet={narrow ? "" : undefined}
-			style={narrow ? undefined : (place?.style ?? { opacity: 0 })}
+			data-sheet={sheet === undefined ? undefined : ""}
+			style={style}
 		>
 			<header className={styles.head}>
-				{open.kind === "all" ? (
-					<span className={styles.headName}>{t("all")}</span>
-				) : (
-					<span className={styles.quote} data-comments-quote="">
-						{anchor?.quote || t("picture")}
-					</span>
-				)}
+				<span className={open.kind === "all" ? styles.headName : styles.quote} data-comments-quote="">
+					{title}
+				</span>
 				{thread === undefined || calls === undefined ? null : (
-					<IconButton
-						aria-label={t(thread.done ? "reopen" : "done")}
+					<HeadButton
 						data-comments-done={thread.done ? "yes" : "no"}
+						label={t(thread.done ? "reopen" : "done")}
 						onClick={() => {
 							void calls.done(thread.id, !thread.done);
-							if (!thread.done) onOpen(undefined);
+							if (!thread.done) onClose();
 						}}
-						title={t(thread.done ? "reopen" : "done")}
 					>
 						{thread.done ? <HistoryIcon /> : <CheckIcon />}
-					</IconButton>
+					</HeadButton>
 				)}
-				<IconButton
-					aria-label={t("close")}
-					data-comments-close=""
-					onClick={() => onOpen(undefined)}
-					title={t("close")}
-				>
+				<HeadButton data-comments-close="" label={t("close")} onClick={onClose}>
 					<CloseIcon />
-				</IconButton>
+				</HeadButton>
 			</header>
-			{open.kind === "all" ? <All lost={lostOnes} onOpen={onOpen} threads={threads} /> : null}
-			{thread === undefined ? null : <Said lost={lost} thread={thread} />}
+			{open.kind === "all" ? <All isLost={isLost} onOpen={onOpen} threads={threads} /> : null}
+			{thread === undefined ? null : <Said lost={isLost(thread.id)} thread={thread} />}
 			{open.kind === "all" || calls === undefined || (open.kind === "thread" && thread === undefined) ? null : (
 				<Writing
 					asks={thread}
@@ -118,11 +108,72 @@ export function Panel({
 			)}
 		</section>
 	);
-	return narrow ? createPortal(body, document.body) : body;
+	if (sheet === undefined) return body;
+	return sheet ? (
+		<SettingsDetailSheet heading="content" onClose={onClose} title={title}>
+			{body}
+		</SettingsDetailSheet>
+	) : null;
+}
+
+function HeadButton({
+	label,
+	children,
+	...rest
+}: {
+	readonly label: string;
+	readonly onClick: () => void;
+	readonly children: ReactNode;
+} & Readonly<Record<`data-${string}`, string>>) {
+	return (
+		<Tooltip.Root>
+			<Tooltip.Trigger
+				render={
+					<IconButton aria-label={label} className={styles.headButton} {...rest}>
+						{children}
+					</IconButton>
+				}
+			/>
+			<Tooltip.Portal>
+				<Tooltip.Positioner side="bottom" sideOffset={6}>
+					<Tooltip.Popup>{label}</Tooltip.Popup>
+				</Tooltip.Positioner>
+			</Tooltip.Portal>
+		</Tooltip.Root>
+	);
+}
+
+/** Where it stands: worked out as it opens, so a page that scrolls under it, or grows, doesn't take it along; anew as the view's size changes. */
+function usePlace(
+	view: HTMLElement,
+	boxes: readonly Box[] | undefined,
+	key: string,
+	inSheet: boolean,
+): CSSProperties | undefined {
+	const [place, setPlace] = useState<{ readonly key: string; readonly style: CSSProperties }>();
+	const now = useRef(boxes);
+	const opened = useRef(0);
+	now.current = boxes;
+	// Once more as its place comes into sight: opened from the list, the page scrolls there first.
+	useLayoutEffect(() => {
+		if (!inSheet && performance.now() - opened.current < SETTLES) setPlace({ key, style: placeIn(view, boxes) });
+	}, [inSheet, key, view, boxes]);
+	useLayoutEffect(() => {
+		if (inSheet) return;
+		const put = () => setPlace({ key, style: placeIn(view, now.current) });
+		opened.current = performance.now();
+		put();
+		const sizes = new ResizeObserver(put);
+		sizes.observe(view);
+		return () => sizes.disconnect();
+	}, [inSheet, key, view]);
+	if (inSheet) return undefined;
+	// Not hidden: what is hidden takes no focus.
+	return place === undefined ? { opacity: 0 } : place.style;
 }
 
 /** Under its place where there is room on the screen, else over it, else at the view's end; always within the view's sides. */
-function placeIn(view: HTMLElement, boxes: readonly Box[] | null | undefined): CSSProperties {
+function placeIn(view: HTMLElement, boxes: readonly Box[] | undefined): CSSProperties {
 	const at = view.getBoundingClientRect();
 	const top = Math.max(at.top, 0);
 	const bottom = Math.min(at.bottom, window.innerHeight);
@@ -133,21 +184,21 @@ function placeIn(view: HTMLElement, boxes: readonly Box[] | null | undefined): C
 		return { insetInlineEnd: APART, top: top - at.top + 44, width, maxHeight: bottom - top - 60 };
 	const left = Math.max(APART, Math.min(last.x, at.width - width - APART));
 	const under = bottom - (at.top + last.y + last.h) - 2 * APART;
-	const over = at.top + first.y - top - 2 * APART;
+	const over = at.top + first.y - top - 2 * APART - PIN;
 	if (under >= ROOM || under >= over)
 		return under >= ROOM / 2
 			? { left, top: last.y + last.h + APART, width, maxHeight: under }
 			: { left, bottom: at.bottom - bottom + APART, width, maxHeight: bottom - top - 60 };
-	return { left, bottom: at.height - first.y + APART, width, maxHeight: over };
+	return { left, bottom: at.height - first.y + APART + PIN, width, maxHeight: over };
 }
 
 function All({
 	threads,
-	lost,
+	isLost,
 	onOpen,
 }: {
 	readonly threads: readonly Thread[];
-	readonly lost: readonly string[];
+	readonly isLost: (id: string) => boolean;
 	readonly onOpen: (open: Open) => void;
 }) {
 	const { t } = useMessages(messages);
@@ -164,6 +215,7 @@ function All({
 					<button
 						className={styles.row}
 						data-comments-row={id}
+						data-done={done ? "" : undefined}
 						key={id}
 						onClick={() => onOpen({ kind: "thread", id })}
 						type="button"
@@ -172,7 +224,7 @@ function All({
 							{first === undefined ? "" : wordsOf(first.parts).replace(/^@\S+\s+/, "")}
 						</span>
 						<span className={styles.rowOn}>
-							{[done ? t("isDone") : lost.includes(id) ? t("lost") : undefined, anchor.quote || t("picture")]
+							{[done ? t("isDone") : isLost(id) ? t("lost") : undefined, anchor.quote || t("picture")]
 								.filter(Boolean)
 								.join(" · ")}
 						</span>
@@ -198,26 +250,28 @@ function Said({ thread, lost }: { readonly thread: Thread; readonly lost: boolea
 				<One key={message.id} message={message} />
 			))}
 			{thread.waiting.map(({ session, name }) => (
-				<p className={styles.note} data-comments-waiting={session} key={session}>
-					{t("answers", name)}
-				</p>
+				<div className={styles.one} data-comments-waiting={session} key={session}>
+					<AgentFace session={session} working />
+					<p className={styles.answers}>{t("answers", name)}</p>
+				</div>
 			))}
 		</div>
 	);
 }
 
 function One({ message }: { readonly message: Message }) {
+	const { t } = useMessages(messages);
 	const { author, parts, at } = message;
 	const name = author.name;
 	return (
 		<article className={styles.one} data-comments-by={author.kind}>
-			<PersonInitial name={name} size="small" />
+			<AuthorFace author={author} />
 			<div className={styles.oneBody}>
 				<div className={styles.oneHead}>
 					<span className={styles.name}>{name}</span>
 					<time dateTime={new Date(at).toISOString()}>{timeOf(at)}</time>
 				</div>
-				<Markdown text={wordsOf(parts)} />
+				{parts.length === 0 ? <p className={styles.note}>{t("noAnswer")}</p> : <Markdown text={wordsOf(parts)} />}
 			</div>
 		</article>
 	);
@@ -265,9 +319,6 @@ function InSession({ session, ...props }: WritingProps & { readonly session: Ses
 	return <MessageBox {...props} chip={session} where={where} />;
 }
 
-/** The drafts begun with a name since the page loaded: one is put in once. */
-const begun = new Set<string>();
-
 function MessageBox({
 	where,
 	chip,
@@ -298,19 +349,22 @@ function MessageBox({
 					label: "pi",
 				};
 	};
+	const field = () => place.current?.querySelector<HTMLElement>("[contenteditable=true],textarea");
+	/** Puts the name in where nothing is written: a draft of before has its own. */
 	const begin = () => {
 		const one = name();
-		if (one !== undefined) box.current?.insert([one, " "]);
+		const written = field()?.innerText.replace(/[\s\u200b\ufeff]/g, "") ?? "";
+		if (one !== undefined && written === "") box.current?.insert([one, " "]);
 	};
 	// biome-ignore lint/correctness/useExhaustiveDependencies: once, as it opens.
 	useEffect(() => {
-		if (!begun.has(draft)) {
-			begun.add(draft);
-			box.current?.fill("");
-			begin();
-		}
-		if (!matchMedia("(pointer: coarse)").matches)
-			place.current?.querySelector<HTMLElement>("[contenteditable=true],textarea")?.focus();
+		begin();
+		const element = field();
+		if (element == null || matchMedia("(pointer: coarse)").matches) return;
+		element.focus();
+		// After what a draft of before has.
+		getSelection()?.selectAllChildren(element);
+		getSelection()?.collapseToEnd();
 	}, []);
 	return (
 		<div className={styles.box} data-comments-box="" ref={place}>

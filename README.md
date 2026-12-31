@@ -15,6 +15,7 @@ version, changelog and tests.
 | [`next`](packages/next) | Draws an arrow at the best thing to press next |
 | [`notes`](packages/notes) | Links an Obsidian note to a coordinator, project or session |
 | [`notify`](packages/notify) | Phone notifications when something needs you or is done |
+| [`page-bar`](packages/page-bar) | A row of icons on an open page or document: copy, download, and what other plugins add |
 | [`orbs`](packages/orbs) | Starts a session in a fresh Amp Orb: Pi stays on this Mac, the work happens there |
 | [`replies`](packages/replies) | Suggested replies and actions above the message box. Inspired by [Amp](https://ampcode.com) |
 | [`selection`](packages/selection) | A menu on selected chat text: reply, quote, discuss, copy, link |

@@ -1,10 +1,9 @@
-// The comments on the server: who may see and write them (whoever may open the thing, always as themselves), what is a file of
-// it, and an agent's answers, taken only in threads it was asked in.
+// The comments on the server: who may see and write them (whoever may open the thing, always as themselves), and an agent's
+// answers, taken only in threads it was asked in.
 import {
 	allow,
 	type Ctx,
 	constant,
-	contribute,
 	defineFacet,
 	deny,
 	epochNow,
@@ -14,14 +13,10 @@ import {
 	type ThingId,
 	uuidv7,
 } from "@earendil-works/pi-roam/v1";
-import { WidgetKind } from "@earendil-works/pi-roam/v1/html-widgets";
-import { DocumentKind } from "@earendil-works/pi-roam/v1/markdown-documents";
 import { callerOfPrincipal, givesTo, ServerRuntime } from "@earendil-works/pi-roam/v1/server";
 import { type Commented, deliver, mayAsk, nameOf } from "./asking.ts";
-import { PageFiles } from "./contract.server.ts";
 import { AgentComments, type Asked, type Message, ThingComments, type Thread } from "./contract.ts";
 import { askedIn, wordsOf } from "./parts.ts";
-import { commentsPlugin } from "./plugin.ts";
 import { CommentStore, serveStore, type ThreadRow } from "./store.ts";
 
 /** How many threads and messages of one thing are shown. */
@@ -32,30 +27,6 @@ type Server = Ctx<PiRoamPrincipal>;
 
 export default defineFacet((host) => {
 	serveStore(host);
-	host.serve(PageFiles, { compose: (table) => table.map(({ value }) => value) });
-	contribute(host, commentsPlugin.id("files"), (self) => {
-		self.contribute(PageFiles, {
-			kind: WidgetKind.name,
-			ending: "html",
-			type: "text/html",
-			text: async ({ workspace, thing }, ctx) => {
-				const widget = await ctx.get(WidgetKind.contract, { workspace, thing });
-				if (widget.readVersion === undefined) throw forbidden("comments: the page can't be read");
-				return (await widget.readVersion({}, ctx)).html;
-			},
-		});
-		self.contribute(PageFiles, {
-			kind: DocumentKind.name,
-			ending: "md",
-			type: "text/markdown",
-			text: async ({ workspace, thing }, ctx) => {
-				const document = await ctx.get(DocumentKind.contract, { workspace, thing });
-				if (document.readText === undefined) throw forbidden("comments: the document can't be read");
-				return (await document.readText({}, ctx)).markdown;
-			},
-		});
-	});
-
 	host.serve(
 		ThingComments,
 		({ workspace, thing }, _principal, { kind, name }, self) => {
@@ -63,7 +34,6 @@ export default defineFacet((host) => {
 			const threads = self.liveQuery(store.threads.ofThing, { thing }, { first: THREADS_MAX });
 			const messages = self.liveQuery(store.messages.ofThing, { thing }, { first: MESSAGES_MAX });
 			const runtime = self.registry(ServerRuntime);
-			const files = self.registry(PageFiles);
 			const own = async (id: string, ctx: Server): Promise<ThreadRow> => {
 				const row = (await store.threads.one.page({ id }, 1, ctx)).items[0];
 				if (row === undefined || row.thing !== thing) throw invalid("args", "comments: no such thread here");
@@ -117,16 +87,6 @@ export default defineFacet((host) => {
 					await store.put({ ...(await own(thread, ctx)), done }, ctx);
 					return null;
 				},
-				file: async (_args, ctx) => {
-					const file = files.value.find((one) => one.kind === kind);
-					if (file === undefined) return null;
-					const text = await runtime.value.host.root((server) => file.text({ workspace, thing }, server), ctx);
-					return {
-						name: `${name.replace(/[/\\:*?"<>|]+/g, "-").trim() || "page"}.${file.ending}`,
-						type: file.type,
-						text,
-					};
-				},
 			};
 		},
 		{
@@ -152,10 +112,17 @@ export default defineFacet((host) => {
 				const me = items.flatMap(({ asked }) => asked).find((one) => one.session === session);
 				if (me === undefined) return false;
 				await store.put({ ...row, waiting: row.waiting.filter((one) => one.session !== session) }, ctx);
-				if (text.trim() === "") return true;
 				const author = { kind: "agent", session, name: me.name } as const;
 				await store.say(
-					{ id: uuidv7(), thread: id, thing: row.thing, author, parts: [text], asked: [], at: epochNow() },
+					{
+						id: uuidv7(),
+						thread: id,
+						thing: row.thing,
+						author,
+						parts: text.trim() === "" ? [] : [text],
+						asked: [],
+						at: epochNow(),
+					},
 					ctx,
 				);
 				return true;

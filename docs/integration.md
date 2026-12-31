@@ -20,6 +20,7 @@ One concern each. Build a feature in the plugin that owns it.
 | Notes | Which vault notes belong to a place, and how agents treat them | Writing notes (Obsidian); Pi's documents |
 | Notify | What reaches the phone, and when | |
 | Orbs | A session's Amp Orb: starting it, reaching it, letting it sleep, putting it away | Worktrees, pushing, and what the agent does there |
+| Page bar | The row of icons on an open page: how it looks, copy, download, its link | What a thing can do (its tab's menu, Studio); what a tool of another's means |
 | Replies | The best next step: words or an action | What a session is; plugins that know tell it |
 | Scratch | Short-lived things handed from one of your devices to another | Notes; Pi's documents and files |
 | Selection | What you can do with selected chat text | |
@@ -45,7 +46,7 @@ Only what the owner's README lists under "For other plugins". `test/apart.ts` ch
 | Studio | `ownFace`, `ownActs`, ids ending in `.every-page` | Assistants |
 | Notify | `SpeaksTo` | Assistants |
 | Assistants | `@Alfred`, a mention whose subject has his `session` | Comments, by its rule for any mention with a `session` |
-| Comments | `PageFiles` | Nobody yet; widgets and documents are in it |
+| Page bar | `pageTool`; `PageFiles` for a kind as a file | Comments; nobody yet, widgets and documents are in it |
 | Links | `PublicViews` | Nobody yet; widgets' own view is in it |
 | Dictation | `BeginDictation` | Selection |
 | Assistants | `AskAssistant` | Selection |

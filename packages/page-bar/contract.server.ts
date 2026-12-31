@@ -1,6 +1,6 @@
-// The kinds of things that can be commented on and kept as a file, for other plugins to add theirs.
+// How a kind of page is kept as a file, for other plugins to add theirs.
 import type { Ctx, KindName, PiRoamPrincipal, ThingId, WorkspaceId } from "@earendil-works/pi-roam/v1";
-import { commentsPlugin } from "./plugin.ts";
+import { pageBarPlugin } from "./plugin.ts";
 
 export type PageFile = {
 	readonly kind: KindName;
@@ -13,4 +13,4 @@ export type PageFile = {
 	) => Promise<string>;
 };
 
-export const PageFiles = commentsPlugin.registry<PageFile, readonly PageFile[]>("files", { version: 1 });
+export const PageFiles = pageBarPlugin.registry<PageFile, readonly PageFile[]>("files", { version: 1 });

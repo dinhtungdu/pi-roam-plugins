@@ -4,7 +4,6 @@ import {
 	bool,
 	EpochMs,
 	method,
-	nullable,
 	obj,
 	oneOf,
 	Server,
@@ -40,6 +39,7 @@ export type Anchor = Static<typeof Anchor>;
 export const Asked = obj({ session: SessionId, name: str({ max: 200 }) });
 export type Asked = Static<typeof Asked>;
 
+/** What was said; an agent's without parts says that no answer came. */
 export const Message = obj({ id: str(), author: InputAuthor, parts: arr(SendPart), asked: arr(Asked), at: EpochMs });
 export type Message = Static<typeof Message>;
 
@@ -68,8 +68,6 @@ export const ThingComments = commentsPlugin.remote("comments", {
 		start: method(obj({ anchor: Anchor, parts: Parts }), obj({ thread: str() })),
 		say: method(obj({ thread: str(), parts: Parts })),
 		done: method(obj({ thread: str(), done: bool() })),
-		/** The page itself, to keep as a file; `null` where its kind gives none. */
-		file: method(obj({}), nullable(obj({ name: str(), type: str(), text: str() }))),
 	},
 });
 
@@ -81,7 +79,7 @@ export const AgentComments = commentsPlugin.remote("agent", {
 	admission: obj({}),
 	methods: {
 		reply: method(obj({ thread: str(), text: str({ min: 1, max: TEXT_MAX }) })),
-		/** A run that took `threads` in ended: where it has not answered yet, what it said last is the answer. */
+		/** A run that took `threads` in ended: where it has not answered yet, what it said last is the answer; `""`: none came. */
 		ended: method(obj({ threads: arr(str()), text: str({ max: TEXT_MAX }) })),
 	},
 });

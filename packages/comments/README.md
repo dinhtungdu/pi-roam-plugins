@@ -4,11 +4,10 @@ Comments on any page or document, each a thread you can hand to an agent.
 
 ## Use
 
-At the end of a widget's or a document's bar are four icons: **Comment**, **Copy text**, **Download**, and **More** with **All comments** and
-**Share**.
+**Comment** is the first icon in the row on an open page or document (Page bar), and **All comments** is behind its **More**.
 
-- **Comment** turns comments on. Press a part of the page, or mark words, and write. The page's own buttons wait meanwhile. Escape or the
-  icon again turns them off.
+- **Comment** turns comments on. Press a part of the page, or mark words, and write. The page's own buttons wait meanwhile. Escape closes what is open, then
+  turns them off; so does the icon.
 - The box starts with **@pi**: the agent of the session the page is open in answers. Put **@Alfred** or another session there, and it answers
   instead. Take the name out, and it is a note to the people here. Files, dictation and other mentions work as in every message box of Pi's.
 - Each comment is a thread of its own: reply, mark it as done, reopen it from **All comments**. Many can go on at once.
@@ -24,15 +23,14 @@ someone else's.
 
 A thread has a place, open or done, and the agents that haven't answered; a message has its author as Pi's server knows them, never as
 the page says (`store.ts`). A comment that asks an agent goes into its main conversation, in the person's name (`asking.ts`). It answers with
-the tool `tung__comments__thread__reply`, only where it was asked; if its run ends without that, its last words are the answer (`worker.ts`).
+the tool `tung__comments__thread__reply`, only where it was asked; if its run ends without that, its last words are the answer, and if it has none the thread says so (`worker.ts`).
 
-Pi has no slot in a page's bar, so `pages.ts` finds the pages by Pi's marks. If those change, comments are gone until that file is mended;
-the threads are safe. Turning the plugin off hides them and keeps them. Pi's own Comment on a document is hidden while this is on.
+It needs Page bar, which gives it its button and tells it which pages are on the screen. Turning either off hides the threads and keeps them.
+Pi's own Comment on a document is hidden while this is on. An agent is drawn by its session's face (Studio's), or Pi's mark.
 
 ## For other plugins
 
 - A mention whose subject has a `session` asks that session's agent. So an assistant is asked by having a mention type of its own.
-- A kind's things can be downloaded by its owner contributing to `PageFiles` (`contract.server.ts`): its `kind`, `ending`, `type` and `text`.
 
 ## Develop
 

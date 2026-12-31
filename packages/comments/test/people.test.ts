@@ -14,7 +14,10 @@ import { AgentComments, type Anchor, ThingComments } from "../contract.ts";
 const ANCHOR: Anchor = { kind: "words", quote: "nine", before: "", after: "", section: "", tag: "", path: "" };
 
 it("lets each write as themselves", async () => {
-	const t = await testServer({ plugins: [fileURLToPath(new URL("../", import.meta.url))] }, context);
+	const t = await testServer(
+		{ plugins: ["../", "../../page-bar/"].map((at) => fileURLToPath(new URL(at, import.meta.url))) },
+		context,
+	);
 	try {
 		const boss = await owner(t, context);
 		const mo = await person(t, { name: "Mo" }, context);

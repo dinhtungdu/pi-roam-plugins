@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "tung.page-bar",
+	"version": "0.1.0",
+	"title": "Page bar",
+	"description": "The row of icons on an open page or document: copy it, download it, and what other plugins add.",
+	"icon": "more-horiz",
+	"requires": ["pi.html-widgets", "pi.markdown-documents", "pi.things"]
+}

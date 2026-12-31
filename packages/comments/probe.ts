@@ -5,17 +5,16 @@ import type { Anchor } from "./contract.ts";
 
 export type Box = { readonly x: number; readonly y: number; readonly w: number; readonly h: number };
 
-/** To the probe: whether comments are on, and the places to follow; or show one; or say the page's words. */
+/** To the probe: whether comments are on, and the places to follow; or show one, high up where a sheet covers the rest. */
 export type Told =
 	| {
 			readonly kind: "set";
 			readonly on: boolean;
 			readonly places: readonly { readonly id: string; readonly anchor: Anchor }[];
 	  }
-	| { readonly kind: "go"; readonly id: string }
-	| { readonly kind: "words" };
+	| { readonly kind: "go"; readonly id: string; readonly high: boolean };
 
-/** From it: where each place is (`null`: not in this version), what the pointer is over, what was picked, the page's words. */
+/** From it: where each place is (`null`: not in this version), what the pointer is over, what was picked, a press on nothing. */
 export type Seen =
 	| { readonly kind: "places"; readonly places: Readonly<Record<string, readonly Box[] | null>> }
 	| { readonly kind: "over"; readonly box: Box | null }
@@ -26,7 +25,7 @@ export type Seen =
 			readonly touch: boolean;
 	  }
 	| { readonly kind: "pressed"; readonly anchor: Anchor; readonly boxes: readonly Box[] }
-	| { readonly kind: "words"; readonly text: string };
+	| { readonly kind: "nothing" };
 
 export type Probe = { readonly tell: (told: Told) => void; readonly stop: () => void };
 
@@ -185,6 +184,23 @@ export function probe(root: HTMLElement, say: (seen: Seen) => void): Probe {
 		}
 		return boxes;
 	};
+	/** Brings it in sight in its own scroller alone: `scrollIntoView` moves the page around a widget's frame too. */
+	const reveal = (element: Element, high: boolean) => {
+		let scroller = element.parentElement;
+		while (scroller !== null && scroller !== page.body && scroller !== page.documentElement) {
+			const scrolls = /auto|scroll/.test(view.getComputedStyle(scroller).overflowY);
+			if (scrolls && scroller.scrollHeight > scroller.clientHeight + 1) break;
+			scroller = scroller.parentElement;
+		}
+		const inner = scroller !== null && scroller !== page.body && scroller !== page.documentElement;
+		const over = inner ? (scroller as Element).getBoundingClientRect() : { top: 0, height: view.innerHeight };
+		const at = element.getBoundingClientRect();
+		const from = at.top - over.top;
+		if (from >= 48 && from + Math.min(at.height, 80) <= over.height * (high ? 0.35 : 0.75)) return;
+		const by = from - (high ? 72 : over.height * 0.3);
+		if (inner) (scroller as Element).scrollBy({ top: by });
+		else view.scrollBy({ top: by });
+	};
 	const isThere = (place: Range | Element | null | undefined): boolean =>
 		place !== null &&
 		place !== undefined &&
@@ -272,7 +288,7 @@ export function probe(root: HTMLElement, say: (seen: Seen) => void): Probe {
 			return;
 		}
 		const part = partAt(event.target);
-		if (part === undefined) return;
+		if (part === undefined) return say({ kind: "nothing" });
 		const all = wordsOf(part);
 		say({
 			kind: "pressed",
@@ -324,13 +340,13 @@ export function probe(root: HTMLElement, say: (seen: Seen) => void): Probe {
 				last = "";
 				if (!on) say({ kind: "over", box: null });
 				look();
-			} else if (told.kind === "go") {
+			} else {
 				look();
 				const place = found.get(told.id);
 				const element = place instanceof view.Range ? place.startContainer.parentElement : place;
-				element?.scrollIntoView({ block: "center" });
+				if (element != null) reveal(element, told.high);
 				soon();
-			} else say({ kind: "words", text: root.innerText.trim() });
+			}
 		},
 		stop: () => {
 			clearTimeout(rest);
