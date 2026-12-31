@@ -2,6 +2,7 @@
 // each row opens where it belongs. HOME_SHOTS=<folder> keeps pictures.
 import assert from "node:assert/strict";
 import { CodingApp } from "@earendil-works/pi-roam/v1/coding";
+import { DocumentKind } from "@earendil-works/pi-roam/v1/markdown-documents";
 import { BROWSER_SKIP, DESKTOP, PHONE } from "@earendil-works/pi-roam/v1/testing";
 import { TutorApp } from "../../tutor/contract.ts";
 import { type HomeWorld, homeWorld, much } from "./home-world.ts";
@@ -190,7 +191,9 @@ for (const viewport of [DESKTOP, PHONE])
 			for (const path of [made.notes, made.board, made.baking]) {
 				const row = `${HOME} a[href*="${path}"]`;
 				await browser.wait(there(row));
-				await browser.evaluate(`document.querySelector(${JSON.stringify(row)}).scrollIntoView({ block: "center" })`);
+				await browser.evaluate(
+					`document.querySelector(${JSON.stringify(row)}).scrollIntoView({ block: "center" })`,
+				);
 				await browser.click(row);
 				await browser.wait(`location.pathname.includes(${JSON.stringify(path)}) && !${there(HOME)}`);
 				// The bar's Home is there to press, and the browser's (or a phone's) Back leads to Home as well.
@@ -206,6 +209,37 @@ for (const viewport of [DESKTOP, PHONE])
 			await world.close();
 		}
 	});
+
+it("opens a thing's place from the bar's path, on a phone", { skip: BROWSER_SKIP }, async () => {
+	const world = await homeWorld({ viewport: PHONE, beside: [] });
+	const { browser, page } = world;
+	try {
+		const fine = await world.model("Fine", ["Fine."]);
+		const study = await world.session("Kurowire vs Coordinator study", 60_000, fine);
+		const doc = await world.thing(DocumentKind, "Kurowire or Coordinator?", study as never);
+		await page.open("/");
+		const row = `${HOME} a[href*="${doc}"]`;
+		await browser.wait(there(row));
+		await browser.click(row);
+		const place = `[data-studio-place="${study}"]`;
+		await browser.wait(there(place));
+		assert.equal(
+			await browser.evaluate(`document.querySelector(${JSON.stringify(place)}).textContent`),
+			"Kurowire vs Coordinator study",
+		);
+		await browser.click(place);
+		await browser.wait(
+			`location.pathname.endsWith(${JSON.stringify(study)}) && !location.pathname.includes(${JSON.stringify(doc)})`,
+		);
+		await browser.wait(
+			'document.querySelector("[data-studio-name]")?.textContent === "Kurowire vs Coordinator study"',
+		);
+		await world.shot("path-place");
+		assert.deepEqual(browser.errors, []);
+	} finally {
+		await world.close();
+	}
+});
 
 it("has the sessions alone where the other plugins are off", { skip: BROWSER_SKIP }, async () => {
 	const world = await homeWorld({ viewport: DESKTOP, beside: [] });

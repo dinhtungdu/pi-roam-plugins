@@ -15,6 +15,7 @@ Makes Pi simpler to get around and calmer to look at.
   all of Pi, not only sessions. Cmd+J (Ctrl+J) goes there and back.
 - **Needs you** shows in the bar when a session failed or has an answer you haven't seen. Press it, or Cmd+Shift+J, to
   open the one that has waited longest.
+- **A document or board's place** before its name at the top of a phone opens that session or project.
 - **The session's name** stays at the top. Press it on a phone for Archive, Rename, Pin and More. On a desktop it opens
   the same menu as a right click in the sidebar. Archive has an Undo for a few seconds.
 - **The sidebar:** point at a session to archive it with one press. The button at the bottom switches between sessions

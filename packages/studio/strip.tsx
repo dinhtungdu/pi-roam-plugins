@@ -1,7 +1,7 @@
 // A session on a phone. Its name is the bar's title, and a press on it has what can be done with the session (`acts.tsx`)
 // and lists what is in it: the views open, once there are two, and what can be opened. Tabs show only once there is more than the conversation to go between.
 import { IconButton, Tabs } from "@earendil-works/elanor-react";
-import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { Pi, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { messages as piMessages } from "@earendil-works/pi-roam/v1/coding";
 import {
 	ActionRow,
@@ -16,8 +16,12 @@ import {
 	RowList,
 	RowNote,
 	RowSheet,
+	type Target,
 	useKindIcon,
+	useLinks,
+	useLocate,
 	useMessages,
+	useNames,
 	useWorkspace,
 } from "@earendil-works/pi-roam/v1/web";
 import { TitleBarTitle } from "@earendil-works/pi-roam/v1/web/chrome";
@@ -30,10 +34,50 @@ import { CreatureTile } from "./creature.tsx";
 import { useShownSession } from "./shown.ts";
 import styles from "./strip.module.css";
 import { useCodingSession } from "./title.tsx";
+import { IN_CODING } from "./whereabouts.ts";
 
-/** A session names itself, always: in the title bar (`title.tsx`), on a phone too (`StudioStrip`). Anything else is Pi's to name. */
+/**
+ * A session names itself, always: in the title bar (`title.tsx`), on a phone too (`StudioStrip`). A thing is named as
+ * Pi names it, but the place before it is a link there, as a path's parent is; anything else is Pi's to name.
+ */
 export function StudioScreenTitle({ shows, BuiltIn }: CodingScreenTitleProps) {
-	return shows.kind === "session" ? null : <BuiltIn shows={shows} />;
+	if (shows.kind === "session") return null;
+	return <FocusTitle BuiltIn={BuiltIn} target={shows.target} />;
+}
+
+function FocusTitle({ target, BuiltIn }: { readonly target: Target } & Pick<CodingScreenTitleProps, "BuiltIn">) {
+	const names = useNames();
+	const iconOf = useKindIcon();
+	const links = useLinks();
+	const located = useLocate(target);
+	const shows = { kind: "focus", target } as const;
+	if (located.kind !== "ready" || !["here", "above", "hidden"].includes(located.placement))
+		return <BuiltIn shows={shows} />;
+	if (!("row" in located) || !("kind" in located.row)) return <BuiltIn shows={shows} />;
+	const at = located.path.at(-1);
+	// Pi's root says nothing, as every path starts there (Pi's own title leaves it out too).
+	if (at === undefined || at.kind === Pi.name) return <BuiltIn shows={shows} />;
+	const Icon = iconOf(located.row.kind);
+	const place = names.place(at.kind, at.name);
+	return (
+		<TitleBarTitle
+			icon={Icon === undefined ? undefined : <Icon />}
+			subtitle={
+				at.present ? (
+					<a
+						className={styles.place}
+						data-studio-place={at.workspace}
+						href={links.href({ kind: "workspace", workspace: at.workspace }, IN_CODING)}
+					>
+						{place}
+					</a>
+				) : (
+					place
+				)
+			}
+			title={<span data-coding-title={target.kind}>{names.thing(located.row.kind, located.row.name)}</span>}
+		/>
+	);
 }
 
 const INFO = ["info"] as const;

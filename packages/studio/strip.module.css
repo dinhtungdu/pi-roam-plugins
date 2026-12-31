@@ -131,3 +131,12 @@
 	align-items: center;
 	overflow: visible;
 }
+
+/* A thing's place before its name in a phone's bar, a link there as a path's parent is: Pi's subtitle's look. */
+.place {
+	display: block;
+	overflow: hidden;
+	color: inherit;
+	text-decoration: none;
+	text-overflow: ellipsis;
+}
