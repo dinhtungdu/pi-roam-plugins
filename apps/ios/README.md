@@ -53,7 +53,11 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project PiR
 ## Install
 
 Signed with Tung's free personal team (`2SK6735C5G`), so it runs on his own phone and stops opening 7 days after each
-install; install it again before then. His iPhone Air is paired with the Mac over Wi-Fi, so no cable is needed:
+install. His Mac reinstalls it by itself: [`iphone-refresh.sh`](iphone-refresh.sh), run by launchd every 10 minutes
+and after a push, builds pushed main and installs it when the signing has under 4 days left or `apps/ios` changed, as
+Markup's own script does. Set it up once with `apps/ios/iphone-refresh.sh --install-agent`; it logs to
+`~/Library/Logs/Pi Roam` and posts a Mac notification when an install fails. By hand (the iPhone Air is paired with the
+Mac over Wi-Fi, so no cable is needed):
 
 ```sh
 cd apps/ios && xcodegen
