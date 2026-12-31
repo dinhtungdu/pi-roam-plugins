@@ -58,8 +58,14 @@ export function Comments({ page, onButtons }: ComponentProps<PageTool>) {
 		return element;
 	}, []);
 	useLayoutEffect(() => {
+		// What lies over it is placed in it; a view placed already stays as it is.
+		const own = view.style.position;
+		if (getComputedStyle(view).position === "static") view.style.position = "relative";
 		view.append(layer);
-		return () => layer.remove();
+		return () => {
+			layer.remove();
+			view.style.position = own;
+		};
 	}, [view, layer]);
 	useLayoutEffect(() => {
 		view.setAttribute("data-comments-over", on ? "on" : "");
@@ -82,7 +88,7 @@ export function Comments({ page, onButtons }: ComponentProps<PageTool>) {
 	/** From the page's own measures to the view's, which scrolls with a document and stands still over a widget. */
 	const placed = (given: readonly Box[]): Box[] => {
 		const at = view.getBoundingClientRect();
-		const frame = page.kind === "widget" ? page.page()?.getBoundingClientRect() : undefined;
+		const frame = page.kind === "frame" ? page.page()?.getBoundingClientRect() : undefined;
 		const [dx, dy] = frame === undefined ? [-at.x, -at.y] : [frame.x - at.x, frame.y - at.y];
 		return given.map(({ x, y, w, h }) => ({ x: x + dx, y: y + dy, w, h }));
 	};
@@ -125,7 +131,7 @@ export function Comments({ page, onButtons }: ComponentProps<PageTool>) {
 	useEffect(() => {
 		const element = page.page();
 		const own =
-			page.kind === "widget"
+			page.kind === "frame"
 				? frameProbe(
 						() => page.page() as HTMLIFrameElement | null,
 						(seen) => heard(seen),
@@ -200,7 +206,7 @@ export function Comments({ page, onButtons }: ComponentProps<PageTool>) {
 	if (!there || !on) return null;
 
 	const { boxes, over, offer } = inPage;
-	const frame = page.kind === "widget" ? page.page() : null;
+	const frame = page.kind === "frame" ? page.page() : null;
 	const size: CSSProperties =
 		frame === null
 			? { inset: 0 }

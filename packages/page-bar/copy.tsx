@@ -1,39 +1,34 @@
-// The row's own tools: the page's words or its link to the clipboard, and the page as a file.
+// The row's own tools: the page's words to the clipboard, the page as a file, and Pi's own Share for it.
 import { BACKGROUND_CONTEXT } from "@earendil-works/pi-roam/v1";
 import {
 	CheckIcon,
 	DownloadIcon,
 	ErrorIcon,
 	GroupIcon,
-	LinkIcon,
 	ManageDialog,
 	useHeld,
 	useHost,
-	useLinks,
 	useMessages,
-	usePublicHref,
 } from "@earendil-works/pi-roam/v1/web";
 import { type ComponentProps, type ComponentType, useEffect, useEffectEvent, useRef, useState } from "react";
 import { PageAsFile } from "./contract.ts";
 import { CopyIcon } from "./icons.tsx";
 import { messages } from "./messages.ts";
 import type { Page, PageTool } from "./page-tools.ts";
-import { isAlone } from "./pages.ts";
 import { wordsIn } from "./words.ts";
 
 /** How long what became of a press is said. */
 const SAID = 1_500;
-const NOTHING = [] as const;
+const READ = ["can"] as const;
 
 type Said = { readonly id: "copy" | "download"; readonly well: boolean };
 
 export function CopyAndDownload({ page, onButtons }: ComponentProps<PageTool>) {
 	const { t } = useMessages(messages);
 	const host = useHost();
-	const hold = useHeld(PageAsFile, { workspace: page.workspace, thing: page.thing }, NOTHING);
+	const hold = useHeld(PageAsFile, { workspace: page.workspace, thing: page.thing }, READ);
+	const can = hold.kind === "ready" && hold.held.data.can;
 	const file = hold.kind === "ready" ? hold.held.plain : undefined;
-	const links = useLinks();
-	const publicHref = usePublicHref();
 	const [sharing, setSharing] = useState(false);
 	const [said, setSaid] = useState<Said>();
 	const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -54,15 +49,6 @@ export function CopyAndDownload({ page, onButtons }: ComponentProps<PageTool>) {
 			say({ id: "download", well: false });
 		}
 	});
-	const link = useEffectEvent(() => {
-		if (publicHref === undefined) return;
-		const { workspace, thing } = page;
-		void navigator.clipboard
-			.writeText(publicHref(links.href({ kind: "thing", workspace, thing })))
-			.catch(() => undefined);
-	});
-	// Offered once the Pi's address is known: before, the link would lead nowhere but here.
-	const linked = publicHref !== undefined;
 	useEffect(() => {
 		const looks = (id: Said["id"], Icon: ComponentType, label: string) =>
 			said?.id !== id
@@ -72,28 +58,19 @@ export function CopyAndDownload({ page, onButtons }: ComponentProps<PageTool>) {
 					: { Icon: ErrorIcon, label: t("notNow") };
 		onButtons([
 			{ id: "copy", place: "row", onPress: () => copy(), ...looks("copy", CopyIcon, t("copy")) },
-			{
-				id: "download",
-				place: "row",
-				onPress: () => void download(),
-				...looks("download", DownloadIcon, t("download")),
-			},
-			...(linked
-				? [{ id: "copy-link", place: "more", label: t("link"), Icon: LinkIcon, onPress: () => link() } as const]
-				: []),
-			...(isAlone(page)
+			...(can
 				? [
 						{
-							id: "share",
-							place: "more",
-							label: t("share"),
-							Icon: GroupIcon,
-							onPress: () => setSharing(true),
+							id: "download",
+							place: "row",
+							onPress: () => void download(),
+							...looks("download", DownloadIcon, t("download")),
 						} as const,
 					]
 				: []),
+			{ id: "share", place: "more", label: t("share"), Icon: GroupIcon, onPress: () => setSharing(true) },
 		]);
-	}, [onButtons, said, linked, page, t]);
+	}, [onButtons, said, can, t]);
 	return sharing ? (
 		<ManageDialog onClose={() => setSharing(false)} thing={page.thing} workspace={page.workspace} />
 	) : null;

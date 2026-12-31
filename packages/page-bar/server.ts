@@ -42,6 +42,7 @@ export default defineFacet((host) => {
 			const runtime = self.registry(ServerRuntime);
 			const files = self.registry(PageFiles);
 			return {
+				can: self.derive([files], ([all]) => all.some((one) => one.kind === kind)),
 				read: async (_args, ctx) => {
 					const file = files.value.find((one) => one.kind === kind);
 					if (file === undefined) return null;

@@ -9,6 +9,7 @@ import { NameMenu } from "./acts.tsx";
 import { useMood } from "./awake.ts";
 import { CreatureTile } from "./creature.tsx";
 import { BeforePage, usePageKey } from "./flight.tsx";
+import { SettingsBack, useSettingsShown } from "./settings-back.tsx";
 import { useShownSession } from "./shown.ts";
 import styles from "./title.module.css";
 
@@ -43,6 +44,7 @@ const INFO = ["info"] as const;
 export function SessionTitle() {
 	const session = useCodingSession();
 	const page = usePageKey();
+	const inSettings = useSettingsShown() === "coding";
 	const held = useWorkspace(session, INFO);
 	const mood = useMood(session);
 	// It takes the row to the bar's end, so that the views' tabs stay in a row of their own below it.
@@ -53,7 +55,11 @@ export function SessionTitle() {
 	return (
 		<>
 			<BeforePage page={page} />
-			{session === undefined ? null : (
+			{inSettings ? (
+				<div className={styles.region} ref={setRegion}>
+					<SettingsBack />
+				</div>
+			) : session === undefined ? null : (
 				<div className={styles.region} data-studio-title="" ref={setRegion}>
 					<h1 className={styles.title} title={name}>
 						<CreatureTile id={session} mood={mood} stand="title" />

@@ -75,6 +75,7 @@ scrolled to the end, with Studio and once without.
 - [ ] **Drag:** a pane's tab, a divider, a session into another project; let go outside
 - [ ] **Scroll** everything to the end, also with a sheet open: the page behind stays still
 - [ ] **Keyboard up** on a phone: field, Search, a sheet with a field. The bar and the row under the field go, the field stays visible
+- [ ] **Out of Settings** of a page, a session and Global: Back in the bar, and the app's button, lead to where you were
 - [ ] **Back and Forward** after each way in, also with a sheet open. **Reload** while working, with a half-written message, with a sheet open
 - [ ] **Turn the phone**, and narrow a desktop window (the phone layout starts at 48rem)
 - [ ] **During motion:** press during a transition, press twice quickly, `prefers-reduced-motion`

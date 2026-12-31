@@ -22,6 +22,7 @@ import { OwnFace } from "./own-faces.tsx";
 import { PersonMenu } from "./person.tsx";
 import { useApps } from "./places.ts";
 import { StudioHome } from "./plugin.ts";
+import { SettingsBack, useSettingsShown } from "./settings-back.tsx";
 import { useShownSession } from "./shown.ts";
 import { useSwitch } from "./switch.ts";
 import { SessionTitle } from "./title.tsx";
@@ -31,6 +32,7 @@ export function StudioBar(model: TitleBarViewProps) {
 	const { BuiltIn, account } = model;
 	const narrow = useNarrowViewport();
 	const page = usePageKey();
+	const settings = useSettingsShown();
 	// A phone bar shared with the host has the host's own switcher and menu.
 	if (useSharedPhoneBar()) return <BuiltIn {...model} />;
 	// A phone goes round at its foot (`dock.tsx`). Its bar is about what is shown, and at its end the person.
@@ -47,7 +49,7 @@ export function StudioBar(model: TitleBarViewProps) {
 							<PersonMenu />
 						</>
 					}
-					home={null}
+					home={settings === undefined ? null : <SettingsBack />}
 					items={model.items.filter((item) => !isPageAct(item) && !isEveryPage(item))}
 				/>
 				<PageName />
@@ -67,7 +69,7 @@ export function StudioBar(model: TitleBarViewProps) {
 				</>
 			}
 			// Home is the first of the apps; at the bar's start stands what is worked on.
-			home={<SessionTitle />}
+			home={settings === "alone" ? <SettingsBack /> : <SessionTitle />}
 			items={model.items.filter((item) => !isEveryPage(item))}
 		/>
 	);

@@ -3,7 +3,7 @@ import { map, str } from "@earendil-works/pi-roam/v1";
 import { homePath, plugin, usePageSlot, usePageView } from "@earendil-works/pi-roam/v1/web";
 import { useDrawnPage, useRoute } from "@earendil-works/pi-roam/v1/web/kit";
 import { useEffect } from "react";
-import { INBOX } from "./addresses.ts";
+import { INBOX, isSettingsPath, SETTINGS } from "./addresses.ts";
 
 const web = plugin("tung.studio");
 
@@ -16,6 +16,8 @@ const LeftAt = web.pageSlot<Readonly<Record<string, string>>>("left-at", {
 export function useApps(): {
 	readonly now: string | undefined;
 	readonly before: string | undefined;
+	/** The app last shown, also while a page that is no app's is. */
+	readonly last: string | undefined;
 	readonly at: (app: string) => string;
 } {
 	const next = usePageView();
@@ -24,8 +26,11 @@ export function useApps(): {
 	// The Inbox is drawn in Coding and no part of it: Coding is still where it was left.
 	const inbox = page.kind === "app" && page.piece[0] === INBOX;
 	const now = page.kind === "app" && !inbox ? page.app.id : undefined;
+	// Settings are looked into, not a place to be: kept as the last one, an app's button would lead there for good.
+	const settings = page.kind === "app" && page.piece[0] === SETTINGS;
 	// An address by a target's ids alone is still on its way to its full one.
-	const arrived = useRoute().kind !== "at" && page === next && now !== undefined;
+	const onItsWay = useRoute().kind === "at";
+	const arrived = !settings && !onItsWay && page === next && now !== undefined;
 	const address = addressOf(window.location);
 	useEffect(() => {
 		if (!arrived || now === undefined) return;
@@ -38,7 +43,11 @@ export function useApps(): {
 	return {
 		now,
 		before: left[NOW] === now ? left[BEFORE] : left[NOW],
-		at: (app) => left[app] ?? homePath([], app as Parameters<typeof homePath>[1]),
+		last: now ?? left[NOW],
+		// One kept before this was so is no place either.
+		at: (app) =>
+			(isSettingsPath(left[app] ?? "") ? undefined : left[app]) ??
+			homePath([], app as Parameters<typeof homePath>[1]),
 	};
 }
 

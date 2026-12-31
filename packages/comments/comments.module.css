@@ -1,7 +1,6 @@
 /* The layer's parts, in Elanor's tokens alone. */
 
 [data-comments-over] {
-	position: relative;
 	isolation: isolate;
 }
 

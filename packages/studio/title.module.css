@@ -32,3 +32,52 @@
 	flex: none;
 	pointer-events: auto;
 }
+
+.back {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 4px;
+	block-size: 28px;
+	padding-inline: 4px 8px;
+	/* Over the pane's own start, as the name is. */
+	margin-inline-start: -8px;
+	border-radius: var(--studio-corner);
+	color: var(--studio-ink);
+	font: 500 var(--studio-text) / 20px var(--semantic-font-family-ui);
+	text-decoration: none;
+	pointer-events: auto;
+}
+
+.back svg {
+	inline-size: 16px;
+	block-size: 16px;
+	color: var(--semantic-color-icon-secondary);
+}
+
+.back:focus-visible {
+	outline: 2px solid var(--semantic-color-focus-ring);
+}
+
+@media (hover: hover) {
+	.back:hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
+}
+
+/* The chevron alone, before the page's name. */
+@media (width < 48rem) {
+	.back {
+		justify-content: center;
+		inline-size: 36px;
+		block-size: 44px;
+		margin-inline-start: 0;
+		padding: 0;
+	}
+
+	.back svg {
+		inline-size: 24px;
+		block-size: 24px;
+		color: var(--studio-ink);
+	}
+}

@@ -19,3 +19,6 @@ export const settingsPath = (pi: string) => `/w/${pi}/settings`;
 
 /** Whether `pathname` is a workspace's, by its ids alone (`/at/w/…`) or whole. */
 export const isWorkspacePath = (pathname: string) => /^\/(at\/)?w\//.test(pathname);
+
+/** Whether `address` is the Settings of a place or a thing, drawn in Coding. */
+export const isSettingsPath = (address: string) => /\/~settings(?=[/?]|$)/.test(address);

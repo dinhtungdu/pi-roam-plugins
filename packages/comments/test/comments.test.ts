@@ -113,7 +113,6 @@ for (const viewport of [DESKTOP, PHONE])
 				);
 				await press("[data-page-button=more]");
 				await there("[data-page-more=all-comments]");
-				// Without a tab there is no other way to share it.
 				await there("[data-page-more=share]");
 				await press("[data-page-more=all-comments]");
 				await there("[data-comments-row]");
@@ -138,6 +137,18 @@ for (const viewport of [DESKTOP, PHONE])
 				await page.open(targetPath([pi, session], { kind: "workspace", workspace: session }));
 				await there("[data-comments-in-chat]");
 				await shot("8-chat");
+				// A view of another plugin's kind has the row by its marks alone, and is commented on as any other.
+				await page.open(targetPath([pi, session], { kind: "workspace", workspace: session }));
+				await there("[data-comments-in-chat]");
+				await b.evaluate(
+					`document.body.insertAdjacentHTML("beforeend", '<div data-page-view="${widget}" style="position:fixed;inset:0;z-index:9;background:Canvas"><div><b>Artifact</b><span data-page-row=""></span></div><article data-page-content=""><p id="art">The kiln fires at 1,220 degrees and cools for two days.</p></article></div>'); 0`,
+				);
+				await there("[data-page-row] [data-page-button=comment]");
+				await press("[data-page-row] [data-page-button=comment]");
+				await there("[data-page-view] [data-comments-place]");
+				await press("#art");
+				await there("[data-comments-panel=new]");
+				await shot("9-other-kind");
 				assert.deepEqual(b.errors, []);
 			} finally {
 				await page.close(context);

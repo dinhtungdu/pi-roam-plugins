@@ -185,6 +185,9 @@ export function StudioTab({ tab, index, tabs, actions }: PaneTabProps) {
 					</ContextMenu.Popup>
 				</ContextMenu.Positioner>
 			</ContextMenu.Portal>
+			{thing === undefined || session === undefined || model === undefined ? null : (
+				<MenuKept model={model} session={session} thing={thing} />
+			)}
 			{dialog === undefined || dialog.kind === "rename" ? null : (
 				<Asked
 					// What is deleted leaves its tab too, instead of "Not available" in it.
@@ -218,4 +221,18 @@ function ThingItems({
 	readonly onDialog: (dialog: Dialog) => void;
 }) {
 	return <Items {...rest} menu={useThingMenu(model, session, thing)} />;
+}
+
+/** Holds what the menu reads while the tab is there, so that it opens whole. */
+function MenuKept({
+	model,
+	session,
+	thing,
+}: {
+	readonly model: RailModel;
+	readonly session: WorkspaceId;
+	readonly thing: ThingId;
+}) {
+	useThingMenu(model, session, thing);
+	return null;
 }

@@ -4,17 +4,18 @@ import type { ThingId, WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { componentOf } from "@earendil-works/pi-roam/v1/web";
 import type { ComponentType, ReactNode } from "react";
 
-/** A page or document on the screen. */
+/** A page or document on the screen, of whatever kind of thing. */
 export type Page = {
 	/** Its own among those on the screen: one thing may be there twice. */
 	readonly key: string;
-	readonly kind: "widget" | "document";
+	/** How the page is there: in a frame of its own that Pi's bridge for widgets answers in (`run`), or as text on this page. */
+	readonly kind: "frame" | "text";
 	/** Where it is seen: the session, or the place. */
 	readonly workspace: WorkspaceId;
 	readonly thing: ThingId;
 	/** The view: its bar, and the page under it. */
 	readonly view: HTMLElement;
-	/** The page itself: a widget's frame, a document's text. */
+	/** The page itself: its frame, or the element with its text. */
 	readonly page: () => HTMLElement | null;
 };
 

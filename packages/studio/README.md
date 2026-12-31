@@ -9,6 +9,7 @@ Makes Pi simpler to get around and calmer to look at.
 **Getting around**
 
 - **Desktop:** all apps are at the top right of every page. An app reopens where you left it.
+- **Settings** of anything have **‹ Back** in the bar, to where you were. An app's button never leads to Settings.
 - **Phone:** a bar at the bottom has Home, your apps and the Inbox with its count. Profile and Settings are under your
   initial at the top. Press Coding while it is open to show its list.
 - **The list of sessions on a phone** lies still between the top and bottom bars: swipe right or press its button and the
