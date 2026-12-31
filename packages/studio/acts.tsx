@@ -2,7 +2,7 @@
 // rights, words, questions and whatever other plugins add to it. Nothing here is an action of Studio's. On a phone the sheet
 // the name opens has the usual few as buttons and the rest behind More; on a desktop the name opens the menu itself.
 import { Text } from "@earendil-works/elanor-react";
-import { type Context, MyMarks, NAME_MAX, type WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { type Context, MyMarks, NAME_MAX, type ThingId, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { messages as piMessages } from "@earendil-works/pi-roam/v1/coding";
 import {
 	ActionRow,
@@ -48,8 +48,8 @@ import { CreatureTile } from "./creature.tsx";
 import { say } from "./done.tsx";
 import { messages } from "./messages.ts";
 
-type Item = Extract<RowMenu, { readonly kind: "ready" }>["items"][number];
-type Dialog = Extract<Item, { readonly kind: "dialog" }>["dialog"];
+export type Item = Extract<RowMenu, { readonly kind: "ready" }>["items"][number];
+export type Dialog = Extract<Item, { readonly kind: "dialog" }>["dialog"];
 type Run = (context: Context) => Promise<unknown>;
 
 const ARCHIVE = "pi.coding.archive";
@@ -77,7 +77,7 @@ export function useGivenToName(model: RailModel): void {
 	}, [model]);
 }
 
-const useRail = () =>
+export const useRail = () =>
 	useSyncExternalStore(
 		(tell) => {
 			watchers.add(tell);
@@ -124,6 +124,49 @@ const pinBy = (set: SetMark) => async (session: WorkspaceId, value: boolean, con
 	await set({ workspace: session, row: session, mark: PINNED, value }, context);
 };
 
+/**
+ * The menu Pi's sidebar has for `thing`, living in `session` (the things a session's tabs show live there), with Share
+ * where the person may share there: Pi's row of a thing has none, but its Settings has, and so does Pi's command menu.
+ */
+export function useThingMenu(model: RailModel, session: WorkspaceId, thing: ThingId): RowMenu {
+	const { source } = model;
+	const page = usePageView();
+	const path = "path" in page ? page.path : undefined;
+	const to = useMemo(() => {
+		const ids = path?.map((row) => row.workspace) ?? [];
+		const at = ids.indexOf(session);
+		return at < 0 ? [session] : ids.slice(0, at + 1);
+	}, [path, session]);
+	const listed = source.useThings(session);
+	const grouping = source.useGrouping();
+	const own = source.useFacts(session);
+	const things = useMemo(
+		() => model.sessionThings(session, to, listed, grouping),
+		[model, session, to, listed, grouping],
+	);
+	if (things.kind === "loading" || things.kind === "failed") return things;
+	const row = [...things.content, ...things.here.flatMap((group) => group.rows)].find((each) => each.thing === thing);
+	if (row === undefined) return { kind: "unavailable" };
+	const menu = model.menus.menu(row, { own, parent: own, sessions: { kind: "loading" } });
+	if (menu.kind !== "ready" || own.kind !== "ready" || !own.value.may.share) return menu;
+	if (menu.items.some((item) => item.id === SHARE)) return menu;
+	const share: Item = {
+		id: SHARE,
+		title: piMessages.message("share"),
+		icon: "share",
+		danger: false,
+		kind: "dialog",
+		dialog: { kind: "share", workspace: session, thing },
+	};
+	// Where Pi puts it on a place's row: before Settings.
+	const at = menu.items.findIndex((item) => item.icon === "settings");
+	const items = [...menu.items];
+	items.splice(at < 0 ? items.length : at, 0, share);
+	return { ...menu, items };
+}
+
+const SHARE = "pi.coding.share";
+
 /** Pi's signs for its own items, which it names; a plugin's item brings its own. */
 const SIGNS: Readonly<Record<string, ComponentType>> = {
 	rename: EditIcon,
@@ -136,7 +179,7 @@ const SIGNS: Readonly<Record<string, ComponentType>> = {
 const signOf = ({ icon }: Item) => (typeof icon === "string" ? SIGNS[icon] : icon);
 
 /** Does what takes the session off the page, and says how it ended there where the person is by then. */
-function useAway(session: WorkspaceId | undefined): (item: Item | Run) => void {
+export function useAway(session: WorkspaceId | undefined): (item: Item | Run) => void {
 	const action = useAction();
 	const parent = useParent(session);
 	return (item) =>
@@ -184,6 +227,8 @@ export type NamedActs = {
 	readonly ended: () => void;
 	readonly away: (item: Item | Run) => void;
 	readonly more: () => void;
+	/** Opens what `dialog` asks once the sheet has gone. */
+	readonly ask: (dialog: Dialog) => void;
 };
 
 type NameActsProps = {
@@ -194,6 +239,46 @@ type NameActsProps = {
 	/** The first sheet. */
 	readonly children: (acts: NamedActs) => ReactNode;
 };
+
+/** The menu of the thing shown, as rows in the name's sheet on a phone; its name is renamed in its Settings there. */
+export function ThingRows({
+	session,
+	thing,
+	acts,
+	close,
+}: {
+	readonly session: WorkspaceId;
+	readonly thing: ThingId;
+	readonly acts: NamedActs;
+	readonly close: () => void;
+}) {
+	const model = useRail();
+	return model === undefined ? null : (
+		<ThingRowsOf acts={acts} close={close} model={model} session={session} thing={thing} />
+	);
+}
+
+function ThingRowsOf({
+	model,
+	session,
+	thing,
+	acts,
+	close,
+}: Parameters<typeof ThingRows>[0] & { readonly model: RailModel }) {
+	const menu = useThingMenu(model, session, thing);
+	const shown: RowMenu =
+		menu.kind === "ready" ? { ...menu, items: menu.items.filter((item) => item.id !== "pi.coding.rename") } : menu;
+	return (
+		<Rest
+			close={close}
+			menu={shown}
+			onDialog={(dialog) => {
+				acts.ask(dialog);
+				close();
+			}}
+		/>
+	);
+}
 
 /** The sheets the name of `session` opens on a phone: `children`, then what More has, then what one of those asks. */
 export function NameActs(props: NameActsProps) {
@@ -231,7 +316,15 @@ function Sheets({ session, name, onClose, children, menu }: NameActsProps & { re
 		stays.current = true;
 		setStep(to);
 	};
-	const acts = { menu, rename: renameOf(menu), then, ended, away, more: () => go("more") };
+	const acts = {
+		menu,
+		rename: renameOf(menu),
+		then,
+		ended,
+		away,
+		more: () => go("more"),
+		ask: (dialog: Dialog) => then(() => go(dialog)),
+	};
 	if (step === "name") return children(acts);
 	if (step !== "more") return <Asked dialog={step} away={away} onClose={onClose} />;
 	return (
@@ -338,7 +431,7 @@ export function ActsRow({
 }
 
 /** The rest of the menu as rows, as Pi's sheet of a row in the sidebar has them: what deletes last and apart. */
-function Rest({
+export function Rest({
 	menu,
 	close,
 	onDialog,
@@ -379,7 +472,7 @@ function Rest({
 }
 
 /** What an item asks before it does anything: Pi's own dialogs, as its sidebar opens them. */
-function Asked({
+export function Asked({
 	dialog,
 	away,
 	onClose,
@@ -404,7 +497,7 @@ function Asked({
 					onConfirm={async () => {
 						sure.current = true;
 					}}
-					text={t("removeWorkspace")}
+					text={t(dialog.removing === "thing" ? "removeThing" : "removeWorkspace")}
 					title={t("removeTitle", dialog.name)}
 				/>
 			);
@@ -420,8 +513,19 @@ function Asked({
 					workspace={dialog.workspace}
 				/>
 			);
+		case "move-thing":
+			return (
+				<MoveDialog
+					from={dialog.from}
+					kind={dialog.thingKind}
+					moving="thing"
+					name={dialog.name}
+					onClose={onClose}
+					thing={dialog.thing}
+				/>
+			);
 		default:
-			// Rename is done in the name's own place, and a session's menu has no others.
+			// Rename is done in the name's own place, and the menus here have no others.
 			return null;
 	}
 }
@@ -459,7 +563,7 @@ export function NameMenu({ session, children }: { readonly session: WorkspaceId;
 				<Menu.Portal>
 					<Menu.Positioner align="start" sideOffset={6}>
 						<Menu.Popup className={styles.menu} finalFocus={() => !asks.current}>
-							<Items
+							<SessionItems
 								away={away}
 								close={() => popup.onOpenChange(false)}
 								model={model}
@@ -476,7 +580,13 @@ export function NameMenu({ session, children }: { readonly session: WorkspaceId;
 }
 
 /** The name as a field, in its place: Enter or leaving it keeps what is written, Escape what was. */
-function NameField({ name, onEnd }: { readonly name: string; readonly onEnd: (name: string | undefined) => void }) {
+export function NameField({
+	name,
+	onEnd,
+}: {
+	readonly name: string;
+	readonly onEnd: (name: string | undefined) => void;
+}) {
 	const { t } = useMessages(piMessages);
 	const field = useRef<HTMLInputElement>(null);
 	const over = useRef(false);
@@ -513,23 +623,26 @@ function NameField({ name, onEnd }: { readonly name: string; readonly onEnd: (na
 	);
 }
 
-function Items({
+function SessionItems({
 	model,
 	session,
-	away,
-	close,
-	onDialog,
-}: {
-	readonly model: RailModel;
-	readonly session: WorkspaceId;
+	...rest
+}: Omit<ItemsProps, "menu"> & { readonly model: RailModel; readonly session: WorkspaceId }) {
+	return <Items {...rest} menu={useRowMenu(model, session)} />;
+}
+
+type ItemsProps = {
+	readonly menu: RowMenu;
 	readonly away: (item: Item) => void;
 	readonly close: () => void;
 	readonly onDialog: (dialog: Dialog) => void;
-}) {
+};
+
+/** A row menu's items in a menu that is open (a context menu's are the same parts): what deletes last and apart. */
+export function Items({ menu, away, close, onDialog }: ItemsProps) {
 	const { t } = useMessages(piMessages);
 	const text = useMessageText();
 	const action = useAction();
-	const menu = useRowMenu(model, session);
 	if (menu.kind === "loading") return <Text>{t("loadingThings")}</Text>;
 	if (menu.kind === "unavailable") return <Text>{t("notAllowed")}</Text>;
 	if (menu.kind === "failed") return <ErrorLine text={menu.error} />;

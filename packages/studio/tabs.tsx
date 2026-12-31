@@ -1,6 +1,7 @@
 // The tabs over a pane, in every layout of panes: each says what it is, "Chat", "Files", a file's name. A session shown
 // by its conversation alone has none; its + stands beside its name (`title.tsx`).
 import { IconButton, Tabs } from "@earendil-works/elanor-react";
+import type { ThingId, WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { CodingApp } from "@earendil-works/pi-roam/v1/coding";
 import {
 	ChatBubbleIcon,
@@ -11,6 +12,7 @@ import {
 	usePageView,
 	usePopup,
 } from "@earendil-works/pi-roam/v1/web";
+import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { useSessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
 import {
 	messages as layoutMessages,
@@ -19,7 +21,9 @@ import {
 	PaneTabMenu,
 	type PaneTabProps,
 } from "@earendil-works/pi-roam/v1/web/layout";
-import { Fragment, useRef } from "react";
+import { Fragment, useRef, useState } from "react";
+import { Asked, type Dialog, Items, NameField, useAway, useRail, useThingMenu } from "./acts.tsx";
+import { useShownSession } from "./shown.ts";
 import styles from "./tabs.module.css";
 import { useBesideTitle } from "./title.tsx";
 
@@ -88,6 +92,12 @@ export function StudioTab({ tab, index, tabs, actions }: PaneTabProps) {
 	const { pane } = tab;
 	const chat = useSessionTabs()?.views.find((view) => view.pane === pane)?.kind === "transcript";
 	const Icon = tab.icon ?? (chat ? ChatBubbleIcon : undefined);
+	// A thing's tab has the menu its row in the sidebar has: Pi names a thing's pane by it (`thing:<id>`).
+	const thing = pane.startsWith(THING) ? (pane.slice(THING.length) as ThingId) : undefined;
+	const session = useShownSession();
+	const model = useRail();
+	const [dialog, setDialog] = useState<Dialog>();
+	const away = useAway(session);
 	const closable = (some: PaneTabProps["tabs"]) => some.filter((each) => each.closable).map((each) => each.pane);
 	const items = [
 		{ label: "closeTab", panes: closable([tab]) },
@@ -125,9 +135,19 @@ export function StudioTab({ tab, index, tabs, actions }: PaneTabProps) {
 							<Icon />
 						</span>
 					)}
-					<span className={styles.title} data-pane-title="">
-						{tab.title}
-					</span>
+					{dialog?.kind === "rename" ? (
+						<NameField
+							name={dialog.name}
+							onEnd={(name) => {
+								setDialog(undefined);
+								if (name !== undefined) away((context) => dialog.rename(name, context));
+							}}
+						/>
+					) : (
+						<span className={styles.title} data-pane-title="">
+							{tab.title}
+						</span>
+					)}
 				</Tabs.Tab>
 				{tab.unseen ? <span aria-label={t("unseen")} className={styles.unseen} role="img" /> : null}
 				{tab.closable ? (
@@ -144,6 +164,19 @@ export function StudioTab({ tab, index, tabs, actions }: PaneTabProps) {
 			<ContextMenu.Portal>
 				<ContextMenu.Positioner>
 					<ContextMenu.Popup data-pane-menu={pane}>
+						{thing === undefined || session === undefined || model === undefined ? null : (
+							<>
+								<ThingItems
+									away={away}
+									close={() => popup.onOpenChange(false)}
+									model={model}
+									onDialog={setDialog}
+									session={session}
+									thing={thing}
+								/>
+								<ContextMenu.Separator />
+							</>
+						)}
 						{items.map(({ label, panes }) => (
 							<ContextMenu.Item disabled={panes.length === 0} key={label} onClick={() => actions.close(panes)}>
 								{t(label)}
@@ -152,6 +185,27 @@ export function StudioTab({ tab, index, tabs, actions }: PaneTabProps) {
 					</ContextMenu.Popup>
 				</ContextMenu.Positioner>
 			</ContextMenu.Portal>
+			{dialog === undefined || dialog.kind === "rename" ? null : (
+				<Asked away={away} dialog={dialog} onClose={() => setDialog(undefined)} />
+			)}
 		</ContextMenu.Root>
 	);
+}
+
+const THING = "thing:";
+
+function ThingItems({
+	model,
+	session,
+	thing,
+	...rest
+}: {
+	readonly model: RailModel;
+	readonly session: WorkspaceId;
+	readonly thing: ThingId;
+	readonly away: ReturnType<typeof useAway>;
+	readonly close: () => void;
+	readonly onDialog: (dialog: Dialog) => void;
+}) {
+	return <Items {...rest} menu={useThingMenu(model, session, thing)} />;
 }

@@ -1,7 +1,7 @@
 // A session on a phone. Its name is the bar's title, and a press on it has what can be done with the session (`acts.tsx`)
 // and lists what is in it: the views open, once there are two, and what can be opened. Tabs show only once there is more than the conversation to go between.
 import { IconButton, Tabs } from "@earendil-works/elanor-react";
-import { Pi, type WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { Pi, type ThingId, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { messages as piMessages } from "@earendil-works/pi-roam/v1/coding";
 import {
 	ActionRow,
@@ -28,7 +28,7 @@ import { TitleBarTitle } from "@earendil-works/pi-roam/v1/web/chrome";
 import type { CodingScreenTitleProps, SessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
 import { PaneTabMenu } from "@earendil-works/pi-roam/v1/web/layout";
 import { type RefObject, useLayoutEffect, useRef, useState } from "react";
-import { ActsRow, NameActs, type NamedActs } from "./acts.tsx";
+import { ActsRow, NameActs, type NamedActs, ThingRows } from "./acts.tsx";
 import { useMood } from "./awake.ts";
 import { CreatureTile } from "./creature.tsx";
 import { useShownSession } from "./shown.ts";
@@ -120,6 +120,8 @@ export function StudioStrip({ tabs }: { readonly tabs: SessionTabs }) {
 		</>
 	);
 }
+
+const THING = "thing:";
 
 /** Fewer than these are closed by their own ×: with more, all but one can be closed at once. */
 const MANY = 3;
@@ -223,6 +225,10 @@ function Inside({
 	const iconOf = useKindIcon();
 	const mood = useMood(session);
 	const things = tabs.things.kind === "ready" ? tabs.things.rows : [];
+	// What can be done with the thing shown, as on its tab on a desktop: Pi names a thing's pane by it.
+	const view = tabs.views.find((each) => each.shown && each.pane.startsWith(THING));
+	const shownThing =
+		view === undefined ? undefined : { title: view.title, thing: view.pane.slice(THING.length) as ThingId };
 	return (
 		<RowSheet
 			Icon={() => (session === undefined ? null : <CreatureTile id={session} mood={mood} />)}
@@ -252,6 +258,12 @@ function Inside({
 									/>
 								))}
 							</RowList>
+						)}
+						{shownThing === undefined || session === undefined ? null : (
+							<>
+								<RowHeading>{shownThing.title}</RowHeading>
+								<ThingRows acts={acts} close={close} session={session} thing={shownThing.thing} />
+							</>
 						)}
 						<RowHeading>{t("open")}</RowHeading>
 						<RowList>
