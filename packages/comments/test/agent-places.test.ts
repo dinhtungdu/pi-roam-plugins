@@ -5,7 +5,7 @@ import type { Item } from "@earendil-works/pi-roam/v1/canvas";
 import { inWords, onBoard } from "../agent-places.ts";
 
 it("finds words as they are read", () => {
-	const find = inWords("Glaze the bowls on *Friday* morning.\n\nThen **fire** the bowls.", false);
+	const find = inWords("Glaze the bowls on *Friday* morning.\n\nThen **fire** the bowls.");
 	assert.deepEqual(
 		{ ...find({ words: "on Friday  morning" }) },
 		{
@@ -18,8 +18,10 @@ it("finds words as they are read", () => {
 	assert.throws(() => find({ words: "on Saturday" }), /not there/);
 	assert.throws(() => find({ words: "the bowls", after: "break" }), /not there/);
 	assert.throws(() => find({ shape: "a" }), /takes `words`/);
-	// A page that writes itself may have them all the same.
-	assert.equal(inWords("", true)({ words: "9 euros" }).quote, "9 euros");
+	// What the page's script writes counts, what stands nowhere doesn't.
+	const byScript = inWords("Costs", 'show("Each firing: 9 euros")');
+	assert.equal(byScript({ words: "9 euros" }).quote, "9 euros");
+	assert.throws(() => byScript({ words: "10 euros" }), /not there/);
 });
 
 it("names a shape by the words in it", () => {

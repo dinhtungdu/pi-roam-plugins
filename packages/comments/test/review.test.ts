@@ -85,6 +85,8 @@ for (const viewport of [DESKTOP, PHONE])
 					const code = `const none = ${tool}read({ thing: "${one.thing}" });
 						const refused = ${tool}comment({ thing: "${one.thing}", comments: [{ on: { words: "cools" }, text: "x" }, { on: { words: "cools for ten days" }, text: "y" }] }).then(() => "", String);
 						const made = [${tool}comment(${page}), ${tool}comment(${drawn})];
+						const [slip] = ${tool}comment({ thing: "${one.thing}", comments: [{ on: { words: "Kiln plan" }, text: "Wrong" }] });
+						${tool}take_back({ thread: slip });
 						return JSON.stringify({ none, refused, made, now: ${tool}read({ thing: "${one.thing}" }) });`;
 					const provider = await testModelProvider(
 						server(),
@@ -134,8 +136,13 @@ for (const viewport of [DESKTOP, PHONE])
 				);
 				// Answered, it goes on there.
 				await b.wait(`document.querySelector("[data-comments-box]").innerText.includes("@pi")`);
-				if (phone) await b.click("[data-comments-box] [contenteditable=true]");
+				if (phone) {
+					// Not while its sheet still slides in.
+					await b.settled("[data-comments-box]");
+					await b.click("[data-comments-box] [contenteditable=true]");
+				}
 				await b.call("Input.insertText", { text: "who, then?" });
+				await b.wait(`document.querySelector("[data-comments-box]").innerText.includes("who, then?")`);
 				await b.evaluate(`[...document.querySelectorAll("[data-comments-box] button")].at(-1).click()`);
 				await b.wait(`document.querySelectorAll("[data-comments-by=agent]").length === 2`);
 				await shot("2-answered");

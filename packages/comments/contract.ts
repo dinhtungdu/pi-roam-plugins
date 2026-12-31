@@ -105,6 +105,8 @@ export const AgentComments = commentsPlugin.remote("agent", {
 	methods: {
 		/** Starts a thread for each, all or none; answers their ids. */
 		comment: method(obj({ ...Which, comments: arr(AgentComment, { min: 1, max: COMMENTS_MAX }) }), arr(str())),
+		/** Takes a thread of its own away, as long as nobody else wrote in it. */
+		takeBack: method(obj({ thread: str() })),
 		/** The threads on `thing`, open ones unless `all`. */
 		read: method(obj({ ...Which, all: opt(bool()) }), arr(ReadThread)),
 		reply: method(obj({ thread: str(), text: str({ min: 1, max: TEXT_MAX }) })),

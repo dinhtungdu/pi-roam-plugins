@@ -38,7 +38,7 @@ import {
 	TEXT_MAX,
 } from "./contract.ts";
 import { commentsPlugin } from "./plugin.ts";
-import { COMMENT, READ, REPLY, SPACE } from "./told.ts";
+import { COMMENT, READ, REPLY, SPACE, TAKE_BACK } from "./told.ts";
 
 /** How many entries of a run are looked through for comments. */
 const PAGE = 100;
@@ -78,6 +78,18 @@ export default defineFacet((host) => {
 						structuredOutputSchema: arr(str()),
 						execute: async (args, _api, context) =>
 							answered(await ask((comments, ctx) => comments.comment(args, ctx), context)),
+					}),
+					defineTool({
+						name: TAKE_BACK,
+						description:
+							"Takes a comment of your own away that was wrong, as long as nobody else wrote in its thread. One that is dealt with is the person's to mark done.",
+						scope: "main",
+						parameters: obj({ thread: str({ min: 1 }) }),
+						structuredOutputSchema: bool(),
+						execute: async (args, _api, context) =>
+							answered(
+								await ask(async (comments, ctx) => (await comments.takeBack(args, ctx)) === null, context),
+							),
 					}),
 					defineTool({
 						name: READ,

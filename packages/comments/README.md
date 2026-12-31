@@ -33,7 +33,8 @@ the page says (`store.ts`). A comment that asks an agent goes into its main conv
 the tool `tung__comments__thread__reply`, only in its own threads and where it was asked; if its run ends without that, its last words are the answer, and if it has none the thread says so (`worker.ts`).
 
 An agent comments with `tung__comments__thread__comment` on what it may open, as itself, when a person asks for it. The words or shape it names are
-looked up in the thing first (`agent-places.ts`): one that isn't there refuses the whole call. `tung__comments__thread__read` gives it the threads.
+looked up in the thing first (`agent-places.ts`): one that isn't there refuses the whole call. `tung__comments__thread__read` gives it the threads,
+and `…__take_back` removes one of its own that nobody answered.
 
 It needs Page bar, which gives it its button and tells it which pages are on the screen. Turning either off hides the threads and keeps them.
 Pi's own Comment on a document and Send to agent on a board are hidden while this is on. An agent is drawn by its session's face (Studio's), or Pi's mark.

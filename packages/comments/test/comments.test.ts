@@ -95,8 +95,13 @@ for (const viewport of [DESKTOP, PHONE])
 				await b.wait(`document.querySelector("[data-comments-box]").innerText.includes("@pi")`);
 				await shot("2-new");
 				// On a phone the keyboard waits for a finger.
-				if (viewport === PHONE) await b.click("[data-comments-box] [contenteditable=true]");
+				if (viewport === PHONE) {
+					// Not while its sheet still slides in.
+					await b.settled("[data-comments-box]");
+					await b.click("[data-comments-box] [contenteditable=true]");
+				}
 				await b.call("Input.insertText", { text: "why so hot?" });
+				await b.wait(`document.querySelector("[data-comments-box]").innerText.includes("why so hot?")`);
 				await b.evaluate(`[...document.querySelectorAll("[data-comments-box] button")].at(-1).click()`);
 				await there("[data-comments-thread]");
 				await shot("3-sent");

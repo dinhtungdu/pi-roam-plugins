@@ -128,8 +128,13 @@ for (const viewport of [DESKTOP, PHONE])
 				await tap(glaze.x + 8, glaze.y + 8);
 				await b.wait(`${quote} === "Glaze"`);
 				await b.wait(`document.querySelector("[data-comments-box]")?.innerText.includes("@pi")`);
-				if (phone) await b.click("[data-comments-box] [contenteditable=true]");
+				if (phone) {
+					// Not while its sheet still slides in.
+					await b.settled("[data-comments-box]");
+					await b.click("[data-comments-box] [contenteditable=true]");
+				}
 				await b.call("Input.insertText", { text: "does it cool first?" });
+				await b.wait(`document.querySelector("[data-comments-box]").innerText.includes("does it cool first?")`);
 				await b.evaluate(`[...document.querySelectorAll("[data-comments-box] button")].at(-1).click()`);
 				await b.wait(`document.querySelector("[data-comments-by=agent]") !== null`);
 				await shot("1-answered");

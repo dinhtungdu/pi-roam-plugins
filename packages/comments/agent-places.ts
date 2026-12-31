@@ -20,12 +20,13 @@ export async function finderOf({ workspace, thing, kind }: At, ctx: Server): Pro
 	if (kind === WidgetKind.name) {
 		const widget = await ctx.get(WidgetKind.contract, { workspace, thing });
 		const html = (await widget.readVersion?.({}, ctx))?.html ?? "";
-		// What a script writes isn't in the source: such words are looked for on the page alone.
-		return inWords(wordsOfHtml(html), /<script\b/i.test(html));
+		// What a page's script writes stands in the script: its words count too, after the page's own.
+		const written = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)].map(([, code = ""]) => code);
+		return inWords(wordsOfHtml(html), wordsOfHtml(written.join("\n")));
 	}
 	if (kind === DocumentKind.name) {
 		const document = await ctx.get(DocumentKind.contract, { workspace, thing });
-		return inWords(wordsOfMarkdown((await document.readText?.({}, ctx))?.markdown ?? ""), false);
+		return inWords(wordsOfMarkdown((await document.readText?.({}, ctx))?.markdown ?? ""));
 	}
 	throw invalid("args", "comments: only a widget, a document or a board takes comments");
 }
@@ -47,15 +48,16 @@ const bare = (text: string): string => text.replace(/\s+/g, "");
 const unmarked = (text: string): string => bare(text).replace(/[*_`~#>|\\]/g, "");
 const AROUND = 60;
 
-export function inWords(source: string, more: boolean): Find {
+export function inWords(source: string, written = ""): Find {
 	const all = unmarked(source);
+	const inScript = unmarked(written);
 	return ({ words, after = "" }) => {
 		if (words === undefined) throw invalid("args", "comments: a page or a document takes `words`");
 		const quote = unmarked(words);
 		const lead = unmarked(after);
 		const at = lead === "" ? all.indexOf(quote) : all.indexOf(lead + quote) + lead.length;
 		const found = quote !== "" && (lead === "" ? at >= 0 : at >= lead.length);
-		if (!found && !more)
+		if (!found && (quote === "" || !inScript.includes(quote)))
 			throw invalid(
 				"args",
 				`comments: these words are not there, copy them exactly as they are read: "${words.slice(0, 80)}"`,

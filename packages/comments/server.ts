@@ -165,6 +165,14 @@ export default defineFacet((host) => {
 					}
 					return all.map(({ id }) => id);
 				},
+				takeBack: async ({ thread }, ctx) => {
+					const { items } = await store.messages.ofThread.page({ thread }, 200, ctx);
+					const mine = items.every(({ author }) => author.kind === "agent" && author.session === session);
+					if (items.length === 0 || !mine)
+						throw invalid("args", "comments: only a thread of yours that nobody else wrote in is taken back");
+					for (const { id } of items) await store.drop({ thread, message: id }, ctx);
+					return null;
+				},
 				read: async ({ thing, workspace = own, all = false }, ctx) => {
 					await opened(thing, workspace, ctx);
 					const rows = (await store.threads.ofThing.page({ thing }, THREADS_MAX, ctx)).items;
