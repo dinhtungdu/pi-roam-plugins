@@ -20,7 +20,7 @@ const state = (is: string) => `document.querySelector('[data-studio-chat="${is}"
 const seen = (selector: string) => `document.querySelector(${JSON.stringify(selector)})?.checkVisibility() === true`;
 /** The same of any of them: a phone's sidebar is a dialog too, out at its side. */
 const anySeen = (selector: string) =>
-	`[...document.querySelectorAll(${JSON.stringify(selector)})].some((each) => each.checkVisibility() && each.getBoundingClientRect().left >= 0)`;
+	`[...document.querySelectorAll(${JSON.stringify(selector)})].some((each) => each.checkVisibility({ visibilityProperty: true }) && each.getBoundingClientRect().left >= 0)`;
 const focused = `document.activeElement === document.querySelector(${JSON.stringify(TEXT)})`;
 const box = (selector: string) =>
 	`document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect().toJSON()`;

@@ -399,7 +399,8 @@ it("brings in sight what a press unfolds at the foot of the sidebar", { skip: BR
 	};
 	try {
 		await page.open(`/at/w/${made.asks}?app=${CodingApp}`);
-		await browser.size({ ...PHONE, height: 260 });
+		// Low, so that they come under the edge, with room for the three rows between the two bars.
+		await browser.size({ ...PHONE, height: 290 });
 		await browser.click("[data-coding-rail-open]");
 		await browser.wait(`document.querySelector("${fold}") !== null`);
 		await press("true", "false");

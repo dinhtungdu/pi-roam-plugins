@@ -272,11 +272,11 @@ function toEnd(field: HTMLElement | null): void {
 
 const textOf = (foot: HTMLElement) => foot.querySelector<HTMLElement>("[data-message]");
 
-/** Whether a menu of the box, or a sheet, is over it. Pi keeps a phone's sidebar on the page as one too, out at its side. */
+/** Whether a menu of the box, or a sheet, is over it. The list of sessions is one too, laid out unseen under the page (`slide.ts`). */
 const isUnder = (foot: HTMLElement) =>
 	foot.querySelector("[aria-expanded='true'], [data-popup-open]") !== null ||
 	[...document.querySelectorAll("[role='dialog']")].some(
-		(each) => each.checkVisibility() && each.getBoundingClientRect().left >= 0,
+		(each) => each.checkVisibility({ visibilityProperty: true }) && each.getBoundingClientRect().left >= 0,
 	);
 
 /** An element of ours at the start of the box's own buttons: more than two of plugins' go behind a "…" there. */

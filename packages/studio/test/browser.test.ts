@@ -518,7 +518,8 @@ it("goes anywhere from a phone's foot, in one press", { skip: BROWSER_SKIP }, as
 		);
 		assert.deepEqual([ends, bottom], [top, window], `${name}`);
 	};
-	const list = `(document.querySelector("[data-studio-rail]")?.getBoundingClientRect().width ?? 0) > 0`;
+	/** Whether the list of sessions is what a finger meets at the page's start: it lies ready under the page also while that is closed. */
+	const list = `document.elementFromPoint(40, innerHeight / 2)?.closest("[data-coding-drawer-kept], [data-coding-drawer]") != null`;
 	const count = `document.querySelector('[data-studio-dock] [data-studio-global="inbox"] [data-studio-waiting]')?.textContent ?? null`;
 	/** Each of its icons, 24 and in the middle, and which of them is in ink. */
 	const icons = `[...document.querySelectorAll("[data-studio-dock] a")].map((each) => {
