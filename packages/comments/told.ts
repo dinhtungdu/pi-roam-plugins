@@ -1,3 +1,5 @@
-/** The tools' namespace, and the one an agent answers with. */
+/** The tools' namespace, and those an agent is told of. */
 export const SPACE = "tung__comments__thread";
 export const REPLY = `${SPACE}__reply`;
+export const COMMENT = `${SPACE}__comment`;
+export const READ = `${SPACE}__read`;

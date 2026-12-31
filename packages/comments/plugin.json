@@ -5,5 +5,14 @@
 	"title": "Comments",
 	"description": "Comments on any page, document or board, each a thread you can hand to an agent.",
 	"icon": "forum",
-	"requires": ["pi.mentions", "pi.sessions", "pi.things", "pi.transcript", "tung.page-bar"]
+	"requires": [
+		"pi.canvas",
+		"pi.html-widgets",
+		"pi.markdown-documents",
+		"pi.mentions",
+		"pi.sessions",
+		"pi.things",
+		"pi.transcript",
+		"tung.page-bar"
+	]
 }

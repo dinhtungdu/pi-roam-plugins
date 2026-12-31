@@ -1,5 +1,5 @@
 // The comments on the server: who may see and write them (whoever may open the thing, always as themselves), and an agent's
-// answers, taken only in threads it was asked in.
+// own, on what it may open; it answers only in its threads and those it was asked in.
 import {
 	allow,
 	type Ctx,
@@ -11,10 +11,13 @@ import {
 	invalid,
 	type PiRoamPrincipal,
 	type ThingId,
+	until,
 	uuidv7,
+	type WorkspaceId,
 } from "@earendil-works/pi-roam/v1";
-import { callerOfPrincipal, givesTo, ServerRuntime } from "@earendil-works/pi-roam/v1/server";
-import { type Commented, deliver, mayAsk, nameOf } from "./asking.ts";
+import { callerKey, callerOfPrincipal, Gives, givesTo, ServerRuntime } from "@earendil-works/pi-roam/v1/server";
+import { finderOf } from "./agent-places.ts";
+import { type Commented, deliver, mayAsk, nameOf, whereOf } from "./asking.ts";
 import { AgentComments, type Asked, type Message, ThingComments, type Thread } from "./contract.ts";
 import { askedIn, wordsOf } from "./parts.ts";
 import { CommentStore, serveStore, type ThreadRow } from "./store.ts";
@@ -109,7 +112,8 @@ export default defineFacet((host) => {
 				const row = (await store.threads.one.page({ id }, 1, ctx)).items[0];
 				if (row === undefined) return false;
 				const { items } = await store.messages.ofThread.page({ thread: id }, 200, ctx);
-				const me = items.flatMap(({ asked }) => asked).find((one) => one.session === session);
+				const mine = items.find(({ author }) => author.kind === "agent" && author.session === session)?.author;
+				const me = items.flatMap(({ asked }) => asked).find((one) => one.session === session) ?? mine;
 				if (me === undefined) return false;
 				await store.put({ ...row, waiting: row.waiting.filter((one) => one.session !== session) }, ctx);
 				const author = { kind: "agent", session, name: me.name } as const;
@@ -127,10 +131,56 @@ export default defineFacet((host) => {
 				);
 				return true;
 			};
+			const runtime = self.registry(ServerRuntime);
+			const own = session as unknown as WorkspaceId;
+			/** The thing, where the session's agents may open it; as they see it at their own place unless they say where. */
+			const opened = async (thing: ThingId, workspace: WorkspaceId, ctx: Server) => {
+				const place = await ctx.get(Gives, { workspace, callerKey: callerKey({ kind: "worker", session }) });
+				const gives = await until(place.answers, () => true, ctx).finally(() => place.release());
+				const of = Object.hasOwn(gives, thing) ? gives[thing] : undefined;
+				if (of === undefined || of.ticks.length === 0)
+					throw invalid(
+						"args",
+						"comments: nothing you may open has this id there; give its `workspace` if it is elsewhere",
+					);
+				return { workspace, thing, kind: of.kind };
+			};
 			return {
+				comment: async ({ thing, workspace = own, comments }, ctx) => {
+					const at = await opened(thing, workspace, ctx);
+					const root = <T>(fn: (server: Server) => Promise<T>) => runtime.value.host.root(fn, ctx);
+					const find = await root((server) => finderOf(at, server));
+					const all = comments.map(({ on, text }) => ({ id: uuidv7(), anchor: find(on), text }));
+					const author = {
+						kind: "agent",
+						session,
+						name: await root((server) => nameOf(session, workspace, server)),
+					} as const;
+					for (const { id, anchor, text } of all) {
+						await store.put({ id, thing, anchor, done: false, waiting: [], at: epochNow() }, ctx);
+						await store.say(
+							{ id: uuidv7(), thread: id, thing, author, parts: [text], asked: [], at: epochNow() },
+							ctx,
+						);
+					}
+					return all.map(({ id }) => id);
+				},
+				read: async ({ thing, workspace = own, all = false }, ctx) => {
+					await opened(thing, workspace, ctx);
+					const rows = (await store.threads.ofThing.page({ thing }, THREADS_MAX, ctx)).items;
+					const said = (await store.messages.ofThing.page({ thing }, MESSAGES_MAX, ctx)).items;
+					return threadsOf(rows, said)
+						.filter(({ done }) => all || !done)
+						.map(({ id, anchor, done, messages }) => ({
+							thread: id,
+							on: whereOf(anchor),
+							done,
+							says: messages.map(({ author, parts }) => ({ by: author.name, text: wordsOf(parts) })),
+						}));
+				},
 				reply: async ({ thread, text }, ctx) => {
 					if (!(await answered(thread, text, ctx)))
-						throw invalid("args", "comments: no such thread, or you were not asked in it");
+						throw invalid("args", "comments: no such thread, or neither yours nor one you were asked in");
 					return null;
 				},
 				ended: async ({ threads, text }, ctx) => {

@@ -4,8 +4,10 @@ import {
 	bool,
 	EpochMs,
 	method,
+	num,
 	obj,
 	oneOf,
+	opt,
 	Server,
 	SessionId,
 	type Static,
@@ -71,13 +73,40 @@ export const ThingComments = commentsPlugin.remote("comments", {
 	},
 });
 
-/** What the agent of `session` does in the threads it was asked in. */
+/** Where an agent puts a comment: exact words, with the ones right before them where they stand there twice; or on a board a shape or a point. */
+export const AgentPlace = obj({
+	words: opt(str({ min: 1, max: QUOTE_MAX })),
+	after: opt(str({ max: 200 })),
+	shape: opt(str({ min: 1, max: 100 })),
+	spot: opt(obj({ x: num(), y: num() })),
+});
+export type AgentPlace = Static<typeof AgentPlace>;
+
+/** As many as a person goes through. */
+export const COMMENTS_MAX = 20;
+export const AgentComment = obj({ on: AgentPlace, text: str({ min: 1, max: 4_000 }) });
+
+/** A thread as an agent reads it. */
+export const ReadThread = obj({
+	thread: str(),
+	on: str(),
+	done: bool(),
+	says: arr(obj({ by: str(), text: str() })),
+});
+
+const Which = { thing: ThingId, workspace: opt(WorkspaceId) };
+
+/** What the agent of `session` does in the comments: on what it may open, as itself. */
 export const AgentComments = commentsPlugin.remote("agent", {
 	version: 1,
 	params: { session: SessionId },
 	hostAddress: () => Server(),
 	admission: obj({}),
 	methods: {
+		/** Starts a thread for each, all or none; answers their ids. */
+		comment: method(obj({ ...Which, comments: arr(AgentComment, { min: 1, max: COMMENTS_MAX }) }), arr(str())),
+		/** The threads on `thing`, open ones unless `all`. */
+		read: method(obj({ ...Which, all: opt(bool()) }), arr(ReadThread)),
 		reply: method(obj({ thread: str(), text: str({ min: 1, max: TEXT_MAX }) })),
 		/** A run that took `threads` in ended: where it has not answered yet, what it said last is the answer; `""`: none came. */
 		ended: method(obj({ threads: arr(str()), text: str({ max: TEXT_MAX }) })),

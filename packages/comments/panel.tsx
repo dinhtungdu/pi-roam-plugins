@@ -4,7 +4,7 @@ import { Markdown } from "@earendil-works/elanor-markdown/react";
 import { IconButton, Tooltip } from "@earendil-works/elanor-react";
 import { type SessionId, sessionOf, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { PartyMention } from "@earendil-works/pi-roam/v1/mentions";
-import { ROOT_MAIN, SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
+import { ROOT_MAIN, SessionMention, SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import {
 	CheckIcon,
 	CloseIcon,
@@ -237,7 +237,11 @@ function All({
 							{first === undefined ? "" : wordsOf(first.parts).replace(/^@\S+\s+/, "")}
 						</span>
 						<span className={styles.rowOn}>
-							{[done ? t("isDone") : isLost(id) ? t(lostOf(anchor)) : undefined, titleOf(anchor, text)]
+							{[
+								first?.author.kind === "agent" ? first.author.name : undefined,
+								done ? t("isDone") : isLost(id) ? t(lostOf(anchor)) : undefined,
+								titleOf(anchor, text),
+							]
 								.filter(Boolean)
 								.join(" · ")}
 						</span>
@@ -345,6 +349,16 @@ function MessageBox({
 	/** Whom it asks unless the person takes the name out: whoever was asked last in the thread, at first Pi. */
 	const name = (): ComposerSegment | undefined => {
 		const last = asks?.messages.findLast(({ author }) => author.kind === "person");
+		const [first] = asks?.messages ?? [];
+		// Whose thread it is, where an agent began it and nobody wrote yet.
+		if (last === undefined && first?.author.kind === "agent" && first.author.session !== chip)
+			return {
+				kind: "mention",
+				id: crypto.randomUUID(),
+				type: SessionMention.name,
+				subject: { session: first.author.session },
+				label: first.author.name,
+			};
 		if (last !== undefined) {
 			const one = mentionsOf(last.parts).find(
 				({ subject }) => typeof (subject as { session?: unknown } | null)?.session === "string",

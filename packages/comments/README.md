@@ -12,6 +12,8 @@ Comments on any page, document or board, each a thread you can hand to an agent.
   instead. Take the name out, and it is a note to the people here. Files, dictation and other mentions work as in every message box of Pi's.
 - On a board, press a shape: the comment stays with it however it is moved or changed, until it is erased. An empty spot works too. The pen rests
   meanwhile, and a drag or two fingers move the board.
+- Ask an agent for a review ("review this page", "what is missing on this board?"), in the chat or in a comment, and it leaves comments of its own, each on
+  the exact words or shape. Answer them there, or mark them done. "Do the open comments on this page" works too: it can read them.
 - Each comment is a thread of its own: reply, mark it as done, reopen it from **All comments**. Many can go on at once.
 - Whoever may open the page sees the threads, live, and writes under their own name. Asking an agent needs the right to write to it.
 - A comment follows its words or its part into a new version. What isn't there any more says so in **All comments**.
@@ -28,7 +30,10 @@ tools take it.
 
 A thread has a place, open or done, and the agents that haven't answered; a message has its author as Pi's server knows them, never as
 the page says (`store.ts`). A comment that asks an agent goes into its main conversation, in the person's name (`asking.ts`). It answers with
-the tool `tung__comments__thread__reply`, only where it was asked; if its run ends without that, its last words are the answer, and if it has none the thread says so (`worker.ts`).
+the tool `tung__comments__thread__reply`, only in its own threads and where it was asked; if its run ends without that, its last words are the answer, and if it has none the thread says so (`worker.ts`).
+
+An agent comments with `tung__comments__thread__comment` on what it may open, as itself, when a person asks for it. The words or shape it names are
+looked up in the thing first (`agent-places.ts`): one that isn't there refuses the whole call. `tung__comments__thread__read` gives it the threads.
 
 It needs Page bar, which gives it its button and tells it which pages are on the screen. Turning either off hides the threads and keeps them.
 Pi's own Comment on a document and Send to agent on a board are hidden while this is on. An agent is drawn by its session's face (Studio's), or Pi's mark.
