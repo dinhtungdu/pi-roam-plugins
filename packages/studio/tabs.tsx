@@ -186,7 +186,17 @@ export function StudioTab({ tab, index, tabs, actions }: PaneTabProps) {
 				</ContextMenu.Positioner>
 			</ContextMenu.Portal>
 			{dialog === undefined || dialog.kind === "rename" ? null : (
-				<Asked away={away} dialog={dialog} onClose={() => setDialog(undefined)} />
+				<Asked
+					// What is deleted leaves its tab too, instead of "Not available" in it.
+					away={(run) =>
+						away(async (context) => {
+							await run(context);
+							actions.close([pane]);
+						})
+					}
+					dialog={dialog}
+					onClose={() => setDialog(undefined)}
+				/>
 			)}
 		</ContextMenu.Root>
 	);

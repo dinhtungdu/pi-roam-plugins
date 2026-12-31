@@ -246,15 +246,18 @@ export function ThingRows({
 	thing,
 	acts,
 	close,
+	onGone,
 }: {
 	readonly session: WorkspaceId;
 	readonly thing: ThingId;
 	readonly acts: NamedActs;
 	readonly close: () => void;
+	/** The thing is deleted. */
+	readonly onGone: () => void;
 }) {
 	const model = useRail();
 	return model === undefined ? null : (
-		<ThingRowsOf acts={acts} close={close} model={model} session={session} thing={thing} />
+		<ThingRowsOf acts={acts} close={close} model={model} onGone={onGone} session={session} thing={thing} />
 	);
 }
 
@@ -264,6 +267,7 @@ function ThingRowsOf({
 	thing,
 	acts,
 	close,
+	onGone,
 }: Parameters<typeof ThingRows>[0] & { readonly model: RailModel }) {
 	const menu = useThingMenu(model, session, thing);
 	const shown: RowMenu =
@@ -273,7 +277,17 @@ function ThingRowsOf({
 			close={close}
 			menu={shown}
 			onDialog={(dialog) => {
-				acts.ask(dialog);
+				acts.ask(
+					dialog.kind === "remove"
+						? {
+								...dialog,
+								remove: async (context) => {
+									await dialog.remove(context);
+									onGone();
+								},
+							}
+						: dialog,
+				);
 				close();
 			}}
 		/>

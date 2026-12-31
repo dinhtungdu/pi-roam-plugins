@@ -228,7 +228,9 @@ function Inside({
 	// What can be done with the thing shown, as on its tab on a desktop: Pi names a thing's pane by it.
 	const view = tabs.views.find((each) => each.shown && each.pane.startsWith(THING));
 	const shownThing =
-		view === undefined ? undefined : { title: view.title, thing: view.pane.slice(THING.length) as ThingId };
+		view === undefined
+			? undefined
+			: { title: view.title, pane: view.pane, thing: view.pane.slice(THING.length) as ThingId };
 	return (
 		<RowSheet
 			Icon={() => (session === undefined ? null : <CreatureTile id={session} mood={mood} />)}
@@ -262,7 +264,13 @@ function Inside({
 						{shownThing === undefined || session === undefined ? null : (
 							<>
 								<RowHeading>{shownThing.title}</RowHeading>
-								<ThingRows acts={acts} close={close} session={session} thing={shownThing.thing} />
+								<ThingRows
+									acts={acts}
+									close={close}
+									onGone={() => tabs.close([shownThing.pane])}
+									session={session}
+									thing={shownThing.thing}
+								/>
 							</>
 						)}
 						<RowHeading>{t("open")}</RowHeading>
