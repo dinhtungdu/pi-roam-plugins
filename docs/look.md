@@ -70,6 +70,8 @@ The look comes from `packages/studio`, which sets Elanor's tokens. **Never copy 
   experience by default … We need to raise the quality bar of our default." For "every session, every artifact we make".
 - **Tung**, of the first such page: "too big when I'm reading on desktop … too little information. The font size is too big … a lot of scrolling". So an
   app's type sizes, not a poster's: facts in lines, the reason one press away.
+- **Tung**, 31 December, of the Pi Durable Technical Manual: "quite like this style, let's make it default for now". So pages wear it: warm paper,
+  thin rules, framed and numbered figures, typewriter labels, an italic line under the title. This is for pages, not for Pi's screens.
 - So what is more than a quick answer is a page (an HTML widget), never a wall of text. The standard and the starter are the skill `page`
   (`~/.agents/skills/page`). Visuals' guide sends every session to it, Coordinator's prompt every thread.
 
