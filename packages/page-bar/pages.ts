@@ -28,6 +28,9 @@ function addressed(): { readonly workspace: string | undefined; readonly thing: 
 	return { workspace: parts[end - 1], thing: parts[end] === "t" && isId(parts[end + 1]) ? parts[end + 1] : undefined };
 }
 
+/** Whether it is a page of its own, not one in a session's tab, whose menu has what can be done with the thing. */
+export const isAlone = ({ view }: Page): boolean => view.closest("[data-coding-view]") === null;
+
 export function pagesNow(): Barred[] {
 	const { workspace, thing: whole } = addressed();
 	if (workspace === undefined) return [];

@@ -7,6 +7,7 @@ export const messages = pageBarPlugin.messages({
 		download: "Download",
 		more: "More",
 		link: "Copy link",
+		share: "Share",
 		notNow: "That didn't work. Try again.",
 	},
 	de: {
@@ -15,6 +16,7 @@ export const messages = pageBarPlugin.messages({
 		download: "Herunterladen",
 		more: "Mehr",
 		link: "Link kopieren",
+		share: "Teilen",
 		notNow: "Das ging nicht. Versuch es noch einmal.",
 	},
 });

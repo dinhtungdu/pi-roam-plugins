@@ -4,7 +4,9 @@ import {
 	CheckIcon,
 	DownloadIcon,
 	ErrorIcon,
+	GroupIcon,
 	LinkIcon,
+	ManageDialog,
 	useHeld,
 	useHost,
 	useLinks,
@@ -16,6 +18,7 @@ import { PageAsFile } from "./contract.ts";
 import { CopyIcon } from "./icons.tsx";
 import { messages } from "./messages.ts";
 import type { Page, PageTool } from "./page-tools.ts";
+import { isAlone } from "./pages.ts";
 import { wordsIn } from "./words.ts";
 
 /** How long what became of a press is said. */
@@ -31,6 +34,7 @@ export function CopyAndDownload({ page, onButtons }: ComponentProps<PageTool>) {
 	const file = hold.kind === "ready" ? hold.held.plain : undefined;
 	const links = useLinks();
 	const publicHref = usePublicHref();
+	const [sharing, setSharing] = useState(false);
 	const [said, setSaid] = useState<Said>();
 	const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 	useEffect(() => () => clearTimeout(timer.current), []);
@@ -77,9 +81,22 @@ export function CopyAndDownload({ page, onButtons }: ComponentProps<PageTool>) {
 			...(linked
 				? [{ id: "copy-link", place: "more", label: t("link"), Icon: LinkIcon, onPress: () => link() } as const]
 				: []),
+			...(isAlone(page)
+				? [
+						{
+							id: "share",
+							place: "more",
+							label: t("share"),
+							Icon: GroupIcon,
+							onPress: () => setSharing(true),
+						} as const,
+					]
+				: []),
 		]);
-	}, [onButtons, said, linked, t]);
-	return null;
+	}, [onButtons, said, linked, page, t]);
+	return sharing ? (
+		<ManageDialog onClose={() => setSharing(false)} thing={page.thing} workspace={page.workspace} />
+	) : null;
 }
 
 /** Whether the page's words are on the clipboard now. The copy begins in the press itself: Safari allows none later. */

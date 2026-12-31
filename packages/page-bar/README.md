@@ -6,6 +6,7 @@ The row of icons on an open page or document: copy it, download it, and what oth
 
 At the end of a page's own bar: **Copy text**, **Download** (a page as HTML, a document as Markdown) and **More** with **Copy link**. Comments adds
 its icon in front. What can be done with the thing itself, such as Share, Rename and Delete, is in the menu of its tab.
+A page opened on its own has no tab, so there **More** has **Share** too.
 
 ## How it works
 

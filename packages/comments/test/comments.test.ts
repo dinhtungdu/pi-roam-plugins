@@ -113,6 +113,8 @@ for (const viewport of [DESKTOP, PHONE])
 				);
 				await press("[data-page-button=more]");
 				await there("[data-page-more=all-comments]");
+				// Without a tab there is no other way to share it.
+				await there("[data-page-more=share]");
 				await press("[data-page-more=all-comments]");
 				await there("[data-comments-row]");
 				await shot("5-all");
