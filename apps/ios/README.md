@@ -22,6 +22,7 @@ hands the sound to the page as its `getUserMedia` stream. iOS shows its own micr
   has an entry of its own. Long-press the app's icon for **Scratch** to open the list.
 - The keyboard comes without WebKit's form bar (previous, next, done) and, as Pi's fields have no autocorrect, without
   iOS's row of suggested words.
+- A swipe from the left edge goes back in the page (to Home after opening something from it), as Android's Back does.
 - Links to other hosts open in their own app. File uploads use iOS's picker, several files at once.
 - Pi draws under the status bar and home indicator; the app gives it their size as `--safe-area-inset-*` and
   `--titlebar-area-y`, as Android's does.

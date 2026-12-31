@@ -29,6 +29,9 @@ final class Page: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
         web.isOpaque = false
         web.backgroundColor = .systemBackground
         web.isInspectable = true
+        // iOS's Back: a swipe from the left edge goes back in the page, as Android's Back does. Studio's own swipes leave
+        // that edge to it.
+        web.allowsBackForwardNavigationGestures = true
         web.navigationDelegate = self
         web.uiDelegate = self
         view = web
