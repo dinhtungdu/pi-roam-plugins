@@ -144,7 +144,9 @@ function AppTabs() {
 					title={crowded ? title : undefined}
 				>
 					<Icon />
-					<span>{title}</span>
+					<span>
+						<span>{title}</span>
+					</span>
 				</a>
 			))}
 			{globals.map(({ id, title, label, waiting, Icon, path, now }) => (
