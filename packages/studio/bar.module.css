@@ -14,7 +14,8 @@
 	border-radius: var(--studio-corner);
 	background: light-dark(rgb(22 22 20 / 0.075), rgb(255 255 255 / 0.11));
 	opacity: 0;
-	/* Where it stands goes along with the tab under it, frame by frame (`lifted.ts`). */
+	transform-origin: 0 0;
+	/* Where it stands glides by transform alone (`lifted.ts`). */
 	transition: opacity var(--studio-quick);
 }
 
@@ -33,19 +34,13 @@
 	letter-spacing: -0.006em;
 	text-decoration: none;
 	white-space: nowrap;
-	transition:
-		color var(--studio-quick),
-		padding var(--studio-glide),
-		gap var(--studio-glide);
+	transition: color var(--studio-quick);
 }
 
-/* The name opens and closes as the card under it glides, so the tabs after it move along instead of jumping. */
+/* A name closed is still read out. The tabs glide to where they stand by transform alone (`lifted.ts`). */
 .app > span {
 	display: grid;
 	grid-template-columns: 1fr;
-	transition:
-		grid-template-columns var(--studio-glide),
-		opacity var(--studio-glide);
 }
 
 .app > span > span {
@@ -262,9 +257,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.lifted,
-	.app,
-	.app > span {
+	.lifted {
 		transition: none;
 	}
 
