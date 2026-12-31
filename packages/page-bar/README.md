@@ -4,12 +4,12 @@ The row of icons on an open page or document: copy it, download it, and what oth
 
 ## Use
 
-At the end of a page's own bar: **Copy text**, **Download** (a page as HTML, a document as Markdown) and **More** with **Share**, Pi's own. Comments
+At the end of a page's own bar: **Copy text**, **Download** (a page as HTML, a document as Markdown; a board has none) and **More** with **Share**, Pi's own. Comments
 adds its icon in front. Rename, Move and Delete are in the menu of the page's tab, which has Share too.
 
 ## How it works
 
-Pi has no slot in a page's bar, so `pages.ts` finds widgets and documents by Pi's marks, and is the only file that knows them. Other views say it themselves. If those change, the row is gone
+Pi has no slot in a page's bar, so `pages.ts` finds widgets, documents and boards by Pi's marks, and is the only file that knows them. Other views say it themselves. If those change, the row is gone
 until that file is mended; nothing else breaks. A file is read by the server for whoever may open the page (`server.ts`). The words are asked
 of the page itself, so Copy has what is on the screen (`words.ts`).
 

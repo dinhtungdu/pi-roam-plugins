@@ -55,7 +55,7 @@ scrolled to the end, with Studio and once without.
 - [ ] **Views of a session** ("+" on a desktop, its name on a phone): Files, a file, Terminals, Changes, Session info, New…; side by side, stacked, resized,
       closed
 - [ ] **Document and board:** read, edit, comment; the board's tools and colours; alone and in a tab
-- [ ] **Page bar and Comments,** on a widget and a document, alone and beside the chat: copy, download, More; press a part, mark words, press beside it,
+- [ ] **Page bar and Comments,** on a widget, a document and a board, alone and beside the chat: copy, download, More; press a part, mark words, press beside it,
       Escape in the page and in the box, a place far down, done, all comments, a new version
 - [ ] **Inbox:** empty, waiting (three in the rig), one opened, and History
 - [ ] **Settings** of Global, a project and a session: every row, its "…", People, Groups, Invite links, Add access, New here, Private and its question

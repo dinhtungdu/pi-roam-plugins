@@ -4,6 +4,7 @@ import {
 	ChatBubbleIcon,
 	useHeld,
 	useMessages,
+	useMessageText,
 	useNarrowViewport,
 	useSheet,
 	ViewAgendaIcon,
@@ -20,6 +21,7 @@ import {
 	useState,
 } from "react";
 import { createPortal } from "react-dom";
+import { boardProbe } from "./board-probe.ts";
 import { useCalls } from "./calls.ts";
 import styles from "./comments.module.css";
 import { type Anchor, ThingComments, type Thread } from "./contract.ts";
@@ -28,6 +30,7 @@ import { messages } from "./messages.ts";
 import type { PageButton, PageTool } from "./page-tools.ts";
 import { type Open, Panel } from "./panel.tsx";
 import { type Box, type Probe, probe, type Seen } from "./probe.ts";
+import { titleOf } from "./title.ts";
 
 const READ = ["threads"] as const;
 const NONE: readonly Thread[] = [];
@@ -45,6 +48,7 @@ const NOTHING: InPage = { boxes: {}, over: null, offer: undefined };
 export function Comments({ page, onButtons }: ComponentProps<PageTool>) {
 	const { workspace, thing, view } = page;
 	const { t } = useMessages(messages);
+	const text = useMessageText();
 	const narrow = useNarrowViewport();
 	const hold = useHeld(ThingComments, { workspace, thing }, READ);
 	const threads = hold.kind === "ready" ? hold.held.data.threads : NONE;
@@ -140,7 +144,9 @@ export function Comments({ page, onButtons }: ComponentProps<PageTool>) {
 					)
 				: element === null
 					? undefined
-					: probe(element, (seen) => heard(seen));
+					: isBoard(element)
+						? boardProbe(element, (seen) => heard(seen))
+						: probe(element, (seen) => heard(seen));
 		probed.current = own;
 		tell();
 		return () => {
@@ -206,21 +212,29 @@ export function Comments({ page, onButtons }: ComponentProps<PageTool>) {
 	if (!there || !on) return null;
 
 	const { boxes, over, offer } = inPage;
-	const frame = page.kind === "frame" ? page.page() : null;
+	const element = page.page();
+	/** What the page scrolls or moves in, and past whose edges no mark goes. */
+	const frame = page.kind === "frame" ? element : isBoard(element) ? element.parentElement : null;
 	const size: CSSProperties =
 		frame === null
 			? { inset: 0 }
 			: { left: frame.offsetLeft, top: frame.offsetTop, width: frame.offsetWidth, height: frame.offsetHeight };
 	/** Where a box of the view's is in the marks' own place over the page. */
 	const within = ({ x, y }: Box) => ({ left: x - (frame?.offsetLeft ?? 0), top: y - (frame?.offsetTop ?? 0) });
-	const mark = (box: Box, now: boolean) => (
-		<div
-			className={styles.mark}
-			data-now={now ? "" : undefined}
-			key={`${box.x}:${box.y}`}
-			style={{ ...within(box), width: box.w, height: box.h }}
-		/>
-	);
+	const mark = (box: Box, now: boolean) =>
+		// An empty spot has no size: a dot stands there until its comment has its number.
+		box.w === 0 ? (
+			now && fresh !== undefined ? (
+				<div className={styles.dot} key="spot" style={within(box)} />
+			) : null
+		) : (
+			<div
+				className={styles.mark}
+				data-now={now ? "" : undefined}
+				key={`${box.x}:${box.y}`}
+				style={{ ...within(box), width: box.w, height: box.h }}
+			/>
+		);
 	const at = opened === undefined ? undefined : (boxes[opened] ?? fresh?.boxes);
 	const offered = offer?.boxes.at(-1);
 	const isLost = (id: string) => boxes[id] === null;
@@ -255,7 +269,7 @@ export function Comments({ page, onButtons }: ComponentProps<PageTool>) {
 					return (
 						<button
 							aria-expanded={now}
-							aria-label={t("thread", said.length, anchor.quote || t("picture"))}
+							aria-label={t("thread", said.length, titleOf(anchor, text))}
 							className={styles.pin}
 							data-comments-place={id}
 							key={id}
@@ -290,6 +304,8 @@ export function Comments({ page, onButtons }: ComponentProps<PageTool>) {
 }
 
 const PIN = 20;
+
+const isBoard = (element: Element | null): element is Element & SVGSVGElement => element instanceof SVGSVGElement;
 
 type Pin = { readonly thread: Thread; readonly x: number; readonly y: number };
 

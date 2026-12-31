@@ -4,8 +4,8 @@
 	isolation: isolate;
 }
 
-/* The document's own Comment sends without a thread: this layer has its place. */
-[data-comments-over] [data-markdown-documents-comment] {
+/* A document's own Comment and a board's own Send to agent have no thread: this layer has their place. */
+[data-comments-over] :is([data-markdown-documents-comment], [data-canvas-send]) {
 	display: none;
 }
 
@@ -32,6 +32,15 @@
 
 .mark[data-now] {
 	background: color-mix(in srgb, var(--semantic-color-focus-ring) 26%, transparent);
+}
+
+.dot {
+	position: absolute;
+	inline-size: 12px;
+	block-size: 12px;
+	border-radius: 50%;
+	background: var(--semantic-color-background-fill-inverse);
+	translate: -50% -50%;
 }
 
 .pin {

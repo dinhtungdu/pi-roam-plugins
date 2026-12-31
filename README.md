@@ -10,12 +10,12 @@ version, changelog and tests.
 | [`coordinator`](packages/coordinator) | One chat that splits work into threads and shows how each is going. By Mario Zechner, adapted |
 | [`dictation`](packages/dictation) | Speak a message, or hold a voice chat with the agent. Voice mode is built on [Mario Zechner's](https://github.com/badlogic/pi-roam-voice) |
 | [`limits`](packages/limits) | Stops commands, models and tools that hang |
-| [`comments`](packages/comments) | Comments on any page or document, each a thread that Pi, Alfred or people answer |
+| [`comments`](packages/comments) | Comments on any page, document or board, each a thread that Pi, Alfred or people answer |
 | [`links`](packages/links) | A public link to a widget, for anyone, without a sign-in |
 | [`next`](packages/next) | Draws an arrow at the best thing to press next |
 | [`notes`](packages/notes) | Links an Obsidian note to a coordinator, project or session |
 | [`notify`](packages/notify) | Phone notifications when something needs you or is done |
-| [`page-bar`](packages/page-bar) | A row of icons on an open page or document: copy, download, and what other plugins add |
+| [`page-bar`](packages/page-bar) | A row of icons on an open page, document or board: copy, download, and what other plugins add |
 | [`orbs`](packages/orbs) | Starts a session in a fresh Amp Orb: Pi stays on this Mac, the work happens there |
 | [`replies`](packages/replies) | Suggested replies and actions above the message box. Inspired by [Amp](https://ampcode.com) |
 | [`selection`](packages/selection) | A menu on selected chat text: reply, quote, discuss, copy, link |

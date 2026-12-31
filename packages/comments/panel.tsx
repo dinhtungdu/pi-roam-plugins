@@ -5,7 +5,14 @@ import { IconButton, Tooltip } from "@earendil-works/elanor-react";
 import { type SessionId, sessionOf, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { PartyMention } from "@earendil-works/pi-roam/v1/mentions";
 import { ROOT_MAIN, SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
-import { CheckIcon, CloseIcon, HistoryIcon, useMessages, useWorkspace } from "@earendil-works/pi-roam/v1/web";
+import {
+	CheckIcon,
+	CloseIcon,
+	HistoryIcon,
+	useMessages,
+	useMessageText,
+	useWorkspace,
+} from "@earendil-works/pi-roam/v1/web";
 import { useMainConversation } from "@earendil-works/pi-roam/v1/web/sessions";
 import { SettingsDetailSheet } from "@earendil-works/pi-roam/v1/web/things";
 import { Composer, type ComposerHandle, type ComposerSegment } from "@earendil-works/pi-roam/v1/web/transcript";
@@ -15,8 +22,10 @@ import styles from "./comments.module.css";
 import type { Anchor, Message, Thread } from "./contract.ts";
 import { AgentFace, AuthorFace } from "./face.tsx";
 import { messages } from "./messages.ts";
+import { placeOf } from "./on-board.ts";
 import { mentionsOf, wordsOf } from "./parts.ts";
 import type { Box } from "./probe.ts";
+import { titleOf } from "./title.ts";
 
 export type Open =
 	| { readonly kind: "all" }
@@ -61,7 +70,8 @@ export function Panel({
 	const thread = open.kind === "thread" ? threads.find(({ id }) => id === open.id) : undefined;
 	const anchor = open.kind === "new" ? open.anchor : thread?.anchor;
 	const key = open.kind === "thread" ? open.id : open.kind === "new" ? open.key : "all";
-	const title = open.kind === "all" ? t("all") : anchor?.quote || t("picture");
+	const text = useMessageText();
+	const title = open.kind === "all" || anchor === undefined ? t("all") : titleOf(anchor, text);
 	const style = usePlace(view, boxes, key, sheet !== undefined);
 	const body = (
 		<section
@@ -192,6 +202,8 @@ function placeIn(view: HTMLElement, boxes: readonly Box[] | undefined): CSSPrope
 	return { left, bottom: at.height - first.y + APART + PIN, width, maxHeight: over };
 }
 
+const lostOf = (anchor: Anchor) => (placeOf(anchor) === undefined ? "lost" : "erased");
+
 function All({
 	threads,
 	isLost,
@@ -202,6 +214,7 @@ function All({
 	readonly onOpen: (open: Open) => void;
 }) {
 	const { t } = useMessages(messages);
+	const text = useMessageText();
 	const inOrder = useMemo(
 		() => [...threads].sort((a, b) => Number(a.done) - Number(b.done) || b.at - a.at),
 		[threads],
@@ -224,7 +237,7 @@ function All({
 							{first === undefined ? "" : wordsOf(first.parts).replace(/^@\S+\s+/, "")}
 						</span>
 						<span className={styles.rowOn}>
-							{[done ? t("isDone") : isLost(id) ? t("lost") : undefined, anchor.quote || t("picture")]
+							{[done ? t("isDone") : isLost(id) ? t(lostOf(anchor)) : undefined, titleOf(anchor, text)]
 								.filter(Boolean)
 								.join(" · ")}
 						</span>
@@ -245,7 +258,7 @@ function Said({ thread, lost }: { readonly thread: Thread; readonly lost: boolea
 	}, [count]);
 	return (
 		<div className={styles.said} data-comments-thread={thread.id} ref={list}>
-			{lost ? <p className={styles.note}>{t("lost")}</p> : null}
+			{lost ? <p className={styles.note}>{t(lostOf(thread.anchor))}</p> : null}
 			{thread.messages.map((message) => (
 				<One key={message.id} message={message} />
 			))}

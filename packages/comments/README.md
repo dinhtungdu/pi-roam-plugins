@@ -1,6 +1,6 @@
 # Comments
 
-Comments on any page or document, each a thread you can hand to an agent.
+Comments on any page, document or board, each a thread you can hand to an agent.
 
 ## Use
 
@@ -10,6 +10,8 @@ Comments on any page or document, each a thread you can hand to an agent.
   turns them off; so does the icon.
 - The box starts with **@pi**: the agent of the session the page is open in answers. Put **@Alfred** or another session there, and it answers
   instead. Take the name out, and it is a note to the people here. Files, dictation and other mentions work as in every message box of Pi's.
+- On a board, press a shape: the comment stays with it however it is moved or changed, until it is erased. An empty spot works too. The pen rests
+  meanwhile, and a drag or two fingers move the board.
 - Each comment is a thread of its own: reply, mark it as done, reopen it from **All comments**. Many can go on at once.
 - Whoever may open the page sees the threads, live, and writes under their own name. Asking an agent needs the right to write to it.
 - A comment follows its words or its part into a new version. What isn't there any more says so in **All comments**.
@@ -21,12 +23,15 @@ Nothing is in the page. A small probe (`probe.ts`) says which words are marked, 
 and the box are drawn over it. In a widget the bridge Pi gives every widget runs the probe (`frame-probe.ts`), so it works on any page, old or
 someone else's.
 
+A board has eyes of its own (`board-probe.ts`): a place there is a shape's id or a point (`on-board.ts`), and the agent is told which, as its board
+tools take it.
+
 A thread has a place, open or done, and the agents that haven't answered; a message has its author as Pi's server knows them, never as
 the page says (`store.ts`). A comment that asks an agent goes into its main conversation, in the person's name (`asking.ts`). It answers with
 the tool `tung__comments__thread__reply`, only where it was asked; if its run ends without that, its last words are the answer, and if it has none the thread says so (`worker.ts`).
 
 It needs Page bar, which gives it its button and tells it which pages are on the screen. Turning either off hides the threads and keeps them.
-Pi's own Comment on a document is hidden while this is on. An agent is drawn by its session's face (Studio's), or Pi's mark.
+Pi's own Comment on a document and Send to agent on a board are hidden while this is on. An agent is drawn by its session's face (Studio's), or Pi's mark.
 
 ## For other plugins
 

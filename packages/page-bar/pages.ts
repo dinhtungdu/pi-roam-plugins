@@ -10,13 +10,14 @@ export type Barred = Page & { readonly bar: HTMLElement };
 type Kind = { readonly view: string; readonly row?: string; readonly content: string };
 
 /**
- * Any plugin's view is one by carrying these marks (README, "For other plugins"); Pi's own two have none, so theirs are written here. The
+ * Any plugin's view is one by carrying these marks (README, "For other plugins"); Pi's own have none, so theirs are written here. The
  * first mark may hold the thing's id, where neither the tab nor the address says it.
  */
 const KINDS: readonly Kind[] = [
 	{ view: "data-page-view", row: "[data-page-row]", content: "[data-page-content]" },
 	{ view: "data-html-widgets-view", content: "iframe" },
 	{ view: "data-markdown-documents-view", content: "[data-markdown-documents-text]" },
+	{ view: "data-canvas", content: "[data-canvas-surface]" },
 ];
 const ISID = /^[0-9a-f]{8}-[0-9a-f-]{27}$/;
 

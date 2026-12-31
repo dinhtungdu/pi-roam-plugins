@@ -8,6 +8,9 @@ const WAIT = 3_000;
 export async function wordsIn({ kind, page }: Page): Promise<string> {
 	const element = page();
 	if (element === null) throw new Error("page-bar: no page there");
+	// A board has its words in the texts drawn on it.
+	if (!(element instanceof HTMLElement))
+		return [...(element as Element).querySelectorAll("foreignObject")].map((one) => one.textContent).join("\n");
 	if (kind === "text") return element.innerText.trim();
 	const frame = (element as HTMLIFrameElement).contentWindow;
 	const id = `page-bar-${crypto.randomUUID()}`;

@@ -14,6 +14,7 @@ import type { InputAuthor } from "@earendil-works/pi-roam/v1/harness";
 import { callerKey, SessionAccess } from "@earendil-works/pi-roam/v1/server";
 import { SessionControl } from "@earendil-works/pi-roam/v1/sessions";
 import { CommentEntry, type Message } from "./contract.ts";
+import { placeOf } from "./on-board.ts";
 import { mentionsOf, wordsOf } from "./parts.ts";
 import type { MessageRow, ThreadRow } from "./store.ts";
 import { REPLY } from "./told.ts";
@@ -64,7 +65,15 @@ const inside = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "
 /** What the agent reads of the comment. */
 export function toldOf({ workspace, thing, kind, name, thread, before, parts }: Commented): string {
 	const { anchor } = thread;
-	const where = anchor.kind === "words" ? "the marked words" : `a part of the page (${anchor.tag})`;
+	const spot = placeOf(anchor);
+	const where =
+		spot?.kind === "item"
+			? `the shape with id ${spot.id} on the board (${anchor.tag})`
+			: spot?.kind === "spot"
+				? `an empty spot of the board, at x ${spot.x}, y ${spot.y} in its units`
+				: anchor.kind === "words"
+					? "the marked words"
+					: `a part of the page (${anchor.tag})`;
 	return [
 		`<comment thread="${thread.id}" on="${attribute(name)}" kind="${attribute(kind)}" workspace="${workspace}" thing="${thing}">`,
 		`<place what="${attribute(where)}" under="${attribute(anchor.section)}" before="${attribute(anchor.before)}" after="${attribute(anchor.after)}">${inside(anchor.quote)}</place>`,

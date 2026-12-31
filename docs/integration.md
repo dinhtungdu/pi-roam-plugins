@@ -46,7 +46,7 @@ Only what the owner's README lists under "For other plugins". `test/apart.ts` ch
 | Studio | `ownFace`, `ownActs`, ids ending in `.every-page` | Assistants |
 | Notify | `SpeaksTo` | Assistants |
 | Assistants | `@Alfred`, a mention whose subject has his `session` | Comments, by its rule for any mention with a `session` |
-| Page bar | `data-page-view`, `data-page-row`, `data-page-content` for a kind's own view | Nobody yet; Pi's widgets and documents are known to it |
+| Page bar | `data-page-view`, `data-page-row`, `data-page-content` for a kind's own view | Nobody yet; Pi's widgets, documents and boards are known to it |
 | Page bar | `pageTool`; `PageFiles` for a kind as a file | Comments; nobody yet, widgets and documents are in it |
 | Links | `PublicViews` | Nobody yet; widgets' own view is in it |
 | Dictation | `BeginDictation` | Selection |

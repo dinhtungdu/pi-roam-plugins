@@ -6,6 +6,23 @@
 	align-items: center;
 	gap: 4px;
 	margin-inline-start: auto;
+	/* In sight also where the bar scrolls, as a board's does on a phone, over what goes under it. */
+	position: sticky;
+	z-index: 1;
+	isolation: isolate;
+	inset-inline-end: 0;
+	background: inherit;
+}
+
+/* Its ground goes on to the bar's end, and begins softly over what is cut off there. */
+.place::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	inset-block: 0;
+	inset-inline: -16px -8px;
+	background: inherit;
+	mask: linear-gradient(to right, transparent, black 16px);
 }
 
 .place .button {

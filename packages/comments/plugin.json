@@ -3,7 +3,7 @@
 	"name": "tung.comments",
 	"version": "0.1.0",
 	"title": "Comments",
-	"description": "Comments on any page or document, each a thread you can hand to an agent.",
+	"description": "Comments on any page, document or board, each a thread you can hand to an agent.",
 	"icon": "forum",
 	"requires": ["pi.mentions", "pi.sessions", "pi.things", "pi.transcript", "tung.page-bar"]
 }
