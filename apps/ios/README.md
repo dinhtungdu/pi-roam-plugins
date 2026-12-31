@@ -10,11 +10,14 @@ hands the sound to the page as its `getUserMedia` stream. iOS shows its own micr
 - The first start asks for Pi's address (`https://kitchen.tungdu.com` filled in). Change it with a long press on the app's
   icon (**Change address**); it is asked again when the page can't load. Only the origin is kept, so a sign-in link pasted
   there signs in once and isn't opened again. A link to Pi shared to the app opens in it.
-- Shared text and links (**Pi Roam** in the share sheet) open a full-height sheet in Studio's look over the app they came from:
-  what was shared on a card, a line of your own, **Send**, and it goes to Alfred (Assistants' share route, signed in as the page is: the app keeps its token) while you stay where you were.
+- Shared text and links (**Pi Roam** in the share sheet) open a sheet in Studio's look over the app they came from:
+  what was shared on a card right over the message box, a line of your own, **Send**, and it goes to Alfred (Assistants' share route, signed in as the page is: the app keeps its token) while you stay where you were.
+  The card is as tall as what was shared: a link is one row, long text grows it up to the sheet's bar, then scrolls. iOS
+  gives a share extension a full-height, opaque sheet of its own (the sharing app owns it), so the app behind can't show
+  through as it does on Android.
   Pictures and files, and the open button at the top right, go on to the app, where Alfred's popup takes them
   (`PiRoamApp.shared()`, with a `piroamshare` event, as on Android). Long-press the app's icon for **Alfred**.
-- **Add to Scratch** in that sheet puts the text, or the pictures and files, into Scratch's list on Pi
+- **Add to Scratch** (the round button beside the message box) puts the text, or the pictures and files, into Scratch's list on Pi
   (`packages/scratch`) and closes it. iOS gives an app one share entry, so this is a button in Pi Roam's sheet, where Android
   has an entry of its own. Long-press the app's icon for **Scratch** to open the list.
 - The keyboard comes without WebKit's form bar (previous, next, done) and, as Pi's fields have no autocorrect, without

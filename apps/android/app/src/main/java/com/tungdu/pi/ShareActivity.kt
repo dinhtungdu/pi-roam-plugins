@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
@@ -20,6 +21,7 @@ import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import java.net.HttpURLConnection
@@ -29,16 +31,22 @@ import org.json.JSONObject
 /**
  * What is shared from another app, as a sheet over it: a line to add, and Send sends it to Alfred (Assistants' share route)
  * while the person stays where they were. Pictures and files, and a link to Pi itself, go on to the app.
+ *
+ * The sheet is as tall as what was shared: a link is a row over the message box, long words grow it up to the status bar,
+ * then scroll. In Studio's look (`packages/studio/tokens.module.css`), as the iPhone's share sheet is.
  */
 class ShareActivity : Activity() {
     private val address get() = getSharedPreferences("pi", MODE_PRIVATE).getString("address", null)
         ?.let { Uri.parse(it) }?.let { "${it.scheme}://${it.authority}" }
 
     private val dark get() = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-    private val ink get() = if (dark) Color.WHITE else Color.parseColor("#111111")
-    private val faint get() = if (dark) Color.parseColor("#A0A0A0") else Color.parseColor("#6B6B6B")
-    private val sheetColor get() = if (dark) Color.parseColor("#1C1C1E") else Color.WHITE
-    private val cardColor get() = if (dark) Color.parseColor("#2C2C2E") else Color.parseColor("#F2F2F2")
+    // Studio's colours: the ground, the panes on it, ink, second ink and one hairline.
+    private fun pick(light: String, dark: String) = Color.parseColor(if (this.dark) dark else light)
+    private val ink get() = pick("#161615", "#F3F3F1")
+    private val faint get() = pick("#595955", "#A1A19D")
+    private val sheetColor get() = pick("#F1F1EF", "#0B0B0C")
+    private val cardColor get() = pick("#FFFFFF", "#151517")
+    private val hair get() = pick("#12161614", "#13FFFFFF")
 
     private lateinit var shared: String
     private lateinit var field: EditText
@@ -55,16 +63,17 @@ class ShareActivity : Activity() {
         if (address == null || files || (link != null && text == link && Uri.parse(link).host == home)) return toApp()
         shared = listOfNotNull(subject, text.takeIf { it.isNotEmpty() }).joinToString("\n")
         Shortcuts.offerAlfred(this)
-        setContentView(sheet(subject ?: link?.let { Uri.parse(it).host?.removePrefix("www.") }, text))
+        setContentView(sheet(subject ?: link?.let { Uri.parse(it).host?.removePrefix("www.") }, text, link))
         field.requestFocus()
     }
 
     private fun dp(value: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value.toFloat(), resources.displayMetrics).toInt()
 
-    private fun round(color: Int, radius: Int, top: Boolean = false) = GradientDrawable().apply {
+    private fun round(color: Int, radius: Int, top: Boolean = false, edge: Boolean = false) = GradientDrawable().apply {
         setColor(color)
         val r = dp(radius).toFloat()
         cornerRadii = if (top) floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f) else FloatArray(8) { r }
+        if (edge) setStroke(1, hair)
     }
 
     private fun icon(res: Int, tint: Int, size: Int, onClick: () -> Unit) = ImageButton(this).apply {
@@ -75,71 +84,71 @@ class ShareActivity : Activity() {
         setOnClickListener { onClick() }
     }
 
-    private fun sheet(title: String?, text: String): View {
+    private fun sheet(title: String?, text: String, link: String?): View {
         val root = FrameLayout(this)
         // A press above the sheet puts it away, as the share sheet's own do.
         root.setOnClickListener { finish() }
         val sheet = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = round(sheetColor, 24, top = true)
-            setPadding(dp(16), dp(8), dp(16), dp(12))
+            setPadding(dp(12), dp(4), dp(12), dp(8))
             isClickable = true
         }
         root.addView(sheet, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM))
         root.setOnApplyWindowInsetsListener { _, insets ->
             val bottom = insets.getInsets(WindowInsets.Type.ime() or WindowInsets.Type.navigationBars()).bottom
-            sheet.setPadding(dp(16), dp(8), dp(16), dp(12) + bottom)
+            sheet.setPadding(dp(12), dp(4), dp(12), dp(8) + bottom)
+            // Long words grow the sheet up to the status bar, and no further.
+            root.setPadding(0, insets.getInsets(WindowInsets.Type.statusBars()).top + dp(8), 0, 0)
             insets
         }
 
         val head = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        head.addView(icon(R.drawable.ic_close, ink, 44) { finish() })
+        head.addView(icon(R.drawable.ic_close, faint, 44) { finish() })
         head.addView(TextView(this).apply {
             this.text = "Alfred"
             setTextColor(ink)
-            textSize = 18f
+            textSize = 16f
+            typeface = Typeface.create(Typeface.DEFAULT, 600, false)
             gravity = Gravity.CENTER
         }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-        head.addView(icon(R.drawable.ic_open, ink, 44) { toApp() })
+        head.addView(icon(R.drawable.ic_open, faint, 44) { toApp() })
         sheet.addView(head)
 
         if (text.isNotEmpty()) {
-            val card = LinearLayout(this).apply {
-                gravity = Gravity.CENTER_VERTICAL
-                background = round(cardColor, 14)
-                setPadding(dp(14), dp(12), dp(14), dp(12))
-            }
-            card.addView(ImageView(this).apply {
+            val card = LinearLayout(this).apply { setPadding(dp(12), dp(12), dp(12), dp(12)) }
+            if (link != null) card.addView(ImageView(this).apply {
                 setImageResource(R.drawable.ic_link)
                 setColorFilter(faint)
-            }, LinearLayout.LayoutParams(dp(22), dp(22)).apply { marginEnd = dp(12) })
+            }, LinearLayout.LayoutParams(dp(20), dp(20)).apply { marginEnd = dp(12) })
             val words = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
             if (title != null) words.addView(TextView(this).apply {
                 this.text = title
                 setTextColor(ink)
-                textSize = 15f
+                textSize = 14f
+                typeface = Typeface.create(Typeface.DEFAULT, 500, false)
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
             })
             words.addView(TextView(this).apply {
                 this.text = text
                 setTextColor(faint)
-                textSize = 13f
-                maxLines = 3
-                ellipsize = TextUtils.TruncateAt.END
+                textSize = 14f
             })
             card.addView(words, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-            sheet.addView(card, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(12) })
+            // All of what was shared; with a weight, the card gives way when the sheet reaches the top, and scrolls.
+            val scroll = ScrollView(this).apply {
+                background = round(cardColor, 14, edge = true)
+                clipToOutline = true
+            }
+            scroll.addView(card)
+            sheet.addView(scroll, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, 1f).apply { topMargin = dp(4) })
         }
 
         val box = LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
-            background = GradientDrawable().apply {
-                setColor(sheetColor)
-                cornerRadius = dp(24).toFloat()
-                setStroke(dp(1), if (dark) Color.parseColor("#3A3A3C") else Color.parseColor("#DDDDDD"))
-            }
-            setPadding(dp(16), dp(4), dp(6), dp(4))
+            background = round(cardColor, 20, edge = true)
+            setPadding(dp(12), dp(6), dp(6), dp(6))
         }
         field = EditText(this).apply {
             hint = "Message"
@@ -153,12 +162,12 @@ class ShareActivity : Activity() {
         box.addView(field, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         send = ImageButton(this).apply {
             setImageResource(R.drawable.ic_send)
-            setColorFilter(if (dark) Color.BLACK else Color.WHITE)
-            background = round(ink, 20)
+            setColorFilter(pick("#FFFFFF", "#161615"))
+            background = round(ink, 18)
             setOnClickListener { send() }
         }
-        box.addView(send, LinearLayout.LayoutParams(dp(40), dp(40)))
-        sheet.addView(box, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(12) })
+        box.addView(send, LinearLayout.LayoutParams(dp(36), dp(36)))
+        sheet.addView(box, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(8) })
         return root
     }
 

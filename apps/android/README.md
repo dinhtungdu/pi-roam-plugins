@@ -10,8 +10,9 @@ once Android's microphone permission is.
 
 - The first start asks for Pi's address (`https://kitchen.tungdu.com` filled in). Change it by long-pressing the app's icon
   (**Change address**); it is asked again when the page can't load. A link to Pi shared to the app, such as a sign-in link, opens in it.
-- Shared text and links (**Alfred** in the share sheet's first row, or **Pi Roam**) open a sheet over the app they came from:
-  add a line, Send, and it goes to Alfred (Assistants' share route, signed in as the page is: the app keeps its token) while you stay where you
+- Shared text and links (**Alfred** in the share sheet's first row, or **Pi Roam**) open a sheet in Studio's look over the app they came from,
+  as tall as what was shared: a link is one row over the message box, long text grows it up to the status bar, then
+  scrolls. Add a line, Send, and it goes to Alfred (Assistants' share route, signed in as the page is: the app keeps its token) while you stay where you
   were. Pictures and files, and the sheet's open button, go on to the app, where Alfred's popup takes them
   (`PiRoamApp.shared()`, with a `piroamshare` event). Long-press the app's icon for **Alfred** to send him a line from anywhere.
 - **Scratch** in the share sheet puts text, links, pictures and files straight into Scratch's list on Pi

@@ -16,12 +16,16 @@ final class ShareController: UIViewController, UITextViewDelegate {
     private var ready = false
     private var sending = false { didSet { update() } }
 
-    private let card = UIStackView()
+    private let card = UIView()
+    private let lead = UIStackView()
+    private let heading = UILabel()
+    private let body = UITextView()
     private let field = UITextView()
     private let placeholder = UILabel()
     private let send = UIButton(type: .system)
     private let scratch = UIButton(type: .system)
     private var fieldHeight: NSLayoutConstraint!
+    private var bodyHeight: NSLayoutConstraint!
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -34,6 +38,14 @@ final class ShareController: UIViewController, UITextViewDelegate {
         field.becomeFirstResponder()
     }
 
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        // The card is as tall as what was shared; when that is more than the sheet holds, it stops under the bar and the words
+        // scroll.
+        let height = body.sizeThatFits(CGSize(width: body.bounds.width, height: .greatestFiniteMagnitude)).height
+        if body.bounds.width > 0, abs(bodyHeight.constant - height) > 0.5 { bodyHeight.constant = height }
+    }
+
     override func traitCollectionDidChange(_ previous: UITraitCollection?) {
         super.traitCollectionDidChange(previous)
         // Layers don't follow light and dark by themselves.
@@ -42,40 +54,52 @@ final class ShareController: UIViewController, UITextViewDelegate {
 
     // MARK: The sheet
 
-    /// Studio's look (`packages/studio/tokens.module.css`, `docs/look.md`): the grey ground with white panes on it, ink and
-    /// second ink, one hairline for an edge, thin quiet icons, and Send the one ink button. Close, the name and open stand in the
-    /// bar; what was shared is a pane under it; Add to Scratch and the message box sit over the keyboard.
+    /// Studio's look (`packages/studio/tokens.module.css`, `docs/look.md`). iOS gives a share extension a full-height sheet of
+    /// its own and no say in its size, so what was shared sits as a card right over the message box, as tall as it is: a link is
+    /// a row by your thumb, long words grow it up to the bar, then scroll. Close, the name and open stand in the bar; Add to
+    /// Scratch is the round button beside the box, and Send the one ink button.
     private func build() {
         view.backgroundColor = Look.ground
-        let head = UIStackView(arrangedSubviews: [
+        let bar = UIStackView(arrangedSubviews: [
             icon("xmark", action: #selector(cancel), label: "Close"),
             title("Alfred"),
             icon("arrow.up.forward.app", action: #selector(openInApp), label: "Open in Pi Roam"),
         ])
-        head.alignment = .center
-
-        card.axis = .horizontal
-        card.alignment = .top
-        card.spacing = 12
-        card.isLayoutMarginsRelativeArrangement = true
-        card.directionalLayoutMargins = .init(top: 12, leading: 12, bottom: 12, trailing: 12)
+        bar.alignment = .center
         card.backgroundColor = Look.pane
         card.layer.cornerRadius = 14
         card.layer.borderWidth = 1
         card.layer.borderColor = Look.hair.cgColor
-        card.isHidden = true
 
-        // A quiet button: second fill, a word and its thin icon, 8 corner, 36 high.
-        var pill = UIButton.Configuration.filled()
-        pill.attributedTitle = AttributedString("Add to Scratch", attributes: .init([.font: UIFont.systemFont(ofSize: 14, weight: .medium)]))
-        pill.image = UIImage(systemName: "tray.and.arrow.down", withConfiguration: UIImage.SymbolConfiguration(pointSize: 14, weight: .light))
-        pill.imagePadding = 6
-        pill.background.cornerRadius = 8
-        pill.cornerStyle = .fixed
-        pill.baseBackgroundColor = Look.fill
-        pill.baseForegroundColor = Look.ink
-        pill.contentInsets = .init(top: 9, leading: 12, bottom: 9, trailing: 12)
-        scratch.configuration = pill
+        lead.spacing = 6
+        lead.alignment = .center
+        heading.font = .systemFont(ofSize: 14, weight: .medium)
+        heading.textColor = Look.ink
+        heading.setContentCompressionResistancePriority(.required, for: .vertical)
+        body.font = .systemFont(ofSize: 14)
+        body.textColor = Look.second
+        body.backgroundColor = .clear
+        body.isEditable = false
+        body.textContainerInset = .zero
+        body.textContainer.lineFragmentPadding = 0
+        body.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
+        bodyHeight = body.heightAnchor.constraint(equalToConstant: 20)
+        bodyHeight.priority = .defaultHigh - 1
+        let words = UIStackView(arrangedSubviews: [heading, body])
+        words.axis = .vertical
+        words.spacing = 2
+        let head = UIStackView(arrangedSubviews: [lead, words])
+        head.spacing = 12
+        head.alignment = .top
+        head.isLayoutMarginsRelativeArrangement = true
+        head.directionalLayoutMargins = .init(top: 12, leading: 12, bottom: 12, trailing: 12)
+
+        // Add to Scratch: a round, quiet button beside the box, as Pi's pill buttons are.
+        scratch.setImage(UIImage(systemName: "tray.and.arrow.down", withConfiguration: UIImage.SymbolConfiguration(pointSize: 16, weight: .light)), for: .normal)
+        scratch.tintColor = Look.second
+        scratch.backgroundColor = Look.pane
+        scratch.layer.cornerRadius = 20
+        scratch.accessibilityLabel = "Add to Scratch"
         scratch.addTarget(self, action: #selector(toScratch), for: .touchUpInside)
 
         // The field a person writes in: a pane with a 20 corner, as Pi's message box under Studio.
@@ -100,33 +124,33 @@ final class ShareController: UIViewController, UITextViewDelegate {
         send.layer.cornerRadius = 18
         send.accessibilityLabel = "Send"
         send.addTarget(self, action: #selector(sendToAlfred), for: .touchUpInside)
-        for each in [field, placeholder, send] {
-            box.addSubview(each)
-            each.translatesAutoresizingMaskIntoConstraints = false
-        }
         fieldHeight = field.heightAnchor.constraint(equalToConstant: 48)
 
-        let top = UIStackView(arrangedSubviews: [head, card])
-        top.axis = .vertical
-        top.spacing = 8
-        let foot = UIStackView(arrangedSubviews: [scratch, box])
-        foot.axis = .vertical
-        foot.alignment = .leading
-        foot.spacing = 8
-        for each in [top, foot] {
-            view.addSubview(each)
-            each.translatesAutoresizingMaskIntoConstraints = false
-        }
+        card.addSubview(head)
+        for each in [bar, card, scratch, box] { view.addSubview(each) }
+        for each in [field, placeholder, send] { box.addSubview(each) }
+        for each in [bar, card, head, scratch, box, field, placeholder, send] { each.translatesAutoresizingMaskIntoConstraints = false }
 
         NSLayoutConstraint.activate([
-            top.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 8),
-            top.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 12),
-            top.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -12),
-            foot.topAnchor.constraint(greaterThanOrEqualTo: top.bottomAnchor, constant: 16),
-            foot.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 12),
-            foot.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -12),
-            foot.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor, constant: -8),
-            box.widthAnchor.constraint(equalTo: foot.widthAnchor),
+            bar.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 8),
+            bar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 4),
+            bar.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -4),
+            card.topAnchor.constraint(greaterThanOrEqualTo: bar.bottomAnchor, constant: 8),
+            card.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 12),
+            card.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -12),
+            card.bottomAnchor.constraint(equalTo: box.topAnchor, constant: -8),
+            head.topAnchor.constraint(equalTo: card.topAnchor),
+            head.leadingAnchor.constraint(equalTo: card.leadingAnchor),
+            head.trailingAnchor.constraint(equalTo: card.trailingAnchor),
+            head.bottomAnchor.constraint(equalTo: card.bottomAnchor),
+            bodyHeight,
+            box.leadingAnchor.constraint(equalTo: scratch.trailingAnchor, constant: 8),
+            box.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -12),
+            box.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor, constant: -8),
+            scratch.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 12),
+            scratch.bottomAnchor.constraint(equalTo: box.bottomAnchor, constant: -4),
+            scratch.widthAnchor.constraint(equalToConstant: 40),
+            scratch.heightAnchor.constraint(equalToConstant: 40),
             field.topAnchor.constraint(equalTo: box.topAnchor),
             field.bottomAnchor.constraint(equalTo: box.bottomAnchor),
             field.leadingAnchor.constraint(equalTo: box.leadingAnchor, constant: 12),
@@ -139,19 +163,8 @@ final class ShareController: UIViewController, UITextViewDelegate {
             send.trailingAnchor.constraint(equalTo: box.trailingAnchor, constant: -6),
             send.bottomAnchor.constraint(equalTo: box.bottomAnchor, constant: -6),
         ])
+        card.isHidden = true
         update()
-    }
-
-    /// A bar icon: thin, in second ink, no background, 44 to press.
-    private func icon(_ symbol: String, action: Selector, label: String) -> UIButton {
-        let button = UIButton(type: .system)
-        button.setImage(UIImage(systemName: symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .light)), for: .normal)
-        button.tintColor = Look.second
-        button.accessibilityLabel = label
-        button.addTarget(self, action: action, for: .touchUpInside)
-        button.widthAnchor.constraint(equalToConstant: 44).isActive = true
-        button.heightAnchor.constraint(equalToConstant: 44).isActive = true
-        return button
     }
 
     /// A page's name in the bar: 16, 600.
@@ -164,45 +177,45 @@ final class ShareController: UIViewController, UITextViewDelegate {
         return label
     }
 
-    /// What was shared, as Android's sheet shows it: a mark, a name and a few lines, or the pictures.
+    /// A bar icon: thin, in second ink, no background, 44 to press.
+    private func icon(_ symbol: String, action: Selector, label: String) -> UIButton {
+        let button = UIButton(type: .system)
+        button.setImage(UIImage(systemName: symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: .light)), for: .normal)
+        button.tintColor = Look.second
+        button.accessibilityLabel = label
+        button.addTarget(self, action: action, for: .touchUpInside)
+        button.widthAnchor.constraint(equalToConstant: 44).isActive = true
+        button.heightAnchor.constraint(equalToConstant: 44).isActive = true
+        return button
+    }
+
+    /// What was shared, as Android's sheet shows it: a mark and the words, or the pictures. A link's host names it.
     private func fillCard() {
-        card.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        let words = UIStackView()
-        words.axis = .vertical
-        words.spacing = 2
-        let heading = UILabel()
-        heading.font = .systemFont(ofSize: 14, weight: .medium)
-        heading.textColor = Look.ink
-        let lines = UILabel()
-        lines.font = .systemFont(ofSize: 14)
-        lines.textColor = Look.second
-        lines.numberOfLines = 3
+        lead.arrangedSubviews.forEach { $0.removeFromSuperview() }
         if !files.isEmpty {
             for picture in pictures.prefix(3) {
                 let image = UIImageView(image: picture)
                 image.contentMode = .scaleAspectFill
                 image.clipsToBounds = true
                 image.layer.cornerRadius = 8
-                image.widthAnchor.constraint(equalToConstant: 44).isActive = true
-                image.heightAnchor.constraint(equalToConstant: 44).isActive = true
-                card.addArrangedSubview(image)
+                image.widthAnchor.constraint(equalToConstant: 36).isActive = true
+                image.heightAnchor.constraint(equalToConstant: 36).isActive = true
+                lead.addArrangedSubview(image)
             }
-            if pictures.isEmpty { card.addArrangedSubview(mark("doc")) }
+            if pictures.isEmpty { lead.addArrangedSubview(mark("doc")) }
             let allPictures = pictures.count == files.count
             heading.text = files.count == 1 ? files[0]["name"] : "\(files.count) \(allPictures ? "pictures" : "files")"
-            lines.text = shared.isEmpty ? nil : shared
         } else {
-            card.addArrangedSubview(mark(link == nil ? "text.quote" : "link"))
+            lead.addArrangedSubview(mark(link == nil ? "text.quote" : "link"))
             heading.text = link?.host?.replacingOccurrences(of: "www.", with: "")
-            lines.text = shared
         }
+        body.text = shared
         heading.isHidden = heading.text == nil
-        lines.isHidden = lines.text?.isEmpty ?? true
-        words.addArrangedSubview(heading)
-        words.addArrangedSubview(lines)
-        card.addArrangedSubview(words)
-        card.alignment = pictures.isEmpty ? .top : .center
+        body.isHidden = shared.isEmpty
+        // A name alone stands in the middle of the pictures; words start at the top, beside the mark.
+        (lead.superview as? UIStackView)?.alignment = body.isHidden ? .center : .top
         card.isHidden = files.isEmpty && shared.isEmpty
+        view.setNeedsLayout()
     }
 
     private func mark(_ symbol: String) -> UIImageView {
