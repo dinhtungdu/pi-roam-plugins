@@ -26,9 +26,9 @@ it("goes round Pi by its apps and by what needs the person, on a desktop", { ski
 	const { page, made } = await open(DESKTOP);
 	const { browser } = page;
 	try {
-		// The apps are there by name, whatever the page.
+		// The apps are there by their icons, named for whoever can't see them, whatever the page.
 		const names = () =>
-			browser.evaluate<string[]>(`[...document.querySelectorAll("[data-studio-app]")].map((a) => a.textContent)`);
+			browser.evaluate<string[]>(`[...document.querySelectorAll("[data-studio-app]")].map((a) => a.ariaLabel)`);
 		assert.deepEqual(await names(), ["Home", "Coding", "Tutor"]);
 
 		// Home, by its name: the session answers meanwhile, and stands first there.

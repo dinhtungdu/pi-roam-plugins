@@ -15,7 +15,7 @@ const PI = await realpath(
 );
 
 /** Studio's own: told to other plugins (README), or set and read in one part of it, as `done.tsx` does. */
-const MINE = /^data-(studio-|tung-done|(quiet-(line|turn|keeps|steps|earlier)|on|crowded|mood|in-use|still)$)/;
+const MINE = /^data-(studio-|tung-done|(quiet-(line|turn|keeps|steps|earlier)|on|mood|in-use|still)$)/;
 
 /** The files under `folder` that end so, with what is in them. */
 async function filesOf(folder: string, ends: RegExp): Promise<readonly (readonly [path: string, text: string])[]> {

@@ -14,9 +14,11 @@
 	border-radius: var(--studio-corner);
 	background: light-dark(rgb(22 22 20 / 0.075), rgb(255 255 255 / 0.11));
 	opacity: 0;
-	transform-origin: 0 0;
-	/* Where it stands glides by transform alone (`lifted.ts`). */
-	transition: opacity var(--studio-quick);
+	/* Every tab is as wide, so the card glides by transform alone, which the browser draws also while the page that
+	 * opens keeps it busy. */
+	transition:
+		transform var(--studio-glide),
+		opacity var(--studio-quick);
 }
 
 .lifted[data-on] {
@@ -24,28 +26,13 @@
 }
 
 .app {
-	display: inline-flex;
-	align-items: center;
-	block-size: 28px;
-	padding-inline: 12px;
-	border-radius: var(--studio-corner);
-	color: var(--semantic-color-text-secondary);
-	font: 500 var(--studio-text) / 18px var(--semantic-font-family-ui);
-	letter-spacing: -0.006em;
-	text-decoration: none;
-	white-space: nowrap;
-	transition: color var(--studio-quick);
-}
-
-/* A name closed is still read out. The tabs glide to where they stand by transform alone (`lifted.ts`). */
-.app > span {
 	display: grid;
-	grid-template-columns: 1fr;
-}
-
-.app > span > span {
-	min-inline-size: 0;
-	overflow: hidden;
+	place-items: center;
+	inline-size: 32px;
+	block-size: 28px;
+	border-radius: var(--studio-corner);
+	color: var(--semantic-color-icon-secondary);
+	transition: color var(--studio-quick);
 }
 
 .app:is(:hover, [aria-current]) {
@@ -59,31 +46,11 @@
 }
 
 .app > svg {
-	display: none;
 	inline-size: 16px;
 	block-size: 16px;
 }
 
-/* Many apps: their icons, and the name of the one in use. An icon alone takes as much room as one of what is no app's, so
- * all of them stand at the same pitch. */
-.apps[data-crowded] .app > svg {
-	display: block;
-}
-
-.apps[data-crowded] .app:not([aria-current]) {
-	padding-inline: 8px;
-}
-
-.apps[data-crowded] .app:not([aria-current]) > span {
-	grid-template-columns: 0fr;
-	opacity: 0;
-}
-
-.apps[data-crowded] .app[aria-current] {
-	gap: 6px;
-}
-
-/* What is no app's stands after them: its icon alone, as it is the same two on every page. */
+/* What is no app's stands after them, as an app does: its icon alone. */
 .global {
 	position: relative;
 	display: grid;
@@ -93,10 +60,6 @@
 	border-radius: var(--studio-corner);
 	color: var(--semantic-color-icon-secondary);
 	transition: color var(--studio-quick);
-}
-
-.apps:not([data-crowded]) .app + .global {
-	margin-inline-start: 6px;
 }
 
 .global > svg {
@@ -182,22 +145,6 @@
 
 	:root [data-title-bar] [data-account] {
 		flex: none;
-	}
-}
-
-/* A phone on its side: the session's name needs the room more than the app in use, which its ground tells. */
-@media (48rem <= width < 60rem) {
-	.apps[data-crowded] .app[aria-current] {
-		padding-inline: 8px;
-	}
-
-	.apps[data-crowded] .app[aria-current] {
-		gap: 0;
-	}
-
-	.apps[data-crowded] .app[aria-current] > span {
-		grid-template-columns: 0fr;
-		opacity: 0;
 	}
 }
 

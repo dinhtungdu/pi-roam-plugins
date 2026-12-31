@@ -378,7 +378,7 @@ it("keeps all of the bar in a turned phone's window and in a tablet's", { skip: 
 		await browser.wait(`document.querySelector("[data-studio-needs]") !== null`);
 		for (const width of [768, 932, 1024, 1180]) {
 			await browser.size({ width, height: 420, phone: false });
-			await browser.wait(`document.querySelector("[data-studio-apps][data-crowded]") !== null`);
+			await browser.wait(`document.querySelector("[data-studio-apps]") !== null`);
 			const ends =
 				await browser.evaluate<number>(`Math.max(...[...document.querySelectorAll("[data-frame] > header :is(a, button)")]
 				.map((each) => each.getBoundingClientRect().right))`);

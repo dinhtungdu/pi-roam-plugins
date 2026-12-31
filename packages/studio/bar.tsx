@@ -1,4 +1,4 @@
-// The title bar's end, the same on every page: who needs the person, the apps by name, what is no app's (`globals.ts`)
+// The title bar's end, the same on every page: who needs the person, the apps by their icons, what is no app's (`globals.ts`)
 // and the account. Pi's own bar draws the rest. A phone has the apps at its foot (`dock.tsx`).
 import { useCommand, useLinkHref, useLinks, useMessages, useNarrowViewport } from "@earendil-works/pi-roam/v1/web";
 import {
@@ -7,7 +7,7 @@ import {
 	type TitleBarViewProps,
 	useSharedPhoneBar,
 } from "@earendil-works/pi-roam/v1/web/chrome";
-import { Fragment, useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import { Fragment, useLayoutEffect, useRef } from "react";
 import { moodOf, type SessionRow, useAwake } from "./awake.ts";
 import styles from "./bar.module.css";
 import { GoHome, NextWaiting } from "./commands.ts";
@@ -98,22 +98,6 @@ function PageName() {
 	return name === undefined ? null : <TitleBarTitle title={<span className={styles.page}>{name.title}</span>} />;
 }
 
-/** More than these by name would crowd the tabs beside them: then only the one in use says its name. */
-const NAMED = 4;
-/** As these few would in a window no wider than this, a tablet's or a turned phone's: the last of the bar was cut off. */
-const TIGHT = "(width < 76rem)";
-
-function useTight(): boolean {
-	return useSyncExternalStore(
-		(tell) => {
-			const asked = matchMedia(TIGHT);
-			asked.addEventListener("change", tell);
-			return () => asked.removeEventListener("change", tell);
-		},
-		() => matchMedia(TIGHT).matches,
-	);
-}
-
 function AppTabs() {
 	const { t } = useMessages(messages);
 	const { apps, toggle } = useSwitch();
@@ -122,31 +106,22 @@ function AppTabs() {
 	const list = useRef<HTMLElement>(null);
 	const card = useRef<HTMLSpanElement>(null);
 	const now = apps.find((app) => app.now)?.id ?? globals.find((each) => each.now)?.id;
-	const crowded = useTight() || apps.length > NAMED;
-	useLifted(list, card, `${now} ${apps.length} ${globals.length} ${crowded}`);
+	useLifted(list, card, `${now} ${apps.length} ${globals.length}`);
 	useCommand(GoHome, toggle);
 	return (
-		<nav
-			aria-label={t("apps")}
-			className={styles.apps}
-			data-crowded={crowded ? "" : undefined}
-			data-studio-apps=""
-			ref={list}
-		>
+		<nav aria-label={t("apps")} className={styles.apps} data-studio-apps="" ref={list}>
 			<span aria-hidden="true" className={styles.lifted} ref={card} />
 			{apps.map(({ id, title, Icon, href, now }) => (
 				<a
 					aria-current={now ? "page" : undefined}
+					aria-label={title}
 					className={styles.app}
 					data-studio-app={id}
 					href={href}
 					key={id}
-					title={crowded ? title : undefined}
+					title={title}
 				>
 					<Icon />
-					<span>
-						<span>{title}</span>
-					</span>
 				</a>
 			))}
 			{globals.map(({ id, title, label, waiting, Icon, path, now }) => (

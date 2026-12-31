@@ -93,7 +93,7 @@ it("keeps the session's name to read on a phone's side", { skip: BROWSER_SKIP },
 		await page.open(`/at/w/${made.quiet}?app=${CodingApp}`);
 		await browser.wait(`document.querySelector("[data-studio-needs]") !== null`);
 		await browser.size({ width: 780, height: 400, phone: false });
-		await browser.wait(`document.querySelector("[data-studio-apps][data-crowded]") !== null`);
+		await browser.wait(`document.querySelector("[data-studio-apps]") !== null`);
 		await browser.wait(`document.querySelector("[data-studio-title]").getBoundingClientRect().width >= 80`);
 	} finally {
 		await page.close(context);
