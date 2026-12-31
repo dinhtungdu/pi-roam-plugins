@@ -62,7 +62,7 @@ export const VoiceMode = dictationPlugin.remote("voice-mode", {
 export const VOICES = ["F1", "F2", "F3", "F4", "F5", "M1", "M2", "M3", "M4", "M5"] as const;
 export const voiceId = (voice: string) => `supertonic-${voice}`;
 export const SPEEDS = [0.9, 1.05, 1.2, 1.35, 1.5] as const;
-export const PAUSES = [0.8, 1.2, 1.5, 2] as const;
+export const PAUSES = [0.8, 1, 1.2, 1.5, 2] as const;
 
 export const VoicePreference = dictationPlugin.preference<string>("voice", {
 	version: 1,
@@ -78,7 +78,7 @@ export const SpeedPreference = dictationPlugin.preference<number>("voice-speed",
 export const PausePreference = dictationPlugin.preference<number>("voice-pause", {
 	version: 1,
 	schema: num({ min: 0.5, max: 2 }),
-	default: 1.5,
+	default: 1,
 });
 
 /** `WS <ROOM_PATH>/<session>/<conversation>`: a person's voice room, by `roomUrl`. */

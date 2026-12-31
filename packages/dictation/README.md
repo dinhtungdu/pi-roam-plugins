@@ -35,7 +35,7 @@ What to expect:
 Hold the microphone for half a second in a chat. It turns into five bars of how loud it is just now, a dot each while it's
 quiet. A rising chime says it is on, a falling one that it is off, also when it ends by itself.
 
-- **Talk.** After a 1.5 second pause, your words are sent and the answer is read aloud. You can mix English and Vietnamese.
+- **Talk.** After a 1 second pause, your words are sent and the answer is read aloud. You can mix English and Vietnamese.
 - **Interrupt** by talking over the answer. This also stops the agent. Saying "stop" does the same and sends nothing.
 - **Type** and send as usual while it is on.
 - **Press the waveform** to end it. While an answer is being read, the first press only stops the reading.
