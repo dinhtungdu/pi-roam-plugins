@@ -42,6 +42,14 @@
 		z-index: 2;
 	}
 
+	/* One opened from anywhere else while the list shows (a session's name in the bar, a message's menu, a question)
+	 * is a portal of its own, a static box in the body that the page's raised one painted over: it stands over the
+	 * page too, and only the list's own drawer stays under it. Its fixed viewport lays out by this box. */
+	:root[data-studio-list-shown] body > [data-base-ui-portal]:not(:has([data-coding-drawer-kept])) {
+		position: relative;
+		z-index: 2;
+	}
+
 	/* A tap on the pane meanwhile closes the list (`slide.ts`). */
 	:root[data-studio-list-shown] [data-frame] > main {
 		overflow: clip;

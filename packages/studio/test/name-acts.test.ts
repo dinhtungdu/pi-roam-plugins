@@ -217,6 +217,30 @@ for (const viewport of [PHONE, DESKTOP]) {
 	);
 }
 
+it("stands over the list of sessions it is opened on", { skip: BROWSER_SKIP }, () =>
+	walk(PHONE, async (page) => {
+		const { browser } = page;
+		// A window that fits a phone's layout and still leaves the page beside the list: the sheet's middle lies over the page.
+		await browser.size({ width: 740, height: 900, phone: false });
+		// The list shows, and the page lies over it.
+		await browser.click("[data-coding-rail-open]");
+		await browser.wait(
+			`${there("[data-coding-drawer]")} && document.documentElement.hasAttribute("data-studio-list-shown")`,
+		);
+		await browser.settled("[data-coding-drawer]");
+		await press(page, PHONE, act("pi.coding.archive"));
+		// What is in the middle of the sheet is the sheet: not the page over it.
+		const seen = await browser.evaluate(`(() => {
+			const sheet = document.querySelector("[data-studio-acts]")?.closest('[role="dialog"]');
+			const box = sheet?.getBoundingClientRect();
+			if (box === undefined) return "none";
+			const on = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+			return on !== null && sheet.contains(on) ? "sheet" : "other";
+		})()`);
+		assert.equal(seen, "sheet");
+	}),
+);
+
 it("pins it where it is pressed", { skip: BROWSER_SKIP }, () =>
 	walk(PHONE, async (page, made) => {
 		const { browser } = page;
