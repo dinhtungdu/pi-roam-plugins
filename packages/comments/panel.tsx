@@ -1,7 +1,7 @@
 // What is open over the page: a thread at its place, a new one, or the list of all. Beside the place where there is room, from the
 // bottom of the screen on a phone.
 import { Markdown } from "@earendil-works/elanor-markdown/react";
-import { IconButton, Tooltip } from "@earendil-works/elanor-react";
+import { Composer as ElanorComposer, IconButton, Tooltip } from "@earendil-works/elanor-react";
 import { type SessionId, sessionOf, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { PartyMention } from "@earendil-works/pi-roam/v1/mentions";
 import { ROOT_MAIN, SessionMention, SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
@@ -16,14 +16,25 @@ import {
 import { useMainConversation } from "@earendil-works/pi-roam/v1/web/sessions";
 import { SettingsDetailSheet } from "@earendil-works/pi-roam/v1/web/things";
 import { Composer, type ComposerHandle, type ComposerSegment } from "@earendil-works/pi-roam/v1/web/transcript";
-import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+	type CSSProperties,
+	type ReactNode,
+	useEffect,
+	useEffectEvent,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import type { Calls } from "./calls.ts";
 import styles from "./comments.module.css";
 import type { Anchor, Message, Thread } from "./contract.ts";
 import { AgentFace, AuthorFace } from "./face.tsx";
+import { MentionAssistant } from "./mention-him.ts";
 import { messages } from "./messages.ts";
+import { authorName, type NameOf, useAgentNames, wordsFor } from "./names.ts";
 import { placeOf } from "./on-board.ts";
-import { mentionsOf, wordsOf } from "./parts.ts";
+import { askedIn, mentionsOf } from "./parts.ts";
 import type { Box } from "./probe.ts";
 import { titleOf } from "./title.ts";
 
@@ -67,6 +78,7 @@ export function Panel({
 	readonly onClose: () => void;
 }) {
 	const { t } = useMessages(messages);
+	const { nameOf, known } = useAgentNames(threads, workspace);
 	const thread = open.kind === "thread" ? threads.find(({ id }) => id === open.id) : undefined;
 	const anchor = open.kind === "new" ? open.anchor : thread?.anchor;
 	const key = open.kind === "thread" ? open.id : open.kind === "new" ? open.key : "all";
@@ -101,13 +113,18 @@ export function Panel({
 					<CloseIcon />
 				</HeadButton>
 			</header>
-			{open.kind === "all" ? <All isLost={isLost} onOpen={onOpen} threads={threads} /> : null}
-			{thread === undefined ? null : <Said lost={isLost(thread.id)} thread={thread} />}
-			{open.kind === "all" || calls === undefined || (open.kind === "thread" && thread === undefined) ? null : (
+			{open.kind === "all" ? <All isLost={isLost} nameOf={nameOf} onOpen={onOpen} threads={threads} /> : null}
+			{thread === undefined ? null : <Said lost={isLost(thread.id)} nameOf={nameOf} thread={thread} />}
+			{open.kind === "all" ||
+			calls === undefined ||
+			!known ||
+			(open.kind === "thread" && thread === undefined) ? null : (
 				<Writing
 					asks={thread}
-					draft={`tung.comments/${key}`}
+					// By where it is written too: "@pi" there is another one.
+					draft={`tung.comments/${workspace}/${key}`}
 					key={key}
+					nameOf={nameOf}
 					send={async (parts, context) => {
 						if (open.kind === "new")
 							onOpen({ kind: "thread", id: await calls.start(open.anchor, parts, context) });
@@ -207,10 +224,12 @@ const lostOf = (anchor: Anchor) => (placeOf(anchor) === undefined ? "lost" : "er
 function All({
 	threads,
 	isLost,
+	nameOf,
 	onOpen,
 }: {
 	readonly threads: readonly Thread[];
 	readonly isLost: (id: string) => boolean;
+	readonly nameOf: NameOf;
 	readonly onOpen: (open: Open) => void;
 }) {
 	const { t } = useMessages(messages);
@@ -233,12 +252,10 @@ function All({
 						onClick={() => onOpen({ kind: "thread", id })}
 						type="button"
 					>
-						<span className={styles.rowSays}>
-							{first === undefined ? "" : wordsOf(first.parts).replace(/^@\S+\s+/, "")}
-						</span>
+						<span className={styles.rowSays}>{first === undefined ? "" : spoken(first.parts, nameOf)}</span>
 						<span className={styles.rowOn}>
 							{[
-								first?.author.kind === "agent" ? first.author.name : undefined,
+								first?.author.kind === "agent" ? authorName(first, nameOf) : undefined,
 								done ? t("isDone") : isLost(id) ? t(lostOf(anchor)) : undefined,
 								titleOf(anchor, text),
 							]
@@ -252,7 +269,11 @@ function All({
 	);
 }
 
-function Said({ thread, lost }: { readonly thread: Thread; readonly lost: boolean }) {
+/** Without the name it begins with. */
+const spoken = (parts: Message["parts"], nameOf: NameOf) =>
+	wordsFor(typeof parts[0] === "string" ? parts : parts.slice(1), nameOf).trim() || wordsFor(parts, nameOf);
+
+function Said({ thread, lost, nameOf }: { readonly thread: Thread; readonly lost: boolean; readonly nameOf: NameOf }) {
 	const { t } = useMessages(messages);
 	const list = useRef<HTMLDivElement>(null);
 	const count = thread.messages.length;
@@ -264,31 +285,34 @@ function Said({ thread, lost }: { readonly thread: Thread; readonly lost: boolea
 		<div className={styles.said} data-comments-thread={thread.id} ref={list}>
 			{lost ? <p className={styles.note}>{t(lostOf(thread.anchor))}</p> : null}
 			{thread.messages.map((message) => (
-				<One key={message.id} message={message} />
+				<One key={message.id} message={message} nameOf={nameOf} />
 			))}
 			{thread.waiting.map(({ session, name }) => (
 				<div className={styles.one} data-comments-waiting={session} key={session}>
 					<AgentFace session={session} working />
-					<p className={styles.answers}>{t("answers", name)}</p>
+					<p className={styles.answers}>{t("answers", nameOf(session, name))}</p>
 				</div>
 			))}
 		</div>
 	);
 }
 
-function One({ message }: { readonly message: Message }) {
+function One({ message, nameOf }: { readonly message: Message; readonly nameOf: NameOf }) {
 	const { t } = useMessages(messages);
 	const { author, parts, at } = message;
-	const name = author.name;
 	return (
 		<article className={styles.one} data-comments-by={author.kind}>
 			<AuthorFace author={author} />
 			<div className={styles.oneBody}>
 				<div className={styles.oneHead}>
-					<span className={styles.name}>{name}</span>
+					<span className={styles.name}>{authorName(message, nameOf)}</span>
 					<time dateTime={new Date(at).toISOString()}>{timeOf(at)}</time>
 				</div>
-				{parts.length === 0 ? <p className={styles.note}>{t("noAnswer")}</p> : <Markdown text={wordsOf(parts)} />}
+				{parts.length === 0 ? (
+					<p className={styles.note}>{t("noAnswer")}</p>
+				) : (
+					<Markdown text={wordsFor(parts, nameOf)} />
+				)}
 			</div>
 		</article>
 	);
@@ -310,6 +334,7 @@ type WritingProps = {
 	readonly workspace: WorkspaceId;
 	readonly draft: string;
 	readonly asks: Thread | undefined;
+	readonly nameOf: NameOf;
 	readonly send: Send;
 };
 
@@ -341,6 +366,7 @@ function MessageBox({
 	chip,
 	draft,
 	asks,
+	nameOf,
 	send,
 }: WritingProps & { readonly where: Parameters<typeof Composer>[0]["where"]; readonly chip: SessionId | undefined }) {
 	const { t } = useMessages(messages);
@@ -349,32 +375,20 @@ function MessageBox({
 	/** Whom it asks unless the person takes the name out: whoever was asked last in the thread, at first Pi. */
 	const name = (): ComposerSegment | undefined => {
 		const last = asks?.messages.findLast(({ author }) => author.kind === "person");
-		const [first] = asks?.messages ?? [];
-		// Whose thread it is, where an agent began it and nobody wrote yet.
-		if (last === undefined && first?.author.kind === "agent" && first.author.session !== chip)
-			return {
-				kind: "mention",
-				id: crypto.randomUUID(),
-				type: SessionMention.name,
-				subject: { session: first.author.session },
-				label: first.author.name,
-			};
-		if (last !== undefined) {
-			const one = mentionsOf(last.parts).find(
-				({ subject }) => typeof (subject as { session?: unknown } | null)?.session === "string",
-			);
-			// Cast: a mention's subject came as JSON.
-			return one === undefined ? undefined : { ...one, subject: one.subject as never, id: crypto.randomUUID() };
+		const first = asks?.messages[0]?.author;
+		if (last === undefined) {
+			// Whose thread it is, where an agent began it and nobody wrote yet.
+			const session = first?.kind === "agent" ? first.session : chip;
+			return session === undefined ? undefined : chipOf(session, chip, nameOf(session, first?.name ?? ""));
 		}
-		return chip === undefined
-			? undefined
-			: {
-					kind: "mention",
-					id: crypto.randomUUID(),
-					type: PartyMention.name,
-					subject: { kind: "agent", session: chip },
-					label: "pi",
-				};
+		const one = mentionsOf(last.parts).find((part) => askedIn([part]).length > 0);
+		if (one === undefined) return undefined;
+		const [session] = askedIn([one]);
+		// "@pi" is who is beside the person who wrote it: from here another may be meant.
+		if (session !== undefined && (one.type === PartyMention.name || session === chip))
+			return chipOf(session, chip, nameOf(session, one.label));
+		// Cast: a mention's subject came as JSON.
+		return { ...one, subject: one.subject as never, id: crypto.randomUUID() };
 	};
 	const field = () => place.current?.querySelector<HTMLElement>("[contenteditable=true],textarea");
 	/** Puts the name in where nothing is written: a draft of before has its own. */
@@ -393,10 +407,35 @@ function MessageBox({
 		getSelection()?.selectAllChildren(element);
 		getSelection()?.collapseToEnd();
 	}, []);
+	const ask = useEffectEvent((who: ComposerSegment) => box.current?.insert([who, " "]));
+	const [note] = useState(() => name() === undefined);
+	const nobody = useMemo(
+		() => (
+			<Nobody atOnce={note}>
+				{chip !== undefined ? (
+					<AskButton name="Pi" onPress={() => ask(chipOf(chip, chip, "Pi"))} />
+				) : (
+					<MentionAssistant>
+						{(him) => (
+							<AskButton
+								name={him.name}
+								// Cast: a mention's subject is JSON.
+								onPress={() =>
+									ask({ ...him.mention, subject: him.mention.subject as never, id: crypto.randomUUID() })
+								}
+							/>
+						)}
+					</MentionAssistant>
+				)}
+			</Nobody>
+		),
+		[chip, note],
+	);
 	return (
 		<div className={styles.box} data-comments-box="" ref={place}>
 			<Composer
 				draft={draft}
+				header={nobody}
 				placeholder={t(asks === undefined ? "write" : "reply")}
 				ref={box}
 				send={async (parts, _how, context) => {
@@ -407,6 +446,45 @@ function MessageBox({
 				where={where}
 			/>
 		</div>
+	);
+}
+
+/** The agent of `session` as a mention: "@pi" where it is the one `here`, else by its session's name. */
+const chipOf = (session: SessionId, here: SessionId | undefined, name: string): ComposerSegment => ({
+	kind: "mention",
+	id: crypto.randomUUID(),
+	...(session === here
+		? { type: PartyMention.name, subject: { kind: "agent", session }, label: "pi" }
+		: { type: SessionMention.name, subject: { session }, label: name }),
+});
+
+/** Said while the draft names no agent: then it is a note for the people here, and one press asks one after all. */
+function Nobody({ atOnce, children }: { readonly atOnce: boolean; readonly children: ReactNode }) {
+	const { t } = useMessages(messages);
+	// Cast: the box's chips are mentions, as a message has them.
+	const asks = ElanorComposer.useValue((value) => askedIn(value as unknown as Message["parts"]).length > 0);
+	// Not in the moment between a message sent and the next one's name.
+	const [said, setSaid] = useState(atOnce);
+	useEffect(() => {
+		if (asks) return setSaid(false);
+		const timer = setTimeout(() => setSaid(true), RESTS);
+		return () => clearTimeout(timer);
+	}, [asks]);
+	return said ? (
+		<p className={styles.nobody} data-comments-nobody="">
+			{t("nobody")}
+			{children}
+		</p>
+	) : null;
+}
+const RESTS = 400;
+
+function AskButton({ name, onPress }: { readonly name: string; readonly onPress: () => void }) {
+	const { t } = useMessages(messages);
+	return (
+		<button className={styles.ask} data-comments-ask={name} onClick={onPress} type="button">
+			{t("ask", name)}
+		</button>
 	);
 }
 

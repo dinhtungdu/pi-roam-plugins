@@ -45,6 +45,7 @@ Only what the owner's README lists under "For other plugins". `test/apart.ts` ch
 | Studio | `data-studio-rests`, `data-studio-chat` | Dictation, Replies, Limits, Notify, Coordinator |
 | Studio | `ownFace`, `ownActs`, ids ending in `.every-page` | Assistants |
 | Notify | `SpeaksTo` | Assistants |
+| Assistants | `MentionAssistant`, him to be mentioned by one press | Comments |
 | Assistants | `@Alfred`, a mention whose subject has his `session` | Comments, by its rule for any mention with a `session` |
 | Page bar | `data-page-view`, `data-page-row`, `data-page-content` for a kind's own view | Nobody yet; Pi's widgets, documents and boards are known to it |
 | Page bar | `pageTool`; `PageFiles` for a kind as a file | Comments; nobody yet, widgets and documents are in it |

@@ -31,6 +31,9 @@ the quote in his message box, not sent. It draws nothing where there is nobody t
 `@Alfred` (`mention.ts`): a mention type in every message box. Its subject is `{ session }`, his own, so a plugin that takes mentions knows
 where he is reached without knowing of him. Comments asks him that way.
 
+`MentionAssistant` (`mention-him.ts`): a component that gives your button his name and his mention, to put in a message box by one press. It draws
+nothing until he was first called. Copy the declaration.
+
 ## Permissions
 
 Open **Permissions** in his menu. You choose Free, Ask me or Never for each: read other sessions, give sessions work, write in other sessions, change

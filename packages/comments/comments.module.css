@@ -206,7 +206,7 @@
 	block-size: 24px;
 }
 
-/* A letter as large as a creature. */
+/* A letter in its circle, no larger than the place. */
 .face > * {
 	max-inline-size: 24px;
 	max-block-size: 24px;
@@ -333,8 +333,43 @@
 	}
 }
 
+.nobody {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 8px;
+	margin: 0;
+	padding: 4px 8px;
+	color: var(--semantic-color-text-secondary);
+	font: 400 13px / 20px var(--semantic-font-family-ui);
+}
+
+.ask {
+	position: relative;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--semantic-color-text-primary);
+	font: inherit;
+	font-weight: 500;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+
+/* 44 for a finger. */
+.ask::after {
+	content: "";
+	position: absolute;
+	inset: -12px -8px;
+}
+
+.ask:focus-visible {
+	outline: 2px solid var(--semantic-color-focus-ring);
+	outline-offset: 2px;
+}
+
 /* The sheet has room at its sides. */
-.panel[data-sheet] :is(.said, .box, .list, .row) {
+.panel[data-sheet] :is(.said, .box, .list, .row, .nobody) {
 	padding-inline: 0;
 }
 

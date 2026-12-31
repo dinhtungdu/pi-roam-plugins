@@ -45,9 +45,8 @@ export async function mayAsk(session: SessionId, person: Person, ctx: Server): P
 	}
 }
 
-/** What an agent is called in a thread: Pi where the page is open in its own session, else as its session is. */
-export async function nameOf(session: SessionId, here: WorkspaceId, ctx: Server): Promise<string> {
-	if ((session as string) === (here as string)) return "Pi";
+/** What an agent is kept as in a thread: its session's name then. The page says who it is from where it is seen (`names.ts`). */
+export async function nameOf(session: SessionId, ctx: Server): Promise<string> {
 	const place = await ctx.get(Workspace, { workspace: session as unknown as WorkspaceId });
 	const info = await until(place.info, (now) => now !== undefined, ctx);
 	return info.name === "" ? "Pi" : info.name;

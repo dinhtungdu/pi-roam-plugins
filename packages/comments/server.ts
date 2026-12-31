@@ -53,7 +53,7 @@ export default defineFacet((host) => {
 				const asked: Asked[] = await Promise.all(
 					sessions.map(async (session) => ({
 						session,
-						name: await root((server) => nameOf(session, workspace, server)),
+						name: await root((server) => nameOf(session, server)),
 					})),
 				);
 				const id = uuidv7();
@@ -154,7 +154,7 @@ export default defineFacet((host) => {
 					const author = {
 						kind: "agent",
 						session,
-						name: await root((server) => nameOf(session, workspace, server)),
+						name: await root((server) => nameOf(session, server)),
 					} as const;
 					for (const { id, anchor, text } of all) {
 						await store.put({ id, thing, anchor, done: false, waiting: [], at: epochNow() }, ctx);

@@ -7,7 +7,8 @@ import { AskAssistant } from "./ask.ts";
 import { Ask, Assistants, OwnFaces } from "./assistants.tsx";
 import { MayI } from "./contract.ts";
 import { ItsActs, Memory } from "./its-acts.tsx";
-import { assistantMention } from "./mention-web.ts";
+import { MentionAssistant } from "./mention-him.ts";
+import { assistantMention, HimToMention } from "./mention-web.ts";
 import { messages } from "./messages.ts";
 import { ownActs } from "./own-acts.ts";
 import { ownFace } from "./own-face.ts";
@@ -21,6 +22,7 @@ export default defineFacet((_host, self) => {
 	composerPart(self, { slot: "below", part: assistantsPlugin.id("quote"), component: QuoteHand });
 	collect(self, Components, [
 		componentOf(AskAssistant, AskHim),
+		componentOf(MentionAssistant, HimToMention),
 		ownFace("tung.assistants", OwnFaces),
 		ownActs("tung.assistants", ItsActs),
 	]);

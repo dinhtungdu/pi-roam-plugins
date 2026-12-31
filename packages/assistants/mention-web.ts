@@ -1,13 +1,14 @@
 // The person's own assistants in the `@` list, those that live somewhere already.
 import type { FacetSelf, SessionId } from "@earendil-works/pi-roam/v1";
-import { rankLabel } from "@earendil-works/pi-roam/v1/mentions";
+import { mentionPart, rankLabel } from "@earendil-works/pi-roam/v1/mentions";
 import { SmartToyIcon } from "@earendil-works/pi-roam/v1/web";
 import { mentionType, type SourceProps } from "@earendil-works/pi-roam/v1/web/mentions";
-import { useEffect } from "react";
-import { characterOf } from "./cast.ts";
+import { type ComponentProps, useEffect } from "react";
+import { CAST, characterOf } from "./cast.ts";
 import { AssistantMention, type AssistantSubject } from "./mention.ts";
+import type { MentionAssistant } from "./mention-him.ts";
 import { messages } from "./messages.ts";
-import { useMine } from "./mine.ts";
+import { useHouse, useMine } from "./mine.ts";
 
 export function assistantMention(self: FacetSelf): void {
 	mentionType(self, AssistantMention, {
@@ -32,4 +33,16 @@ function Source({ query, base, where, report }: SourceProps<AssistantSubject>) {
 		report({ query, items, done: true });
 	}, [query, base, where.session, houses, report]);
 	return null;
+}
+
+/** `MentionAssistant`: the first of them. */
+export function HimToMention({ children }: ComponentProps<typeof MentionAssistant>) {
+	const [him] = CAST;
+	const session = useHouse(him)?.session ?? "";
+	if (session === "") return null;
+	// Cast: as above.
+	return children({
+		name: him.name,
+		mention: mentionPart(AssistantMention, { session: session as SessionId }, him.name),
+	});
 }

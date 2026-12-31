@@ -5,7 +5,8 @@ import styles from "./comments.module.css";
 import type { Message } from "./contract.ts";
 import { SessionFace } from "./session-face.ts";
 
-const SIZE = 24;
+/** A creature is all body: as large as a letter's circle it would shout beside one. */
+const SIZE = 16;
 
 export function AgentFace({ session, working }: { readonly session: string; readonly working: boolean }) {
 	const Creature = useComponent(SessionFace);
