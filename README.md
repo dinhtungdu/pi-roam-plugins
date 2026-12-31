@@ -10,6 +10,7 @@ version, changelog and tests.
 | [`coordinator`](packages/coordinator) | One chat that splits work into threads and shows how each is going. By Mario Zechner, adapted |
 | [`dictation`](packages/dictation) | Speak a message, or hold a voice chat with the agent. Voice mode is built on [Mario Zechner's](https://github.com/badlogic/pi-roam-voice) |
 | [`limits`](packages/limits) | Stops commands, models and tools that hang |
+| [`links`](packages/links) | A public link to a widget, for anyone, without a sign-in |
 | [`next`](packages/next) | Draws an arrow at the best thing to press next |
 | [`notes`](packages/notes) | Links an Obsidian note to a coordinator, project or session |
 | [`notify`](packages/notify) | Phone notifications when something needs you or is done |

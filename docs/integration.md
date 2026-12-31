@@ -14,6 +14,7 @@ One concern each. Build a feature in the plugin that owns it.
 | Coordinator | One chat that hands work to threads, and their list. From Mario Zechner; its README names the commit | What a session is; worktrees |
 | Dictation | All speech with Pi: dictation in every long text field, sending it, and voice mode (from Mario Zechner) | Other ways to send |
 | Limits | An end to everything an agent waits for | How long a job should take |
+| Links | What a stranger with a link may see | Who has a role (Pi's Share); what a page looks like |
 | Next | The one thing to press next | What a button does |
 | Notes | Which vault notes belong to a place, and how agents treat them | Writing notes (Obsidian); Pi's documents |
 | Notify | What reaches the phone, and when | |
@@ -42,6 +43,7 @@ Only what the owner's README lists under "For other plugins". `test/apart.ts` ch
 | Studio | `data-studio-rests`, `data-studio-chat` | Dictation, Replies, Limits, Notify, Coordinator |
 | Studio | `ownFace`, `ownActs`, ids ending in `.every-page` | Assistants |
 | Notify | `SpeaksTo` | Assistants |
+| Links | `PublicViews` | Nobody yet; widgets' own view is in it |
 | Dictation | `BeginDictation` | Selection |
 | Assistants | `AskAssistant` | Selection |
 | Next | `data-next-from` | Replies |

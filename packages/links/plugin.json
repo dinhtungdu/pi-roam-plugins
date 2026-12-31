@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "tung.links",
+	"version": "0.1.0",
+	"title": "Public links",
+	"description": "Shares a page with anyone by a link, without a sign-in.",
+	"icon": "link",
+	"requires": ["pi.html-widgets", "pi.things"]
+}
