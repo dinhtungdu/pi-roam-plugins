@@ -2,6 +2,23 @@
 	position: relative;
 }
 
+/* On a wide screen his button is the size of an icon's in the bar beside him. */
+@media (width >= 48rem) {
+	.button[class] {
+		inline-size: 32px;
+		min-inline-size: 32px;
+		block-size: 28px;
+		min-block-size: 28px;
+		padding: 0;
+	}
+
+	/* On his corner as the Inbox's dot is on its icon's. */
+	.button .dot {
+		inset-block-start: 5px;
+		inset-inline-end: 7px;
+	}
+}
+
 /* He belongs to all of Pi: his session isn't a row of Coding's list, where his own face marks it. */
 [data-coding-rail] [data-coding-item]:has([data-assistant-face]):not(:has([data-coding-item] [data-assistant-face])) {
 	display: none;

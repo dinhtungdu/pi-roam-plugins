@@ -166,8 +166,9 @@ function Assistant({
 							onPointerDown={(event) => event.preventDefault()}
 							title={t("open", him.name)}
 						>
-							{/* Among a phone's line icons a little smaller: four of its pixels to a dot, so he stays sharp. */}
-							<Face inBar look={him.look} mood={mood} size={narrow ? 64 / 3 : 24} />
+							{/* Among a phone's line icons a little smaller: four of its pixels to a dot, so he stays sharp. On a wide
+							 * screen as large as the icons beside him: a dot to a pixel. */}
+							<Face inBar look={him.look} mood={mood} size={narrow ? 64 / 3 : 16} />
 							{mood === "wants" || mood === "failed" ? (
 								<span aria-hidden="true" className={styles.dot} data-mood={mood} />
 							) : null}
