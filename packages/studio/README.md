@@ -2,6 +2,8 @@
 
 Makes Pi simpler to get around and calmer to look at.
 
+![Studio on a desktop and two phones](studio.jpg)
+
 ## What you get
 
 **Getting around**
@@ -168,6 +170,11 @@ they belong to Coding and show as usual.
 
 **Quiet chat is Studio's decision.** What you draw in a message stays as it is. An answer that is only "✓" means "nothing to
 add" and is hidden at the two calm levels.
+
+## Credits
+
+The calm, quiet chat, with detail only when asked, and the foot of a phone's chat, one compact row with the keyboard and the
+microphone, take their inspiration from [Amp](https://ampcode.com). None of its code is here.
 
 ## Develop
 

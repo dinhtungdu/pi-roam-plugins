@@ -14,9 +14,9 @@ version, changelog and tests.
 | [`notes`](packages/notes) | Links an Obsidian note to a coordinator, project or session |
 | [`notify`](packages/notify) | Phone notifications when something needs you or is done |
 | [`orbs`](packages/orbs) | Starts a session in a fresh Amp Orb: Pi stays on this Mac, the work happens there |
-| [`replies`](packages/replies) | Suggested replies and actions above the message box |
+| [`replies`](packages/replies) | Suggested replies and actions above the message box. Inspired by [Amp](https://ampcode.com) |
 | [`selection`](packages/selection) | A menu on selected chat text: reply, quote, discuss, copy, link |
-| [`studio`](packages/studio) | Simpler navigation, a calmer look, a new Home, and a creature for every session |
+| [`studio`](packages/studio) | Simpler navigation, a calmer look, a new Home, and a creature for every session. Its calm chat and compact input are inspired by [Amp](https://ampcode.com) |
 | [`titles`](packages/titles) | Short titles for sessions and for each run of steps, written by a cheap model |
 | [`tutor`](packages/tutor) | A Socratic tutor with skill levels and spaced review |
 | [`visuals`](packages/visuals) | Tables, charts, forms, small tools, pictures and films inside answers |

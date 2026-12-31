@@ -86,6 +86,10 @@ Copy the declaration you need. While this plugin is off, nothing reads it.
   them there.
 - **`--replies-row`** on the message field's foot (`[data-main-foot]`) sets the height of the row and of Pi's icons beside it.
 
+## Credits
+
+Suggested replies above the message box take their inspiration from [Amp](https://ampcode.com). None of its code is here.
+
 ## Develop
 
 From the repository's top: `npm install --ignore-scripts`, `npm run format`, `npm run check`, `npm test`.
