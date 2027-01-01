@@ -8,7 +8,6 @@
 // list stays laid out while it is closed, so nothing is built while the thumb moves. Pi's own swipe from the chat
 // still opens the drawer (its sheet, for Back) by the same rule; only where it puts the drawer is not shown. Elanor's
 // swipe on the drawer is turned off.
-import { reportError } from "@earendil-works/pi-roam/v1";
 import { useEffect } from "react";
 import "./slide.module.css";
 
@@ -32,25 +31,6 @@ const SLOWEST = 320;
 const FASTEST = 120;
 const OWN_DRAG = "input, textarea, select, [contenteditable=''], [contenteditable='true']";
 const phone = () => matchMedia("(width < 48rem)").matches;
-
-// TEMPORARY: what a swipe decides on a real phone, where the pane stopped following the thumb (2 Jan 2027).
-let probeSent = 0;
-let probe: string[] = [];
-let probeOpen = false;
-const note = (line: string) => {
-	if (probe.length < 60) probe.push(`${Math.round(performance.now()) % 100000} ${line}`);
-};
-const sendProbe = () => {
-	const lines = probe;
-	probe = [];
-	const was = probeOpen;
-	setTimeout(() => {
-		const now = document.querySelector(OPEN) !== null;
-		if ((lines.length < 3 && was === now) || probeSent >= 6) return;
-		probeSent++;
-		reportError("tung.studio swipe probe", new Error(JSON.stringify({ ua: navigator.userAgent, was, now, lines })));
-	}, 500);
-};
 
 /** Whether a horizontal scroller under the finger can still scroll the way a right swipe pushes it. */
 function scrollerTakes(target: Element, root: Element): boolean {
@@ -90,8 +70,13 @@ export function SlideOver() {
 		let frame = 0;
 		let settling: ReturnType<typeof setTimeout> | undefined;
 		const pane = () => document.querySelector<HTMLElement>(PANE);
-		/** Whether Coding is shown: kept for later, its list is still on the page, hidden with it (Activity). */
-		const here = () => list?.parentElement?.checkVisibility() === true;
+		/** Whether Coding is shown: kept for later, its list is still on the page, hidden with it (Activity), by an inline
+		 * `display: none` on the list's layer. Read from that style, not by `checkVisibility()`: that restyled the whole page
+		 * each time Pi's drawer changed state, which froze a swipe on a phone for a tenth of a second as the drawer opened. */
+		const here = () => {
+			const layer = list?.parentElement;
+			return layer?.isConnected === true && layer.style.display !== "none";
+		};
 		const clear = (element: HTMLElement | null) => {
 			element?.style.removeProperty("transform");
 			element?.style.removeProperty("transition");
@@ -154,22 +139,15 @@ export function SlideOver() {
 			const touch = event.touches[0];
 			const target = event.target;
 			swipe = undefined;
-			probe = [];
-			probeOpen = document.querySelector(OPEN) !== null;
-			note(
-				`start x${Math.round(touch?.clientX ?? -1)} n${event.touches.length} phone${phone()} here${here()} list${list !== null} w${width} open${probeOpen} t:${target instanceof Element ? `${target.tagName}.${String(target.className).slice(0, 40)}` : "?"}`,
-			);
 			if (event.touches.length > 1 || touch === undefined || !phone() || !here() || !(target instanceof Element))
 				return;
 			const open = document.querySelector(OPEN) !== null;
 			if (!open) {
 				// As Pi's: from the chat, not from the screen's edge (the system's Back), nor what drags by itself.
 				const root = pane();
-				if (root === null || !root.contains(target) || touch.clientX < EDGE)
-					return note(`out pane${root !== null} in${root?.contains(target)}`);
-				if (target.closest(OWN_DRAG) !== null || ownsDrags(target))
-					return note(`own ${target.closest(OWN_DRAG) !== null} ${ownsDrags(target)}`);
-			} else if (target.closest(OWN_DRAG) !== null) return note("own-open");
+				if (root === null || !root.contains(target) || touch.clientX < EDGE) return;
+				if (target.closest(OWN_DRAG) !== null || ownsDrags(target)) return;
+			} else if (target.closest(OWN_DRAG) !== null) return;
 			const samples = [{ x: 0, t: event.timeStamp }];
 			swipe = {
 				id: touch.identifier,
@@ -183,10 +161,6 @@ export function SlideOver() {
 		};
 		const dragged = (event: TouchEvent) => {
 			const touch = [...event.changedTouches].find(({ identifier }) => identifier === swipe?.id);
-			if (probe.length > 0 && probe.length < 40)
-				note(
-					`move ${swipe ? `x${Math.round((touch?.clientX ?? 0) - swipe.x)} taken${swipe.taken}` : "none"} c${event.cancelable} dp${event.defaultPrevented} open${document.querySelector(OPEN) !== null} pane:${pane()?.style.transform ?? "?"}|${pane() ? getComputedStyle(pane() as HTMLElement).transform.slice(0, 30) : ""}`,
-				);
 			if (swipe === undefined || touch === undefined) return;
 			if (!swipe.taken) {
 				const dx = touch.clientX - swipe.x;
@@ -198,9 +172,6 @@ export function SlideOver() {
 					swipe.opens && event.target instanceof Element && scrollerTakes(event.target, pane() ?? document.body);
 				// A first move Safari won't let be cancelled still counts, as in Pi's swipe: sideways the page doesn't scroll.
 				if (wrongWay || steep || scrolls || document.getSelection()?.isCollapsed === false) {
-					note(
-						`drop wrong${wrongWay} steep${steep} scrolls${scrolls} sel${document.getSelection()?.isCollapsed === false}`,
-					);
 					swipe = undefined;
 					return;
 				}
@@ -221,10 +192,6 @@ export function SlideOver() {
 			if (frame === 0) frame = requestAnimationFrame(paint);
 		};
 		const ended = (event: TouchEvent) => {
-			if (probe.length > 0) {
-				note(`${event.type} swipe${swipe !== undefined} taken${swipe?.taken} at${swipe?.at}`);
-				sendProbe();
-			}
 			const current = swipe;
 			if (current === undefined || ![...event.changedTouches].some(({ identifier }) => identifier === current.id))
 				return;
