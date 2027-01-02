@@ -5,8 +5,8 @@ import { Button, Card, Chip, Heading, SegmentedControl } from "@earendil-works/e
 import { ErrorLine, useAction } from "@earendil-works/pi-roam/v1/web";
 import { useRef, useState } from "react";
 import { adviceFor, pointOf, seconds } from "./advice.ts";
+import { AskBarista } from "./barista.tsx";
 import styles from "./coffee.module.css";
-import { AskCompanion } from "./companion.tsx";
 import { Compass, wordsOf } from "./compass.tsx";
 import type { Bean, Brew, BrewMethod, Recipe } from "./contract.ts";
 import { PhaseTable, ShotChart } from "./lita.tsx";
@@ -79,9 +79,8 @@ export function BeanPage({
 			{rest === undefined ? null : (
 				<p className={styles.quietLine}>{`Roasted ${bean.roasted} · day ${rest.days}, ${rest.window}`}</p>
 			)}
-			<AskCompanion
+			<AskBarista
 				context={`the bag ${beanName(bean)} (${[facts, bean.notes].filter(Boolean).join(" · ") || "no details yet"})${rest === undefined ? "" : `, day ${rest.days} off roast`}, ${brews.length} cups so far.`}
-				held={held}
 			/>
 			{bean.notes === "" ? null : <p className={styles.notes}>{bean.notes}</p>}
 			{methods.length > 1 ? (
@@ -346,9 +345,8 @@ export function CupPage({
 				{beanName(bean)}
 			</Heading>
 			<p className={styles.quietLine}>{facts}</p>
-			<AskCompanion
+			<AskBarista
 				context={`a cup of ${beanName(bean)}: ${facts}; ${[numbersLine(brew), brew.volume > 0 ? `${brew.volume} ml` : "", ratioOf(brew)].filter(Boolean).join(" · ")}${point.known ? `; tasted ${wordsOf(point)}` : ""}${brew.flavors ? `, ${brew.flavors}` : ""}${brew.note ? ` — ${brew.note}` : ""} (brew id ${brew.id}).`}
-				held={held}
 			/>
 			<p className={styles.numbersLine}>
 				{[numbersLine(brew), brew.volume > 0 ? `${brew.volume} ml` : "", ratioOf(brew)].filter(Boolean).join(" · ")}

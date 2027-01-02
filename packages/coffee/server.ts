@@ -1,10 +1,8 @@
 // Coffee on the server: the collection for the page and the agents' tools, the routes for a bean's photo, and the reading
-// of a bag. A photo lies in `<data>/tung.coffee/<id>.jpg`, never beside the code. A bag is read by Claude Code on this
-// Mac (`claude -p`, a small model, the Read tool only, in the photos' folder): it fills a new bean's empty fields in the
-// background, and the page shows them as they land.
-import { spawn } from "node:child_process";
+// of a bag. A photo lies in `<data>/tung.coffee/<id>.jpg`, never beside the code. A bag (a photo, a link or words) is handed
+// to the barista, Coffee's assistant in Assistants (`barista.ts`): he fills the bean in with `save_bean` in the background,
+// and the page shows the fields as they land. Without Assistants the bean stays as it is.
 import { mkdir, open, stat, writeFile } from "node:fs/promises";
-import { homedir } from "node:os";
 import { join } from "node:path";
 import {
 	allow,
@@ -23,7 +21,8 @@ import {
 import { switchesValue } from "@earendil-works/pi-roam/v1/harness";
 import { Http, type HttpRequest, type HttpResponse, ServerRuntime } from "@earendil-works/pi-roam/v1/server";
 import { serveToolSwitches } from "@earendil-works/pi-roam/v1/server/harness";
-import { companion } from "./companion.ts";
+import { Cast, HandOff } from "./assistants.ts";
+import { BARISTA, BARISTA_ID } from "./barista.ts";
 import {
 	type Bean,
 	type Brew,
@@ -58,6 +57,7 @@ const Switches = coffeePlugin.thingValue(CoffeeToolsKind, "switches", switchesVa
 const MOST = 2000;
 
 export default defineFacet((host) => {
+	contribute(host, coffeePlugin.id("barista"), (self) => self.contribute(Cast, BARISTA));
 	serveStore(host);
 	serveToolSwitches(host, CoffeeToolsKind, SWITCHES, Switches);
 	serveRoutes(host);
@@ -92,7 +92,10 @@ export default defineFacet((host) => {
 					return row === undefined ? NEW_LITA : (({ id: _id, at: _at, ...now }) => now)(recordOf(row, NEW_LITA));
 				}),
 				everything: (_args, ctx) => everything(ctx),
-				saveBean: async (change, ctx) => ({ id: await saved(store, "bean", change, ctx) }),
+				// A change of a known bean ends its reading: the barista's save is the answer to it.
+				saveBean: async (change, ctx) => ({
+					id: await saved(store, "bean", change.id === undefined ? change : { ...change, reading: false }, ctx),
+				}),
 				saveRecipe: async (change, ctx) => ({ id: await saved(store, "recipe", change, ctx) }),
 				saveBrew: async (change, ctx) => ({ id: await saved(store, "brew", change, ctx) }),
 				remove: async ({ part, id }, ctx) => {
@@ -101,7 +104,8 @@ export default defineFacet((host) => {
 				},
 				readBag: async ({ id }, ctx) => {
 					const bean = await oneOf(store, "bean", id, ctx);
-					if (bean !== undefined && bean.photo !== "") readLater(runtime.value, id, bean.photo);
+					if (bean !== undefined && bean.photo !== "")
+						readLater(runtime.value, principal, id, { photo: bean.photo });
 					return null;
 				},
 				shot: async ({ action, recipe }, ctx) => {
@@ -136,9 +140,11 @@ export default defineFacet((host) => {
 					await command("tare");
 					return null;
 				},
-				companion: async (_args, ctx) => {
-					if (principal.kind !== "person") throw forbidden("coffee: only a person opens the companion");
-					return { session: await companion(principal.person, ctx) };
+				addFrom: async ({ text }, ctx) => {
+					if (principal.kind !== "person") throw forbidden("coffee: only a person adds a bean this way");
+					const id = await saved(store, "bean", {}, ctx);
+					readLater(runtime.value, principal, id, { text });
+					return { id };
 				},
 			};
 		},
@@ -156,64 +162,50 @@ export default defineFacet((host) => {
 
 const folderOf = (data: string) => join(data, coffeePlugin.name);
 
-/** Reads the bag in `photo` and fills bean `id`'s empty fields, marking it `reading` meanwhile. */
-function readLater(runtime: ServerRuntime, id: string, photo: string): void {
-	const as = <T>(run: (store: Held, ctx: Ctx) => Promise<T>) =>
-		runtime.host.root(async (own) => run(await own.get(Store, {}), own), BACKGROUND_CONTEXT);
+/** As long as the barista is waited for before the bean shows as read: with Assistants off a hand-off never ends. */
+const HANDED_WITHIN = 60_000;
+
+/**
+ * Hands bean `id`'s bag (its photo, or a link or words) to the barista, as `principal`, marking it `reading` until he saves it
+ * (`saveBean`), or until the hand-off failed.
+ */
+function readLater(
+	runtime: ServerRuntime,
+	principal: PiRoamPrincipal,
+	id: string,
+	bag: { readonly photo: string } | { readonly text: string },
+): void {
+	const as = <T>(run: (ctx: Ctx) => Promise<T>) => runtime.host.root(run, BACKGROUND_CONTEXT, { principal });
+	const done = () =>
+		runtime.host
+			.root(async (own) => saved(await own.get(Store, {}), "bean", { id, reading: false }, own), BACKGROUND_CONTEXT)
+			.catch(() => undefined);
 	void (async () => {
-		await as((store, ctx) => saved(store, "bean", { id, reading: true }, ctx));
-		const found = await readBag(folderOf(runtime.dataDir), `${photo}.jpg`).catch(() => ({}));
-		await as(async (store, ctx) => {
-			const bean = await oneOf(store, "bean", id, ctx);
-			if (bean === undefined) return;
-			const filled: Record<string, unknown> = { id, reading: false };
-			for (const [name, value] of Object.entries(found)) {
-				const now = (bean as Record<string, unknown>)[name];
-				if ((now === "" || now === 0) && typeof value === typeof now && value !== "" && value !== 0)
-					filled[name] = value;
-			}
-			await saved(store, "bean", filled, ctx);
-		});
-	})().catch(() => undefined);
-}
-
-const ASK = `Read the photo of a coffee bag in the file FILE (use the Read tool). Answer with one JSON object only, no other words:
-{"name": "the coffee's name as the bag says it, e.g. 'Ethiopia Guji Hambela'", "roaster": "", "origin": "country and region",
-"process": "washed, natural, honey, anaerobic...", "variety": "", "roast": "light, medium or dark", "roasted": "YYYY-MM-DD roast date",
-"notes": "tasting notes, comma separated", "weight": grams as a number, "price": ""}
-Leave a field "" (or 0 for weight) when the bag doesn't say it. Keep the bag's own words, Vietnamese or English.`;
-
-/** Where Claude Code is: Pi's own PATH may not have `~/.local/bin`. */
-const CLAUDE = [join(homedir(), ".local", "bin", "claude"), "/opt/homebrew/bin/claude", "claude"];
-
-async function readBag(folder: string, file: string): Promise<Record<string, unknown>> {
-	let command = "claude";
-	for (const each of CLAUDE)
-		if (
-			await stat(each).then(
-				() => true,
-				() => false,
-			)
-		) {
-			command = each;
-			break;
-		}
-	const out = await new Promise<string>((resolve, reject) => {
-		const child = spawn(
-			command,
-			["-p", ASK.replace("FILE", file), "--model", "sonnet", "--allowedTools", "Read", "--output-format", "json"],
-			{ cwd: folder, stdio: ["ignore", "pipe", "ignore"], timeout: 120_000 },
+		await runtime.host.root(
+			async (own) => saved(await own.get(Store, {}), "bean", { id, reading: true }, own),
+			BACKGROUND_CONTEXT,
 		);
-		let text = "";
-		child.stdout.on("data", (chunk: Buffer) => {
-			text += chunk.toString();
-		});
-		child.on("error", reject);
-		child.on("close", () => resolve(text));
-	});
-	const result = String((JSON.parse(out) as { result?: unknown }).result ?? "");
-	const json = /\{[\s\S]*\}/.exec(result)?.[0];
-	return json === undefined ? {} : (JSON.parse(json) as Record<string, unknown>);
+		const path = "photo" in bag ? join(folderOf(runtime.dataDir), `${bag.photo}.jpg`) : "";
+		const text =
+			"photo" in bag
+				? `Read the photo of this coffee bag and fill in bean ${id} with save_bean.`
+				: `Fill in bean ${id} with save_bean from this, looking it up where it helps:\n\n${bag.text}`;
+		const handed = as(async (ctx) =>
+			(await ctx.get(HandOff, {})).give(
+				{
+					assistant: BARISTA_ID,
+					text: `${text}\nFill only what is empty; answer in a line.`,
+					files: path === "" ? [] : [{ path, name: "bag.jpg" }],
+				},
+				ctx,
+			),
+		);
+		const given = await Promise.race([
+			handed.catch(() => false),
+			new Promise<false>((resolve) => setTimeout(() => resolve(false), HANDED_WITHIN).unref()),
+		]);
+		if (!given) await done();
+	})().catch(done);
 }
 
 function serveRoutes(host: FacetHost<PiRoamPrincipal>): void {
@@ -244,7 +236,7 @@ function serveRoutes(host: FacetHost<PiRoamPrincipal>): void {
 							return saved(store, "bean", bean === undefined ? { photo } : { id: bean.id, photo }, own);
 						});
 						// A new bean's bag is read; a new photo of a known one is only its picture.
-						if (given === "") readLater(runtime.value, id, photo);
+						if (given === "") readLater(runtime.value, principal, id, { photo });
 						return { kind: "json", value: { id } };
 					},
 				},

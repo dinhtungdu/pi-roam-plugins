@@ -154,7 +154,7 @@ export type LitaNow = Static<typeof LitaNow>;
 
 /** Everything, newest first; the page and a session's worker alike. */
 export const Coffee = coffeePlugin.remote("coffee", {
-	version: 1,
+	version: 2,
 	params: {},
 	hostAddress: () => Server(),
 	admission: obj({}),
@@ -178,8 +178,8 @@ export const Coffee = coffeePlugin.remote("coffee", {
 		hold: method(obj({})),
 		/** Zeroes the scale. */
 		tare: method(obj({})),
-		/** The coffee companion's session (`companion.ts`), made with its barista brief the first time. A person's alone. */
-		companion: method(obj({}), obj({ session: str() })),
+		/** A new bean from a roaster's link or words, filled in by the barista in the background. A person's alone. */
+		addFrom: method(obj({ text: str({ min: 1, max: 5_000 }) }), obj({ id: str() })),
 	},
 });
 

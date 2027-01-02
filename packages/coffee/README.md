@@ -19,8 +19,8 @@ One loop: pick a bag, brew, taste with one tap, get one change for the next cup.
 - A bean's page has the **walk to the middle**: its cups on the compass in order, the grind beside each; what you taste,
   most often first, against the bag's notes; and its history.
 - **Shelf** is the bags, each with a **rest bar** (its day on the resting windows) and **Drink first** on top: the bag nearest to
-  fading among those ready, else the next to be ready. **Photo of the bag** saves it and reads the bag for its name, roaster, origin, process, roast date and
-  notes, filled in a few seconds later; **Add without a photo** too. **Recipes** keeps espresso profiles and pour-over pours.
+  fading among those ready, else the next to be ready. **Photo of the bag** saves it and the barista reads the bag for its name, roaster, origin, process, roast date and
+  notes, filled in a little later; **A roaster's link or a few words** does the same from a link or words; **Add without a photo** too. **Recipes** keeps espresso profiles and pour-over pours.
 
 ## The Lita
 
@@ -69,24 +69,24 @@ prints the machine's live values, each profile slot's registers raw, and the pro
 In Pi's data, never in this repository: the records in the plugin's store, photos in `<Pi's data folder>/tung.coffee/`. One
 collection for the Pi, as it is one person's.
 
-A bag is read by Claude Code on this Mac (`claude -p` with Sonnet and the Read tool only, in the photos' folder), on his
-Claude sign-in.
+A bag is read by the barista (below), as a job handed to him in the background.
 
 ## Agents
 
 Every session's agents get `tung__coffee__tools` (behind code mode): `read`, `save_bean`, `save_recipe`, `log_brew`, which takes the compass
 point (`x`, `y`, `tasted`) or taste words, and answers the same next change the app shows. A place's Settings can switch each off under Agent tools, **Coffee**.
 
-## The companion (a prototype)
+## The barista
 
-**Coffee companion** is one long-lived session in the Pi's top place, made the first time it is asked for, with a **Barista
-brief** (Instructions) in it (`companion.ts`). Bar, Brew, a bag's page and a cup each have two ways to it, to compare:
+Coffee's assistant is a **Barista** in the Assistants plugin (`barista.ts`, an entry of its `Cast`, copied in `assistants.ts`): kept to
+the Coffee app, where his face stands and Cmd+I calls him, with a brief of his own, and no say to give other sessions work, write in them or
+reach people. He has his session, memory and Model and permissions as Alfred has.
 
-- **Ask in Pi** opens Pi's own chat of that session.
-- **Ask here** shows the same chat in a sheet over the screen, Pi's own `Transcript` and `SessionComposer` (`companion.tsx`), so
-  Brew's live chart stays in sight.
+- **Ask Barista** on the Bar, Brew, a bag's page and a cup opens his chat over the screen with what is on it in his message box (`AskAssistant`).
+- A bag's photo, link or words is handed to him (`HandOff`, `server.ts`): the bean shows as being read until he saves it with
+  `save_bean`, or for a minute when the hand-off doesn't go through.
 
-Both first put what is on screen in the chat as a note to the people (chat mode): the agent hears it with the next message.
+Without Assistants there is no Ask, and a bag is saved as it is, to fill in by hand.
 
 ## For other plugins
 
