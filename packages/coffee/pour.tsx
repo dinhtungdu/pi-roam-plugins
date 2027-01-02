@@ -173,8 +173,9 @@ function nowOf(pours: readonly Pour[], t: number, w: number | undefined, flow: n
 	if (w > pour.to + 3 && (flow > 1 || t < pour.at + 20))
 		return {
 			state: "over",
-			big: `+${Math.round(-left)}`,
-			unit: "g over",
+			// The grams poured, counting up, as everywhere while pouring; the overshoot in its unit.
+			big: String(Math.round(w)),
+			unit: `g · ${Math.round(-left)} over ${pour.to}`,
 			line: `${Math.round(-left)} g over · stop pouring`,
 			index,
 			goal: pour.to,
@@ -182,9 +183,9 @@ function nowOf(pours: readonly Pour[], t: number, w: number | undefined, flow: n
 	if (left > 3 || flow > 1)
 		return {
 			state: flow > 1 ? "pouring" : "go",
-			big: String(Math.max(0, Math.round(left))),
-			unit: `g to ${pour.to}`,
-			line: `${nameOf(index)} to ${pour.to} g · ${Math.max(0, Math.round(left))} g to go`,
+			big: String(Math.round(w)),
+			unit: `g of ${pour.to}`,
+			line: `${nameOf(index)} to ${pour.to} g`,
 			index,
 			goal: pour.to,
 		};
@@ -286,8 +287,8 @@ function FlowBar({
 
 /**
  * While pouring, a measuring cylinder that fills with the scale, each of the recipe's pours a mark on its side: the water
- * rises to the next mark, past it the overshoot shows amber. Beside it the state, one big number (grams to go, or the brew's
- * clock while waiting) and the readings; under it what to do and the flow against this pour's range. The whole is the button.
+ * rises to the next mark, past it the overshoot shows amber. Beside it the state, one big number (the grams poured, counting up, or
+ * the brew's clock while waiting) and the readings; under it what to do and the flow against this pour's range. The whole is the button.
  */
 export function PourCylinder({
 	steps,

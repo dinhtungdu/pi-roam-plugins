@@ -68,7 +68,7 @@ it("guides a pour over from the scale and draws it on the cup, on a phone", { sk
 		await shot("ready");
 		await browser.wait(pressLabel("Start"));
 		started = Date.now();
-		await browser.wait(says("g to 45"));
+		await browser.wait(says("g of 45"));
 		await browser.wait(says("slow down"));
 		await browser.wait(
 			`document.querySelector('[data-tung-coffee] svg[aria-label^="Flow "][aria-label*="range 3 to 5"]') !== null`,
