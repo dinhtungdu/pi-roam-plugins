@@ -1,43 +1,40 @@
-// The shape of one sweep of a highlighter over a line of words, as SVG paths. Pure: the same line always gets the same
+// The shape of one sweep of a highlighter over a line of words, as an SVG path. Pure: the same line always gets the same
 // stroke, so it stays still as the page draws it again.
 
-/** A sweep's outline, where the drying marker left the page bare, and the bristles that ran on past its end. */
-export type Stroke = { readonly shape: string; readonly dry: readonly string[]; readonly bristles: readonly string[] };
-
 /** About how far apart an edge of a stroke bends. */
-const BEND = 70;
+const BEND = 90;
 
-/** The sweep over a line `w` wide and `h` high, the words' line `at`: it leans as a slanted tip does. */
-export function strokeOf(w: number, h: number, at: number): Stroke {
+/**
+ * The sweep over a line `w` wide and `h` high, the words' line `at`, as a chisel tip leaves it: flat ink, as high as the
+ * line, running a little past the words. The tip is held at a slant, so both round ends lean, and it presses less as the
+ * hand moves on, so the stroke thins a little towards its end.
+ */
+export function strokeOf(w: number, h: number, at: number): string {
 	const random = randomOf(w * 31 + at * 977 + 7);
 	/** Between `from` and `to`. */
 	const some = (from: number, to: number) => from + random() * (to - from);
 	const n = (value: number) => Math.round(value * 100) / 100;
-	const topLeft = { x: some(-1, 0.6), y: some(0, 0.6) };
-	const topRight = { x: w + some(3, 3.8), y: some(-0.4, 0.3) };
-	const bottomRight = { x: w + some(-0.8, 0.8), y: h + some(-0.5, 0.2) };
-	const bottomLeft = { x: some(-3.4, -2.8), y: h + some(-0.2, 0.5) };
-	const shape = [
+	const start = -h * some(0.06, 0.12);
+	const end = w + h * some(0.22, 0.32);
+	const lean = h * some(0.2, 0.26);
+	const thick = h * some(0.97, 1.02);
+	const thin = h * some(0.82, 0.9);
+	// The middle of the stroke, at either end: the hand drifts up a little as it goes.
+	const from = h * some(0.5, 0.54);
+	const to = h * some(0.44, 0.5);
+	const topLeft = { x: start + lean, y: from - thick / 2 };
+	const topRight = { x: end, y: to - thin / 2 };
+	const bottomRight = { x: end - lean, y: to + thin / 2 };
+	const bottomLeft = { x: start, y: from + thick / 2 };
+	const round = (size: number) => size * some(0.4, 0.46);
+	return [
 		`M${n(topLeft.x)} ${n(topLeft.y)}`,
 		edge(topLeft, topRight),
-		// The tip is round: both ends bow the way the marker went.
-		`Q${n(w + 4.6)} ${n(h * 0.5)} ${n(bottomRight.x)} ${n(bottomRight.y)}`,
+		`C${n(topRight.x + round(thin))} ${n(topRight.y)} ${n(bottomRight.x + round(thin))} ${n(bottomRight.y)} ${n(bottomRight.x)} ${n(bottomRight.y)}`,
 		edge(bottomRight, bottomLeft),
-		`Q${n(-3.9)} ${n(h * 0.42)} ${n(topLeft.x)} ${n(topLeft.y)}`,
+		`C${n(bottomLeft.x - round(thick))} ${n(bottomLeft.y)} ${n(topLeft.x - round(thick))} ${n(topLeft.y)} ${n(topLeft.x)} ${n(topLeft.y)}`,
 		"Z",
 	].join("");
-
-	// The marker runs dry towards its end: a few thin gaps there, spread over the height.
-	const reach = Math.min(32, w * 0.35);
-	const dry = [0.1, 0.32, 0.52, 0.84].map((part) => {
-		const y = n(h * (part + some(-0.05, 0.05)));
-		return `M${n(w - some(0.2, 1) * reach)} ${y}L${n(w + 2)} ${n(y + some(-0.2, 0.3))}`;
-	});
-	const bristles = [some(0.56, 0.66), some(0.8, 0.88)].map((part, index) => {
-		const y = n(h * part);
-		return `M${n(w - 4)} ${y}H${n(w + (index === 0 ? some(4, 6.5) : some(2.5, 5.5)))}`;
-	});
-	return { shape, dry, bristles };
 
 	/** A long edge from one corner to another, nearly straight: a hand's slow wave. */
 	function edge(from: Point, to: Point): string {
@@ -45,7 +42,7 @@ export function strokeOf(w: number, h: number, at: number): Stroke {
 		const points = Array.from({ length: bends }, (_, index) => {
 			const part = (index + 0.5) / bends;
 			const way = index % 2 === 0 ? -1 : 1;
-			return { x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part + way * some(0.2, 0.9) };
+			return { x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part + way * some(0.2, 0.8) };
 		});
 		// Through the middles between the bends, so the wave has no corner.
 		return points

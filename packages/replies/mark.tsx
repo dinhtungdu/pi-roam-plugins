@@ -2,7 +2,7 @@
 // element, so it scrolls with them; what the transcript rendered stays as it is. `data-next-from` is for `tung.next`, whose
 // arrow starts under what a plugin marks so.
 import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { placeOf } from "./find.ts";
 import styles from "./pills.module.css";
@@ -71,10 +71,7 @@ export function KeyMark({ conversation, words }: { readonly conversation: Conver
 
 /** One sweep of a marker over `line`, the words' line `at`. */
 function Stroke({ line, at }: { readonly line: Line; readonly at: number }) {
-	const id = useId();
 	const { width, height } = line;
-	const { shape, dry, bristles } = strokeOf(width, height, at);
-	const url = (name: string) => `url(#${id}${name})`;
 	return (
 		<svg
 			aria-hidden="true"
@@ -83,41 +80,7 @@ function Stroke({ line, at }: { readonly line: Line; readonly at: number }) {
 			style={{ left: line.x, top: line.y, animationDelay: `${at * 220}ms` }}
 			width={width}
 		>
-			<defs>
-				<linearGradient id={`${id}bands`} x1="0" x2="0" y1="0" y2="1">
-					<stop className={styles.ink} offset="0" />
-					<stop className={styles.thin} offset="0.28" />
-					<stop className={styles.ink} offset="0.42" />
-					<stop className={styles.ink} offset="0.8" />
-					<stop className={styles.thin} offset="0.9" />
-					<stop className={styles.ink} offset="1" />
-				</linearGradient>
-				<linearGradient gradientUnits="userSpaceOnUse" id={`${id}start`} x1="-3.5" x2="8" y1="0" y2="0">
-					<stop className={styles.pooled} offset="0" />
-					<stop className={styles.pooled} offset="1" stopOpacity="0" />
-				</linearGradient>
-				<linearGradient
-					gradientUnits="userSpaceOnUse"
-					id={`${id}end`}
-					x1={width - 5}
-					x2={width + 3.5}
-					y1="0"
-					y2="0"
-				>
-					<stop className={styles.pooled} offset="0" stopOpacity="0" />
-					<stop className={styles.pooled} offset="1" />
-				</linearGradient>
-			</defs>
-			{bristles.map((d) => (
-				<path className={styles.bristle} d={d} key={d} />
-			))}
-			<path d={shape} fill={url("bands")} />
-			<path d={shape} fill={url("start")} fillOpacity="0.8" />
-			<path d={shape} fill={url("end")} fillOpacity="0.8" />
-			<path className={styles.edge} d={shape} />
-			{dry.map((d) => (
-				<path className={styles.dry} d={d} key={d} />
-			))}
+			<path className={styles.ink} d={strokeOf(width, height, at)} />
 		</svg>
 	);
 }
@@ -158,10 +121,10 @@ function linesOf(answer: HTMLElement, words: string): Line[] {
 			} else lines.push({ left, right, top, bottom });
 		}
 	}
-	// Nearly as high as the line, so the strokes of two lines come close and never meet.
+	// As high as the line, as a broad marker is: the strokes of two lines touch.
 	const pitch = Number.parseFloat(getComputedStyle(body.querySelector("p, li") ?? body).lineHeight);
 	return lines.map(({ left, right, top, bottom }) => {
-		const height = Math.round(Math.max(bottom - top, pitch * 0.88 || 0));
+		const height = Math.round(Math.max(bottom - top, pitch * 0.94 || 0));
 		return {
 			x: Math.round(left - origin.left),
 			y: Math.round((top + bottom - height) / 2 - origin.top),
