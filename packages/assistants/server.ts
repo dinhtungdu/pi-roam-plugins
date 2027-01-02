@@ -49,6 +49,7 @@ type Server = Ctx<PiRoamPrincipal>;
 type Person = Extract<PiRoamPrincipal, { readonly kind: "person" }>;
 
 export default defineFacet((host, self) => {
+	host.serve(Cast, { compose: (table) => table.map(({ value }) => value) });
 	contribute(host, assistantsPlugin.id("own-cast"), (self) => {
 		for (const him of OWN) self.contribute(Cast, him);
 	});
