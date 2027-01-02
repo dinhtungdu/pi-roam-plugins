@@ -149,9 +149,10 @@ function nowOf(pours: readonly Pour[], t: number, w: number | undefined, flow: n
 			? { state: "draw", big: mmss(t), unit: "drawdown", line: "Let it draw down", index, goal: pour.to }
 			: {
 					state: "wait",
-					big: mmss(next.at - t),
-					unit: `until ${nameOf(index + 1).toLowerCase()}`,
-					line: `Next ${nameOf(index + 1)} in ${mmss(next.at - t)}, to ${next.to} g`,
+					// The brew's clock, never a countdown: the next pour by its time on it.
+					big: mmss(t),
+					unit: `${nameOf(index + 1).toLowerCase()} at ${mmss(next.at)}`,
+					line: `Next ${nameOf(index + 1)} at ${mmss(next.at)}, to ${next.to} g`,
 					index,
 					goal: next.to,
 				};
@@ -285,8 +286,8 @@ function FlowBar({
 
 /**
  * While pouring, a measuring cylinder that fills with the scale, each of the recipe's pours a mark on its side: the water
- * rises to the next mark, past it the overshoot shows amber. Beside it the state, one big number (grams to go, the time
- * to the next pour) and the readings; under it what to do and the flow against this pour's range. The whole is the button.
+ * rises to the next mark, past it the overshoot shows amber. Beside it the state, one big number (grams to go, or the brew's
+ * clock while waiting) and the readings; under it what to do and the flow against this pour's range. The whole is the button.
  */
 export function PourCylinder({
 	steps,
