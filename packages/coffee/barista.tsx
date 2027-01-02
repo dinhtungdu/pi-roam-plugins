@@ -26,7 +26,7 @@ export function Says({ line }: { readonly line: string }): null {
 }
 
 /**
- * **Ask James**, a plain button in words: a press puts a chip in his message box, his popup coming out of it:
+ * **Ask** with James's face after it, showing how he is (his name is the button's label for screen readers): a press puts a chip in his message box, his popup coming out of it:
  * the record the screen shows (`mention`), else the screen, `title` with `line`.
  */
 export function AskJames({
@@ -42,15 +42,17 @@ export function AskJames({
 		<AskAssistant assistant={BARISTA_ID} session={undefined}>
 			{(ask, him) => (
 				<Button
+					aria-label={`Ask ${him.name}`}
 					className={styles.askJames}
 					data-coffee-james=""
 					density="compact"
 					hierarchy="secondary"
+					iconEnd={him.face}
 					onClick={(event) => ask(mention ?? { title, line: `In the Coffee app: ${line}` }, event.currentTarget)}
 					// The press would take the selection he is asked about.
 					onPointerDown={(event) => event.preventDefault()}
 				>
-					{`Ask ${him.name}`}
+					Ask
 				</Button>
 			)}
 		</AskAssistant>
