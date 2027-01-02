@@ -18,7 +18,11 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.content.res.Configuration
+import android.view.View
+import android.view.WindowInsetsController
 import android.view.WindowInsets
 import android.widget.FrameLayout
 import android.webkit.CookieManager
@@ -55,6 +59,7 @@ class MainActivity : Activity() {
         // its own padding), and while it is open the bottom inset is the keyboard's.
         val frame = FrameLayout(this).apply { addView(web) }
         setContentView(frame)
+        barsFollowTheme()
         frame.setOnApplyWindowInsetsListener { view, insets ->
             val ime = insets.getInsets(WindowInsets.Type.ime())
             val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
@@ -180,6 +185,24 @@ class MainActivity : Activity() {
     private fun tellClip() = runOnUiThread { web.evaluateJavascript("dispatchEvent(new Event('piroamclipboard'))", null) }
 
     // Android lets an app read the clipboard only while its window has the focus.
+    // The app is light or dark as the phone is (its theme, which the page follows too); the app stays open when that changes.
+    override fun onConfigurationChanged(config: Configuration) {
+        super.onConfigurationChanged(config)
+        barsFollowTheme()
+    }
+
+    /** Dark icons in the status and navigation bars while the phone is light, light ones while it is dark. */
+    private fun barsFollowTheme() {
+        val light = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK != Configuration.UI_MODE_NIGHT_YES
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val both = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            window.insetsController?.setSystemBarsAppearance(if (light) both else 0, both)
+        } else {
+            @Suppress("DEPRECATION")
+            window.decorView.systemUiVisibility = if (light) View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR else 0
+        }
+    }
+
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) tellClip() else web.evaluateJavascript(KEEP_SIGN_IN, null)

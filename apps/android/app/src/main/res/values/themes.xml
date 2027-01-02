@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- The app: light or dark as the phone is. The web view tells Pi's page the same (`prefers-color-scheme`), by this theme. -->
+    <style name="Pi" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+    </style>
     <!-- The share sheet: over the app it was shared from, which stays seen, dimmed, behind it. -->
     <style name="Share" parent="@android:style/Theme.DeviceDefault.DayNight">
         <item name="android:windowNoTitle">true</item>
