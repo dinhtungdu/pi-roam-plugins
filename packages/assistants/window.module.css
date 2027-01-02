@@ -175,12 +175,6 @@
 	scale: 1 -1;
 }
 
-/* What opens from his chat (the model's list, a menu, a phone's drawer) comes in a layer of its own, without a z-index: over him
-   while he is open, or it opens behind him. */
-body:has(.panel) [data-base-ui-portal] > * {
-	z-index: 42;
-}
-
 /* On a desktop there is nothing between it and the page: both stay in use. */
 .veil {
 	display: none;
