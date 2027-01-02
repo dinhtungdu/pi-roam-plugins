@@ -3,13 +3,15 @@
 // page; here it is held still (`slide.module.css`) and the pane moves instead:
 // - by a press (☰, a tap on the pane, Back), by its own transition;
 // - by a swipe, under the thumb: right from the chat to open, left anywhere to close. Let go past half way or flung,
-//   it goes on; else it goes back.
+//   it goes on; else it goes back. The list lies before a session's first tab: on another, a swipe right goes to the
+//   tab before (`strip.tsx`), as every swipe feels alike (`swipe.ts`).
 // Smooth as a phone's own: a move writes one transform, once a frame, on a pane that has a layer of its own, and the
 // list stays laid out while it is closed, so nothing is built while the thumb moves. Pi's own swipe from the chat
 // still opens the drawer (its sheet, for Back) by the same rule; only where it puts the drawer is not shown. Elanor's
 // swipe on the drawer is turned off.
 import { useEffect } from "react";
 import "./slide.module.css";
+import { DECIDE, EDGE, FLING, OWN_DRAG, SETTLE, settleTime, steep as tooSteep } from "./swipe.ts";
 
 const LIST = "[data-coding-drawer-kept]";
 const PANE = "[data-frame] > main";
@@ -20,16 +22,10 @@ const SHOWN = "data-studio-shown";
 const PAGE_SHOWN = "data-studio-list-shown";
 const PAGE_OPEN = "data-studio-list-open";
 const TAPS = ["pointerdown", "mousedown", "click"] as const;
-/** Pi's swipe's, so both take the same touches and end the same way (coding/drawer-swipe.ts, drag-gesture.ts). */
-const DECIDE = 6;
-const ANGLE = 35;
-const EDGE = 48;
+/** How far a swipe goes before the list shows, as Pi's (coding/drawer-swipe.ts). */
 const SHOW = 24;
-const FLING = 0.3;
-const SETTLE = "cubic-bezier(0.2, 0.8, 0.4, 1)";
-const SLOWEST = 320;
-const FASTEST = 120;
-const OWN_DRAG = "input, textarea, select, [contenteditable=''], [contenteditable='true']";
+/** The page shown under a session's tabs, on a phone; the first tab is the chat. */
+const TAB_SHOWN = "[data-coding-strip-body]:not([hidden])";
 const phone = () => matchMedia("(width < 48rem)").matches;
 
 /** Whether a horizontal scroller under the finger can still scroll the way a right swipe pushes it. */
@@ -154,6 +150,9 @@ export function SlideOver() {
 				const root = pane();
 				if (root === null || !root.contains(target) || touch.clientX < EDGE) return;
 				if (target.closest(OWN_DRAG) !== null || ownsDrags(target)) return;
+				// On a tab after the first, a swipe right goes to the one before.
+				const tab = root.querySelector(TAB_SHOWN)?.getAttribute("data-coding-strip-body");
+				if (tab !== null && tab !== undefined && tab !== "transcript") return;
 			} else if (target.closest(OWN_DRAG) !== null) return;
 			const samples = [{ x: 0, t: event.timeStamp }];
 			swipe = {
@@ -174,7 +173,7 @@ export function SlideOver() {
 				const dy = touch.clientY - swipe.y;
 				if (Math.hypot(dx, dy) < DECIDE) return;
 				const wrongWay = swipe.opens ? dx <= 0 : dx >= 0;
-				const steep = Math.abs(dy) > Math.abs(dx) * Math.tan((ANGLE * Math.PI) / 180);
+				const steep = tooSteep(dx, dy);
 				const scrolls =
 					swipe.opens && event.target instanceof Element && scrollerTakes(event.target, pane() ?? document.body);
 				// A first move Safari won't let be cancelled still counts, as in Pi's swipe: sideways the page doesn't scroll.
@@ -222,9 +221,7 @@ export function SlideOver() {
 			const goesOn = !cancelled && (Math.abs(speed) > FLING ? toward > 0 : dragged / width > 0.5);
 			const open = current.opens === goesOn;
 			const left = goesOn ? width - Math.abs(current.at) : Math.abs(current.at);
-			const slow = FASTEST + ((SLOWEST - FASTEST) * left) / Math.max(width, 1);
-			const away = goesOn ? toward : -toward;
-			const duration = Math.round(away > 0 ? Math.min(slow, Math.max(FASTEST, (4 * left) / away)) : slow);
+			const duration = settleTime(left, width, goesOn ? toward : -toward);
 			shown.style.transition = `transform ${duration}ms ${SETTLE}`;
 			shown.style.transform = `translateX(${open ? width : 0}px)`;
 			settling = setTimeout(() => {

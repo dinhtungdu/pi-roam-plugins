@@ -332,7 +332,7 @@ describe("the app", { concurrency: 2 }, () => {
 		}),
 	);
 
-	it("goes between the tabs on a phone by a swipe, and not past the ends", run, () =>
+	it("goes between the tabs on a phone by a swipe, and from the first back to the list", run, () =>
 		on(PHONE, machineOwner, async ({ page, b, shot }) => {
 			const world = await worldOf(page.server);
 			const at = await cafe(world);
@@ -340,23 +340,26 @@ describe("the app", { concurrency: 2 }, () => {
 			const now = `document.querySelector('[data-coordinator-tab][aria-selected="true"]')?.dataset.coordinatorTab`;
 			const settled = `!document.querySelector('[data-coordinator-screen] [style*="transform"]')`;
 			await b.wait(`${now} === "chat"`);
-			await b.swipe(300, 500, 80, 510);
+			await b.swipe(330, 500, 30, 510);
 			await b.wait(`${now} === "threads" && ${settled}`);
 			await b.wait(shown(row(at.menu)));
 			await shot("swiped-to-threads");
-			await b.swipe(300, 500, 80, 505);
+			await b.swipe(330, 500, 30, 505);
 			await b.wait(`${now} === "context" && ${settled}`);
-			await b.swipe(80, 500, 300, 505);
+			await b.swipe(60, 500, 360, 505);
 			await b.wait(`${now} === "threads" && ${settled}`);
-			await b.swipe(80, 500, 300, 505);
+			await b.swipe(60, 500, 360, 505);
 			await b.wait(`${now} === "chat" && ${settled}`);
-			// Past the first it gives a little and comes back; a short or steep move is no swipe.
-			await b.swipe(80, 500, 300, 505);
-			await b.wait(settled);
+			// A short or steep move is no swipe.
 			await b.swipe(300, 300, 260, 600);
 			await b.swipe(200, 500, 170, 500);
 			await b.wait(settled);
 			assert.equal(await b.evaluate(now), "chat");
+			// Right on the first, the list, as its back button.
+			await b.swipe(60, 500, 360, 505);
+			await b.wait(
+				`!document.querySelector('[data-coordinator-screen]') && !!document.querySelector('[data-coordinator-home]')`,
+			);
 		}),
 	);
 

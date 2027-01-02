@@ -33,6 +33,7 @@ import { useMood } from "./awake.ts";
 import { CreatureTile } from "./creature.tsx";
 import { useShownSession } from "./shown.ts";
 import styles from "./strip.module.css";
+import { useTabSwipe } from "./swipe.ts";
 import { useCodingSession } from "./title.tsx";
 import { IN_CODING } from "./whereabouts.ts";
 
@@ -89,6 +90,7 @@ export function StudioStrip({ tabs }: { readonly tabs: SessionTabs }) {
 	const mood = useMood(session);
 	const [open, setOpen] = useState(false);
 	const name = held.kind === "ready" ? held.held.data.info.name : "";
+	useViewSwipe(tabs);
 	return (
 		<>
 			{session !== undefined ? (
@@ -119,6 +121,25 @@ export function StudioStrip({ tabs }: { readonly tabs: SessionTabs }) {
 			) : null}
 		</>
 	);
+}
+
+/**
+ * A swipe goes to the tab beside, as a press on it does; right on the first, the chat, it opens the list of sessions
+ * (`slide.ts`).
+ */
+function useViewSwipe(tabs: SessionTabs): void {
+	const at = tabs.views.findIndex((view) => view.shown);
+	const beside = (by: 1 | -1) => tabs.views[at + by];
+	useTabSwipe({
+		on: tabs.views.length > 1 && at >= 0,
+		page: () => tabs.area.current?.querySelector<HTMLElement>("[data-coding-strip-body]:not([hidden])") ?? null,
+		has: (by) => beside(by) !== undefined,
+		go: (by) => {
+			const view = beside(by);
+			if (view !== undefined) tabs.show(view.pane);
+		},
+		leaves: (by) => by === -1 && at === 0,
+	});
 }
 
 const THING = "thing:";

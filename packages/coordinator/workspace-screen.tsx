@@ -24,7 +24,7 @@ import {
 	useThings,
 } from "@earendil-works/pi-roam/v1/web";
 import { PaneShown } from "@earendil-works/pi-roam/v1/web/layout";
-import { useMemo, useState } from "react";
+import { useMemo, useRef } from "react";
 import styles from "./app.module.css";
 import { type ChatAsk, ChatAsks } from "./asked-in-chat.tsx";
 import { CoordinatorApp, type CoordinatorId, CoordinatorKind } from "./contract.ts";
@@ -36,7 +36,7 @@ import { messages } from "./messages.ts";
 import { COORDINATOR_READ, type CoordinatorHeld, Panel, Switch, viewAt } from "./panel.tsx";
 import { usePlaceActs } from "./place-acts.tsx";
 import { appRoute, CHAT, type Focus, type Route, type Shown, shownAt } from "./route.ts";
-import { useTabSwipe } from "./tab-swipe.ts";
+import { useTabSwipe } from "./swipe.ts";
 import { type ThreadsHeld, useThreads } from "./threads-held.ts";
 import { useViews } from "./views.ts";
 
@@ -92,14 +92,17 @@ function Ready({
 	const { acts, dialog } = useActs(workspace, coordinator, held);
 	const links = useLinks();
 	const tab = PHONE_TABS.find((each) => each === shown.kind) ?? viewAt({ shown, views })?.row;
-	// A swipe goes to the tab beside, as a press on it does.
-	const [pages, setPages] = useState<HTMLElement | null>(null);
+	// A swipe goes to the tab beside, as a press on it does; right on Chat, back to the list, as the back button does.
+	const pages = useRef<HTMLDivElement>(null);
 	const order = [...PHONE_TABS, ...views.map(({ row }) => row)];
 	const beside = (by: 1 | -1) => (tab === undefined ? -1 : order.indexOf(tab) + by);
-	useTabSwipe(pages, {
-		on: tab !== undefined,
-		has: (by) => order[beside(by)] !== undefined,
+	const toList = () => navigate(homePath([], CoordinatorApp));
+	useTabSwipe({
+		on: narrow && tab !== undefined,
+		page: () => pages.current,
+		has: (by) => order[beside(by)] !== undefined || beside(by) === -1,
 		go: (by) => {
+			if (beside(by) === -1) return toList();
 			const list = PHONE_TABS[beside(by)];
 			const view = views[beside(by) - PHONE_TABS.length];
 			if (list !== undefined)
@@ -108,12 +111,7 @@ function Ready({
 		},
 	});
 	const head = (
-		<Head
-			acts={acts}
-			back={{ label: t("all"), go: () => navigate(homePath([], CoordinatorApp)) }}
-			data={{ "data-coordinator-title": "" }}
-			name={name}
-		/>
+		<Head acts={acts} back={{ label: t("all"), go: toList }} data={{ "data-coordinator-title": "" }} name={name} />
 	);
 	const panel = (
 		<Panel held={held} route={route} shown={shown} threads={threads} views={views} workspace={workspace} />
@@ -157,7 +155,7 @@ function Ready({
 					/>
 				</>
 			)}
-			<div className={styles.pages} ref={setPages}>
+			<div className={styles.pages} ref={pages}>
 				{/* It keeps its place and what is written in it. */}
 				<div className={styles.chat} hidden={tab !== "chat"}>
 					<PaneShown value={tab === "chat"}>{chat}</PaneShown>

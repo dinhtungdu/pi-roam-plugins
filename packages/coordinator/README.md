@@ -26,7 +26,8 @@ in the Global settings.
 
 - **The list** shows every coordinator you can open. What waits for you comes first.
 - **Chat, Threads and Context** are tabs on a phone, with the views kept beside them; swipe left or right to go to the
-  next or the one before, the page following your thumb. On a desktop the chat is beside the other two.
+  next or the one before, the page following your thumb; right on Chat goes back to the list. Every swipe in the suite feels
+  the same (`swipe.ts`, shared with Studio). On a desktop the chat is beside the other two.
 - **A question for you** is an amber card you can answer in the chat or the list. A desktop shows it in the list only.
 - **Threads** has what was made at the top (the newest eight, as pictures), then the threads in groups you can fold. From five threads on
   there is a search, which also looks at what a thread made. Under a thread are the things it made, the pictures its answers
