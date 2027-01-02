@@ -563,7 +563,7 @@
 }
 
 .dial,
-.coach {
+.pour {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
@@ -622,43 +622,115 @@
 	font-weight: 600;
 }
 
-.coach {
-	gap: var(--semantic-dimension-space-gap-x-small);
+.pour {
+	flex-direction: row;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-medium) var(--semantic-dimension-space-gap-large);
 	padding: var(--semantic-dimension-space-padding-large);
 	border-radius: var(--semantic-dimension-radius-large);
 	background: var(--semantic-color-background-fill-secondary);
+	text-align: start;
 }
 
-.coachTime {
-	font: var(--semantic-typography-code-primary);
-	font-size: var(--semantic-typography-heading-app-1-font-size);
+.pourWords {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	min-inline-size: 0;
+}
+
+.pourLine {
+	font-size: var(--semantic-typography-heading-app-2-font-size);
 	font-weight: 600;
 }
 
-.coachChart {
-	inline-size: 100%;
-	margin-block-start: var(--semantic-dimension-space-gap-small);
+/* One number, read from the kettle at arm's length: far above any other size on the screen. */
+.pourBig {
+	font-family: var(--semantic-typography-code-primary-font-family);
+	font-size: 5.5rem;
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+	letter-spacing: -0.04em;
+	line-height: 1;
 }
 
-.coachPlan {
+:is(.pourLine, .pourBig)[data-over="true"],
+.pourCue {
+	color: var(--semantic-color-icon-warning);
+}
+
+.pourUnit,
+.pourFoot {
+	color: var(--semantic-color-text-secondary);
+	font-family: var(--semantic-typography-code-secondary-font-family);
+}
+
+/* Its room is kept when it says nothing, so nothing jumps when it speaks. */
+.pourCue {
+	min-block-size: 2rem;
+	font-size: var(--semantic-typography-heading-app-2-font-size);
+	font-weight: 600;
+}
+
+.pourColumn {
+	flex: none;
+	block-size: 18rem;
+}
+
+.pourFoot {
+	flex-basis: 100%;
+	font-size: var(--semantic-typography-ui-tertiary-font-size, 0.75rem);
+	text-align: center;
+}
+
+/* In the column's and the dial's own units, as the chart's. */
+.pourGlass {
+	fill: var(--semantic-color-background-canvas);
+}
+
+.pourWater {
+	fill: var(--semantic-color-icon-information);
+	opacity: 0.35;
+}
+
+.pourPlanned {
+	fill: var(--semantic-color-border-primary);
+	opacity: 0.25;
+}
+
+.pourOver {
+	fill: var(--semantic-color-icon-warning);
+	opacity: 0.6;
+}
+
+.pourMark {
+	stroke: var(--semantic-color-text-primary);
+	stroke-width: 2.5;
+}
+
+.pourRing {
+	fill: none;
+	stroke: var(--semantic-color-border-primary);
+	stroke-dasharray: 0.8 5;
+	stroke-linecap: round;
+}
+
+.pourSpoke {
+	stroke: var(--semantic-color-border-secondary);
+}
+
+.pourEarlier {
 	fill: none;
 	stroke: var(--semantic-color-text-secondary);
-	stroke-width: 2;
-	stroke-dasharray: 4 4;
+	stroke-width: 1.25;
 }
 
-.coachLabel {
-	fill: var(--semantic-color-text-secondary);
-	font: var(--semantic-typography-code-secondary);
-}
-
-.coachNow {
-	stroke: var(--semantic-color-text-link);
-	stroke-width: 1.5;
-}
-
-.coachDot {
-	fill: var(--semantic-color-text-link);
+.pourCentre {
+	fill: var(--semantic-color-text-primary);
+	font-family: var(--semantic-typography-code-primary-font-family);
+	font-weight: 600;
 }
 
 /* ---- The compass ---- */
@@ -804,7 +876,7 @@
 	font-weight: 600;
 }
 
-:is(.first, .card, .addCard, .row, .star, .hero, .dial, .coach):focus-visible {
+:is(.first, .card, .addCard, .row, .star, .hero, .dial, .pour):focus-visible {
 	outline: var(--semantic-dimension-border-width-focus-ring) solid var(--semantic-color-focus-ring);
 	outline-offset: var(--semantic-dimension-space-gap-xx-small);
 }

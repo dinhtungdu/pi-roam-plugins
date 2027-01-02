@@ -4,7 +4,6 @@
 import { Button, Heading, Input } from "@earendil-works/elanor-react";
 import { ErrorLine, useAction } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useRef, useState } from "react";
-import { seconds } from "./advice.ts";
 import { AskBarista } from "./barista.tsx";
 import styles from "./coffee.module.css";
 import { Compass, wordsOf } from "./compass.tsx";
@@ -29,6 +28,7 @@ import {
 	secondsOf,
 	withRecipe,
 } from "./parts.tsx";
+import { PourCylinder, useAwake, useRecorder } from "./pour.tsx";
 import { bagFlavors, flavorsOf, Wheel } from "./wheel.tsx";
 
 /** Whether a shot's trace ends with grams from a scale. */
@@ -118,11 +118,21 @@ export function BrewFlow({
 		return () => clearInterval(every);
 	}, [held, keeper]);
 	const grams = scaleWeight(held);
+	// A pour over's grams over time while the timer runs, kept with the cup; the screen stays on meanwhile.
+	const pour = !espresso;
+	const { points } = useRecorder(pour && watch.running, watch.elapsed, grams);
+	useAwake(pour && watch.running);
+	const traced = () => (pour && points.length > 1 ? { trace: JSON.stringify(points) } : {});
 	// Without the Lita, the timer tares the scale as it starts and takes the yield (or the water) from it as it stops.
 	const press = () => {
 		if (watch.running) {
 			const time = String(Math.round(watch.stop() * 10) / 10);
-			setDraft({ ...draft, time, ...(grams === undefined ? {} : { out: String(Math.round(grams * 10) / 10) }) });
+			setDraft({
+				...draft,
+				time,
+				...(grams === undefined ? {} : { out: String(Math.round(grams * 10) / 10) }),
+				...traced(),
+			});
 		} else {
 			if (grams !== undefined) void keeper.overlap((ctx) => held.plain.tare({}, ctx));
 			watch.start();
@@ -149,7 +159,7 @@ export function BrewFlow({
 		}
 		const time = watch.running ? String(Math.round(watch.stop() * 10) / 10) : draft.time;
 		const out = watch.running && grams !== undefined ? String(Math.round(grams * 10) / 10) : draft.out;
-		go({ kind: "taste", draft: { ...draft, time, out } });
+		go({ kind: "taste", draft: { ...draft, time, out, ...(watch.running ? traced() : {}) } });
 	};
 	return (
 		<div className={styles.flow}>
@@ -179,11 +189,12 @@ export function BrewFlow({
 			) : espresso ? (
 				<ShotDial elapsed={shown} onPress={press} running={watch.running} target={recipe?.time ?? 0} />
 			) : (
-				<PourCoach
+				<PourCylinder
 					elapsed={shown}
 					grams={grams}
 					onPress={press}
 					out={numberOf(draft.out)}
+					points={points}
 					running={watch.running}
 					steps={draft.steps}
 				/>
@@ -267,99 +278,6 @@ function ShotDial({
 	);
 }
 
-type Pour = { at: number; to: number };
-
-/** The recipe's pours as times and totals: "0:45 60g" lines, each a pour's grams, or totals when they only grow to the water. */
-function poursOf(steps: string, out: number): Pour[] {
-	const found = steps
-		.split("\n")
-		.map((line) => /^\s*(\d+):(\d{2})\D+?(\d+(?:\.\d+)?)\s*g/i.exec(line))
-		.filter((match) => match !== null)
-		.map((match) => ({ at: Number(match[1]) * 60 + Number(match[2]), grams: Number(match[3]) }));
-	const sum = found.reduce((total, each) => total + each.grams, 0);
-	const totals =
-		out > 0 &&
-		Math.abs(sum - out) > out * 0.1 &&
-		found.every((each, i) => i === 0 || each.grams > (found[i - 1]?.grams ?? 0));
-	let total = 0;
-	return found.map((each) => {
-		total = totals ? each.grams : total + each.grams;
-		return { at: each.at, to: total };
-	});
-}
-
-/** The pours as a staircase of water over time, the clock on it, and what to pour next. */
-function PourCoach({
-	steps,
-	out,
-	elapsed,
-	running,
-	grams,
-	onPress,
-}: {
-	readonly steps: string;
-	readonly out: number;
-	readonly elapsed: number;
-	readonly running: boolean;
-	/** The scale's grams, when it weighs: the water poured so far. */
-	readonly grams?: number;
-	readonly onPress: () => void;
-}) {
-	const pours = poursOf(steps, out);
-	const last = pours.at(-1);
-	const end = Math.max(210, (last?.at ?? 0) + 60);
-	const top = Math.max(out, last?.to ?? 0, 1);
-	const W = 320;
-	const H = 150;
-	const px = (time: number) => 10 + (Math.min(time, end) / end) * (W - 20);
-	const py = (grams: number) => H - 10 - (grams / top) * (H - 30);
-	let d = `M${px(0)} ${py(0)}`;
-	let level = 0;
-	for (const pour of pours) {
-		d += ` L${px(pour.at)} ${py(level)} L${px(pour.at + 8)} ${py(pour.to)}`;
-		level = pour.to;
-	}
-	d += ` L${px(end)} ${py(level)}`;
-	const next = pours.find((pour) => pour.at > elapsed);
-	const current = [...pours].reverse().find((pour) => pour.at <= elapsed);
-	return (
-		<button aria-label={running ? "Stop" : "Start"} className={styles.coach} onClick={onPress} type="button">
-			<span className={styles.coachTime}>{seconds(elapsed).replace(" s", "")}</span>
-			<span className={styles.quiet}>
-				{pours.length === 0
-					? running
-						? "Tap to stop"
-						: "Tap to start"
-					: running
-						? next === undefined
-							? "Last pour done: let it draw down"
-							: `Next pour in ${seconds(Math.max(0, next.at - elapsed))}, to ${next.to} g${
-									grams === undefined ? "" : ` · now ${Math.round(grams)} g`
-								}`
-						: elapsed > 0
-							? "Tap to start again"
-							: `Tap to start · first pour to ${pours[0]?.to ?? 0} g`}
-			</span>
-			{pours.length === 0 ? null : (
-				<svg aria-hidden="true" className={styles.coachChart} viewBox={`0 0 ${W} ${H}`}>
-					<path className={styles.coachPlan} d={d} />
-					{pours.map((pour) => (
-						<text className={styles.coachLabel} key={pour.at} x={px(pour.at) + 10} y={py(pour.to) - 4}>
-							{pour.to}
-						</text>
-					))}
-					{elapsed > 0 ? (
-						<line className={styles.coachNow} x1={px(elapsed)} x2={px(elapsed)} y1={8} y2={H - 6} />
-					) : null}
-					{current === undefined ? null : (
-						<circle className={styles.coachDot} cx={px(elapsed)} cy={py(current.to)} r={5} />
-					)}
-				</svg>
-			)}
-		</button>
-	);
-}
-
 export function Taste({
 	held,
 	start,
@@ -406,6 +324,8 @@ export function Taste({
 			grind: draft.grind.trim(),
 			profile: draft.profile.trim(),
 			steps: draft.steps.trim(),
+			// A pour over's recorded grams; a Lita shot keeps the trace the machine gave it.
+			...(draft.trace === undefined ? {} : { trace: draft.trace }),
 			note: (note.current?.value ?? draft.note).trim(),
 			rating: draft.rating,
 			flavors: draft.flavors,

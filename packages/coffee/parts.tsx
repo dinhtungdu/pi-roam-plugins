@@ -30,6 +30,8 @@ export type Draft = {
 	y: number;
 	tasted: boolean;
 	flavors: string;
+	/** A pour over recorded from the scale, as the brew's `trace`; absent when nothing was recorded here. */
+	trace?: string;
 };
 export type View =
 	| { kind: "home"; tab: "bar" | "shelf" | "recipes" }

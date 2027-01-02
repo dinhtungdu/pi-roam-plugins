@@ -9,8 +9,11 @@ One loop: pick a bag, brew, taste with one tap, get one change for the next cup.
 - **Bar** is today: the bag on the bar (the last one brewed, or another), its days off roast as a ring, by his note on resting
   (up to 5 days resting, 6 to 14 best, 15 to 30 good, then past its best), and the next shot or pour over with its numbers
   already changed as the last cup asked. One button: **Pull a shot** or **Start a pour over**.
-- **Brew** is a shot timer against the recipe's window (the whole dial starts and stops it), or the pour coach stepping through
-  the recipe's pours ("0:45 60g" lines). Dose, yield, grind and temperature are tiles to change in place; the timer fills in the time.
+- **Brew** is a shot timer against the recipe's window (the whole dial starts and stops it), or the pour coach (`pour.tsx`)
+  stepping through the recipe's pours ("0:45 60g" lines; "0:45 100g 6g/s" asks for a rate). It is calm, for the phone on its
+  stand: one line saying what to pour, one number to read from the kettle (grams to go, or the time until the next pour), and
+  the water rising in a column to the mark it heads for. With a rate in the line, "Slower" or "Faster" shows once the flow has
+  been off by 1.5 g/s for a second. The screen stays on while it runs. Dose, yield, grind and temperature are tiles to change in place; the timer fills in the time.
 - **Taste** is one tap on the extraction compass: sour to bitter across, weak to strong up, with the bag's earlier cups faint
   under it. Near the middle the **tasting wheel** opens (`wheel.tsx`): tap the flavours you find; the bag's notes are outlined.
   Stars and a note if wanted.
@@ -51,7 +54,9 @@ minute after, and reports its grams in `scale.json`, Lita or not.
 - With the Lita, it tares as a shot starts and adds grams to every sample: the instrument draws the weight and reads it out, the
   phase table counts grams, and the cup's yield is what the scale weighed.
 - Without it, the Brew screen shows the grams with **Tare**; the shot timer or pour coach tares as it starts, and takes the yield
-  (or a pour over's water) from the scale as it stops. The pour coach shows the water poured against each pour's target.
+  (or a pour over's water) from the scale as it stops. The pour coach records the grams over time as the cup's `trace`
+  ([seconds, grams] points); its flow is the slope of the last second. The cup draws the pour on a dial: time once round,
+  grams outward, the recipe dashed and the bag's last two pour overs faint under it.
 
 `Lita Bridge --scale` prints what it weighs.
 

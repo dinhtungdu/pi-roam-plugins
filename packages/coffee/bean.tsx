@@ -29,6 +29,7 @@ import {
 	restOf,
 	sendPhoto,
 } from "./parts.tsx";
+import { PourDial, pointsOf } from "./pour.tsx";
 import { bagFlavors, flavorsOf } from "./wheel.tsx";
 
 /** The change for the next brew, with its reason. */
@@ -352,7 +353,27 @@ export function CupPage({
 				{[numbersLine(brew), brew.volume > 0 ? `${brew.volume} ml` : "", ratioOf(brew)].filter(Boolean).join(" · ")}
 				{brew.rating > 0 ? <span className={styles.starsQuiet}>{` ${"★".repeat(brew.rating)}`}</span> : null}
 			</p>
-			{brew.trace === "" ? null : <Trace recipe={recipe} trace={brew.trace} />}
+			{brew.trace === "" ? null : brew.method === "pour" ? (
+				<PourDial
+					earlier={held.data.brews
+						.filter(
+							(each) =>
+								each.method === "pour" &&
+								each.bean === brew.bean &&
+								each.bean !== "" &&
+								each.at < brew.at &&
+								each.trace !== "",
+						)
+						.sort((a, b) => b.at - a.at)
+						.slice(0, 2)
+						.map((each) => pointsOf(each.trace))}
+					out={brew.out}
+					points={pointsOf(brew.trace)}
+					steps={brew.steps}
+				/>
+			) : (
+				<Trace recipe={recipe} trace={brew.trace} />
+			)}
 			{brew.time > 0 && recipe !== undefined && recipe.time > 0 ? (
 				<p className={styles.quietLine}>{`Target ${seconds(recipe.time)}`}</p>
 			) : null}
