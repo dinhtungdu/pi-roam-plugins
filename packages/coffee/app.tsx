@@ -37,6 +37,7 @@ import {
 	sendPhoto,
 	type View,
 } from "./parts.tsx";
+import type { Piece } from "./route.ts";
 
 type Tab = "bar" | "shelf" | "recipes";
 const TABS: [Tab, string][] = [
@@ -45,11 +46,19 @@ const TABS: [Tab, string][] = [
 	["recipes", "Recipes"],
 ];
 
-export function CoffeeAppView(_props: AppProps) {
+export function CoffeeAppView({ route }: AppProps<Piece>) {
 	const hold = useHeld(Coffee, {}, READ);
-	const [view, setView] = useState<View>({ kind: "home", tab: "bar" });
+	/** A brew's and its tasting's numbers: the page's, not the address's. */
+	const [draft, setDraft] = useState<Draft>();
 	/** Where Back from Brew goes. */
 	const [from, setFrom] = useState<View>({ kind: "home", tab: "bar" });
+	const view = useMemo(() => viewOf(route.value, draft), [route.value, draft]);
+	const setView = (next: View) => {
+		if (next.kind === "brew" || next.kind === "taste") setDraft(next.draft);
+		// A logged cup takes its tasting's place: Back doesn't taste it again.
+		if (route.value.kind === "taste" && next.kind !== "brew") route.replace(pieceOf(next));
+		else route.go(pieceOf(next));
+	};
 	const shared = useSharedPhoneBar();
 	const inBar = useNarrowViewport() && !shared;
 	const top = useRef<HTMLDivElement>(null);
@@ -134,6 +143,17 @@ export function CoffeeAppView(_props: AppProps) {
 			</div>
 		</ScreenLine.Provider>
 	);
+}
+
+/** The screen a piece of the address names; a brew's without its numbers (after a reload) is the Bar. */
+function viewOf(piece: Piece, draft: Draft | undefined): View {
+	if (piece.kind === "brew" || piece.kind === "taste")
+		return draft === undefined ? { kind: "home", tab: "bar" } : { kind: piece.kind, draft };
+	return piece;
+}
+
+function pieceOf(view: View): Piece {
+	return view.kind === "brew" || view.kind === "taste" ? { kind: view.kind } : view;
 }
 
 /** What a screen is, in a line, where it says nothing more of itself: with the ids James finds the records by. */

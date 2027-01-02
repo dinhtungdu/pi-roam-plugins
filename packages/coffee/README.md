@@ -25,6 +25,9 @@ One loop: pick a bag, brew, taste with one tap, get one change for the next cup.
   fading among those ready, else the next to be ready. **Photo of the bag** saves it and the barista reads the bag for its name, roaster, origin, process, roast date and
   notes, filled in a little later; **A roaster's link or a few words** does the same from a link or words; **Add without a photo** too. **Recipes** keeps espresso profiles and pour-over pours.
 
+Each screen has its own address (`route.ts`): a bag's, a cup's and a recipe's page name the record, so Back and links work and an
+assistant is told which one is open. A brew and its tasting keep their numbers on the page; reloaded, they go back to the Bar.
+
 ## The Lita
 
 Shots pulled on a Wendougee Lita log themselves. **Lita Bridge** (`lita/`), a small app of its own on the Mac beside the machine,

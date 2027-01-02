@@ -5,9 +5,16 @@ import { switchesPage } from "@earendil-works/pi-roam/v1/web/harness";
 import { CoffeeAppView, CoffeeIcon } from "./app.tsx";
 import { CoffeeApp, CoffeeToolsKind, SWITCHES } from "./contract.ts";
 import { messages } from "./messages.ts";
+import { CoffeeRoute } from "./route.ts";
 
 export default defineFacet((_host, self) => {
-	appView(self, { id: CoffeeApp, title: messages.message("app"), icon: CoffeeIcon, component: CoffeeAppView });
+	appView(self, {
+		id: CoffeeApp,
+		title: messages.message("app"),
+		icon: CoffeeIcon,
+		component: CoffeeAppView,
+		route: CoffeeRoute,
+	});
 	self.contribute(Translations, messages.translations);
 	switchesPage(self, CoffeeToolsKind, {
 		makeRow: CheckRow,
