@@ -307,14 +307,15 @@ export function PourCylinder({
 }) {
 	const pours = poursOf(steps, out);
 	const flow = flowOf(points);
-	const rate = pours.findLast((pour) => pour.at <= elapsed)?.flow ?? 0;
+	const live = nowOf(pours, elapsed, grams, flow);
+	// This pour's rate; while waiting, the next one's, to be ready for it.
+	const rate = pours[live.state === "wait" ? live.index + 1 : live.index]?.flow ?? 0;
 	// The flow counts as off once it has been outside the range for a second, so a wobble doesn't flash amber.
 	const offSince = useRef<number | undefined>(undefined);
 	const outside = running && flow > 1 && rate > 0 && Math.abs(flow - rate) > BAND;
 	if (!outside) offSince.current = undefined;
 	else if (offSince.current === undefined) offSince.current = elapsed;
 	const off = outside && elapsed - (offSince.current ?? elapsed) >= 1;
-	const live = nowOf(pours, elapsed, grams, flow);
 	const now: Now = running
 		? live
 		: elapsed === 0
