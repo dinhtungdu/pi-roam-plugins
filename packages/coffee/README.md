@@ -78,11 +78,11 @@ point (`x`, `y`, `tasted`) or taste words, and answers the same next change the 
 
 ## The barista
 
-Coffee's assistant is a **Barista** in the Assistants plugin (`barista.ts`, an entry of its `Cast`, copied in `assistants.ts`): kept to
+Coffee's assistant is **James**, a barista in the Assistants plugin (`barista.ts`, an entry of its `Cast`, copied in `assistants.ts`): kept to
 the Coffee app, where his face stands and Cmd+I calls him, with a brief of his own, and no say to give other sessions work, write in them or
 reach people. He has his session, memory and Model and permissions as Alfred has.
 
-- **Ask Barista** on the Bar, Brew, a bag's page and a cup opens his chat over the screen with what is on it in his message box (`AskAssistant`).
+- **Ask James** on the Bar, Brew, a bag's page and a cup opens his chat over the screen with what is on it in his message box (`AskAssistant`).
 - A bag's photo, link or words is handed to him (`HandOff`, `server.ts`): the bean shows as being read until he saves it with
   `save_bean`, or for a minute when the hand-off doesn't go through.
 

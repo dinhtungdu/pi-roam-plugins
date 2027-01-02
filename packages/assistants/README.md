@@ -2,7 +2,7 @@
 
 Personal assistants you can call from any page, or from the apps they are kept to. Alfred, a butler, is on every page; other plugins bring their own.
 
-- **One slot for all of them.** The bar holds one face: the assistant of the app you're in (Coffee's Barista in Coffee), else Alfred. The others' faces stand small in the popup's title bar: press one to swap to him, or press Cmd+I again. A dot on the slot says another one has news.
+- **One slot for all of them.** The bar holds one face: the assistant of the app you're in (James, Coffee's barista, in Coffee), else Alfred. The others' faces stand small in the popup's title bar: press one to swap to him, or press Cmd+I again. A dot on the slot says another one has news.
 - **Call him** by pressing his face, or Cmd+I (Ctrl+I). His face is beside your name, or at the end of the bottom bar on a phone. It is
   grey at rest, and in colour while he works, has an answer you haven't seen, or failed. He opens as a popup over the page. Press
   outside, on him, Back or Escape to close; on a phone also swipe down on its title bar. It is one conversation that never ends, made at the first press.
