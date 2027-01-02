@@ -684,7 +684,7 @@ function RecipeForm({
 				<DeleteButton
 					onDelete={(ctx) => held.plain.remove({ part: "recipe", id: recipe.id }, ctx)}
 					onGone={back}
-					text="The recipe goes. Your cups with it stay."
+					text="The recipe goes. Cups brewed with it stay."
 					title={`Delete ${recipeLabel(recipe)}?`}
 				/>
 			)}
