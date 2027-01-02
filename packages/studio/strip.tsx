@@ -138,7 +138,8 @@ function useViewSwipe(tabs: SessionTabs): void {
 			const view = beside(by);
 			if (view !== undefined) tabs.show(view.pane);
 		},
-		leaves: (by) => by === -1 && at === 0,
+		// While the list shows (open, or being swiped), a swipe is the list's: left closes it, and nothing more.
+		leaves: (by) => (by === -1 && at === 0) || document.documentElement.hasAttribute("data-studio-list-shown"),
 		tabs: () => [
 			...(tabs.area.current?.querySelectorAll<HTMLElement>("[data-coding-strip] [data-coding-chip]") ?? []),
 		],

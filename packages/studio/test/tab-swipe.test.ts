@@ -53,6 +53,15 @@ it(
 			await browser.wait(`${SHOWN} === "transcript" && ${STILL}`);
 			await browser.swipe(60, 500, 360, 505);
 			await browser.wait(LIST_OPEN);
+			// Left on the page beside the open list closes it, and stays on Chat.
+			const from = await browser.evaluate<number>(
+				`Math.round(document.querySelector("[data-frame] > main").getBoundingClientRect().left) + 16`,
+			);
+			await browser.wait(STILL);
+			await browser.swipe(Math.min(from, 330), 500, 10, 505);
+			await browser.wait(`!${LIST_OPEN} && ${STILL}`);
+			await browser.wait(`!document.documentElement.hasAttribute("data-studio-list-shown")`);
+			assert.equal(await browser.evaluate(SHOWN), "transcript");
 			assert.deepEqual(browser.errors, []);
 		} finally {
 			await page.close(context);
