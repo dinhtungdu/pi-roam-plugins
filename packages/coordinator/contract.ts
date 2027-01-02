@@ -29,6 +29,7 @@ import {
 	type ThingId,
 	union,
 	viewer,
+	WorkspaceId,
 } from "@earendil-works/pi-roam/v1";
 import { BoardKind } from "@earendil-works/pi-roam/v1/canvas";
 import { ModelChoice, toolSwitches } from "@earendil-works/pi-roam/v1/harness";
@@ -247,6 +248,22 @@ export const CoordinatedWorkspace = coordinatorPlugin.workspace("workspace", {
 	}),
 	showsThings: true,
 	summary: CoordinatedSummary,
+});
+
+/**
+ * An agent's ask to make its session a project: a coordinator named `name` right below `parent`, taking the session in.
+ * The person's Make on its card makes it with their own rights (`grow.tsx`); the answer names it.
+ */
+export const GrowRequest = coordinatorPlugin.request("grow", {
+	version: 1,
+	input: obj({ session: SessionId, parent: WorkspaceId, name: str({ min: 1, max: 200 }) }),
+	answer: obj({ workspace: WorkspaceId }),
+	answeredBy: { atLeast: editor },
+	raisedBy: "agents",
+	workerRaise: true,
+	title: messages.message("growTitle"),
+	describe: ({ name }) => `Make "${name}" a project, with this session as its first thread`,
+	waiting: "Waiting for the person to make it a project",
 });
 
 /** What agents make for people to read, use or draw on. */

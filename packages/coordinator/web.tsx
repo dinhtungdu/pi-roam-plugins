@@ -9,6 +9,7 @@ import {
 	Components,
 	PluginTexts,
 	pageHold,
+	requestForm,
 	thingPage,
 	workspacePage,
 } from "@earendil-works/pi-roam/v1/web";
@@ -26,10 +27,11 @@ import {
 	CoordinatorApp,
 	CoordinatorKind,
 	CoordinatorToolsKind,
+	GrowRequest,
 	ReportEntry,
 } from "./contract.ts";
 import { SaysDone } from "./done.tsx";
-import { Grow, GrowSheet } from "./grow.tsx";
+import { Grow, GrowCard, GrowSheet } from "./grow.tsx";
 import { CoordinatorTile } from "./home-tile.tsx";
 import { CoordinatorMake } from "./make.tsx";
 import { messages } from "./messages.ts";
@@ -90,6 +92,7 @@ export default defineFacet((_host, self) => {
 	pageHold(self, SaysDone);
 	pageHold(self, GrowSheet);
 	self.contribute(CodingRailActions, [Grow]);
+	requestForm(self, GrowRequest, GrowCard, { icon: CoordinatorIcon, title: messages.message("growTitle") });
 	entryRenderer(self, ReportEntry, ReportBody);
 	coordinatorCards(self);
 	homePart(self, { slot: "tile", part: coordinatorPlugin.id("tile"), component: CoordinatorTile });

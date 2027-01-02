@@ -493,6 +493,27 @@ describe("a coordinated workspace", () => {
 		assert.deepEqual(await listedFor(world, world.owner), ["Root/Tea"]);
 	});
 
+	it("is asked for by an agent asked to make its session a project, and made by the person's Make", async () => {
+		await startOn(world, await modelAnswering(world, ["Asked it.", "Here is where it stands."]));
+		const project = await makePlace(world, world.pi, Project.name, "Corner Café", { folder: world.t.home });
+		const make =
+			"const rows = await tools.pi__things__workspace__workspaces({}); " +
+			"const me = rows.find((row) => row.name === 'Menu' && !row.inert); " +
+			"return await tools.tung__coordinator__workspace__make({ workspace: me.path.at(-2).workspace, name: 'Menu', from: me.workspace });";
+		const own = await modelAnswering(world, [script(make), "Press Make.", "## Handover\n\nThe menu is drafted."]);
+		const session = await newSession(world, project, "Menu", { model: own });
+		await say(world, session, "Make this a project");
+		assert.match(await saidIn(world, session, (text) => text.includes("Press Make."), "the ask"), /"asked":/);
+		const [asked] = await questionsFor(world, world.owner);
+		assert.deepEqual(asked?.input, { session, parent: project, name: "Menu" });
+		// The card's Make, as the person: made with their rights, then the answer.
+		const place = await makePlace(world, project, CoordinatedWorkspace.name, "Menu", { from: session });
+		const sessions = await sessionsIn(world, world.owner, place, (names) => names.length === 2, "chat and thread");
+		assert.equal(sessions.get("Menu"), session);
+		const said = await saidIn(world, sessions.get("Coordinator")!, (t) => t.includes("Here is where"), "its answer");
+		assert.match(said, /Thread "Menu" \([^)]+\) finished a run\.\n\n## Handover/);
+	});
+
 	it("is not made by agents where the tool for it is switched off", async () => {
 		const typed = "return typeof tools.tung__coordinator__workspace__make;";
 		await startOn(world, await modelAnswering(world, [script(typed), "Before.", script(typed), "After."]));

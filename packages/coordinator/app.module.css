@@ -961,3 +961,10 @@
 		row-gap: 0;
 	}
 }
+
+/* An agent's ask to make its session a project: its two buttons, Make at the end. */
+.growActs {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+}

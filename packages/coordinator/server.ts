@@ -23,6 +23,7 @@ import {
 	type Requirement,
 	ServerRuntime,
 	serveMarks,
+	serveRequestTypes,
 	serveSelections,
 	Things,
 	thingServer,
@@ -51,6 +52,7 @@ import {
 	CoordinatorKind,
 	CoordinatorToolsKind,
 	FIRST_LIMIT,
+	GrowRequest,
 	Results,
 	ScheduledTasks,
 	Tab,
@@ -103,6 +105,7 @@ export default defineFacet((host, self) => {
 	});
 	serveReports(host, turns);
 	serveGrow(host);
+	serveRequestTypes(self, [GrowRequest]);
 	serveToolSwitches(host, CoordinatorToolsKind, COORDINATOR_SWITCHES, CoordinatorSwitches);
 
 	workspaceServer(host, CoordinatedWorkspace, {
