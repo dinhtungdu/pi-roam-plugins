@@ -9,7 +9,7 @@ back for review.
 2. Add a topic and press **Begin**. The lesson opens with the chat and the skill map (behind **Skills** on a phone).
 3. **Continue** reopens the same lesson for six hours after your last answer. After that it starts a new one from your saved progress.
 
-Without Studio, Tutor is a tile on Home. Home has room for one tile beside Coding, and Pi's tour (`pi.onboarding`) comes first, so
+Without Studio, Tutor is a tile on Pi's Home (`pi.home`), when that is on. Home has room for one tile beside Coding, and Pi's tour (`pi.onboarding`) comes first, so
 turn the tour off to see it. The address `/?app=tung.tutor.app` always works.
 
 - Suggested replies (`tung.replies`) start off in lessons, so you find the answer yourself.
