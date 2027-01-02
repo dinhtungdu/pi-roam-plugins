@@ -132,15 +132,6 @@ export const DRIPPER = `
 /** The water from the spout, a dot at a time. */
 export const POUR = [dot(20, 9), dot(20, 10), dot(20, 11), dot(20, 12)] as const;
 
-/** Over the cup, with an answer. */
-export const HEART = `
-
-
-................r.r
-...............rrrrr
-................rrr
-.................r`;
-
 /** Under the cup that fell. */
 export const SPILL = `
 

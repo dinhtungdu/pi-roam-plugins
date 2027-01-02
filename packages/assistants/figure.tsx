@@ -14,7 +14,6 @@ import {
 	dot,
 	dotsOf,
 	ESPRESSO,
-	HEART,
 	KETTLE,
 	LETTER,
 	POUR,
@@ -33,7 +32,6 @@ const PROPS = {
 	espresso: dotsOf(ESPRESSO),
 	kettle: dotsOf(KETTLE),
 	dripper: dotsOf(DRIPPER),
-	heart: dotsOf(HEART),
 	spill: dotsOf(SPILL),
 };
 const pair = (x: number, y: number) => dot(x, y) + dot(x + 1, y);
@@ -121,8 +119,8 @@ export function Figure({ look, mood, scale }: { readonly look: Look; readonly mo
 }
 
 /**
- * A barista's hand: free, an espresso he sips; at work, a kettle pouring over a dripper; with an answer, a cup with a heart over
- * it; failed, the cup on its side in a puddle.
+ * A barista's hand: free, an espresso he sips; at work, a kettle pouring over a dripper; with an answer, the cup held up to
+ * the person, steaming; failed, the cup on its side in a puddle.
  */
 function Barista({ does }: { readonly does: string }) {
 	if (does === "working")
@@ -147,18 +145,13 @@ function Barista({ does }: { readonly does: string }) {
 			{does === "failed" ? <Drawn dots={PROPS.spill} /> : null}
 			<g className={styles.cup}>
 				<Drawn dots={PROPS.espresso} />
-				{does === "tea" ? (
+				{does === "tea" || does === "wants" ? (
 					<>
 						<path className={`${colours.h} ${styles.steam}`} d={dot(16, 6)} />
 						<path className={`${colours.h} ${styles.steam} ${styles.later}`} d={dot(17, 6)} />
 					</>
 				) : null}
 			</g>
-			{does === "wants" ? (
-				<g className={styles.heart}>
-					<Drawn dots={PROPS.heart} />
-				</g>
-			) : null}
 		</>
 	);
 }

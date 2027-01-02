@@ -1,4 +1,4 @@
-// An assistant as an icon, 16 by 16. He walks while he works, hops when he has something, and shuts his eyes while nothing is on.
+// An assistant as an icon, 16 by 16. He walks while he works (a barista with a tiny cup beside him), hops when he has something, and shuts his eyes while nothing is on.
 // Decoration: his state is said in words by whoever places him.
 import type { Look } from "./character.ts";
 import styles from "./face.module.css";
@@ -57,6 +57,13 @@ export function Face({
 						<path className={styles[colour]} d={d} key={colour} />
 					))}
 				</g>
+				{mood === "working" && look.kit === "barista" ? (
+					// A tiny cup beside him, steaming, while he makes it.
+					<g>
+						<path className={styles.w} d={dot(14, 11) + dot(15, 11) + dot(14, 12) + dot(15, 12)} />
+						<path className={`${styles.h} ${styles.steam}`} d={dot(14, 9)} />
+					</g>
+				) : null}
 				{mood === "working" ? (
 					<>
 						<path className={`${styles.k} ${styles.first}`} d={steps[0]} />
