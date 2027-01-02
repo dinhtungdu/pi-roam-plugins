@@ -1,13 +1,41 @@
 // An assistant at full size, and in his hand how things stand. Free, his tea; at work, a covered tray, which he walks with; with an
-// answer, the cover up and a letter on it. At night he dozes in his cap. His eyes go after the pointer.
+// answer, the cover up and a letter on it (a barista's: `Barista` below). At night he dozes in his cap. His eyes go after the pointer.
 import { type RefObject, useEffect, useRef, useState } from "react";
 import type { Look } from "./character.ts";
 import colours from "./face.module.css";
 import type { Mood } from "./face.tsx";
 import styles from "./figure.module.css";
-import { ARM, COVER, CUP, type Dots, dot, dotsOf, LETTER, TRAY } from "./props.ts";
+import {
+	ARM,
+	COVER,
+	CUP,
+	type Dots,
+	DRIPPER,
+	dot,
+	dotsOf,
+	ESPRESSO,
+	HEART,
+	KETTLE,
+	LETTER,
+	POUR,
+	SLEEVE,
+	SPILL,
+	TRAY,
+} from "./props.ts";
 
-const PROPS = { arm: dotsOf(ARM), tray: dotsOf(TRAY), cover: dotsOf(COVER), letter: dotsOf(LETTER), cup: dotsOf(CUP) };
+const PROPS = {
+	arm: dotsOf(ARM),
+	sleeve: dotsOf(SLEEVE),
+	tray: dotsOf(TRAY),
+	cover: dotsOf(COVER),
+	letter: dotsOf(LETTER),
+	cup: dotsOf(CUP),
+	espresso: dotsOf(ESPRESSO),
+	kettle: dotsOf(KETTLE),
+	dripper: dotsOf(DRIPPER),
+	heart: dotsOf(HEART),
+	spill: dotsOf(SPILL),
+};
 const pair = (x: number, y: number) => dot(x, y) + dot(x + 1, y);
 
 const made = new WeakMap<Look, { readonly head: Dots; readonly body: Dots; readonly nightcap: Dots }>();
@@ -57,8 +85,10 @@ export function Figure({ look, mood, scale }: { readonly look: Look; readonly mo
 				{dozing ? <Drawn dots={nightcap} /> : null}
 				{does === "dozes" ? null : (
 					<>
-						<Drawn dots={PROPS.arm} />
-						{does === "tea" ? (
+						<Drawn dots={look.kit === "barista" ? PROPS.sleeve : PROPS.arm} />
+						{look.kit === "barista" ? (
+							<Barista does={does} />
+						) : does === "tea" ? (
 							<g className={styles.cup}>
 								<Drawn dots={PROPS.cup} />
 								<path className={`${colours.h} ${styles.steam}`} d={dot(16, 6)} />
@@ -87,6 +117,49 @@ export function Figure({ look, mood, scale }: { readonly look: Look; readonly mo
 				</g>
 			) : null}
 		</svg>
+	);
+}
+
+/**
+ * A barista's hand: free, an espresso he sips; at work, a kettle pouring over a dripper; with an answer, a cup with a heart over
+ * it; failed, the cup on its side in a puddle.
+ */
+function Barista({ does }: { readonly does: string }) {
+	if (does === "working")
+		return (
+			<>
+				<Drawn dots={PROPS.dripper} />
+				<g className={styles.kettle}>
+					<Drawn dots={PROPS.kettle} />
+				</g>
+				{POUR.map((d, at) => (
+					<path
+						className={`${colours.b} ${styles.pour}`}
+						d={d}
+						key={d}
+						style={{ animationDelay: `${at * 120}ms` }}
+					/>
+				))}
+			</>
+		);
+	return (
+		<>
+			{does === "failed" ? <Drawn dots={PROPS.spill} /> : null}
+			<g className={styles.cup}>
+				<Drawn dots={PROPS.espresso} />
+				{does === "tea" ? (
+					<>
+						<path className={`${colours.h} ${styles.steam}`} d={dot(16, 6)} />
+						<path className={`${colours.h} ${styles.steam} ${styles.later}`} d={dot(17, 6)} />
+					</>
+				) : null}
+			</g>
+			{does === "wants" ? (
+				<g className={styles.heart}>
+					<Drawn dots={PROPS.heart} />
+				</g>
+			) : null}
+		</>
 	);
 }
 

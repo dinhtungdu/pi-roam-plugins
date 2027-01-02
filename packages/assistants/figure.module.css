@@ -26,6 +26,13 @@
 	opacity: 0;
 }
 
+/* A barista's cup, fallen over. */
+.figure[data-assistant-does="failed"] .cup {
+	transform: translate(2px, 3px) rotate(80deg);
+	transform-box: fill-box;
+	transform-origin: center;
+}
+
 .sleep {
 	fill: var(--semantic-color-icon-secondary);
 }
@@ -56,6 +63,24 @@
 	}
 	.later {
 		animation-delay: 1.2s;
+	}
+
+	/* A barista at work stands still and pours: the kettle tips, the water falls a dot at a time. */
+	.figure:has(.kettle)[data-assistant-does="working"] :is(.body, .left, .right) {
+		animation: none;
+	}
+	.kettle {
+		animation: tip 1.6s steps(1) infinite;
+		transform-box: fill-box;
+		transform-origin: 20% 100%;
+	}
+	.pour {
+		animation: pour 480ms steps(1) infinite;
+	}
+	.heart {
+		animation: pop 600ms cubic-bezier(0.3, 1.6, 0.5, 1) 160ms backwards;
+		transform-box: fill-box;
+		transform-origin: 50% 100%;
 	}
 
 	.eyes > path {
@@ -143,5 +168,21 @@
 	100% {
 		opacity: 0;
 		transform: translate(1px, -2px);
+	}
+}
+@keyframes tip {
+	50% {
+		transform: rotate(8deg);
+	}
+}
+@keyframes pour {
+	50% {
+		opacity: 0;
+	}
+}
+@keyframes pop {
+	from {
+		opacity: 0;
+		transform: scale(0.2);
 	}
 }

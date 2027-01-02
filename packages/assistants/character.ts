@@ -1,7 +1,7 @@
 // What makes one assistant another: a name, a manner, a look and lines of his own, where he appears and what he may do at
 // first. All else (the window, the memory, what is asked first) is the same for each. Plain data, so that the server hands
 // the cast to the page and to his agent as it is (`Cast`, `contract.server.ts`).
-import { arr, int, obj, opt, type Static, str } from "@earendil-works/pi-roam/v1";
+import { arr, int, obj, oneOf, opt, type Static, str } from "@earendil-works/pi-roam/v1";
 import { Say } from "./abilities.ts";
 
 /** Drawings in rows of letters: a letter is a colour (`face.module.css`), `.` is nothing; 16 wide, from the row under the top. */
@@ -15,6 +15,8 @@ const Look = obj({
 	/** Where his eyes are, `[x, y]` each, and the first of the two columns of each foot, `[left, right]`. */
 	eyes: arr(arr(int())),
 	feet: arr(int()),
+	/** What he holds at full size (`figure.tsx`): a butler's tea and tray, or a barista's cup and kettle. Left out: a butler's. */
+	kit: opt(oneOf("butler", "barista")),
 });
 export type Look = Static<typeof Look>;
 

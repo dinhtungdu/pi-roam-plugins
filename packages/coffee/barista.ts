@@ -77,5 +77,6 @@ export const BARISTA: Assistant = {
 			[10, 5],
 		],
 		feet: [4, 10],
+		kit: "barista",
 	},
 };

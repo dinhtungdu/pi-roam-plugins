@@ -19,6 +19,7 @@ export type Assistant = {
 		readonly nightcap: string;
 		readonly eyes: readonly (readonly number[])[];
 		readonly feet: readonly number[];
+		readonly kit?: "butler" | "barista";
 	};
 	readonly apps?: readonly string[];
 	readonly may?: {

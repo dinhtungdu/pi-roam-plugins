@@ -31,7 +31,7 @@ Personal assistants you can call from any page, or from the apps they are kept t
 ## For other plugins
 
 `Cast` (`contract.server.ts`, server): a registry of assistants. Contribute one entry: id, name, who, `brief` (his job), lines and
-look (`character.ts`), `apps` (the app ids his face and Cmd+I are in; left out: every page) and `may` (the person's say at first, where
+look (`character.ts`; its `kit` is what he holds at full size: a butler's tea and tray, or a barista's cup and kettle), `apps` (the app ids his face and Cmd+I are in; left out: every page) and `may` (the person's say at first, where
 it isn't Alfred's). He gets his own session, memory, face and Model and permissions, as Alfred. On a page of his app he stands first:
 Cmd+I and `AskAssistant` reach him there.
 
