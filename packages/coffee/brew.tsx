@@ -4,7 +4,7 @@
 import { Button, Heading, Input } from "@earendil-works/elanor-react";
 import { ErrorLine, useAction } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useRef, useState } from "react";
-import { Says } from "./barista.tsx";
+import { JamesHere, Says } from "./barista.tsx";
 import styles from "./coffee.module.css";
 import { Compass, wordsOf } from "./compass.tsx";
 import type { BrewChange } from "./contract.ts";
@@ -164,8 +164,11 @@ export function BrewFlow({
 	return (
 		<div className={styles.flow}>
 			<div className={styles.flowHead}>
-				<Back label="Cancel" onPress={back} />
-				<span className={styles.quiet}>{METHOD[draft.method]}</span>
+				<Back alone label="Cancel" onPress={back} />
+				<span className={styles.flowEnd}>
+					<span className={styles.quiet}>{METHOD[draft.method]}</span>
+					<JamesHere />
+				</span>
 			</div>
 			<p className={styles.flowBean}>
 				<strong>{beanName(bean)}</strong>
@@ -339,8 +342,11 @@ export function Taste({
 	return (
 		<div className={styles.flow}>
 			<div className={styles.flowHead}>
-				<Back label="Brew" onPress={() => back(draft)} />
-				<span className={styles.quiet}>{beanName(bean)}</span>
+				<Back alone label="Brew" onPress={() => back(draft)} />
+				<span className={styles.flowEnd}>
+					<span className={styles.quiet}>{beanName(bean)}</span>
+					<JamesHere />
+				</span>
 			</div>
 			<Heading level={1} size={3}>
 				How did it taste?

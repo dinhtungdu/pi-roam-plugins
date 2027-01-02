@@ -1,9 +1,9 @@
-// James on Coffee's screens: his face in Pi's title bar, while Coffee is shown, opens his chat (Assistants' `AskAssistant`), with what the screen says
+// James on Coffee's screens: **Ask James** at the end of each screen's top row (the tabs, the back link) opens his chat (Assistants' `AskAssistant`), with what the screen says
 // of itself (`Says`) in his message box; **Add from a link or words** makes a bean he fills in. Without Assistants his face is
 // not drawn.
-import { Button, Field as ElanorField, IconButton, Input } from "@earendil-works/elanor-react";
+import { Button, Field as ElanorField, Input } from "@earendil-works/elanor-react";
 import { ErrorLine, useAction } from "@earendil-works/pi-roam/v1/web";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
 import { AskAssistant } from "./ask.ts";
 import { BARISTA_ID } from "./barista.ts";
 import styles from "./coffee.module.css";
@@ -25,26 +25,31 @@ export function Says({ line }: { readonly line: string }): null {
 	return null;
 }
 
-/** James's face, which Coffee puts in Pi's title bar while it is shown: his face shows how he is; a press asks him about `line`. */
-export function JamesSpot({ line }: { readonly line: string }) {
+/** **Ask James**, his face with how he is beside the words: a press asks him about `line`, his popup coming out of it. */
+export function AskJames({ line }: { readonly line: string }) {
 	return (
 		<AskAssistant assistant={BARISTA_ID} session={undefined}>
 			{(ask, him) => (
-				<IconButton
-					aria-label={`Ask ${him.name}`}
+				<Button
+					className={styles.askJames}
 					data-coffee-james=""
+					density="compact"
 					hierarchy="tertiary"
+					iconStart={him.face}
 					onClick={(event) => ask(`From the Coffee app, I'm looking at: ${line}\n\n`, event.currentTarget)}
 					// The press would take the selection he is asked about.
 					onPointerDown={(event) => event.preventDefault()}
-					title={`Ask ${him.name}`}
 				>
-					{him.face}
-				</IconButton>
+					{`Ask ${him.name}`}
+				</Button>
 			)}
 		</AskAssistant>
 	);
 }
+
+/** Where a screen's top row ends: **Ask James** about the screen shown (the app gives it, `JamesAsk`). */
+export const JamesAsk = createContext<ReactNode>(null);
+export const JamesHere = () => useContext(JamesAsk);
 
 /** A roaster's link or a few words; the new bean opens as `go` says while he fills it in. */
 export function AddFrom({ held, go }: { readonly held: Held; readonly go: (id: string) => void }) {

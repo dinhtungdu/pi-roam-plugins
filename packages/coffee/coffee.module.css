@@ -1198,6 +1198,22 @@
 	font: var(--semantic-typography-code-secondary);
 }
 
+/* A screen's top row, the tabs or the back link, with Ask James at its end; as high as it was without him. */
+.topRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--semantic-dimension-space-gap-small);
+}
+.flowEnd {
+	display: flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+}
+.askJames {
+	flex: none;
+}
+
 /* The line to add a bean from a link or words. */
 .askRow {
 	display: flex;

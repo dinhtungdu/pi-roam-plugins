@@ -5,6 +5,7 @@ import { PAGE_SIGN_IN_STORAGE, SIGN_IN_STORAGE } from "@earendil-works/pi-roam/v
 import type { useHeld } from "@earendil-works/pi-roam/v1/web";
 import { type ReactNode, useEffect, useState } from "react";
 import { adviceFor, type Plan, seconds } from "./advice.ts";
+import { JamesHere } from "./barista.tsx";
 import styles from "./coffee.module.css";
 import { type Bean, type Brew, type BrewMethod, type Coffee, PHOTO_PATH, type Recipe } from "./contract.ts";
 
@@ -226,11 +227,28 @@ export function Cover({ bean, className }: { readonly bean: Bean | undefined; re
 	);
 }
 
-export function Back({ onPress, label }: { readonly onPress: () => void; readonly label: string }) {
-	return (
+/** The back link, with **Ask James** at the row's end (`JamesHere`, in `barista.tsx`) unless `alone`: the row gives him room. */
+export function Back({
+	onPress,
+	label,
+	alone = false,
+}: {
+	readonly onPress: () => void;
+	readonly label: string;
+	readonly alone?: boolean;
+}) {
+	const back = (
 		<Button className={styles.back} hierarchy="tertiary" iconStart={<Icon name="back" />} onClick={onPress}>
 			{label}
 		</Button>
+	);
+	return alone ? (
+		back
+	) : (
+		<div className={styles.topRow}>
+			{back}
+			<JamesHere />
+		</div>
 	);
 }
 

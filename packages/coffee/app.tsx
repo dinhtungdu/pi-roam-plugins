@@ -4,9 +4,9 @@
 // in the component: Back returns.
 import { Button, Heading, SegmentedControl } from "@earendil-works/elanor-react";
 import { type AppProps, ErrorLine, useAction, useHeld, useNarrowViewport } from "@earendil-works/pi-roam/v1/web";
-import { TitleBarItem, TitleBarTitle, useSharedPhoneBar } from "@earendil-works/pi-roam/v1/web/chrome";
+import { TitleBarTitle, useSharedPhoneBar } from "@earendil-works/pi-roam/v1/web/chrome";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AddFrom, JamesSpot, Says, ScreenLine } from "./barista.tsx";
+import { AddFrom, AskJames, JamesAsk, JamesHere, Says, ScreenLine } from "./barista.tsx";
 import { BeanPage, CupPage, Cups } from "./bean.tsx";
 import { BrewFlow, Taste } from "./brew.tsx";
 import styles from "./coffee.module.css";
@@ -37,7 +37,6 @@ import {
 	sendPhoto,
 	type View,
 } from "./parts.tsx";
-import { coffeePlugin } from "./plugin.ts";
 import type { Piece } from "./route.ts";
 
 type Tab = "bar" | "shelf" | "recipes";
@@ -79,67 +78,68 @@ export function CoffeeAppView({ route }: AppProps<Piece>) {
 	const home = (tab: Tab = "bar") => setView({ kind: "home", tab });
 	const flowing = view.kind === "brew" || view.kind === "taste";
 	const line = said?.view === view ? said.line : held === undefined ? "Coffee" : lineOf(view, held);
-	const spot = <JamesSpot line={line} />;
+	const ask = <AskJames line={line} />;
 
 	return (
 		<ScreenLine.Provider value={screen}>
-			<div className={styles.page} data-flow={flowing || undefined} data-tung-coffee="" ref={top}>
-				{inBar ? <TitleBarTitle title={<span className={styles.inBar}>Coffee</span>} /> : null}
-				{held === undefined ? null : view.kind === "home" ? (
-					<>
-						<div className={styles.head}>
-							{inBar ? null : (
-								<Heading level={1} size={2}>
-									Coffee
-								</Heading>
+			<JamesAsk.Provider value={ask}>
+				<div className={styles.page} data-flow={flowing || undefined} data-tung-coffee="" ref={top}>
+					{inBar ? <TitleBarTitle title={<span className={styles.inBar}>Coffee</span>} /> : null}
+					{held === undefined ? null : view.kind === "home" ? (
+						<>
+							<div className={styles.head}>
+								{inBar ? null : (
+									<Heading level={1} size={2}>
+										Coffee
+									</Heading>
+								)}
+								<div className={styles.topRow}>
+									<SegmentedControl.Root<Tab>
+										aria-label="Coffee"
+										onValueChange={([tab]) => tab !== undefined && home(tab)}
+										value={[view.tab]}
+									>
+										{TABS.map(([each, label]) => (
+											<SegmentedControl.Item key={each} value={each}>
+												{label}
+											</SegmentedControl.Item>
+										))}
+									</SegmentedControl.Root>
+									<JamesHere />
+								</div>
+							</div>
+							{view.tab === "bar" ? (
+								<BarView go={go} held={held} />
+							) : view.tab === "shelf" ? (
+								<Shelf go={go} held={held} />
+							) : (
+								<RecipeList go={go} recipes={held.data.recipes} />
 							)}
-							<SegmentedControl.Root<Tab>
-								aria-label="Coffee"
-								onValueChange={([tab]) => tab !== undefined && home(tab)}
-								value={[view.tab]}
-							>
-								{TABS.map(([each, label]) => (
-									<SegmentedControl.Item key={each} value={each}>
-										{label}
-									</SegmentedControl.Item>
-								))}
-							</SegmentedControl.Root>
-						</div>
-						{view.tab === "bar" ? (
-							<BarView go={go} held={held} />
-						) : view.tab === "shelf" ? (
-							<Shelf go={go} held={held} />
-						) : (
-							<RecipeList go={go} recipes={held.data.recipes} />
-						)}
-					</>
-				) : view.kind === "bean" ? (
-					<BeanPage back={() => home("shelf")} go={go} held={held} id={view.id} />
-				) : view.kind === "brew" ? (
-					<BrewFlow
-						back={() => setView(from)}
-						go={go}
-						held={held}
-						key={view.draft.id ?? "new"}
-						start={view.draft}
-					/>
-				) : view.kind === "taste" ? (
-					<Taste
-						back={(draft: Draft) => setView({ kind: "brew", draft })}
-						go={go}
-						held={held}
-						start={view.draft}
-					/>
-				) : view.kind === "cup" ? (
-					<CupPage back={() => home("bar")} fresh={view.fresh === true} go={go} held={held} id={view.id} />
-				) : (
-					<RecipeForm back={() => home("recipes")} held={held} view={view} />
-				)}
-				{/* In Pi's title bar while Coffee is shown; on a phone, with Studio, at its end beside the Inbox (`.page-act`). */}
-				{held === undefined ? null : (
-					<TitleBarItem id={`${coffeePlugin.id("james")}.page-act`}>{spot}</TitleBarItem>
-				)}
-			</div>
+						</>
+					) : view.kind === "bean" ? (
+						<BeanPage back={() => home("shelf")} go={go} held={held} id={view.id} />
+					) : view.kind === "brew" ? (
+						<BrewFlow
+							back={() => setView(from)}
+							go={go}
+							held={held}
+							key={view.draft.id ?? "new"}
+							start={view.draft}
+						/>
+					) : view.kind === "taste" ? (
+						<Taste
+							back={(draft: Draft) => setView({ kind: "brew", draft })}
+							go={go}
+							held={held}
+							start={view.draft}
+						/>
+					) : view.kind === "cup" ? (
+						<CupPage back={() => home("bar")} fresh={view.fresh === true} go={go} held={held} id={view.id} />
+					) : (
+						<RecipeForm back={() => home("recipes")} held={held} view={view} />
+					)}
+				</div>
+			</JamesAsk.Provider>
 		</ScreenLine.Provider>
 	);
 }
