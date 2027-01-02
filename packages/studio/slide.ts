@@ -89,6 +89,11 @@ export function SlideOver() {
 		/** Laid between the bars, also while it is closed, so it never shows a frame over them as it opens. */
 		const place = () => {
 			const shown = pane();
+			if (shown !== sized) {
+				resized.disconnect();
+				sized = shown;
+				if (shown !== null) resized.observe(shown);
+			}
 			if (list === null || shown === null || !phone()) {
 				list?.removeAttribute(UNDER);
 				list?.removeAttribute("data-base-ui-swipe-ignore");
@@ -104,6 +109,10 @@ export function SlideOver() {
 			width = list.offsetWidth || width;
 			mark();
 		};
+		// The pane's height changes after it is placed, as the bottom bar comes or goes: the list follows it, so it
+		// never reaches under that bar.
+		let sized: HTMLElement | null = null;
+		const resized = new ResizeObserver(() => place());
 		const moved = new MutationObserver(mark);
 		const watch = () => {
 			const found = document.querySelector<HTMLElement>(LIST);
@@ -117,7 +126,10 @@ export function SlideOver() {
 			place();
 			mark();
 		};
-		const changed = new MutationObserver(watch);
+		const changed = new MutationObserver(() => {
+			watch();
+			if (pane() !== sized) place();
+		});
 		changed.observe(document.body, { subtree: true, childList: true });
 		watch();
 		addEventListener("resize", place);
@@ -253,6 +265,7 @@ export function SlideOver() {
 			removeEventListener("touchcancel", ended, passive);
 			changed.disconnect();
 			moved.disconnect();
+			resized.disconnect();
 			removeEventListener("resize", place);
 			cancelAnimationFrame(frame);
 			clearTimeout(settling);
