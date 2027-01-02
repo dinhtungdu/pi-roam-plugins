@@ -77,7 +77,8 @@ These copy or work against Pi on purpose. Check them again when Pi changes.
 - **Studio's Home doesn't use Pi's `HomeParts`**, which allows one tile and no text about what waits. Tiles stay for a Pi without Studio.
 - **Studio's Home tells whose a session is by its place's plugin**, because Tutor's older places don't say what they open with.
 - **Documents and boards sort by creation time** on Home. Pi doesn't record changes.
-- **Tutor's and Coordinator's places are hidden from the sidebar with CSS.** Pi has no "don't list".
+- **Tutor's places are hidden from the sidebar with CSS.** Pi has no "don't list". Coordinators show there, so a thread opened in
+  Coding has the sidebar's whole menu and a way back.
 - **Who turned Replies off is in a table**, not a Pi mark, because marks are private and the server needs to know.
 - **Titles copies Pi's rule for default names**, to recognise them. A test compares the two.
 - **Titles puts its words over Pi's in a run's line** (`titles/doings.tsx`), by `data-scroll-anchor`, `data-transcript-activity` and the Ticker's

@@ -50,7 +50,8 @@ in the Global settings.
   Share, Rename, Archive.
 - With [Visuals](../visuals), answers can have **Open** and **Start** buttons for notes, threads and suggested work.
 - With [Studio](../studio), threads show as creatures, coordinators show on Home, and answers of only "✓" (nothing to add) are hidden.
-- Coding's sidebar doesn't list coordinators.
+- Coding's sidebar lists coordinators and their threads as places and sessions, so **Open in Coding** on a thread
+  lands on it there, with Pi's whole menu and the way back through the sidebar.
 
 ## How it works
 

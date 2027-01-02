@@ -13,14 +13,13 @@ import {
 	thingPage,
 	workspacePage,
 } from "@earendil-works/pi-roam/v1/web";
-import { CodingRailActions, CodingRailRows } from "@earendil-works/pi-roam/v1/web/coding";
+import { CodingRailActions } from "@earendil-works/pi-roam/v1/web/coding";
 import { switchesPage } from "@earendil-works/pi-roam/v1/web/harness";
 import { homePart } from "@earendil-works/pi-roam/v1/web/home";
 import { composerPart, entryRenderer } from "@earendil-works/pi-roam/v1/web/transcript";
 import { CoordinatorAppView } from "./app.tsx";
 import { AskedInChat } from "./asked-in-chat.tsx";
 import { coordinatorCards } from "./cards.ts";
-import { COORDINATOR_RAIL_ROW } from "./coding-rail.tsx";
 import {
 	COORDINATOR_SWITCHES,
 	CoordinatedWorkspace,
@@ -88,7 +87,6 @@ export default defineFacet((_host, self) => {
 	});
 	composerPart(self, { slot: "below", part: coordinatorPlugin.id("asked"), component: AskedInChat });
 	collect(self, Components, [ON_HOME]);
-	self.contribute(CodingRailRows, [COORDINATOR_RAIL_ROW]);
 	pageHold(self, SaysDone);
 	pageHold(self, GrowSheet);
 	self.contribute(CodingRailActions, [Grow]);

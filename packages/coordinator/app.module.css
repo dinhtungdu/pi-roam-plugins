@@ -1,11 +1,6 @@
 /* The app: its page of coordinators, one's chat beside its threads, the lists' rows, a question's card and a report's line.
  * An app draws the main area to its edges, so each part insets what it draws. Elanor's tokens only. */
 
-/* Coding doesn't list what has an app of its own (`coding-rail.tsx`). */
-[data-coding-item]:has(.railHidden):not(:has([data-coding-item] .railHidden)) {
-	display: none;
-}
-
 /* The coordinators. */
 .page {
 	display: flex;
