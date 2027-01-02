@@ -52,6 +52,19 @@
 	position: relative;
 }
 
+/* On a phone the tabs' pages, which a swipe moves (tab-swipe.ts). */
+.pages {
+	flex: 1;
+	min-block-size: 0;
+	display: flex;
+	flex-direction: column;
+}
+
+/* What a swipe moves off the page isn't scrolled to. */
+.screen {
+	overflow-x: clip;
+}
+
 .chat[hidden] {
 	display: none;
 }

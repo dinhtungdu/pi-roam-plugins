@@ -24,7 +24,7 @@ import {
 	useThings,
 } from "@earendil-works/pi-roam/v1/web";
 import { PaneShown } from "@earendil-works/pi-roam/v1/web/layout";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import styles from "./app.module.css";
 import { type ChatAsk, ChatAsks } from "./asked-in-chat.tsx";
 import { CoordinatorApp, type CoordinatorId, CoordinatorKind } from "./contract.ts";
@@ -36,6 +36,7 @@ import { messages } from "./messages.ts";
 import { COORDINATOR_READ, type CoordinatorHeld, Panel, Switch, viewAt } from "./panel.tsx";
 import { usePlaceActs } from "./place-acts.tsx";
 import { appRoute, CHAT, type Focus, type Route, type Shown, shownAt } from "./route.ts";
+import { useTabSwipe } from "./tab-swipe.ts";
 import { type ThreadsHeld, useThreads } from "./threads-held.ts";
 import { useViews } from "./views.ts";
 
@@ -89,6 +90,23 @@ function Ready({
 	const threads = useThreads(workspace, held);
 	const views = useViews(workspace);
 	const { acts, dialog } = useActs(workspace, coordinator, held);
+	const links = useLinks();
+	const tab = PHONE_TABS.find((each) => each === shown.kind) ?? viewAt({ shown, views })?.row;
+	// A swipe goes to the tab beside, as a press on it does.
+	const [pages, setPages] = useState<HTMLElement | null>(null);
+	const order = [...PHONE_TABS, ...views.map(({ row }) => row)];
+	const beside = (by: 1 | -1) => (tab === undefined ? -1 : order.indexOf(tab) + by);
+	useTabSwipe(pages, {
+		on: tab !== undefined,
+		has: (by) => order[beside(by)] !== undefined,
+		go: (by) => {
+			const list = PHONE_TABS[beside(by)];
+			const view = views[beside(by) - PHONE_TABS.length];
+			if (list !== undefined)
+				links.open({ kind: "workspace", workspace }, { kind: "piece", piece: appRoute.format({ kind: list }) });
+			else if (view !== undefined) links.open({ kind: "thing", workspace: view.parent, thing: view.row });
+		},
+	});
 	const head = (
 		<Head
 			acts={acts}
@@ -125,7 +143,6 @@ function Ready({
 				{dialog}
 			</div>
 		);
-	const tab = PHONE_TABS.find((each) => each === shown.kind) ?? viewAt({ shown, views })?.row;
 	return (
 		<div className={styles.screen} data-coordinator-screen={workspace}>
 			{tab === undefined ? null : (
@@ -140,11 +157,13 @@ function Ready({
 					/>
 				</>
 			)}
-			{/* It keeps its place and what is written in it. */}
-			<div className={styles.chat} hidden={tab !== "chat"}>
-				<PaneShown value={tab === "chat"}>{chat}</PaneShown>
+			<div className={styles.pages} ref={setPages}>
+				{/* It keeps its place and what is written in it. */}
+				<div className={styles.chat} hidden={tab !== "chat"}>
+					<PaneShown value={tab === "chat"}>{chat}</PaneShown>
+				</div>
+				{tab === "chat" ? null : panel}
 			</div>
-			{tab === "chat" ? null : panel}
 			{dialog}
 		</div>
 	);
