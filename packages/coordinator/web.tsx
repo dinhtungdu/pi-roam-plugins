@@ -12,7 +12,7 @@ import {
 	thingPage,
 	workspacePage,
 } from "@earendil-works/pi-roam/v1/web";
-import { CodingRailRows } from "@earendil-works/pi-roam/v1/web/coding";
+import { CodingRailActions, CodingRailRows } from "@earendil-works/pi-roam/v1/web/coding";
 import { switchesPage } from "@earendil-works/pi-roam/v1/web/harness";
 import { homePart } from "@earendil-works/pi-roam/v1/web/home";
 import { composerPart, entryRenderer } from "@earendil-works/pi-roam/v1/web/transcript";
@@ -29,6 +29,7 @@ import {
 	ReportEntry,
 } from "./contract.ts";
 import { SaysDone } from "./done.tsx";
+import { Grow, GrowSheet } from "./grow.tsx";
 import { CoordinatorTile } from "./home-tile.tsx";
 import { CoordinatorMake } from "./make.tsx";
 import { messages } from "./messages.ts";
@@ -87,6 +88,8 @@ export default defineFacet((_host, self) => {
 	collect(self, Components, [ON_HOME]);
 	self.contribute(CodingRailRows, [COORDINATOR_RAIL_ROW]);
 	pageHold(self, SaysDone);
+	pageHold(self, GrowSheet);
+	self.contribute(CodingRailActions, [Grow]);
 	entryRenderer(self, ReportEntry, ReportBody);
 	coordinatorCards(self);
 	homePart(self, { slot: "tile", part: coordinatorPlugin.id("tile"), component: CoordinatorTile });

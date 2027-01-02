@@ -8,6 +8,7 @@ import {
 	obj,
 	opt,
 	type PiRoamPrincipal,
+	SessionId,
 	str,
 	WorkspaceId,
 } from "@earendil-works/pi-roam/v1";
@@ -32,13 +33,16 @@ export function makeTool(here: () => SessionObjects["here"] | undefined) {
 			"starts a thread for each piece of work. `goal` what the work is for, in the person's words; `location` where " +
 			'its sessions work: `{ kind: "folder", location: { machine, folder } }`, or `{ kind: "scratch", machine }`, a ' +
 			"new empty folder of its own (that one when left out, but in a project the project's folder); `private: true` hides it from people " +
-			`above. Answers \`{ workspace }\`. ${MAKER_NOTE}`,
+			"above; `from` a session whose work grew into this (usually your own): it is moved in as the first thread and " +
+			"the coordinator starts by reading it, which needs you to be Admin of that session (ask for it first), else " +
+			`the coordinator asks the person to move it. Answers \`{ workspace }\`. ${MAKER_NOTE}`,
 		parameters: obj({
 			workspace: WorkspaceId,
 			name: str({ min: 1, max: 200 }),
 			goal: opt(Goal),
 			location: opt(LocationChoiceInput),
 			private: opt(bool()),
+			from: opt(SessionId),
 		}),
 		structuredOutputSchema: obj({ workspace: WorkspaceId }),
 		execute: async ({ workspace, name, ...input }, _api, context) => {

@@ -57,6 +57,7 @@ import {
 	TabThings,
 	type ThreadNote,
 } from "./contract.ts";
+import { grow, serveGrow } from "./grow.ts";
 import { messages } from "./messages.ts";
 import { keepOwnSession, ownSessionRemoved } from "./own-session.ts";
 import { coordinatorPlugin } from "./plugin.ts";
@@ -101,6 +102,7 @@ export default defineFacet((host, self) => {
 		});
 	});
 	serveReports(host, turns);
+	serveGrow(host);
 	serveToolSwitches(host, CoordinatorToolsKind, COORDINATOR_SWITCHES, CoordinatorSwitches);
 
 	workspaceServer(host, CoordinatedWorkspace, {
@@ -148,7 +150,12 @@ export default defineFacet((host, self) => {
 				requires,
 				things: [
 					{ kind: SessionDefaultsKind, name: "Session defaults", input: { defaults }, fixed: true },
-					{ kind: CoordinatorKind, name: "Coordinator", input: { goal: input.goal ?? "" }, fixed: true },
+					{
+						kind: CoordinatorKind,
+						name: "Coordinator",
+						input: { goal: input.goal ?? "", ...(input.from === undefined ? {} : { from: input.from }) },
+						fixed: true,
+					},
 				],
 			};
 		},
@@ -240,8 +247,11 @@ export default defineFacet((host, self) => {
 			);
 		},
 		/** Its session, made once: safe to repeat after a stop between the make and its record. */
-		made: async ({ thing: coordinator }, ctx) =>
-			keepOwnSession({ store: await ctx.get(CoordinatorStore, {}), coordinator, turns }, ctx),
+		made: async ({ thing: coordinator, workspace, input, by }, ctx) => {
+			const known = { store: await ctx.get(CoordinatorStore, {}), coordinator, turns };
+			await keepOwnSession(known, ctx);
+			if (input.from !== undefined) await grow(known, { place: workspace, from: input.from, by }, ctx);
+		},
 		deleted: async (coordinator, ctx) => {
 			await (await ctx.get(CoordinatorStore, {})).clear({ coordinator }, ctx);
 		},

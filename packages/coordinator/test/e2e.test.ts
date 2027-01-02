@@ -26,7 +26,7 @@ import type { ModelChoice } from "@earendil-works/pi-roam/v1/harness";
 import { InstructionsKind } from "@earendil-works/pi-roam/v1/prompt";
 import { ROOT_MAIN } from "@earendil-works/pi-roam/v1/sessions";
 import { callAnswer, person, TEST_MODEL_PROVIDER, testServer, within } from "@earendil-works/pi-roam/v1/testing";
-import { type CoordinatorId, CoordinatorKind, CoordinatorToolsKind } from "../contract.ts";
+import { CoordinatedWorkspace, type CoordinatorId, CoordinatorKind, CoordinatorToolsKind } from "../contract.ts";
 import { sourceText } from "../sources.ts";
 import { faults } from "./faults.ts";
 import {
@@ -83,6 +83,17 @@ function starting(title: string, model: ModelChoice, more = ""): string {
 }
 
 describe("a coordinated workspace", () => {
+	it("takes in the session it grew out of as its first thread, and starts from it", async () => {
+		await startOn(world, await modelAnswering(world, ["Here is where it stands."]));
+		const cafe = await newSession(world, world.pi, "Corner Café");
+		const place = await makePlace(world, world.pi, CoordinatedWorkspace.name, "Corner Café", { from: cafe });
+		const sessions = await sessionsIn(world, world.owner, place, (names) => names.length === 2, "chat and thread");
+		assert.equal(sessions.get("Corner Café"), cafe);
+		const chat = sessions.get("Coordinator")!;
+		const said = await saidIn(world, chat, (text) => text.includes("Here is where it stands."), "its first answer");
+		assert.match(said, /grew out of the session "Corner Café" \([^)]+\), which is now your first thread/);
+	});
+
 	it("starts a shared thread with the brief and the person's words, and hears its report", async () => {
 		const threads = await modelAnswering(world, ["## The note is written\n\nIt is in **tea.md**."]);
 		const tea = await coordinatorAnswering(world, [starting("Green tea", threads), "Started.", "It is done."], {

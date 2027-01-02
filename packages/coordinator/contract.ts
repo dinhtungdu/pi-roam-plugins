@@ -214,7 +214,8 @@ export const CoordinatorKind = coordinatorPlugin.thing("coordinator", {
 			atLeast: { people: editor, agents: admin },
 		},
 	},
-	input: obj({ goal: opt(Goal) }),
+	/** `from`: a session it grew out of, moved in as its first thread right after the make (`grow.ts`). */
+	input: obj({ goal: opt(Goal), from: opt(SessionId) }),
 });
 
 /** A Coordinator's id. */
@@ -241,6 +242,8 @@ export const CoordinatedWorkspace = coordinatorPlugin.workspace("workspace", {
 		goal: opt(Goal),
 		location: opt(LocationChoiceInput),
 		private: opt(bool()),
+		/** A session this work grew out of: moved in as the first thread, by whoever makes it, and told of. */
+		from: opt(SessionId),
 	}),
 	showsThings: true,
 	summary: CoordinatedSummary,
