@@ -185,9 +185,9 @@ export function SlideOver() {
 				if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
 				mark();
 			}
-			// Neither the page's scroll nor Pi's swipe moves with it: Pi's listens on the window too, after this one.
+			// Neither the page's scroll nor Pi's swipe moves with it.
 			if (event.cancelable) event.preventDefault();
-			event.stopImmediatePropagation();
+			event.stopPropagation();
 			const along = touch.clientX - swipe.x;
 			swipe.at = swipe.opens ? Math.min(width, Math.max(0, along)) : Math.min(0, Math.max(-width, along));
 			swipe.samples.push({ x: along, t: event.timeStamp });
