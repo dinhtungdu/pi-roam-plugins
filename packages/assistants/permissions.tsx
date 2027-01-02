@@ -1,4 +1,4 @@
-// What an assistant may do, as the person says it: a sheet with each kind and its three answers.
+// An assistant's settings: his model (`model-rows.tsx`), then what he may do, each kind with its three answers.
 import { SegmentedControl } from "@earendil-works/elanor-react";
 import { ErrorLine, KeyIcon, RowSheet, useAction, useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { RailAction } from "@earendil-works/pi-roam/v1/web/coding";
@@ -8,6 +8,7 @@ import { CAST } from "./cast.ts";
 import type { Character } from "./character.ts";
 import { messages } from "./messages.ts";
 import { useHouse, useMine } from "./mine.ts";
+import { ModelRows } from "./model-rows.tsx";
 import styles from "./permissions.module.css";
 import { assistantsPlugin } from "./plugin.ts";
 
@@ -62,6 +63,7 @@ function Sheet({ him }: { readonly him: Character }) {
 		>
 			{() => (
 				<>
+					<ModelRows session={house.session} />
 					<ul className={styles.list}>
 						{ABILITIES.map((ability) => (
 							<li className={styles.row} key={ability}>

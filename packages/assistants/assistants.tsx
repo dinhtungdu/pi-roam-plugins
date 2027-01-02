@@ -10,6 +10,7 @@ import {
 	MenuBookIcon,
 	navigate,
 	OpenInFullIcon,
+	SettingsIcon,
 	SmartToyIcon,
 	useAction,
 	useCommand,
@@ -31,6 +32,7 @@ import { lookingNow, selectedNow } from "./looking.ts";
 import { messages } from "./messages.ts";
 import { useHouse, useMine, useMood, useWords } from "./mine.ts";
 import type { OwnFaceProps } from "./own-face.ts";
+import { showPermissions } from "./permissions.tsx";
 import { EDGE, usePlace, useSide, useThere } from "./place.ts";
 import { assistantsPlugin } from "./plugin.ts";
 import { usePull } from "./pull.ts";
@@ -365,6 +367,21 @@ function Panel({
 					{cares > 0 ? <p className={styles.cares}>{t("caring", cares)}</p> : null}
 				</div>
 				{session === "" ? null : <Memory close={close} him={him} session={session} />}
+				{session === "" ? null : (
+					<IconButton
+						aria-label={t("permissions")}
+						data-assistant-settings=""
+						hierarchy="tertiary"
+						onClick={() => {
+							// Closed first: a sheet opens behind his popup.
+							close();
+							showPermissions(session);
+						}}
+						title={t("permissions")}
+					>
+						<SettingsIcon />
+					</IconButton>
+				)}
 				{session === "" ? null : (
 					<IconButton
 						aria-label={t(big ? "smaller" : "whole")}

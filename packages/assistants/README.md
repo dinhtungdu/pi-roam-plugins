@@ -19,7 +19,7 @@ Personal assistants you can call from any page. For now there is one: Alfred, a 
   as his message through Pi's Agent to agent, as any agent's does, so the session may answer him; with Agent to agent off he can't hand
   out work.
 - **He recalls other sessions.** Ask "do you remember when we built X?" and he searches and reads what was said in your sessions, in
-  every project, as you may read them. Only he can: other agents see no session but their own. **Read other sessions** in Permissions
+  every project, as you may read them. Only he can: other agents see no session but their own. **Read other sessions** in Model and permissions
   switches it.
 - **He remembers** things on one page, "What Alfred remembers". You can edit it under Memory.
 - **He reminds you**, if the Automation plugin is on. With Notify, reminders reach your phone.
@@ -38,16 +38,17 @@ where he is reached without knowing of him. Comments asks him that way.
 `MentionAssistant` (`mention-him.ts`): a component that gives your button his name and his mention, to put in a message box by one press. It draws
 nothing until he was first called. Copy the declaration.
 
-## Permissions
+## Model and permissions
 
-Open **Permissions** in his menu. You choose Free, Ask me or Never for each: read other sessions, give sessions work, write in other sessions, change
+Open **Model and permissions** with the gear at the top of his popup, or in his menu. His model comes first: Pi's own picker, which changes
+the model of his conversation and of his session. Then you choose Free, Ask me or Never for each: read other sessions, give sessions work, write in other sessions, change
 settings, delete, write to other people. The last two start as Ask me.
 
 A call that needs your yes waits on Pi's approval card, which only an Admin can answer. `abilities.ts` recognises calls by Pi's tools
 and common commands. Anything it can't recognise, such as a button he presses in a browser, is only covered by his instructions
 (`persona.ts`), so it isn't enforced. In Pi he is an agent with the Admin role at first. You can change that in Share.
 
-His menu has only Memory, Permissions and Settings (`its-acts.tsx`). If he gets archived some other way, press his face to bring him back.
+His menu has only Memory, Model and permissions, and Settings (`its-acts.tsx`). If he gets archived some other way, press his face to bring him back.
 
 ## Add another assistant
 
@@ -57,7 +58,7 @@ gets its own session, memory and face.
 ## How it works
 
 Each assistant is a normal Pi session at the top level, Private to you. Pi handles saving, restarts, summaries, tools, model and rights.
-The plugin stores only his memory. His model is the default for new sessions; change it under his message box.
+The plugin stores only his memory. His model is the default for new sessions at first; change it in Model and permissions.
 
 | File | Job |
 | --- | --- |

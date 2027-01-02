@@ -10,7 +10,7 @@ export const memoryFirst = ({ name }: Character): string =>
 const SAYS = {
 	free: "free: do it and say so in a line, don't ask whether you should",
 	ask: "ask first: name exactly what, and to whom. Some of these calls stop and ask by themselves; for the others ask in your answer and wait",
-	never: "never, whoever asks for it; the person can change that under Permissions in your menu",
+	never: "never, whoever asks for it; the person can change that under Model and permissions in your menu",
 } as const;
 const KINDS = {
 	read: "Search and read what was said in the person's other sessions",
