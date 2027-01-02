@@ -213,7 +213,7 @@ export function BrewFlow({
 				</Button>
 			</div>
 			<AskCompanion
-				context={`the Brew screen, ${METHOD[draft.method]} of ${beanName(bean)}${recipe === undefined ? "" : `, recipe ${recipe.name || "Untitled"}`}: ${draft.dose} g in, ${draft.out} g out, grind ${draft.grind || "?"}, ${draft.temp || "?"} °C${draft.time ? `, ${draft.time} s` : ""}.`}
+				context={`the Brew screen, ${METHOD[draft.method]} of ${beanName(bean)}${recipe === undefined ? "" : `, recipe ${recipe.name || "Untitled"}`}: ${[draft.dose && `${draft.dose} g in`, draft.out && `${draft.out} g out`, draft.grind && `grind ${draft.grind}`, draft.temp && `${draft.temp} °C`, draft.time && `${draft.time} s`].filter(Boolean).join(", ") || "no numbers yet"}.`}
 				held={held}
 			/>
 		</div>

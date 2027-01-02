@@ -18,6 +18,8 @@ import styles from "./coffee.module.css";
 import type { Held } from "./parts.tsx";
 
 const NO_READ = [] as const;
+/** The last note put in each companion's chat from this page: the same one again is left out. */
+const lastNote = new Map<SessionId, string>();
 
 /** Ask in Pi and Ask here, with `context`: what Tung is looking at, in a line or two. */
 export function AskCompanion({ held, context }: { readonly held: Held; readonly context: string }) {
@@ -85,11 +87,13 @@ function Note({
 	useEffect(() => {
 		if (sender === undefined || done.current) return;
 		done.current = true;
+		if (lastNote.get(session) === context) return onSent();
+		lastNote.set(session, context);
 		const parts = [`From the Coffee app, I'm looking at: ${context}`];
 		void action
 			.overlap((ctx) => sender.submit({ parts, whenBusy: "followUp", to: "people", requestId: uuidv7() }, ctx))
 			.finally(onSent);
-	}, [sender, context, onSent, action]);
+	}, [sender, context, onSent, action, session]);
 	return null;
 }
 
