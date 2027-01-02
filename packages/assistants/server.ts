@@ -179,6 +179,7 @@ export default defineFacet((host, self) => {
 								const made = await settle(person, him, server);
 								const as: Person = { kind: "person", person, name };
 								await runtime.value.host.root((own) => broughtBack(made, own), server, { principal: as });
+								await runtime.value.host.root((own) => renamed(made, him, own), server, { principal: as });
 								if (made.ready) return made;
 								// The person gives him his rights, as in Share: they see it there and can take it back.
 								await runtime.value.host.root((own) => letIn(made, own), server, { principal: as });
@@ -265,6 +266,28 @@ async function settle(person: PersonId, him: Character, ctx: Server): Promise<Ho
 			ctx,
 		);
 	return { person, character: him.id, session: sessionOf(workspace), thing: "", ready: false };
+}
+
+/**
+ * A plugin may rename its assistant (Coffee's Barista became James): his session takes the new name, and his memory the one
+ * memory page there is under another name, or a new one where there is none. What he remembered stays.
+ */
+async function renamed({ session, person }: HouseRow, him: Character, ctx: Server): Promise<void> {
+	const workspace = session as unknown as WorkspaceId;
+	const held = await ctx.get(Workspace, { workspace });
+	const rename = withTicks(held, "rename");
+	if (rename === undefined) return;
+	if ((await held.info.value).name !== him.name) await rename.setName({ name: him.name }, ctx);
+	const pages = await thingsIn(workspace, InstructionsKind.name, ctx);
+	if (pages.some(({ name }) => name === memoryOf(him))) return;
+	const old = pages.find(({ name }) => /^What .+ remembers$/.test(name));
+	if (old !== undefined) return void (await rename.renameThing({ thing: old.thing, name: memoryOf(him) }, ctx));
+	await makeThing(
+		await ctx.get(Things, {}),
+		InstructionsKind,
+		{ workspace, name: memoryOf(him), input: { text: memoryFirst(him) }, by: { kind: "person", person } },
+		ctx,
+	);
 }
 
 /** The things of `kind` that live in `workspace`. */
