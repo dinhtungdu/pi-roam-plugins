@@ -52,6 +52,9 @@ in the Global settings.
 - With [Studio](../studio), threads show as creatures, coordinators show on Home, and answers of only "✓" (nothing to add) are hidden.
 - Coding's sidebar lists coordinators and their threads as places and sessions, so **Open in Coding** on a thread
   lands on it there, with Pi's whole menu and the way back through the sidebar.
+- **In Coding** a coordinator's row's **⋯ › Open in Coding** shows its chat, threads and context beside the sidebar
+  (a view of its place, `in-coding.tsx`). Its row's menu there has **Goal and limit** beside Pi's own items;
+  **New…** makes a thread.
 
 ## How it works
 

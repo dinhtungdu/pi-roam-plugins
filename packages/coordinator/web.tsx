@@ -13,7 +13,7 @@ import {
 	thingPage,
 	workspacePage,
 } from "@earendil-works/pi-roam/v1/web";
-import { CodingRailActions } from "@earendil-works/pi-roam/v1/web/coding";
+import { CodingRailActions, CodingRailRows } from "@earendil-works/pi-roam/v1/web/coding";
 import { switchesPage } from "@earendil-works/pi-roam/v1/web/harness";
 import { homePart } from "@earendil-works/pi-roam/v1/web/home";
 import { composerPart, entryRenderer } from "@earendil-works/pi-roam/v1/web/transcript";
@@ -38,6 +38,7 @@ import { CoordinatorMake } from "./make.tsx";
 import { messages } from "./messages.ts";
 import { ON_HOME } from "./on-home.tsx";
 import { coordinatorPlugin } from "./plugin.ts";
+import { COORDINATOR_RAIL_ROW, OpensGoal } from "./rail-acts.tsx";
 import { ReportBody } from "./report-entry.tsx";
 import { appRoute, SETTINGS } from "./route.ts";
 import { CoordinatorSettings, SETTINGS_READ } from "./settings.tsx";
@@ -100,6 +101,8 @@ export default defineFacet((_host, self) => {
 	collect(self, Components, [ON_HOME]);
 	pageHold(self, SaysDone);
 	pageHold(self, GrowSheet);
+	pageHold(self, OpensGoal);
+	self.contribute(CodingRailRows, [COORDINATOR_RAIL_ROW]);
 	self.contribute(CodingRailActions, [Grow]);
 	requestForm(self, GrowRequest, GrowCard, { icon: CoordinatorIcon, title: messages.message("growTitle") });
 	entryRenderer(self, ReportEntry, ReportBody);

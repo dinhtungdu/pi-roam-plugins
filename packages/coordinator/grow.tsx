@@ -58,7 +58,7 @@ export const Grow: RailAction = {
  * Runs `open` once the menu is gone: on a phone it is a sheet that goes Back as it closes, which would close a sheet
  * opened before it. Its Back, or soon after where there is none (a desktop's menu).
  */
-function afterMenu(open: () => void): void {
+export function afterMenu(open: () => void): void {
 	let done = false;
 	const go = () => {
 		if (done) return;
