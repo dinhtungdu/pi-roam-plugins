@@ -262,7 +262,7 @@ function Foot({ foot, phone }: { readonly foot: HTMLElement; readonly phone: boo
 										const at = offsetOf(actions.getValue(), first.id);
 										if (at === undefined) return;
 										actions.insert([], { at: { start: at, end: at + 1 } });
-										// Taking a chip out writes nothing: the box should rest (it opens all the same, not yet known why).
+										// Taking a chip out writes nothing: the box rests.
 										close();
 									}}
 								/>
@@ -296,9 +296,8 @@ function Foot({ foot, phone }: { readonly foot: HTMLElement; readonly phone: boo
 type Part = string | { readonly id: string; readonly label?: unknown };
 
 /** Whether what is written is chips alone, no words. */
-const wordless = (value: readonly Part[]) =>
-	value.some((part) => typeof part !== "string") &&
-	value.every((part) => typeof part !== "string" || part.trim() === "");
+/** Chips and blanks, or blanks alone: what is left as a chip is taken out is a space. */
+const wordless = (value: readonly Part[]) => value.every((part) => typeof part !== "string" || part.trim() === "");
 
 /** The chips written, with their words. */
 const chipsIn = (value: readonly Part[]) =>

@@ -240,8 +240,9 @@ it(
 			await back(browser);
 			await browser.wait(`${state("rest")} && ${pill} !== null`);
 			await browser.evaluate(`${pill}.querySelector("button").click()`);
-			// Known: the box opens after the × (its cause not found yet); the chip is gone all the same.
-			await browser.wait(`${pill} === null && !document.querySelector("${TEXT}").textContent.includes("log.txt")`);
+			await browser.wait(
+				`${pill} === null && !document.querySelector("${TEXT}").textContent.includes("log.txt") && ${state("rest")}`,
+			);
 			assert.deepEqual(browser.errors, []);
 		} finally {
 			await close();
