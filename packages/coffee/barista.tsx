@@ -1,4 +1,4 @@
-// James on Coffee's screens: his face in Coffee's header opens his chat (Assistants' `AskAssistant`), with what the screen says
+// James on Coffee's screens: his face in Pi's title bar, while Coffee is shown, opens his chat (Assistants' `AskAssistant`), with what the screen says
 // of itself (`Says`) in his message box; **Add from a link or words** makes a bean he fills in. Without Assistants his face is
 // not drawn.
 import { Button, Field as ElanorField, IconButton, Input } from "@earendil-works/elanor-react";
@@ -25,14 +25,13 @@ export function Says({ line }: { readonly line: string }): null {
 	return null;
 }
 
-/** James in Coffee's header, the same on every screen: his face shows how he is; a press asks him about `line`. */
+/** James's face, which Coffee puts in Pi's title bar while it is shown: his face shows how he is; a press asks him about `line`. */
 export function JamesSpot({ line }: { readonly line: string }) {
 	return (
 		<AskAssistant assistant={BARISTA_ID} session={undefined}>
 			{(ask, him) => (
 				<IconButton
 					aria-label={`Ask ${him.name}`}
-					className={styles.james}
 					data-coffee-james=""
 					hierarchy="tertiary"
 					onClick={(event) => ask(`From the Coffee app, I'm looking at: ${line}\n\n`, event.currentTarget)}

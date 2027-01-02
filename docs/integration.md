@@ -44,7 +44,7 @@ Only what the owner's README lists under "For other plugins". `test/apart.ts` ch
 | Studio | `sessionSign` | Worktrees; read by Coordinator too |
 | Studio | `data-studio-ends` | Coordinator, Tutor, Worktrees |
 | Studio | `data-studio-rests`, `data-studio-chat` | Dictation, Replies, Limits, Notify, Coordinator |
-| Studio | `ownFace`, `ownActs`, ids ending in `.every-page` | Assistants |
+| Studio | `ownFace`, `ownActs`, ids ending in `.every-page`; ids ending in `.page-act` | Assistants; Tutor and Coffee |
 | Notify | `SpeaksTo` | Assistants |
 | Assistants | `MentionAssistant`, him to be mentioned by one press | Comments |
 | Assistants | `@Alfred`, a mention whose subject has his `session` | Comments, by its rule for any mention with a `session` |

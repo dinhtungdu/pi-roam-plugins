@@ -4,7 +4,7 @@
 // in the component: Back returns.
 import { Button, Heading, SegmentedControl } from "@earendil-works/elanor-react";
 import { type AppProps, ErrorLine, useAction, useHeld, useNarrowViewport } from "@earendil-works/pi-roam/v1/web";
-import { TitleBarTitle, useSharedPhoneBar } from "@earendil-works/pi-roam/v1/web/chrome";
+import { TitleBarItem, TitleBarTitle, useSharedPhoneBar } from "@earendil-works/pi-roam/v1/web/chrome";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AddFrom, JamesSpot, Says, ScreenLine } from "./barista.tsx";
 import { BeanPage, CupPage, Cups } from "./bean.tsx";
@@ -37,6 +37,7 @@ import {
 	sendPhoto,
 	type View,
 } from "./parts.tsx";
+import { coffeePlugin } from "./plugin.ts";
 import type { Piece } from "./route.ts";
 
 type Tab = "bar" | "shelf" | "recipes";
@@ -87,16 +88,11 @@ export function CoffeeAppView({ route }: AppProps<Piece>) {
 				{held === undefined ? null : view.kind === "home" ? (
 					<>
 						<div className={styles.head}>
-							<div className={styles.headRow}>
-								{inBar ? (
-									<span />
-								) : (
-									<Heading level={1} size={2}>
-										Coffee
-									</Heading>
-								)}
-								{spot}
-							</div>
+							{inBar ? null : (
+								<Heading level={1} size={2}>
+									Coffee
+								</Heading>
+							)}
 							<SegmentedControl.Root<Tab>
 								aria-label="Coffee"
 								onValueChange={([tab]) => tab !== undefined && home(tab)}
@@ -139,7 +135,10 @@ export function CoffeeAppView({ route }: AppProps<Piece>) {
 				) : (
 					<RecipeForm back={() => home("recipes")} held={held} view={view} />
 				)}
-				{held === undefined || view.kind === "home" ? null : <div className={styles.jamesAt}>{spot}</div>}
+				{/* In Pi's title bar while Coffee is shown; on a phone, with Studio, at its end beside the Inbox (`.page-act`). */}
+				{held === undefined ? null : (
+					<TitleBarItem id={`${coffeePlugin.id("james")}.page-act`}>{spot}</TitleBarItem>
+				)}
 			</div>
 		</ScreenLine.Provider>
 	);

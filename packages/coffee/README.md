@@ -90,7 +90,7 @@ Coffee's assistant is **James**, a barista in the Assistants plugin (`barista.ts
 the Coffee app, asked from its own header, with a brief of his own, and no say to give other sessions work, write in them or
 reach people. He has his session, memory and Model and permissions as Alfred has. At the top of his chat he sips an espresso when free (in the bar, a tiny cup steams beside him while he works), pours a kettle over a dripper while he works, holds up the cup to you when he has an answer, and has spilt it when something failed.
 
-- **James's face** stands in Coffee's header, top right, on every screen, grey at rest and in colour while he works, has an
+- **James's face** stands in Pi's title bar while Coffee is shown (a `TitleBarItem` ending in `.page-act`: on a phone beside the Inbox), grey at rest and in colour while he works, has an
   answer or failed. A press opens his chat out of it, with the screen in his message box: what it says of itself (`Says` in
   `barista.tsx`: the Bar's bag and next numbers, Brew's numbers as they are now, a bag's or cup's details), with the ids to find
   the records by. He isn't in the bar: that is Alfred's.
