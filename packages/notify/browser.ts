@@ -1,5 +1,5 @@
 // This browser: whether it can show notifications, and turning them on in it. Browser only.
-import { KEPT, PRESSED, SCOPE, SERVICE } from "./service.ts";
+import { APP, KEPT, PRESSED, SCOPE, SERVICE } from "./service.ts";
 
 /** `add`: an iPhone or iPad, which lets only an app on the Home Screen do it. */
 export type Able = "yes" | "add" | "no";
@@ -34,11 +34,25 @@ export function deviceId(): string {
 
 export const zone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-const registration = () => navigator.serviceWorker.getRegistration(SCOPE);
+/** Our worker for `scope`. Where there is none, the browser answers with Pi's own. */
+async function workerFor(scope: string): Promise<ServiceWorkerRegistration | undefined> {
+	const found = await navigator.serviceWorker.getRegistration(scope);
+	return found !== undefined && new URL(found.scope).pathname === scope ? found : undefined;
+}
+
+/** What our worker's addresses begin with here: `APP` in Pi's app on Android, and in a tab beside it once the app has one. */
+const front = async (): Promise<string> => (isInApp() || (await workerFor(APP + SCOPE)) !== undefined ? APP : "");
+const isInApp = () => location.pathname.startsWith(`${APP}/`);
+
+/** Whether this is a tab and the app tells this device: what the tab may show says nothing of the app then. */
+export const isBesideApp = async (): Promise<boolean> => !isInApp() && (await front()) === APP;
+
+const registration = async () => workerFor((await front()) + SCOPE);
 
 /** Our worker, once it runs. */
 async function running(): Promise<ServiceWorkerRegistration> {
-	const found = await navigator.serviceWorker.register(SERVICE, { scope: SCOPE });
+	const at = await front();
+	const found = await navigator.serviceWorker.register(at + SERVICE, { scope: at + SCOPE });
 	if (found.active) return found;
 	const worker = found.installing ?? found.waiting;
 	if (!worker) return found;
@@ -64,6 +78,12 @@ export async function subscribe(key: string): Promise<Subscription> {
 	const { endpoint, keys } = subscription.toJSON();
 	if (endpoint === undefined || keys?.p256dh === undefined || keys.auth === undefined)
 		throw new Error("the browser gave no address");
+	if ((await front()) === APP) {
+		// The one from before the app had its own: Android shows what comes to it as Chrome's, or not at all.
+		const old = await workerFor(SCOPE);
+		await end(old);
+		await old?.unregister();
+	}
 	return { endpoint, p256dh: keys.p256dh, auth: keys.auth };
 }
 
@@ -75,8 +95,10 @@ const keyOf = ({ options }: PushSubscription): string | undefined => {
 };
 
 export async function unsubscribe(): Promise<void> {
-	if (able() !== "yes") return;
-	const found = await registration();
+	if (able() === "yes") await end(await registration());
+}
+
+async function end(found: ServiceWorkerRegistration | undefined): Promise<void> {
 	await (await found?.pushManager.getSubscription())?.unsubscribe();
 	for (const one of (await found?.getNotifications()) ?? []) one.close();
 }

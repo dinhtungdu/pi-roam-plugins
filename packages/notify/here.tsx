@@ -3,7 +3,7 @@
 import { MyMarks, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { useAction, useHeld, useMe, usePageView } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useEffectEvent, useLayoutEffect, useState, useSyncExternalStore } from "react";
-import { able, deviceId, isAllowed, onPressed, takePressed, tidy } from "./browser.ts";
+import { able, deviceId, isAllowed, isBesideApp, onPressed, takePressed, tidy } from "./browser.ts";
 import { Device, Front } from "./contract.ts";
 import { keepMarks } from "./mute.tsx";
 import { GREETING } from "./service.ts";
@@ -89,7 +89,7 @@ function KeepsOn() {
 	const look = useEffectEvent(async () => {
 		if (held === undefined || rememberedOn() !== person) return;
 		if (isAllowed()) await action.overlap((ctx) => putOn(held, false, ctx));
-		else {
+		else if (!(await isBesideApp())) {
 			// The person took it back in the browser's own settings.
 			rememberOn(null);
 			await action.overlap(async (ctx) => void (await held.plain.turnOff({}, ctx)));

@@ -41,7 +41,7 @@ so they can't read it.
 | Marks and the sidebar menu | Mute |
 | Secrets | The private signing key, under "Notification keys" |
 | Sign-ins | A signed-out device gets nothing |
-| Manifest, icon, service worker (`/sw.js`) | Unchanged. We have our own small worker for `/x/tung.notify/` |
+| Manifest, icon, service worker (`/sw.js`) | Unchanged. We have our own small worker for `/x/tung.notify/`, in Pi's app on Android for `/pwa/x/tung.notify/` |
 
 | File | Job |
 | --- | --- |

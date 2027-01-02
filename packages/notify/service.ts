@@ -7,6 +7,11 @@ import { notifyPlugin } from "./plugin.ts";
 export const SERVICE = notifyPlugin.route("service.js");
 export const SCOPE = SERVICE.slice(0, SERVICE.lastIndexOf("/") + 1);
 export const BADGE = notifyPlugin.route("badge.png");
+/**
+ * What Pi's app on an Android home screen has in front of every address. The app shows only what comes to a worker under it,
+ * and a press opens the app only there; anything else is Chrome's.
+ */
+export const APP = "/pwa";
 /** Where a press leaves its place for the page it brings up, and what it says to a page that is there. */
 export const KEPT = "tung.notify";
 export const PRESSED = notifyPlugin.route("pressed");
@@ -21,6 +26,7 @@ export const SERVICE_SOURCE = `// Pi's notifications (tung.notify). Pi's own wor
 self.addEventListener("install", () => self.skipWaiting());
 
 const ours = () => self.registration.getNotifications();
+const prefix = self.registration.scope.endsWith(${JSON.stringify(APP + SCOPE)}) ? ${JSON.stringify(APP)} : "";
 
 self.addEventListener("push", (event) => event.waitUntil((async () => {
 	const { n, out, note } = event.data.json();
@@ -49,7 +55,7 @@ self.addEventListener("notificationclick", (event) => {
 		const kept = await caches.open(${JSON.stringify(KEPT)});
 		await kept.put(${JSON.stringify(PRESSED)}, new Response(JSON.stringify({ go, at: Date.now() })));
 		const pages = (await self.clients.matchAll({ type: "window", includeUncontrolled: true }))
-			.filter(({ url }) => !new URL(url).pathname.startsWith("/x/"))
+			.filter(({ url }) => !/^(\\/pwa)?\\/x\\//.test(new URL(url).pathname))
 			.sort((a, b) => Number(b.focused) - Number(a.focused) || Number(b.visibilityState === "visible") - Number(a.visibilityState === "visible"));
 		const [page] = pages;
 		if (page) {
@@ -62,7 +68,7 @@ self.addEventListener("notificationclick", (event) => {
 			const front = await page.focus().then(() => true, () => false);
 			if ((await taken) && front) return;
 		}
-		await self.clients.openWindow(go);
+		await self.clients.openWindow(prefix + go);
 	})());
 });
 `;
