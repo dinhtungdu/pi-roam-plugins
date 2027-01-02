@@ -176,9 +176,8 @@
 }
 
 /* What opens from his chat (the model's list, a menu, a phone's drawer) comes in a layer of its own, without a z-index: over him
-   while he is open, or it opens behind him. Not Coding's list, which a phone keeps under the page as the page slides off it:
-   lifted, it covered the page the moment a swipe began. */
-body:has(.panel) [data-base-ui-portal] > :not(:has([data-coding-drawer-kept])) {
+   while he is open, or it opens behind him. */
+body:has(.panel) [data-base-ui-portal] > * {
 	z-index: 42;
 }
 
