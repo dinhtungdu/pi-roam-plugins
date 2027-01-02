@@ -1,5 +1,5 @@
 // A pour over at a scale, in a browser on a phone: a made-up scale writes its grams as Lita Bridge does, ten times a
-// second; the cylinder says what to pour, speaks up when the pour is too fast, and the cup afterwards draws the
+// second; the cylinder fills to each pour's mark, the flow bar says when the pour is too fast, and the cup afterwards draws the
 // recorded pour on its dial. Skipped without PI_ROAM_BROWSER_TESTS=1 and CHROMIUM_BIN; COFFEE_SHOTS=<folder> keeps screenshots.
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -63,20 +63,20 @@ it("guides a pour over from the scale and draws it on the cup, on a phone", { sk
 		await browser.wait(press("Bar"));
 		await browser.wait(press("Pour over"));
 		await browser.wait(press("Start a pour over"));
-		await browser.wait(says("Bloom to 45 g"));
+		await browser.wait(says("First bloom to 45 g"));
 		await browser.wait(says("LUNAR-TEST"));
 		await shot("ready");
 		await browser.wait(pressLabel("Start"));
 		started = Date.now();
-		await browser.wait(says("g to go"));
-		await browser.wait(says("Slower"));
+		await browser.wait(says("g to 45"));
+		await browser.wait(says("slow down"));
 		await browser.wait(
 			`document.querySelector('[data-tung-coffee] svg[aria-label^="Flow "][aria-label*="range 3 to 5"]') !== null`,
 		);
 		await shot("slower");
-		await browser.wait(says("until you pour"));
+		await browser.wait(says("until pour 2"));
 		await shot("waiting");
-		await browser.wait(`${says("Pour 2 to 100 g")} && ${says("g to go")} && !${says("Slower")}`);
+		await browser.wait(`${says("Pour 2 to 100 g")} && ${says("on plan")}`);
 		await shot("pouring");
 		await browser.wait(says("Pour 3 to 150 g"));
 		await browser.wait(pressLabel("Stop"));

@@ -108,44 +108,148 @@ export function useAwake(on: boolean) {
 /** How far off the line's rate a pour may run, g/s, either way: the range the flow bar shades. */
 const BAND = 1;
 
+const mmss = (t: number) =>
+	`${Math.floor(Math.max(0, t) / 60)}:${String(Math.floor(Math.max(0, t) % 60)).padStart(2, "0")}`;
+
+type State = "ready" | "go" | "pouring" | "over" | "wait" | "draw" | "stopped";
+const STATE: Record<State, string> = {
+	ready: "Ready",
+	go: "Pour now",
+	pouring: "Pouring",
+	over: "Over",
+	wait: "Wait",
+	draw: "Drawdown",
+	stopped: "Stopped",
+};
+
+type Now = {
+	state: State;
+	/** The one number, and what it counts. */
+	big: string;
+	unit: string;
+	/** What to do, in a line under the column. */
+	line: string;
+	/** The pour under way (index into the pours), and the mark the water heads for. */
+	index: number;
+	goal: number;
+};
+
+const nameOf = (i: number) => (i === 0 ? "Bloom" : `Pour ${i + 1}`);
+
+/** What to show at `t` with `w` grams in (undefined without a scale) and `flow` g/s. */
+function nowOf(pours: readonly Pour[], t: number, w: number | undefined, flow: number): Now {
+	let index = 0;
+	pours.forEach((pour, i) => {
+		if (t >= pour.at) index = i;
+	});
+	const pour = pours[index] ?? { at: 0, to: 0, flow: 0 };
+	const next = pours[index + 1];
+	const waiting = (): Now =>
+		next === undefined
+			? { state: "draw", big: mmss(t), unit: "drawdown", line: "Let it draw down", index, goal: pour.to }
+			: {
+					state: "wait",
+					big: mmss(next.at - t),
+					unit: `until ${nameOf(index + 1).toLowerCase()}`,
+					line: `Next ${nameOf(index + 1)} in ${mmss(next.at - t)}, to ${next.to} g`,
+					index,
+					goal: next.to,
+				};
+	if (w === undefined) {
+		// Without a scale: the clock and the plan.
+		return next !== undefined && t >= next.at - 10
+			? waiting()
+			: {
+					state: "go",
+					big: mmss(t),
+					unit: `to ${pour.to} g`,
+					line: `${nameOf(index)} to ${pour.to} g`,
+					index,
+					goal: pour.to,
+				};
+	}
+	const left = pour.to - w;
+	if (w > pour.to + 3 && (flow > 1 || t < pour.at + 20))
+		return {
+			state: "over",
+			big: `+${Math.round(-left)}`,
+			unit: "g over",
+			line: `${Math.round(-left)} g over · stop pouring`,
+			index,
+			goal: pour.to,
+		};
+	if (left > 3 || flow > 1)
+		return {
+			state: flow > 1 ? "pouring" : "go",
+			big: String(Math.max(0, Math.round(left))),
+			unit: `g to ${pour.to}`,
+			line: `${nameOf(index)} to ${pour.to} g · ${Math.max(0, Math.round(left))} g to go`,
+			index,
+			goal: pour.to,
+		};
+	return waiting();
+}
+
 /**
- * The pour rate as a bar, 0 to 12 g/s, with this pour's range shaded and a needle at the flow now: a glance says whether
- * to ease off or pour on. Amber only when the flow is out of the range.
+ * The pour rate against this pour's range, as the readings above it and a bar under them: 0 to 12 g/s, the range shaded
+ * and dashed, the flow filling to a needle, amber once it has been out of the range for a second.
  */
 function FlowBar({
 	flow,
 	rate,
 	off,
+	outside,
 	pouring,
 }: {
 	readonly flow: number;
 	readonly rate: number;
+	/** Out of the range for a second. */
 	readonly off: boolean;
+	/** Out of the range now. */
+	readonly outside: boolean;
 	readonly pouring: boolean;
 }) {
 	const most = Math.max(12, rate + 4);
-	const W = 320;
+	const W = 340;
 	const x = (f: number) => 4 + (Math.max(0, Math.min(f, most)) / most) * (W - 8);
 	const ticks = [];
 	for (let f = 0; f <= most; f += 2) ticks.push(f);
+	const verdict = !pouring
+		? "not pouring"
+		: rate === 0
+			? ""
+			: off
+				? flow > rate
+					? "slow down"
+					: "a little faster"
+				: outside
+					? ""
+					: "on plan";
 	return (
 		<span className={styles.pourFlow}>
-			<span className={styles.pourFlowWords}>
-				<span data-off={off}>{`${flow.toFixed(1)} g/s`}</span>
-				<span>{rate > 0 ? `${Math.max(0, rate - BAND)}–${rate + BAND} g/s` : ""}</span>
+			<span className={styles.pourTele}>
+				<span>
+					Flow <b data-off={off}>{`${flow.toFixed(1)} g/s`}</b>
+				</span>
+				{rate > 0 ? (
+					<span>
+						Plan <b>{rate}</b>
+					</span>
+				) : null}
+				<span data-verdict={off ? "off" : pouring && rate > 0 && !outside ? "on" : "none"}>{verdict}</span>
 			</span>
 			<svg
 				aria-label={`Flow ${flow.toFixed(1)} g/s${rate > 0 ? `, range ${Math.max(0, rate - BAND)} to ${rate + BAND}` : ""}`}
 				className={styles.pourFlowBar}
 				role="img"
-				viewBox={`0 0 ${W} 40`}
+				viewBox={`0 0 ${W} 30`}
 			>
-				<rect className={styles.pourFlowTrack} height={12} rx={6} width={W - 8} x={4} y={10} />
+				<rect className={styles.pourFlowTrack} height={8} rx={4} width={W - 8} x={4} y={8} />
 				{rate > 0 ? (
 					<rect
 						className={styles.pourFlowRange}
-						height={24}
-						rx={4}
+						height={16}
+						rx={3}
 						width={x(rate + BAND) - x(rate - BAND)}
 						x={x(rate - BAND)}
 						y={4}
@@ -154,22 +258,22 @@ function FlowBar({
 				<rect
 					className={styles.pourFlowFill}
 					data-off={off}
-					height={12}
+					height={8}
 					opacity={pouring ? 1 : 0.35}
-					rx={6}
+					rx={4}
 					width={Math.max(0, x(flow) - 4)}
 					x={4}
-					y={10}
+					y={8}
 				/>
-				<rect className={styles.pourFlowNeedle} height={28} rx={2} width={4} x={x(flow) - 2} y={2} />
+				<rect className={styles.pourFlowNeedle} height={20} rx={1.5} width={3} x={x(flow) - 1.5} y={2} />
 				{ticks.map((f) => (
 					<text
 						className={styles.chartWord}
-						fontSize={9}
+						fontSize={8}
 						key={f}
 						textAnchor="middle"
 						x={Math.min(Math.max(x(f), 6), W - 6)}
-						y={39}
+						y={29}
 					>
 						{f}
 					</text>
@@ -179,108 +283,10 @@ function FlowBar({
 	);
 }
 
-const mmss = (t: number) =>
-	`${Math.floor(Math.max(0, t) / 60)}:${String(Math.floor(Math.max(0, t) % 60)).padStart(2, "0")}`;
-
-type Now = {
-	/** The instruction, one line. */
-	line: string;
-	/** The one number, and what it counts. */
-	big: string;
-	unit: string;
-	/** The mark the water heads for, and the one before it. */
-	goal: number;
-	base: number;
-	over: boolean;
-	/** "Slower", "Faster" or "". */
-	cue: string;
-	index: number;
-};
-
-/** What to show at `t` with `w` grams in (undefined without a scale) and `flow` g/s. */
-function nowOf(pours: readonly Pour[], t: number, w: number | undefined, flow: number, offFor: number): Now {
-	let index = 0;
-	pours.forEach((pour, i) => {
-		if (t >= pour.at) index = i;
-	});
-	const pour = pours[index] ?? { at: 0, to: 0, flow: 0 };
-	const next = pours[index + 1];
-	const base = index > 0 ? (pours[index - 1]?.to ?? 0) : 0;
-	const name = (i: number) => (i === 0 ? "Bloom" : `Pour ${i + 1}`);
-	const cue = offFor >= 1 && pour.flow > 0 ? (flow > pour.flow ? "Slower" : "Faster") : "";
-	if (w === undefined) {
-		// Without a scale: the clock and the plan.
-		return next === undefined || t < next.at - 10
-			? {
-					line: `${name(index)} to ${pour.to} g`,
-					big: mmss(t),
-					unit: next === undefined ? "then let it draw down" : `next at ${mmss(next.at)}`,
-					goal: pour.to,
-					base,
-					over: false,
-					cue: "",
-					index,
-				}
-			: {
-					line: `${name(index + 1)} to ${next.to} g`,
-					big: mmss(next.at - t),
-					unit: "until you pour",
-					goal: next.to,
-					base: pour.to,
-					over: false,
-					cue: "",
-					index,
-				};
-	}
-	const left = pour.to - w;
-	if (w > pour.to + 3 && (flow > 1 || t < pour.at + 20))
-		return {
-			line: "Stop",
-			big: `+${Math.round(-left)}`,
-			unit: "g over",
-			goal: pour.to,
-			base,
-			over: true,
-			cue: "",
-			index,
-		};
-	if (left > 3 || flow > 1)
-		return {
-			line: `${name(index)} to ${pour.to} g`,
-			big: String(Math.max(0, Math.round(left))),
-			unit: "g to go",
-			goal: pour.to,
-			base,
-			over: false,
-			cue,
-			index,
-		};
-	if (next !== undefined)
-		return {
-			line: `${name(index + 1)} to ${next.to} g`,
-			big: mmss(next.at - t),
-			unit: "until you pour",
-			goal: next.to,
-			base: pour.to,
-			over: false,
-			cue: "",
-			index,
-		};
-	return {
-		line: "Let it draw down",
-		big: mmss(t),
-		unit: `${Math.round(w)} g in`,
-		goal: pour.to,
-		base,
-		over: false,
-		cue: "",
-		index,
-	};
-}
-
 /**
- * While pouring: one line saying what to do, one number big enough to read from the kettle, and the water rising in a
- * column to the one mark it heads for. The flow speaks only after a second off the line's rate. The whole is the button.
+ * While pouring, a measuring cylinder that fills with the scale, each of the recipe's pours a mark on its side: the water
+ * rises to the next mark, past it the overshoot shows amber. Beside it the state, one big number (grams to go, the time
+ * to the next pour) and the readings; under it what to do and the flow against this pour's range. The whole is the button.
  */
 export function PourCylinder({
 	steps,
@@ -301,13 +307,31 @@ export function PourCylinder({
 }) {
 	const pours = poursOf(steps, out);
 	const flow = flowOf(points);
-	// How long the flow has been outside the line's range (its rate, give or take BAND), while pouring.
-	const offSince = useRef<number | undefined>(undefined);
 	const rate = pours.findLast((pour) => pour.at <= elapsed)?.flow ?? 0;
-	const off = running && flow > 1 && rate > 0 && Math.abs(flow - rate) > BAND;
-	if (!off) offSince.current = undefined;
+	// The flow counts as off once it has been outside the range for a second, so a wobble doesn't flash amber.
+	const offSince = useRef<number | undefined>(undefined);
+	const outside = running && flow > 1 && rate > 0 && Math.abs(flow - rate) > BAND;
+	if (!outside) offSince.current = undefined;
 	else if (offSince.current === undefined) offSince.current = elapsed;
-	const now = nowOf(pours, elapsed, grams, flow, off ? elapsed - (offSince.current ?? elapsed) : 0);
+	const off = outside && elapsed - (offSince.current ?? elapsed) >= 1;
+	const live = nowOf(pours, elapsed, grams, flow);
+	const now: Now = running
+		? live
+		: elapsed === 0
+			? {
+					...live,
+					state: "ready",
+					big: "0:00",
+					unit: "tap to start",
+					line: pours.length > 0 ? `First ${nameOf(0).toLowerCase()} to ${pours[0]?.to ?? 0} g` : "Tap to start",
+				}
+			: {
+					...live,
+					state: "stopped",
+					big: mmss(elapsed),
+					unit: "tap to start again",
+					line: grams === undefined ? "Stopped" : `${Math.round(grams)} g in`,
+				};
 	// A short buzz where the phone can, when the next pour is due.
 	const due = useRef(-1);
 	useEffect(() => {
@@ -315,91 +339,106 @@ export function PourCylinder({
 			due.current = -1;
 			return;
 		}
-		if (now.index > due.current) {
+		if (live.index > due.current) {
 			if (due.current >= 0) navigator.vibrate?.([30, 60, 30]);
-			due.current = now.index;
+			due.current = live.index;
 		}
-	}, [running, now.index]);
-	const ready = !running && elapsed === 0;
-	const top = Math.max(now.goal + 20, grams ?? 0, 1);
-	const H = 300;
-	const y = (g: number) => H - 6 - (Math.min(g, top) / top) * (H - 18);
-	const planned = (() => {
-		const pour = pours.findLast((each) => each.at <= elapsed);
-		return pour === undefined ? 0 : pour.to;
-	})();
-	const level = grams ?? planned;
+	}, [running, live.index]);
+	const last = pours.at(-1)?.to ?? 0;
+	const top = Math.ceil(Math.max(last, out, grams ?? 0, 50) / 50) * 50 + 20;
+	const H = 380;
+	const T = 12;
+	const B = H - 12;
+	const X = 52;
+	const Wd = 64;
+	const y = (g: number) => B - (Math.max(0, Math.min(g, top)) / top) * (B - T);
+	const planned = pours.findLast((pour) => pour.at <= elapsed)?.to ?? 0;
+	const level = grams ?? (running ? planned : 0);
+	const heading = now.state === "wait" ? live.index + 1 : live.index;
+	const graduations = [];
+	for (let g = 0; g <= top; g += 10) graduations.push(g);
 	return (
 		<button aria-label={running ? "Stop" : "Start"} className={styles.pour} onClick={onPress} type="button">
-			<span className={styles.pourWords}>
-				{ready ? (
-					<>
-						<span className={styles.pourLine}>
-							{pours.length > 0 ? `Bloom to ${pours[0]?.to ?? 0} g` : "Pour over"}
+			<span className={styles.pourSide}>
+				<span className={styles.pourState} data-state={now.state}>
+					{STATE[now.state]}
+				</span>
+				<span className={styles.pourBig} data-state={now.state}>
+					{now.big}
+				</span>
+				<span className={styles.pourUnit}>{now.unit}</span>
+				<span className={styles.pourReadings}>
+					<span>
+						time <b>{mmss(elapsed)}</b>
+					</span>
+					{grams === undefined ? null : (
+						<span>
+							water <b>{`${grams.toFixed(1)} g`}</b>
 						</span>
-						<span className={styles.pourBig}>0:00</span>
-						<span className={styles.pourUnit}>Tap to start</span>
-					</>
-				) : !running ? (
-					<>
-						<span className={styles.pourLine}>
-							{grams === undefined ? "Stopped" : `${Math.round(grams)} g in`}
+					)}
+					{grams === undefined ? null : (
+						<span>
+							flow <b>{`${flow.toFixed(1)} g/s`}</b>
 						</span>
-						<span className={styles.pourBig}>{mmss(elapsed)}</span>
-						<span className={styles.pourUnit}>Tap to start again</span>
-					</>
-				) : pours.length === 0 ? (
-					<>
-						<span className={styles.pourLine}>
-							{grams === undefined ? "Pouring" : `${Math.round(grams)} g in`}
+					)}
+					{pours.length === 0 ? null : (
+						<span>
+							pour <b>{`${live.index + 1}/${pours.length}`}</b>
 						</span>
-						<span className={styles.pourBig}>{mmss(elapsed)}</span>
-						<span className={styles.pourUnit}>Tap to stop</span>
-					</>
-				) : (
-					<>
-						<span className={styles.pourLine} data-over={now.over}>
-							{now.line}
-						</span>
-						<span className={styles.pourBig} data-over={now.over}>
-							{now.big}
-						</span>
-						<span className={styles.pourUnit}>{now.unit}</span>
-						<span className={styles.pourCue}>{now.cue}</span>
-					</>
-				)}
+					)}
+				</span>
 			</span>
 			{pours.length === 0 ? null : (
-				<svg aria-hidden="true" className={styles.pourColumn} viewBox={`0 0 64 ${H}`}>
-					<rect className={styles.pourGlass} height={H - 12} rx={10} width={44} x={10} y={6} />
+				<svg aria-hidden="true" className={styles.pourColumn} viewBox={`0 0 ${X + Wd + 40} ${H}`}>
+					{graduations.map((g) => (
+						<g key={g}>
+							<line className={styles.pourTick} x1={X} x2={X + (g % 50 === 0 ? 16 : 8)} y1={y(g)} y2={y(g)} />
+							{g % 50 === 0 ? (
+								<text className={styles.chartWord} fontSize={9} textAnchor="end" x={X - 6} y={y(g) + 3}>
+									{g}
+								</text>
+							) : null}
+						</g>
+					))}
 					{level > 0 ? (
-						<rect
-							className={grams === undefined ? styles.pourPlanned : styles.pourWater}
-							height={H - 6 - y(Math.min(level, now.goal))}
-							rx={10}
-							width={44}
-							x={10}
-							y={y(Math.min(level, now.goal))}
-						/>
+						<>
+							<rect
+								className={grams === undefined ? styles.pourPlanned : styles.pourWater}
+								height={B - y(Math.min(level, now.goal))}
+								width={Wd}
+								x={X}
+								y={y(Math.min(level, now.goal))}
+							/>
+							<rect
+								className={styles.pourSurface}
+								height={2}
+								width={Wd}
+								x={X}
+								y={y(Math.min(level, now.goal))}
+							/>
+						</>
 					) : null}
 					{grams !== undefined && grams > now.goal + 1 ? (
-						<rect className={styles.pourOver} height={y(now.goal) - y(grams)} width={44} x={10} y={y(grams)} />
+						<rect className={styles.pourOver} height={y(now.goal) - y(grams)} width={Wd} x={X} y={y(grams)} />
 					) : null}
-					<line className={styles.pourMark} x1={2} x2={62} y1={y(now.goal)} y2={y(now.goal)} />
+					{pours.map((pour, i) => (
+						<g
+							data-mark={i < heading ? "done" : i === heading ? "next" : "later"}
+							key={pour.at}
+							className={styles.pourMarkRow}
+						>
+							<line className={styles.pourMark} x1={X - 4} x2={X + Wd + 4} y1={y(pour.to)} y2={y(pour.to)} />
+							<text className={styles.pourMarkWord} fontSize={10} x={X + Wd + 8} y={y(pour.to) + 4}>
+								{pour.to}
+							</text>
+						</g>
+					))}
+					<path className={styles.pourGlass} d={`M${X} ${T} V${B} H${X + Wd} V${T}`} />
 				</svg>
 			)}
-			{running && grams !== undefined ? <FlowBar flow={flow} off={off} pouring={flow > 1} rate={rate} /> : null}
-			{running || elapsed > 0 ? (
-				<span className={styles.pourFoot}>
-					{[
-						mmss(elapsed),
-						grams === undefined ? "" : `${grams.toFixed(1)} g`,
-						// The flow is the bar's, above.
-						pours.length > 0 ? `${now.index + 1}/${pours.length}` : "",
-					]
-						.filter(Boolean)
-						.join(" · ")}
-				</span>
+			<span className={styles.pourLine}>{now.line}</span>
+			{running && grams !== undefined ? (
+				<FlowBar flow={flow} off={off} outside={outside} pouring={flow > 1} rate={rate} />
 			) : null}
 		</button>
 	);

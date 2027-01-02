@@ -625,53 +625,86 @@
 .pour {
 	flex-direction: row;
 	flex-wrap: wrap;
-	align-items: center;
-	gap: var(--semantic-dimension-space-gap-medium) var(--semantic-dimension-space-gap-large);
+	align-items: stretch;
+	gap: var(--semantic-dimension-space-gap-medium);
 	padding: var(--semantic-dimension-space-padding-large);
 	border-radius: var(--semantic-dimension-radius-large);
 	background: var(--semantic-color-background-fill-secondary);
 	text-align: start;
 }
 
-.pourWords {
+.pourSide {
 	display: flex;
 	flex: 1;
 	flex-direction: column;
-	gap: var(--semantic-dimension-space-gap-x-small);
+	gap: var(--semantic-dimension-space-gap-small);
 	min-inline-size: 0;
+	padding-block-start: var(--semantic-dimension-space-gap-large);
 }
 
-.pourLine {
-	font-size: var(--semantic-typography-heading-app-2-font-size);
-	font-weight: 600;
+/* The state in a small outlined word, as the espresso instrument's. */
+.pourState {
+	align-self: flex-start;
+	padding: var(--semantic-dimension-space-gap-xx-small) var(--semantic-dimension-space-gap-small);
+	border: var(--semantic-dimension-border-width-default) solid currentColor;
+	border-radius: var(--semantic-dimension-radius-small);
+	color: var(--semantic-color-text-secondary);
+	font-family: var(--semantic-typography-code-secondary-font-family);
+	font-size: var(--semantic-typography-ui-tertiary-font-size, 0.75rem);
+	text-transform: uppercase;
+}
+
+.pourState[data-state="pouring"] {
+	color: var(--semantic-color-icon-positive);
+}
+
+.pourState:is([data-state="go"], [data-state="over"]),
+.pourBig[data-state="over"] {
+	color: var(--semantic-color-icon-warning);
+}
+
+.pourState[data-state="draw"] {
+	color: var(--semantic-color-icon-information);
 }
 
 /* One number, read from the kettle at arm's length: far above any other size on the screen. */
 .pourBig {
 	font-family: var(--semantic-typography-code-primary-font-family);
-	font-size: 5.5rem;
+	font-size: 3.5rem;
 	font-variant-numeric: tabular-nums;
 	font-weight: 600;
-	letter-spacing: -0.04em;
+	letter-spacing: -0.03em;
 	line-height: 1;
 }
 
-:is(.pourLine, .pourBig)[data-over="true"],
-.pourCue {
-	color: var(--semantic-color-icon-warning);
-}
-
 .pourUnit,
-.pourFoot {
+.pourReadings {
 	color: var(--semantic-color-text-secondary);
 	font-family: var(--semantic-typography-code-secondary-font-family);
+	font-size: var(--semantic-typography-ui-tertiary-font-size, 0.75rem);
 }
 
-/* Its room is kept when it says nothing, so nothing jumps when it speaks. */
-.pourCue {
-	min-block-size: 2rem;
-	font-size: var(--semantic-typography-heading-app-2-font-size);
-	font-weight: 600;
+.pourReadings {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-xx-small);
+	margin-block-start: auto;
+}
+
+.pourReadings b,
+.pourTele b {
+	color: var(--semantic-color-text-primary);
+	font-weight: 500;
+}
+
+.pourLine {
+	flex-basis: 100%;
+	color: var(--semantic-color-text-secondary);
+}
+
+.pourColumn {
+	flex: none;
+	block-size: 23.75rem;
 }
 
 .pourFlow {
@@ -681,21 +714,23 @@
 	gap: var(--semantic-dimension-space-gap-xx-small);
 }
 
-.pourFlowWords {
+.pourTele {
 	display: flex;
 	justify-content: space-between;
+	gap: var(--semantic-dimension-space-gap-small);
 	color: var(--semantic-color-text-secondary);
 	font-family: var(--semantic-typography-code-secondary-font-family);
+	font-size: var(--semantic-typography-ui-tertiary-font-size, 0.75rem);
+	text-transform: uppercase;
 }
 
-.pourFlowWords [data-off="true"] {
+.pourTele b[data-off="true"],
+.pourTele [data-verdict="off"] {
 	color: var(--semantic-color-icon-warning);
 }
 
-.pourFlowWords > :first-child {
-	color: var(--semantic-color-text-primary);
-	font-size: var(--semantic-typography-heading-app-4-font-size);
-	font-weight: 600;
+.pourTele [data-verdict="on"] {
+	color: var(--semantic-color-icon-positive);
 }
 
 .pourFlowBar {
@@ -703,9 +738,9 @@
 	inline-size: 100%;
 }
 
-/* In the bar's own units, as the chart's. */
+/* In the column's, the bar's and the dial's own units, as the chart's. */
 .pourFlowTrack {
-	fill: var(--semantic-color-background-canvas);
+	fill: var(--semantic-color-border-secondary);
 }
 
 .pourFlowRange {
@@ -726,40 +761,60 @@
 	fill: var(--semantic-color-text-primary);
 }
 
-.pourColumn {
-	flex: none;
-	block-size: 18rem;
+.pourTick {
+	stroke: var(--semantic-color-border-primary);
 }
 
-.pourFoot {
-	flex-basis: 100%;
-	font-size: var(--semantic-typography-ui-tertiary-font-size, 0.75rem);
-	text-align: center;
-}
-
-/* In the column's and the dial's own units, as the chart's. */
 .pourGlass {
-	fill: var(--semantic-color-background-canvas);
+	fill: none;
+	stroke: var(--semantic-color-text-secondary);
+	stroke-width: 1.5;
 }
 
 .pourWater {
+	fill: var(--semantic-color-background-fill-ghost-information-hover);
+}
+
+.pourSurface {
 	fill: var(--semantic-color-icon-information);
-	opacity: 0.35;
 }
 
 .pourPlanned {
 	fill: var(--semantic-color-border-primary);
-	opacity: 0.25;
+	opacity: 0.2;
 }
 
 .pourOver {
 	fill: var(--semantic-color-icon-warning);
-	opacity: 0.6;
+	opacity: 0.35;
 }
 
 .pourMark {
+	stroke: var(--semantic-color-text-secondary);
+	stroke-dasharray: 5 4;
+}
+
+.pourMarkWord {
+	fill: var(--semantic-color-text-secondary);
+	font-family: var(--semantic-typography-code-secondary-font-family);
+}
+
+.pourMarkRow[data-mark="done"] {
+	opacity: 0.5;
+}
+
+.pourMarkRow[data-mark="done"] .pourMark {
+	stroke-dasharray: none;
+}
+
+.pourMarkRow[data-mark="next"] .pourMark {
 	stroke: var(--semantic-color-text-primary);
-	stroke-width: 2.5;
+	stroke-width: 1.75;
+}
+
+.pourMarkRow[data-mark="next"] .pourMarkWord {
+	fill: var(--semantic-color-text-primary);
+	font-weight: 600;
 }
 
 .pourRing {
