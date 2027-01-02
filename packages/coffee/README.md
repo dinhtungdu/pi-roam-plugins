@@ -84,14 +84,17 @@ point (`x`, `y`, `tasted`) or taste words, and answers the same next change the 
 ## The barista
 
 Coffee's assistant is **James**, a barista in the Assistants plugin (`barista.ts`, an entry of its `Cast`, copied in `assistants.ts`): kept to
-the Coffee app, where his face stands and Cmd+I calls him, with a brief of his own, and no say to give other sessions work, write in them or
+the Coffee app, asked from its own header, with a brief of his own, and no say to give other sessions work, write in them or
 reach people. He has his session, memory and Model and permissions as Alfred has. At the top of his chat he sips an espresso when free (in the bar, a tiny cup steams beside him while he works), pours a kettle over a dripper while he works, holds up the cup to you when he has an answer, and has spilt it when something failed.
 
-- **Ask James** on the Bar, Brew, a bag's page and a cup opens his chat over the screen with what is on it in his message box (`AskAssistant`).
+- **James's face** stands in Coffee's header, top right, on every screen, grey at rest and in colour while he works, has an
+  answer or failed. A press opens his chat out of it, with the screen in his message box: what it says of itself (`Says` in
+  `barista.tsx`: the Bar's bag and next numbers, Brew's numbers as they are now, a bag's or cup's details), with the ids to find
+  the records by. He isn't in the bar: that is Alfred's.
 - A bag's photo, link or words is handed to him (`HandOff`, `server.ts`): the bean shows as being read until he saves it with
   `save_bean`, or for a minute when the hand-off doesn't go through.
 
-Without Assistants there is no Ask, and a bag is saved as it is, to fill in by hand.
+Without Assistants his face isn't drawn, and a bag is saved as it is, to fill in by hand.
 
 ## For other plugins
 

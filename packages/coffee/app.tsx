@@ -5,8 +5,8 @@
 import { Button, Heading, SegmentedControl } from "@earendil-works/elanor-react";
 import { type AppProps, ErrorLine, useAction, useHeld, useNarrowViewport } from "@earendil-works/pi-roam/v1/web";
 import { TitleBarTitle, useSharedPhoneBar } from "@earendil-works/pi-roam/v1/web/chrome";
-import { useEffect, useRef, useState } from "react";
-import { AddFrom, AskBarista } from "./barista.tsx";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AddFrom, JamesSpot, Says, ScreenLine } from "./barista.tsx";
 import { BeanPage, CupPage, Cups } from "./bean.tsx";
 import { BrewFlow, Taste } from "./brew.tsx";
 import styles from "./coffee.module.css";
@@ -53,6 +53,9 @@ export function CoffeeAppView(_props: AppProps) {
 	const shared = useSharedPhoneBar();
 	const inBar = useNarrowViewport() && !shared;
 	const top = useRef<HTMLDivElement>(null);
+	/** What the screen shown said of itself (`Says`), for James. */
+	const [said, setSaid] = useState<{ readonly view: unknown; readonly line: string }>();
+	const screen = useMemo(() => ({ view, say: (at: unknown, line: string) => setSaid({ view: at, line }) }), [view]);
 	// biome-ignore lint/correctness/useExhaustiveDependencies: each new view starts at its top
 	useEffect(() => {
 		top.current?.scrollIntoView({ block: "start" });
@@ -65,51 +68,95 @@ export function CoffeeAppView(_props: AppProps) {
 	};
 	const home = (tab: Tab = "bar") => setView({ kind: "home", tab });
 	const flowing = view.kind === "brew" || view.kind === "taste";
+	const line = said?.view === view ? said.line : held === undefined ? "Coffee" : lineOf(view, held);
+	const spot = <JamesSpot line={line} />;
 
 	return (
-		<div className={styles.page} data-flow={flowing || undefined} data-tung-coffee="" ref={top}>
-			{inBar ? <TitleBarTitle title={<span className={styles.inBar}>Coffee</span>} /> : null}
-			{held === undefined ? null : view.kind === "home" ? (
-				<>
-					<div className={styles.head}>
-						{inBar ? null : (
-							<Heading level={1} size={2}>
-								Coffee
-							</Heading>
+		<ScreenLine.Provider value={screen}>
+			<div className={styles.page} data-flow={flowing || undefined} data-tung-coffee="" ref={top}>
+				{inBar ? <TitleBarTitle title={<span className={styles.inBar}>Coffee</span>} /> : null}
+				{held === undefined ? null : view.kind === "home" ? (
+					<>
+						<div className={styles.head}>
+							<div className={styles.headRow}>
+								{inBar ? (
+									<span />
+								) : (
+									<Heading level={1} size={2}>
+										Coffee
+									</Heading>
+								)}
+								{spot}
+							</div>
+							<SegmentedControl.Root<Tab>
+								aria-label="Coffee"
+								onValueChange={([tab]) => tab !== undefined && home(tab)}
+								value={[view.tab]}
+							>
+								{TABS.map(([each, label]) => (
+									<SegmentedControl.Item key={each} value={each}>
+										{label}
+									</SegmentedControl.Item>
+								))}
+							</SegmentedControl.Root>
+						</div>
+						{view.tab === "bar" ? (
+							<BarView go={go} held={held} />
+						) : view.tab === "shelf" ? (
+							<Shelf go={go} held={held} />
+						) : (
+							<RecipeList go={go} recipes={held.data.recipes} />
 						)}
-						<SegmentedControl.Root<Tab>
-							aria-label="Coffee"
-							onValueChange={([tab]) => tab !== undefined && home(tab)}
-							value={[view.tab]}
-						>
-							{TABS.map(([each, label]) => (
-								<SegmentedControl.Item key={each} value={each}>
-									{label}
-								</SegmentedControl.Item>
-							))}
-						</SegmentedControl.Root>
-					</div>
-					{view.tab === "bar" ? (
-						<BarView go={go} held={held} />
-					) : view.tab === "shelf" ? (
-						<Shelf go={go} held={held} />
-					) : (
-						<RecipeList go={go} recipes={held.data.recipes} />
-					)}
-				</>
-			) : view.kind === "bean" ? (
-				<BeanPage back={() => home("shelf")} go={go} held={held} id={view.id} />
-			) : view.kind === "brew" ? (
-				<BrewFlow back={() => setView(from)} go={go} held={held} key={view.draft.id ?? "new"} start={view.draft} />
-			) : view.kind === "taste" ? (
-				<Taste back={(draft: Draft) => setView({ kind: "brew", draft })} go={go} held={held} start={view.draft} />
-			) : view.kind === "cup" ? (
-				<CupPage back={() => home("bar")} fresh={view.fresh === true} go={go} held={held} id={view.id} />
-			) : (
-				<RecipeForm back={() => home("recipes")} held={held} view={view} />
-			)}
-		</div>
+					</>
+				) : view.kind === "bean" ? (
+					<BeanPage back={() => home("shelf")} go={go} held={held} id={view.id} />
+				) : view.kind === "brew" ? (
+					<BrewFlow
+						back={() => setView(from)}
+						go={go}
+						held={held}
+						key={view.draft.id ?? "new"}
+						start={view.draft}
+					/>
+				) : view.kind === "taste" ? (
+					<Taste
+						back={(draft: Draft) => setView({ kind: "brew", draft })}
+						go={go}
+						held={held}
+						start={view.draft}
+					/>
+				) : view.kind === "cup" ? (
+					<CupPage back={() => home("bar")} fresh={view.fresh === true} go={go} held={held} id={view.id} />
+				) : (
+					<RecipeForm back={() => home("recipes")} held={held} view={view} />
+				)}
+				{held === undefined || view.kind === "home" ? null : <div className={styles.jamesAt}>{spot}</div>}
+			</div>
+		</ScreenLine.Provider>
 	);
+}
+
+/** What a screen is, in a line, where it says nothing more of itself: with the ids James finds the records by. */
+function lineOf(view: View, held: Held): string {
+	const bean = (id: string) => held.data.beans.find((each) => each.id === id);
+	switch (view.kind) {
+		case "home":
+			return { bar: "the Bar", shelf: "the Shelf, the list of bags", recipes: "the Recipes list" }[view.tab];
+		case "bean":
+			return `the bag ${beanName(bean(view.id))} (bean id ${view.id})`;
+		case "cup":
+			return `a cup (brew id ${view.id})`;
+		case "brew":
+			return `the Brew screen, ${METHOD[view.draft.method]} of ${beanName(bean(view.draft.bean))}`;
+		case "taste":
+			return `tasting a ${METHOD[view.draft.method]} of ${beanName(bean(view.draft.bean))}`;
+		case "recipe": {
+			const recipe = held.data.recipes.find((each) => each.id === view.id);
+			return recipe === undefined
+				? `a new ${METHOD[view.method]} recipe`
+				: `the recipe ${recipe.name || "Untitled"} (recipe id ${recipe.id}, ${METHOD[recipe.method]})`;
+		}
+	}
 }
 
 /** The bag on the bar: the last one brewed while it is on the shelf, else the newest there. */
@@ -237,8 +284,8 @@ function BarView({ held, go }: { readonly held: Held; readonly go: Go }) {
 			<Button hierarchy="primary" className={styles.huge} onClick={() => go({ kind: "brew", draft })}>
 				{using === "espresso" ? "Pull a shot" : "Start a pour over"}
 			</Button>
-			<AskBarista
-				context={`the Bar. On the bar: ${beanName(bean)}${bean.roaster ? ` from ${bean.roaster}` : ""}${rest === undefined ? "" : `, day ${rest.days} off roast`}. Next ${using === "espresso" ? "shot" : "pour over"}: ${plan || "no numbers yet"}${advice === undefined ? "" : ` (${advice.change})`}.`}
+			<Says
+				line={`the Bar. On the bar: ${beanName(bean)}${bean.roaster ? ` from ${bean.roaster}` : ""}${rest === undefined ? "" : `, day ${rest.days} off roast`}. Next ${using === "espresso" ? "shot" : "pour over"}: ${plan || "no numbers yet"}${advice === undefined ? "" : ` (${advice.change})`}.`}
 			/>
 			{last === undefined ? null : (
 				<>

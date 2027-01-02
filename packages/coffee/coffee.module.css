@@ -1198,7 +1198,28 @@
 	font: var(--semantic-typography-code-secondary);
 }
 
-/* The barista's Ask, and the line to add a bean from a link or words. */
+/* James in Coffee's header: in the home row beside the title, else at the top right of the screen, clear of what is there. */
+.headRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+.page {
+	position: relative;
+}
+.jamesAt {
+	position: absolute;
+	inset-block-start: var(--semantic-dimension-space-gap-small);
+	inset-inline-end: 0;
+}
+.page:has(.jamesAt) .flowHead {
+	padding-inline-end: var(--semantic-dimension-size-control-medium, 44px);
+}
+.james {
+	flex: none;
+}
+
+/* The line to add a bean from a link or words. */
 .askRow {
 	display: flex;
 	gap: 8px;

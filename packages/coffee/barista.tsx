@@ -1,26 +1,47 @@
-// The barista on Coffee's screens: **Ask** opens his chat over the screen (Assistants' `AskAssistant`), with what is on screen
-// in his message box; **Add from a link or words** makes a bean he fills in. Without Assistants, Ask draws nothing.
-import { Button, Field as ElanorField, Input } from "@earendil-works/elanor-react";
+// James on Coffee's screens: his face in Coffee's header opens his chat (Assistants' `AskAssistant`), with what the screen says
+// of itself (`Says`) in his message box; **Add from a link or words** makes a bean he fills in. Without Assistants his face is
+// not drawn.
+import { Button, Field as ElanorField, IconButton, Input } from "@earendil-works/elanor-react";
 import { ErrorLine, useAction } from "@earendil-works/pi-roam/v1/web";
-import { useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { AskAssistant } from "./ask.ts";
+import { BARISTA_ID } from "./barista.ts";
 import styles from "./coffee.module.css";
 import type { Held } from "./parts.tsx";
 
-/** Ask, with `context`: what Tung is looking at, in a line or two. */
-export function AskBarista({ context }: { readonly context: string }) {
+/** What the screen shows says this of itself: the current view, and where it puts its line. */
+export const ScreenLine = createContext<{
+	readonly view: unknown;
+	readonly say: (view: unknown, line: string) => void;
+}>({
+	view: undefined,
+	say: () => undefined,
+});
+
+/** Says what is on this screen in a line, for James: the numbers as they are now, ids to find the records by. */
+export function Says({ line }: { readonly line: string }): null {
+	const { view, say } = useContext(ScreenLine);
+	useEffect(() => say(view, line), [view, line, say]);
+	return null;
+}
+
+/** James in Coffee's header, the same on every screen: his face shows how he is; a press asks him about `line`. */
+export function JamesSpot({ line }: { readonly line: string }) {
 	return (
-		<AskAssistant session={undefined}>
+		<AskAssistant assistant={BARISTA_ID} session={undefined}>
 			{(ask, him) => (
-				<div className={styles.askRow}>
-					<Button
-						hierarchy="secondary"
-						iconStart={him.face}
-						onClick={() => ask(`From the Coffee app, I'm looking at: ${context}\n\n`)}
-					>
-						{`Ask ${him.name}`}
-					</Button>
-				</div>
+				<IconButton
+					aria-label={`Ask ${him.name}`}
+					className={styles.james}
+					data-coffee-james=""
+					hierarchy="tertiary"
+					onClick={(event) => ask(`From the Coffee app, I'm looking at: ${line}\n\n`, event.currentTarget)}
+					// The press would take the selection he is asked about.
+					onPointerDown={(event) => event.preventDefault()}
+					title={`Ask ${him.name}`}
+				>
+					{him.face}
+				</IconButton>
 			)}
 		</AskAssistant>
 	);

@@ -4,7 +4,7 @@
 import { Button, Heading, Input } from "@earendil-works/elanor-react";
 import { ErrorLine, useAction } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useRef, useState } from "react";
-import { AskBarista } from "./barista.tsx";
+import { Says } from "./barista.tsx";
 import styles from "./coffee.module.css";
 import { Compass, wordsOf } from "./compass.tsx";
 import type { BrewChange } from "./contract.ts";
@@ -223,8 +223,8 @@ export function BrewFlow({
 								: "Taste"}
 				</Button>
 			</div>
-			<AskBarista
-				context={`the Brew screen, ${METHOD[draft.method]} of ${beanName(bean)}${recipe === undefined ? "" : `, recipe ${recipe.name || "Untitled"}`}: ${[draft.dose && `${draft.dose} g in`, draft.out && `${draft.out} g out`, draft.grind && `grind ${draft.grind}`, draft.temp && `${draft.temp} °C`, draft.time && `${draft.time} s`].filter(Boolean).join(", ") || "no numbers yet"}.`}
+			<Says
+				line={`the Brew screen, ${METHOD[draft.method]} of ${beanName(bean)}${recipe === undefined ? "" : `, recipe ${recipe.name || "Untitled"}`}: ${[draft.dose && `${draft.dose} g in`, draft.out && `${draft.out} g out`, draft.grind && `grind ${draft.grind}`, draft.temp && `${draft.temp} °C`, draft.time && `${draft.time} s`].filter(Boolean).join(", ") || "no numbers yet"}.`}
 			/>
 		</div>
 	);
