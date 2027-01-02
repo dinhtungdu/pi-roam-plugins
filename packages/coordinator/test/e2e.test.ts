@@ -493,6 +493,19 @@ describe("a coordinated workspace", () => {
 		assert.deepEqual(await listedFor(world, world.owner), ["Root/Tea"]);
 	});
 
+	it("gives a session that ran before it grew into a coordinator a thread's tools at once", async () => {
+		await startOn(world, await modelAnswering(world, ["Asked it.", "Noted."]));
+		const project = await makePlace(world, world.pi, Project.name, "Corner Café", { folder: world.t.home });
+		const typed = script("return typeof tools.tung__coordinator__coordinator__note;");
+		const own = await modelAnswering(world, ["Drafted.", typed, "## Handover"]);
+		const session = await newSession(world, project, "Menu", { model: own });
+		await say(world, session, "Draft the menu");
+		await saidIn(world, session, (text) => text.includes("Drafted."), "its first answer");
+		await makePlace(world, project, CoordinatedWorkspace.name, "Menu", { from: session });
+		const said = await saidIn(world, session, (text) => text.includes("## Handover"), "the handover");
+		assert.match(said, /toolResult: [^\n]*\n[^\n]*\nOutput:\nfunction/);
+	});
+
 	it("is asked for by an agent asked to make its session a project, and made by the person's Make", async () => {
 		await startOn(world, await modelAnswering(world, ["Asked it.", "Here is where it stands."]));
 		const project = await makePlace(world, world.pi, Project.name, "Corner Café", { folder: world.t.home });
