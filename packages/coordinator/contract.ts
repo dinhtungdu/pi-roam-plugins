@@ -43,6 +43,9 @@ import { Run, RunOutcome } from "./run.ts";
 /** The app: the coordinator's conversation beside the workspace's threads. */
 export const CoordinatorApp = coordinatorPlugin.app("app");
 
+/** The coordinator as a view of its place, which Coding draws beside its sidebar (`in-coding.tsx`). */
+export const CoordinatorView = coordinatorPlugin.view("coordinator");
+
 /** The longest goal: a paragraph or a page, not a document. */
 export const GOAL_MAX = 8_000;
 

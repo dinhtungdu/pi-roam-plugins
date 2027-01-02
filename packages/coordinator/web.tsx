@@ -26,12 +26,14 @@ import {
 	CoordinatorApp,
 	CoordinatorKind,
 	CoordinatorToolsKind,
+	CoordinatorView,
 	GrowRequest,
 	ReportEntry,
 } from "./contract.ts";
 import { SaysDone } from "./done.tsx";
 import { Grow, GrowCard, GrowSheet } from "./grow.tsx";
 import { CoordinatorTile } from "./home-tile.tsx";
+import { CoordinatorInCoding, IN_CODING_READ } from "./in-coding.tsx";
 import { CoordinatorMake } from "./make.tsx";
 import { messages } from "./messages.ts";
 import { ON_HOME } from "./on-home.tsx";
@@ -60,6 +62,15 @@ export default defineFacet((_host, self) => {
 		title: messages.message("workspace"),
 		icon: CoordinatorIcon,
 		make: { component: CoordinatorMake },
+		views: [
+			{
+				id: CoordinatorView,
+				title: messages.message("coordinator"),
+				component: CoordinatorInCoding,
+				read: IN_CODING_READ,
+				route: appRoute,
+			},
+		],
 	});
 	thingPage(self, CoordinatorKind, {
 		title: messages.message("coordinator"),
