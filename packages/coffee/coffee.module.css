@@ -674,6 +674,58 @@
 	font-weight: 600;
 }
 
+.pourFlow {
+	display: flex;
+	flex-basis: 100%;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-xx-small);
+}
+
+.pourFlowWords {
+	display: flex;
+	justify-content: space-between;
+	color: var(--semantic-color-text-secondary);
+	font-family: var(--semantic-typography-code-secondary-font-family);
+}
+
+.pourFlowWords [data-off="true"] {
+	color: var(--semantic-color-icon-warning);
+}
+
+.pourFlowWords > :first-child {
+	color: var(--semantic-color-text-primary);
+	font-size: var(--semantic-typography-heading-app-4-font-size);
+	font-weight: 600;
+}
+
+.pourFlowBar {
+	display: block;
+	inline-size: 100%;
+}
+
+/* In the bar's own units, as the chart's. */
+.pourFlowTrack {
+	fill: var(--semantic-color-background-canvas);
+}
+
+.pourFlowRange {
+	fill: var(--semantic-color-background-fill-ghost-information-hover);
+	stroke: var(--semantic-color-icon-information);
+	stroke-dasharray: 3 2;
+}
+
+.pourFlowFill {
+	fill: var(--semantic-color-icon-information);
+}
+
+.pourFlowFill[data-off="true"] {
+	fill: var(--semantic-color-icon-warning);
+}
+
+.pourFlowNeedle {
+	fill: var(--semantic-color-text-primary);
+}
+
 .pourColumn {
 	flex: none;
 	block-size: 18rem;

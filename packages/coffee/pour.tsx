@@ -105,6 +105,80 @@ export function useAwake(on: boolean) {
 	}, [on]);
 }
 
+/** How far off the line's rate a pour may run, g/s, either way: the range the flow bar shades. */
+const BAND = 1;
+
+/**
+ * The pour rate as a bar, 0 to 12 g/s, with this pour's range shaded and a needle at the flow now: a glance says whether
+ * to ease off or pour on. Amber only when the flow is out of the range.
+ */
+function FlowBar({
+	flow,
+	rate,
+	off,
+	pouring,
+}: {
+	readonly flow: number;
+	readonly rate: number;
+	readonly off: boolean;
+	readonly pouring: boolean;
+}) {
+	const most = Math.max(12, rate + 4);
+	const W = 320;
+	const x = (f: number) => 4 + (Math.max(0, Math.min(f, most)) / most) * (W - 8);
+	const ticks = [];
+	for (let f = 0; f <= most; f += 2) ticks.push(f);
+	return (
+		<span className={styles.pourFlow}>
+			<span className={styles.pourFlowWords}>
+				<span data-off={off}>{`${flow.toFixed(1)} g/s`}</span>
+				<span>{rate > 0 ? `${Math.max(0, rate - BAND)}–${rate + BAND} g/s` : ""}</span>
+			</span>
+			<svg
+				aria-label={`Flow ${flow.toFixed(1)} g/s${rate > 0 ? `, range ${Math.max(0, rate - BAND)} to ${rate + BAND}` : ""}`}
+				className={styles.pourFlowBar}
+				role="img"
+				viewBox={`0 0 ${W} 40`}
+			>
+				<rect className={styles.pourFlowTrack} height={12} rx={6} width={W - 8} x={4} y={10} />
+				{rate > 0 ? (
+					<rect
+						className={styles.pourFlowRange}
+						height={24}
+						rx={4}
+						width={x(rate + BAND) - x(rate - BAND)}
+						x={x(rate - BAND)}
+						y={4}
+					/>
+				) : null}
+				<rect
+					className={styles.pourFlowFill}
+					data-off={off}
+					height={12}
+					opacity={pouring ? 1 : 0.35}
+					rx={6}
+					width={Math.max(0, x(flow) - 4)}
+					x={4}
+					y={10}
+				/>
+				<rect className={styles.pourFlowNeedle} height={28} rx={2} width={4} x={x(flow) - 2} y={2} />
+				{ticks.map((f) => (
+					<text
+						className={styles.chartWord}
+						fontSize={9}
+						key={f}
+						textAnchor="middle"
+						x={Math.min(Math.max(x(f), 6), W - 6)}
+						y={39}
+					>
+						{f}
+					</text>
+				))}
+			</svg>
+		</span>
+	);
+}
+
 const mmss = (t: number) =>
 	`${Math.floor(Math.max(0, t) / 60)}:${String(Math.floor(Math.max(0, t) % 60)).padStart(2, "0")}`;
 
@@ -227,10 +301,10 @@ export function PourCylinder({
 }) {
 	const pours = poursOf(steps, out);
 	const flow = flowOf(points);
-	// How long the flow has been off the line's rate, by more than 1.5 g/s.
+	// How long the flow has been outside the line's range (its rate, give or take BAND), while pouring.
 	const offSince = useRef<number | undefined>(undefined);
 	const rate = pours.findLast((pour) => pour.at <= elapsed)?.flow ?? 0;
-	const off = running && flow > 1 && rate > 0 && Math.abs(flow - rate) > 1.5;
+	const off = running && flow > 1 && rate > 0 && Math.abs(flow - rate) > BAND;
 	if (!off) offSince.current = undefined;
 	else if (offSince.current === undefined) offSince.current = elapsed;
 	const now = nowOf(pours, elapsed, grams, flow, off ? elapsed - (offSince.current ?? elapsed) : 0);
@@ -314,12 +388,13 @@ export function PourCylinder({
 					<line className={styles.pourMark} x1={2} x2={62} y1={y(now.goal)} y2={y(now.goal)} />
 				</svg>
 			)}
+			{running && grams !== undefined ? <FlowBar flow={flow} off={off} pouring={flow > 1} rate={rate} /> : null}
 			{running || elapsed > 0 ? (
 				<span className={styles.pourFoot}>
 					{[
 						mmss(elapsed),
 						grams === undefined ? "" : `${grams.toFixed(1)} g`,
-						grams === undefined ? "" : `${flow.toFixed(1)} g/s`,
+						// The flow is the bar's, above.
 						pours.length > 0 ? `${now.index + 1}/${pours.length}` : "",
 					]
 						.filter(Boolean)
