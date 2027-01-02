@@ -11,8 +11,8 @@ One loop: pick a bag, brew, taste with one tap, get one change for the next cup.
   already changed as the last cup asked. One button: **Pull a shot** or **Start a pour over**.
 - **Brew** is a shot timer against the recipe's window (the whole dial starts and stops it), or the pour coach (`pour.tsx`)
   stepping through the recipe's pours ("0:45 60g" lines; "0:45 100g 6g/s" asks for a rate). It is a measuring cylinder that fills with the scale, each of the recipe's pours a mark on its side; beside it the
-  state (pour now, pouring, over, wait), one big number (the grams poured, counting up to the pour's mark, or the brew's clock counting up while waiting, the next pour by its time: "pour 2 at 0:45") and the readings; under it
-  what to do and a flow bar, 0 to 12 g/s with the needle at the flow now and, when the line has a rate, its range (the rate,
+  state (pour now, pouring, over, wait), one big number (the grams poured, counting up to the pour's mark, or the time left until the next pour while waiting) and the readings; under it
+  the next step in large type ("Pour 3 to 150 g · in 0:23") and a flow bar, 0 to 12 g/s with the needle at the flow now and, when the line has a rate, its range (the rate,
   give or take 1 g/s) shaded, amber once the flow has been out of it for a second. The screen stays on while it runs. Dose, yield, grind and temperature are tiles to change in place; the timer fills in the time.
 - **Taste** is one tap on the extraction compass: sour to bitter across, weak to strong up, with the bag's earlier cups faint
   under it. Near the middle the **tasting wheel** opens (`wheel.tsx`): tap the flavours you find; the bag's notes are outlined.

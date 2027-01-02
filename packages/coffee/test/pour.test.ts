@@ -63,7 +63,7 @@ it("guides a pour over from the scale and draws it on the cup, on a phone", { sk
 		await browser.wait(press("Bar"));
 		await browser.wait(press("Pour over"));
 		await browser.wait(press("Start a pour over"));
-		await browser.wait(says("First bloom to 45 g"));
+		await browser.wait(says("Bloom to 45 g"));
 		await browser.wait(says("LUNAR-TEST"));
 		await shot("ready");
 		await browser.wait(pressLabel("Start"));
@@ -74,9 +74,9 @@ it("guides a pour over from the scale and draws it on the cup, on a phone", { sk
 			`document.querySelector('[data-tung-coffee] svg[aria-label^="Flow "][aria-label*="range 3 to 5"]') !== null`,
 		);
 		await shot("slower");
-		await browser.wait(says("pour 2 at 0:10"));
+		await browser.wait(says("until pour 2"));
 		await shot("waiting");
-		await browser.wait(`${says("Pour 2 to 100 g")} && ${says("on plan")}`);
+		await browser.wait(`${says("g of 100")} && ${says("on plan")} && ${says("Pour 3 to 150 g")} && ${says("in 0:")}`);
 		await shot("pouring");
 		await browser.wait(says("Pour 3 to 150 g"));
 		await browser.wait(pressLabel("Stop"));

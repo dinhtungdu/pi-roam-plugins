@@ -697,9 +697,34 @@
 	font-weight: 500;
 }
 
-.pourLine {
+.pourNext {
+	display: flex;
 	flex-basis: 100%;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-xx-small);
+}
+
+.pourNextLabel {
 	color: var(--semantic-color-text-secondary);
+	font-family: var(--semantic-typography-code-secondary-font-family);
+	font-size: var(--semantic-typography-ui-tertiary-font-size, 0.75rem);
+	text-transform: uppercase;
+}
+
+.pourNextRow {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 0 var(--semantic-dimension-space-gap-medium);
+	font-size: var(--semantic-typography-heading-app-1-font-size);
+	font-weight: 600;
+	line-height: 1.2;
+}
+
+.pourNextIn {
+	font-family: var(--semantic-typography-code-primary-font-family);
+	font-variant-numeric: tabular-nums;
 }
 
 .pourColumn {

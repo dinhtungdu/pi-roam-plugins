@@ -149,9 +149,9 @@ function nowOf(pours: readonly Pour[], t: number, w: number | undefined, flow: n
 			? { state: "draw", big: mmss(t), unit: "drawdown", line: "Let it draw down", index, goal: pour.to }
 			: {
 					state: "wait",
-					// The brew's clock, never a countdown: the next pour by its time on it.
-					big: mmss(t),
-					unit: `${nameOf(index + 1).toLowerCase()} at ${mmss(next.at)}`,
+					// The time left until the next pour: Tung, having tried the clock, found the countdown clearer.
+					big: mmss(next.at - t),
+					unit: `until ${nameOf(index + 1).toLowerCase()}`,
 					line: `Next ${nameOf(index + 1)} at ${mmss(next.at)}, to ${next.to} g`,
 					index,
 					goal: next.to,
@@ -281,6 +281,46 @@ function FlowBar({
 					</text>
 				))}
 			</svg>
+		</span>
+	);
+}
+
+/**
+ * What comes next, large enough to read from the kettle while pouring or waiting: the step, and while pouring the time
+ * left until it. Waiting, the big number above already counts down to it.
+ */
+function NextStep({
+	pours,
+	index,
+	now,
+	t,
+}: {
+	readonly pours: readonly Pour[];
+	readonly index: number;
+	readonly now: Now;
+	readonly t: number;
+}) {
+	const next = pours[index + 1];
+	const [label, step, left] =
+		now.state === "ready"
+			? ["First", now.line.replace(/^First b/, "B"), ""]
+			: now.state === "stopped"
+				? ["Stopped", now.line, ""]
+				: next === undefined
+					? ["Next", "Let it draw down", ""]
+					: [
+							"Next",
+							`${nameOf(index + 1)} to ${next.to} g`,
+							now.state === "wait" ? "" : `in ${mmss(next.at - t)}`,
+						];
+	if (pours.length === 0 && now.state !== "stopped") return null;
+	return (
+		<span className={styles.pourNext}>
+			<span className={styles.pourNextLabel}>{label}</span>
+			<span className={styles.pourNextRow}>
+				<span className={styles.pourNextStep}>{step}</span>
+				{left === "" ? null : <span className={styles.pourNextIn}>{left}</span>}
+			</span>
 		</span>
 	);
 }
@@ -439,7 +479,7 @@ export function PourCylinder({
 					<path className={styles.pourGlass} d={`M${X} ${T} V${B} H${X + Wd} V${T}`} />
 				</svg>
 			)}
-			<span className={styles.pourLine}>{now.line}</span>
+			<NextStep pours={pours} index={live.index} now={now} t={elapsed} />
 			{running && grams !== undefined ? (
 				<FlowBar flow={flow} off={off} outside={outside} pouring={flow > 1} rate={rate} />
 			) : null}
