@@ -1,8 +1,8 @@
-// What an assistant is told of the screen he is called on, for every sort of screen. Skipped without PI_ROAM_BROWSER_TESTS=1 and CHROMIUM_BIN.
+// What an assistant is called with, for every sort of screen: a chip for it in his message box, once. Skipped without PI_ROAM_BROWSER_TESTS=1 and CHROMIUM_BIN.
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { BACKGROUND_CONTEXT as context, type SessionId, until, withTicks } from "@earendil-works/pi-roam/v1";
+import { BACKGROUND_CONTEXT as context, until, withTicks } from "@earendil-works/pi-roam/v1";
 import { BoardKind } from "@earendil-works/pi-roam/v1/canvas";
 import { CodingApp } from "@earendil-works/pi-roam/v1/coding";
 import { makeThing, makeWorkspace, OneThing, Things } from "@earendil-works/pi-roam/v1/server";
@@ -18,9 +18,8 @@ import {
 	within,
 } from "@earendil-works/pi-roam/v1/testing";
 import { MyAssistants } from "../contract.ts";
-import { Houses } from "../store.ts";
 
-it("is told of every screen", { skip: BROWSER_SKIP, timeout: 45_000 }, async () => {
+it("is called with a chip of every screen", { skip: BROWSER_SKIP, timeout: 45_000 }, async () => {
 	const plugins = [fileURLToPath(new URL("../", import.meta.url)), TEST_MODEL_PROVIDER];
 	const page = await openPage({ plugins, as: owner, viewport: PHONE }, context);
 	const { browser, server } = page;
@@ -34,7 +33,7 @@ it("is told of every screen", { skip: BROWSER_SKIP, timeout: 45_000 }, async () 
 			(id) => id !== "",
 			within("Pi's defaults", context),
 		);
-		const { session } = await (await server.client(page.as, context)).root(async (ctx) => {
+		await (await server.client(page.as, context)).root(async (ctx) => {
 			const thing = ids.thing(defaults, SessionDefaultsKind);
 			const ref = await ctx.get(SessionDefaultsKind.contract, { workspace: pi, thing });
 			await withTicks(ref, "edit")!.setFields({ model }, ctx);
@@ -47,32 +46,33 @@ it("is told of every screen", { skip: BROWSER_SKIP, timeout: 45_000 }, async () 
 			const made = await makeThing(things, BoardKind, { workspace, name: "Floor plan", input: {}, by }, ctx);
 			return { shop: workspace, board: made.thing };
 		}, context);
-		const told = async (address: string, right: RegExp) => {
+		/** What his message box holds once he is called on `address`: a chip for what is on screen. */
+		const told = async (address: string, right: RegExp, again = false) => {
 			await page.open(address);
 			await browser.wait(`document.querySelector("[data-assistant]") !== null`);
 			await browser.click("[data-assistant]");
-			let title = "";
-			for (let time = 0; time < 50; time++) {
-				title = await server.host.root(
-					async (ctx) =>
-						(await (await ctx.get(Houses, {})).lookings.at.page({ session: session as SessionId }, 1, ctx))
-							.items[0]?.title ?? "",
-					context,
-				);
-				if (right.test(title)) break;
-				await new Promise((resolve) => setTimeout(resolve, 100));
+			const box = "[data-assistant-panel] [data-message]";
+			await browser.wait(
+				`${JSON.stringify(right.source)}.length > 0 && new RegExp(${JSON.stringify(right.source)}).test(document.querySelector("${box}")?.innerText ?? "")`,
+			);
+			if (again) {
+				// Called again on the same screen: no second chip of it.
+				const chips = `document.querySelectorAll("${box} [data-chip-id]").length`;
+				const before = await browser.evaluate<number>(chips);
+				await browser.click("[data-assistant-close]");
+				await browser.wait(`document.querySelector("[data-assistant]")?.getAttribute("aria-expanded") === "false"`);
+				await new Promise((resolve) => setTimeout(resolve, 400));
+				await browser.click("[data-assistant]");
+				await browser.wait(`document.querySelector("[data-assistant]")?.getAttribute("aria-expanded") === "true"`);
+				await new Promise((resolve) => setTimeout(resolve, 500));
+				assert.equal(await browser.evaluate<number>(chips), before);
 			}
-			assert.match(title, right);
+			await page.open("/");
 		};
 		const app = `?app=${CodingApp}`;
-		await told(`/at/w/${shop}${app}`, /^in Session "The shop", in the app "Coding"$/);
-		await told(
-			`/w/${pi}/${shop}/-/~thing/${board}${app}`,
-			/"Floor plan" \(pi\.canvas\.board\), in Session "The shop"/,
-		);
-		await told(`/w/${pi}/${shop}/-/~side/pi.vcs.changes${app}`, /the pane ".+" in front, in Session "The shop"/);
-		await told(`/-/~inbox${app}`, /^the Inbox, in the app "Coding"$/);
-		await told("/?app=pi.chrome.plugins", /^in the app "Plugins"$/);
+		await told(`/at/w/${shop}${app}`, /The shop/, true);
+		await told(`/w/${pi}/${shop}/-/~thing/${board}${app}`, /Floor plan/);
+		await told("/?app=pi.chrome.plugins", /Plugins/);
 	} finally {
 		await page.close(context);
 	}

@@ -137,12 +137,6 @@ async function personSpokeLast(...where: Where): Promise<boolean> {
 	return false;
 }
 
-/** When a person last wrote here (epoch ms), so that each question of theirs comes with the page it is about. */
-export async function personWroteAt(...where: Where): Promise<number | undefined> {
-	const entry = (await latest(...where)).find((one) => inputAuthor(one)?.kind === "person");
-	return entry?.model?.[0]?.timestamp;
-}
-
 type Where = [
 	harness: OpenHarness | undefined,
 	conversation: Parameters<OpenHarness["durable"]["conversation"]>[0],

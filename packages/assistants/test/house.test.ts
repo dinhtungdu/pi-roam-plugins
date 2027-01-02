@@ -134,22 +134,11 @@ it("has one house, called twice at once, and may act in all of Pi", async () => 
 	});
 });
 
-it("keeps his memory where the person reads it, and is told what they look at", async () => {
+it("keeps his memory where the person reads it", async () => {
 	const session = await call();
-	await as(async (ctx) => {
-		const mine = await ctx.get(MyAssistants, {});
-		await mine.look(
-			{
-				character: ALFRED.id,
-				looking: { address: "/w/x", title: "The shop", session: "", selected: "a blue door" },
-			},
-			ctx,
-		);
-	});
 	await say(session, "I like tea.");
 	const all = await heard(session, "Noted.");
 	assert.match(all, /You are Alfred/);
-	assert.match(all, /a blue door/);
 	await as(async (ctx) => {
 		const things = await ctx.get(ThingsList, { workspace: at(session), kind: InstructionsKind.name, from: "here" });
 		const [row] = (await until(things.list, (list) => list.rows.length > 0, within("his memory", ctx))).rows;
@@ -161,12 +150,12 @@ it("keeps his memory where the person reads it, and is told what they look at", 
 	});
 });
 
-it("is told the page with each question, also when it is the same page as before", async () => {
+it("is told nothing of the page behind the person's back: what is open comes as a chip in their message", async () => {
 	const session = await call();
-	const times = (all: string) => all.split("The person has this page open").length - 1;
-	const before = times(await heard(session, "Noted."));
 	await say(session, "What is this thread?");
-	assert.equal(times(await heard(session, "That one.")), before + 1);
+	const all = await heard(session, "That one.");
+	assert.doesNotMatch(all, /has this page open|looking_at/);
+	assert.match(all, /A chip in their message is what they have open/);
 });
 
 it("waits for a yes before he deletes", async () => {

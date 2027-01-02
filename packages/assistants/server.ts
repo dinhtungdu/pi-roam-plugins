@@ -77,9 +77,7 @@ export default defineFacet((host, self) => {
 			return {
 				now: async (_args, ctx) => {
 					const [house] = (await houses.rows.at.page({ session }, 1, ctx)).items;
-					if (house === undefined)
-						return { character: "", him: null, looking: null, may: AT_FIRST, memory: "", cares: [] };
-					const [looking] = (await houses.lookings.at.page({ session }, 1, ctx)).items;
+					if (house === undefined) return { character: "", him: null, may: AT_FIRST, memory: "", cares: [] };
 					const him = characterOf(house.character);
 					const said = (await houses.says.at.page({ session }, 20, ctx)).items;
 					return runtime.value.host.root(async (server) => {
@@ -88,7 +86,6 @@ export default defineFacet((host, self) => {
 						return {
 							character: house.character,
 							him: him ?? null,
-							looking: looking ?? null,
 							may: mayOf(session, said, him?.may),
 							memory: memory?.thing ?? "",
 							cares: await caresOf(session, server),
@@ -196,11 +193,6 @@ export default defineFacet((host, self) => {
 				allow: async ({ character, ability, say }, ctx) => {
 					const house = mine.value.rows.find((one) => one.character === character);
 					if (house !== undefined) await houses.allow({ at: house.session, ability, say }, ctx);
-					return null;
-				},
-				look: async ({ character, looking }, ctx) => {
-					const house = mine.value.rows.find((one) => one.character === character);
-					if (house !== undefined) await houses.look({ session: house.session, looking }, ctx);
 					return null;
 				},
 			};

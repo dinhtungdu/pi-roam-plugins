@@ -5,7 +5,6 @@ import {
 	type FacetHost,
 	int,
 	method,
-	nullable,
 	obj,
 	PersonId,
 	type PiRoamPrincipal,
@@ -16,7 +15,6 @@ import {
 	str,
 } from "@earendil-works/pi-roam/v1";
 import { Ability, AT_FIRST, type May, Say } from "./abilities.ts";
-import { Looking } from "./contract.ts";
 import { assistantsPlugin } from "./plugin.ts";
 
 /**
@@ -32,8 +30,11 @@ const Rows = assistantsPlugin.table("houses", {
 	key: ["person", "character"],
 });
 
-/** What the person whose assistant lives in `at` has in front of them. */
-const Lookings = assistantsPlugin.table("lookings", {
+/**
+ * What the person whose assistant lived in `at` had in front of them, until 2 January 2027: what is on screen goes in his
+ * message box as a chip now. Declared still, as a table is never taken back nor its name used again; nothing reads or writes it.
+ */
+export const Lookings = assistantsPlugin.table("lookings", {
 	version: 1,
 	columns: { at: SessionId, address: str(), title: str(), session: str(), selected: str() },
 	key: ["at"],
@@ -62,13 +63,11 @@ const Cares = assistantsPlugin.table("cares", {
 });
 
 export const Houses = assistantsPlugin.local("houses", {
-	version: 1,
+	version: 2,
 	params: {},
 	members: {
 		rows: queries(HouseRow, { all: obj({}), of: obj({ person: PersonId }), at: obj({ session: SessionId }) }),
 		put: method(HouseRow),
-		lookings: queries(Looking, { at: obj({ session: SessionId }) }),
-		look: method(obj({ session: SessionId, looking: nullable(Looking) })),
 		says: queries(SayRow, { all: obj({}), at: obj({ session: SessionId }) }),
 		allow: method(SayRow),
 		cares: queries(CareRow, { all: obj({}), of: obj({ by: SessionId }), one: obj({ session: SessionId }) }),
@@ -80,7 +79,6 @@ export const Houses = assistantsPlugin.local("houses", {
 export function serveHouses(host: FacetHost<PiRoamPrincipal>): void {
 	host.serve(Houses, (_params, self) => {
 		const rows = self.table(Rows);
-		const lookings = self.table(Lookings);
 		const says = self.table(Says);
 		const cares = self.table(Cares);
 		return {
@@ -96,17 +94,6 @@ export function serveHouses(host: FacetHost<PiRoamPrincipal>): void {
 			put: (row, ctx) =>
 				self.tx(async (tx) => {
 					tx.put(rows, row);
-					return null;
-				}, ctx),
-			lookings: self.queries(
-				lookings,
-				{ map: ({ address, title, session, selected }) => ({ address, title, session, selected }) },
-				{ at: ({ session }: { session: SessionId }) => query(Lookings).where((row) => eq(row.at, session)) },
-			),
-			look: ({ session, looking }, ctx) =>
-				self.tx(async (tx) => {
-					if (looking === null) tx.delete(lookings, { at: session });
-					else tx.put(lookings, { at: session, ...looking });
 					return null;
 				}, ctx),
 			says: self.queries(

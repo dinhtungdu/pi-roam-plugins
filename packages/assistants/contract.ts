@@ -20,22 +20,13 @@ import { Found, Read, ReadFrom, SearchFor } from "./recall.ts";
 
 export const SELECTED_MAX = 4_000;
 
-/** What the person has in front of them: the page's address, its title, the session shown (`""`: none), the words selected. */
-export const Looking = obj({
-	address: str({ max: 2_000 }),
-	title: str({ max: 300 }),
-	session: str({ max: 100 }),
-	selected: str({ max: SELECTED_MAX }),
-});
-export type Looking = Static<typeof Looking>;
-
 /** Where one of them lives: his session, what he may do, and the sessions he looks after. */
 export const House = obj({ character: str(), session: str(), may: May, cares: arr(SessionId) });
 export type House = Static<typeof House>;
 
 /** The caller's assistants, those called at least once. */
 export const MyAssistants = assistantsPlugin.remote("mine", {
-	version: 3,
+	version: 4,
 	params: {},
 	hostAddress: () => Server(),
 	admission: obj({}),
@@ -44,8 +35,6 @@ export const MyAssistants = assistantsPlugin.remote("mine", {
 	methods: {
 		/** Answers where he lives, made at the first call. */
 		call: method(obj({ character: str() }), obj({ session: str() })),
-		/** What the caller has in front of them now; `null`: him. */
-		look: method(obj({ character: str(), looking: nullable(Looking) })),
 		/** The person's say in one kind of what he does. */
 		allow: method(obj({ character: str(), ability: Ability, say: Say })),
 	},
@@ -69,7 +58,7 @@ export const Cared = obj({ task: str(), rounds: int(), seen: int(), asking: bool
 export type Cared = Static<typeof Cared>;
 
 export const Whose = assistantsPlugin.remote("whose", {
-	version: 4,
+	version: 5,
 	params: { session: SessionId },
 	hostAddress: () => Server(),
 	admission: obj({}),
@@ -81,7 +70,6 @@ export const Whose = assistantsPlugin.remote("whose", {
 			obj({
 				character: str(),
 				him: nullable(Character),
-				looking: nullable(Looking),
 				may: May,
 				memory: str(),
 				cares: arr(Care),

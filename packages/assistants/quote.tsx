@@ -54,6 +54,26 @@ export function askHim(quote: string, files: File[] = [], to = "alfred", at?: HT
 	return true;
 }
 
+/** Words selected on the page, as a Markdown quote that ends in a blank line; `""`: none. */
+export const quoteOf = (selected: string): string =>
+	selected === ""
+		? ""
+		: `${selected
+				.split("\n")
+				.map((line) => `> ${line}`)
+				.join("\n")}\n\n`;
+
+/**
+ * As he is called: `quote` and `chip` go in his message box, unless something is on its way there already (`askHim`, whose call
+ * this is).
+ */
+export function leave(to: string, quote: string, chip: AskMention | undefined): void {
+	if (left !== undefined && left.to === to && left.until >= Date.now()) return;
+	if (quote === "" && chip === undefined) return;
+	left = { to, quote, chip, files: [], until: Date.now() + LEFT_FOR };
+	for (const look of asked) look();
+}
+
 /** A screen as it is asked about: its words, bounded, and the page's address. */
 const screenOf = ({ title, line }: { readonly title: string; readonly line: string }): ScreenSubject => ({
 	title: title.slice(0, 120),
@@ -88,7 +108,7 @@ export function QuoteHand(): null {
 					: { ...left.chip, id: uuidv7() };
 			if (
 				chip !== undefined
-					? actions.insert([chip], { space: true })
+					? actions.insert(left.quote === "" ? [chip] : [chip, "\n\n", left.quote], { space: true })
 					: left.quote === "" || actions.insert([left.quote], { startLine: true })
 			) {
 				actions.attach(left.files);

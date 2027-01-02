@@ -16,7 +16,6 @@ import {
 	useCommand,
 	useMessages,
 	useNarrowViewport,
-	usePageView,
 	useSheet,
 } from "@earendil-works/pi-roam/v1/web";
 import { TitleBarItem } from "@earendil-works/pi-roam/v1/web/chrome";
@@ -27,7 +26,7 @@ import type { Character } from "./character.ts";
 import { Face, type Mood } from "./face.tsx";
 import { Figure } from "./figure.tsx";
 import { anchors, callers, useMemoryPage } from "./its-acts.tsx";
-import { lookingNow, selectedNow } from "./looking.ts";
+import { selectedNow } from "./looking.ts";
 import { messages } from "./messages.ts";
 import { useCast, useHouse, useMine, useMood, useWords } from "./mine.ts";
 import type { OwnFaceProps } from "./own-face.ts";
@@ -35,7 +34,7 @@ import { showPermissions } from "./permissions.tsx";
 import { EDGE, usePlace, useSide, useThere } from "./place.ts";
 import { assistantsPlugin } from "./plugin.ts";
 import { usePull } from "./pull.ts";
-import { InPopup } from "./quote.tsx";
+import { InPopup, leave, quoteOf } from "./quote.tsx";
 import { useScreen, useShown } from "./shown.ts";
 import { useReadyToWrite } from "./to-write.ts";
 import styles from "./window.module.css";
@@ -105,7 +104,7 @@ function Assistant({
 	const session = house?.session ?? "";
 	const mood = useMood(session);
 	const shown = useShown();
-	const [selected, setSelected] = useState("");
+	const { chip } = useScreen();
 	const call = useAction(mine);
 	// On his own page he is there already.
 	const atHis = session !== "" && shown === session;
@@ -145,7 +144,8 @@ function Assistant({
 	const toggle = () => {
 		if (atHis) return;
 		if (open) return close();
-		setSelected(selectedNow());
+		// What is on screen goes in his message box as a chip, and words selected there as a quote: both his to see, and to take out.
+		if (inBar(him)) leave(him.id, quoteOf(selectedNow()), chip);
 		// He comes small, as always; expanded he stays until he has gone back into his face.
 		setBig(false);
 		onOpen();
@@ -167,7 +167,6 @@ function Assistant({
 	if (mine === undefined) return null;
 	return (
 		<>
-			{house === undefined ? null : <Looks atHis={atHis} him={him} open={open} selected={selected} />}
 			{/* A phone's bar keeps him: its places stay where they are. */}
 			{!inBar(him) || (atHis && side === "under") ? null : (
 				<TitleBarItem id={`${assistantsPlugin.id(him.id)}.every-page`}>
@@ -298,41 +297,6 @@ function Calls({
 		</button>,
 		document.body,
 	);
-}
-
-/** Tells him what the person looks at, for as long as he is open; on his own page, nothing. */
-function Looks({
-	him,
-	atHis,
-	open,
-	selected,
-}: {
-	readonly him: Character;
-	readonly atHis: boolean;
-	readonly open: boolean;
-	readonly selected: string;
-}) {
-	const mine = useMine();
-	const look = mine?.plain.look;
-	const { overlap } = useAction(mine);
-	const page = usePageView();
-	const { title, session } = useScreen();
-	const told = useRef("");
-	// biome-ignore lint/correctness/useExhaustiveDependencies: `page` is what changes the address.
-	useEffect(() => {
-		if (look === undefined) return;
-		// Told anew at each call: another device may have told him of its page meanwhile.
-		if (!open && !atHis) {
-			told.current = "";
-			return;
-		}
-		const looking = atHis ? null : lookingNow(session, title, selected);
-		const now = JSON.stringify(looking);
-		if (now === told.current) return;
-		told.current = now;
-		void overlap((ctx) => look({ character: him.id, looking }, ctx));
-	}, [look, him, open, atHis, session, title, selected, page, overlap]);
-	return null;
 }
 
 function Panel({

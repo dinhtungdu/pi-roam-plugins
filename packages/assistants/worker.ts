@@ -36,10 +36,10 @@ import {
 } from "@earendil-works/pi-roam/v1/worker/harness";
 import { mentionExpander } from "@earendil-works/pi-roam/v1/worker/mentions";
 import { type Ability, type May, needOf } from "./abilities.ts";
-import { caringTools, personWroteAt } from "./caring-tools.ts";
+import { caringTools } from "./caring-tools.ts";
 import { type Ended, MayI, Whose } from "./contract.ts";
 import { AssistantMention, ScreenMention } from "./mention.ts";
-import { lookedAfter, lookingAt, persona, quoted } from "./persona.ts";
+import { lookedAfter, persona, quoted } from "./persona.ts";
 import { assistantsPlugin } from "./plugin.ts";
 
 export default defineFacet((host, own) => {
@@ -72,19 +72,13 @@ export default defineFacet((host, own) => {
 		const whose = (context: Context) =>
 			chord(async (ctx) => (await ctx.get(Whose, { session: runtime.value.session })).now({}, ctx), context);
 		/** `text` of whose it is, for the main conversation: a subagent of his is not him. */
-		const told = (
-			key: string,
-			text: (
-				now: Awaited<ReturnType<typeof whose>>,
-				wrote: () => Promise<number | undefined>,
-			) => string | undefined | Promise<string | undefined>,
-		) =>
+		const told = (key: string, text: (now: Awaited<ReturnType<typeof whose>>) => string | undefined) =>
 			section(key, async ({ conversationId, shown }, context) => {
 				const now = settings.value;
 				if (!now?.known) return shownText(shown, key);
 				if (now.main !== conversationKey(conversationId)) return undefined;
 				try {
-					return await text(await whose(context), () => personWroteAt(harness.value, conversationId, context));
+					return text(await whose(context));
 				} catch (error) {
 					// Not heard now: what was said last stands.
 					reportError("assistants: whose session it is", error);
@@ -119,10 +113,6 @@ export default defineFacet((host, own) => {
 					return him === null ? undefined : persona(him, may);
 				}),
 				told("looking_after", ({ character, cares }) => (character === "" ? undefined : lookedAfter(cares))),
-				// Told anew with each question: a section is said only as it changes, and one said long ago is overlooked.
-				told("looking_at", async ({ looking }, wrote) =>
-					looking === null ? undefined : lookingAt(looking, await wrote()),
-				),
 			],
 			hooks: [
 				asksIn(whose),

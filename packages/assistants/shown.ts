@@ -1,7 +1,10 @@
-// The screen the page shows, whichever app draws it: the session on it, and all of it in words.
-import type { ThingId, WorkspaceId } from "@earendil-works/pi-roam/v1";
-import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
+// The screen the page shows, whichever app draws it: the session on it, all of it in words, and it as a chip.
+import { sessionOf, type ThingId, type WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { mentionPart, thingMentionType, WorkspaceMention } from "@earendil-works/pi-roam/v1/mentions";
+import { SessionMention, SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { type Target, useLocate, useMessageText, useNames, usePageView } from "@earendil-works/pi-roam/v1/web";
+import type { AskMention } from "./ask.ts";
+import { ScreenMention } from "./mention.ts";
 
 /** The session shown; `""`: none. */
 export function useShown(): string {
@@ -14,7 +17,11 @@ export function useShown(): string {
  * What is on the screen. `title`: in words, the nearest first: the document, board or person, the place it is in, and the app; `""`: not
  * known yet. `session`: the one shown, also inside an app's own screen, as a lesson is in its topic's; `""`: none.
  */
-export function useScreen(): { readonly title: string; readonly session: string } {
+export function useScreen(): {
+	readonly title: string;
+	readonly session: string;
+	readonly chip: AskMention | undefined;
+} {
 	const shown = useShown();
 	const page = usePageView();
 	const names = useNames();
@@ -33,7 +40,7 @@ export function useScreen(): { readonly title: string; readonly session: string 
 	const held = useLocate(inside === undefined ? undefined : { kind: "workspace", workspace: inside as WorkspaceId });
 	const last = held.kind === "ready" ? held.path.at(-1) : undefined;
 	const within = last?.kind === SessionWorkspace.name ? last : undefined;
-	if (at === undefined) return { title: "", session: "" };
+	if (at === undefined) return { title: "", session: "", chip: undefined };
 	const row = located.kind === "ready" && "row" in located && "thing" in located.row ? located.row : undefined;
 	const called = (kind: string, name: string) => `${kind} "${name.slice(0, 80)}"`;
 	const title = [
@@ -53,7 +60,38 @@ export function useScreen(): { readonly title: string; readonly session: string 
 	]
 		.filter((part) => part !== "")
 		.join(", ");
-	return { title, session: shown || (within?.workspace ?? "") };
+	const session = shown || (within?.workspace ?? "");
+	return { title, session, chip: chipOf() };
+
+	/**
+	 * What is on the screen, as a chip: a thing, a session or a place by Pi's own mentions, so that his tools read it; else the
+	 * screen, its name, these words and its address.
+	 */
+	function chipOf(): AskMention | undefined {
+		if (at === undefined) return undefined;
+		if (thing !== undefined && row !== undefined)
+			return mentionPart(
+				thingMentionType({ name: row.kind }),
+				{ workspace: thing.workspace, thing: thing.thing },
+				row.name,
+			);
+		const sessionRow = within ?? (place?.kind === SessionWorkspace.name ? place : undefined);
+		if (sessionRow !== undefined)
+			return mentionPart(SessionMention, { session: sessionOf(sessionRow.workspace) }, sessionRow.name);
+		// A place, but not Pi itself, above them all.
+		if (at.target?.kind === "workspace" && place !== undefined && at.path.length > 1)
+			return mentionPart(WorkspaceMention, { workspace: place.workspace }, place.name);
+		const name = at.kind === "app" ? text(at.app.title) : (at.end ?? "This page");
+		return mentionPart(
+			ScreenMention,
+			{
+				title: name.slice(0, 120),
+				line: title.slice(0, 2_000),
+				address: (location.pathname + location.search).slice(0, 2_000),
+			},
+			name.slice(0, 120),
+		);
+	}
 }
 
 const AN_ID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;

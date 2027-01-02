@@ -10,8 +10,10 @@ Personal assistants you can call from any page, or from the apps they are kept t
   over the app you're in, with a line of yours if you add one. Files are attached as the web chat attaches them: each lands in
   his session's uploads folder and the message carries a chip for it. He sees a picture; any other file, such as a voice memo,
   he reads with his tools (on this Mac `whisper` can transcribe one).
-- **He knows what you have open:** any screen of Pi (a session and the pane in front, a project, a document, a board, an app, the Inbox) and any
-  text you had selected. He is told its name and place with each question, and reads what is in it when he needs to.
+- **He is called with what you have open:** opening him (his face, Cmd+I, his row on Home) puts a chip for the screen in his message
+  box, the cursor after it, nothing sent: a session, a project, a document or board by Pi's own mentions, else the screen (its name,
+  what is on it in words, its address). Words you had selected go in as a quote. Both are yours to see and take out; called again on
+  the same screen, no second chip. He is told nothing of the page besides.
 - **He helps with what you are at.** With a topic of the Tutor open he reads your goal, progress and latest answers, and helps at your level.
   The tutor still does the teaching and grading.
 - **He looks after sessions.** Ask for something and he gives a session the job, checks the result and tells you when it is done or
@@ -74,11 +76,11 @@ The plugin stores only his memory. His model is the default for new sessions at 
 | --- | --- |
 | `character.ts`, `alfred.ts`, `cast.ts`, `contract.server.ts` | Define each assistant; the `Cast` registry and `HandOff` |
 | `server.ts`, `store.ts` | Make his session, memory and rights once per owner. The worker asks here whose session it is (`Whose`) |
-| `worker.ts`, `persona.ts` | His instructions, what you are looking at, calls that wait for a yes, and how each session's run ended |
+| `worker.ts`, `persona.ts` | His instructions, a screen chip's words for him, calls that wait for a yes, and how each session's run ended |
 | `abilities.ts`, `permissions.tsx` | Sort calls by permission, and the sheet to set them |
 | `caring.ts`, `caring-tools.ts` | The sessions he looks after. He catches up on what ended while Pi was off |
 | `recall.ts` | Searching and reading your other sessions, as you |
-| `assistants.tsx`, `place.ts`, `to-write.ts`, `looking.ts` | The face in the bar, the popup and what he is told about the page |
+| `assistants.tsx`, `place.ts`, `to-write.ts`, `looking.ts`, `shown.ts` | The face in the bar, the popup, and the chip and quote he is called with |
 | `ask.ts`, `quote.tsx` | Asking him about words on the page |
 | `figure.tsx`, `face.tsx`, `props.ts`, `bubble.tsx`, `mine.ts` | His drawings and speech |
 | `its-acts.tsx` | His menu |
