@@ -92,7 +92,8 @@ reach people. He has his session, memory and Model and permissions as Alfred has
 
 - **Ask James** stands at the end of each screen's top row: beside the Bar, Shelf and Recipes tabs, and beside the back link
   on a bag, cup, recipe and Brew. His face in it is grey at rest and in colour while he works, has an
-  answer or failed. A press opens his chat out of it, with the screen as a chip in his message box (its name: Bar, a bag's, a recipe's) that carries what it says of itself (`Says` in
+  answer or failed. A press opens his chat out of it, with a chip in his message box: on a bag's, a recipe's or a cup's page that record's own
+  chip (above, For other plugins); elsewhere the screen as a chip (its name: Bar, a bag's, a recipe's) that carries what it says of itself (`Says` in
   `barista.tsx`: the Bar's bag and next numbers, Brew's numbers as they are now, a bag's or cup's details), with the ids to find
   the records by. He isn't in Pi's bars: those are Alfred's.
 - A bag's photo, link or words is handed to him (`HandOff`, `server.ts`): the bean shows as being read until he saves it with
@@ -102,4 +103,7 @@ Without Assistants his face isn't drawn, and a bag is saved as it is, to fill in
 
 ## For other plugins
 
-Nothing.
+Three mention types (`mentions.ts`): a bag (`tung.coffee.bean`), a recipe (`tung.coffee.recipe`) and a cup (`tung.coffee.brew`), each
+with the subject `{ id }`. In any message box `@` finds them by name; a chip shows the record's name ("Cup of <bag>, <date>" for a
+cup) and opens its page in Coffee. An agent given one reads the record as it is now, fields and id (`worker.ts`); one that is gone
+says so.

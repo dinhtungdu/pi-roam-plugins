@@ -4,6 +4,7 @@ import { appView, CheckRow } from "@earendil-works/pi-roam/v1/web";
 import { switchesPage } from "@earendil-works/pi-roam/v1/web/harness";
 import { CoffeeAppView, CoffeeIcon } from "./app.tsx";
 import { CoffeeApp, CoffeeToolsKind, SWITCHES } from "./contract.ts";
+import { coffeeMentions } from "./mention-web.tsx";
 import { messages } from "./messages.ts";
 import { CoffeeRoute } from "./route.ts";
 
@@ -16,6 +17,7 @@ export default defineFacet((_host, self) => {
 		route: CoffeeRoute,
 	});
 	self.contribute(Translations, messages.translations);
+	coffeeMentions(self);
 	switchesPage(self, CoffeeToolsKind, {
 		makeRow: CheckRow,
 		title: messages.message("kindTitle"),

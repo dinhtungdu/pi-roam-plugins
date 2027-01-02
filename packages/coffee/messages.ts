@@ -11,5 +11,8 @@ export const messages = coffeePlugin.messages({
 		toolBean: "Add and change beans",
 		toolRecipe: "Add and change recipes",
 		toolBrew: "Log brews",
+		bags: "Coffee bags",
+		recipes: "Coffee recipes",
+		cups: "Coffee cups",
 	},
 });

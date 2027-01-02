@@ -2,7 +2,7 @@
 //
 //   (nothing)               the Bar          shelf, recipes          the other tabs
 //   bean/<id>               a bag            cup/<id>[/new]          a cup, `new` just after tasting it
-//   recipe/<method>[/<id>]  a recipe, none: a new one; recipe/<method>/new/<brew>: a new one from that cup
+//   recipe/<method>[/<id>]  a recipe, none: a new one; recipe/<method>/new/<brew>: a new one from that cup; recipe/<id>: that one
 //   brew, taste             a brew, and its tasting: their numbers live on the page, so a reload goes back to the Bar
 import type { RouteShape } from "@earendil-works/pi-roam/v1/web";
 import type { BrewMethod } from "./contract.ts";
@@ -34,6 +34,9 @@ export const CoffeeRoute: RouteShape<Piece> = {
 				return { value: { kind: "recipe", method: second, from: fourth }, inner: [] };
 			if (isId(third)) return { value: { kind: "recipe", method: second, id: third }, inner: [] };
 		}
+		// A recipe by its id alone, as a mention opens it: the page takes its method from the recipe.
+		if (first === "recipe" && isId(second))
+			return { value: { kind: "recipe", method: "espresso", id: second }, inner: [] };
 		// Typed into an address it may be anything: what isn't Coffee's goes to the Bar.
 		return { value: BAR, inner: [] };
 	},

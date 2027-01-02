@@ -3,6 +3,7 @@
 // walk and history (`bean.tsx`). The Shelf is the bags, the Recipes the shots' and pours' plans. One view at a time, kept
 // in the component: Back returns.
 import { Button, Heading, SegmentedControl } from "@earendil-works/elanor-react";
+import { mentionPart } from "@earendil-works/pi-roam/v1/mentions";
 import { type AppProps, ErrorLine, useAction, useHeld, useNarrowViewport } from "@earendil-works/pi-roam/v1/web";
 import { TitleBarTitle, useSharedPhoneBar } from "@earendil-works/pi-roam/v1/web/chrome";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -12,6 +13,7 @@ import { BrewFlow, Taste } from "./brew.tsx";
 import styles from "./coffee.module.css";
 import { type Bean, type BrewMethod, Coffee, type Recipe, type RecipeChange } from "./contract.ts";
 import { ProfileEditor } from "./lita.tsx";
+import { BeanMention, BrewMention, beanLabel, brewLabel, RecipeMention, recipeLabel } from "./mentions.ts";
 import {
 	Back,
 	beanName,
@@ -78,7 +80,13 @@ export function CoffeeAppView({ route }: AppProps<Piece>) {
 	const home = (tab: Tab = "bar") => setView({ kind: "home", tab });
 	const flowing = view.kind === "brew" || view.kind === "taste";
 	const line = said?.view === view ? said.line : held === undefined ? "Coffee" : lineOf(view, held);
-	const ask = <AskJames line={line} title={held === undefined ? "Coffee" : titleOf(view, held)} />;
+	const ask = (
+		<AskJames
+			line={line}
+			mention={held === undefined ? undefined : mentionOf(view, held)}
+			title={held === undefined ? "Coffee" : titleOf(view, held)}
+		/>
+	);
 
 	return (
 		<ScreenLine.Provider value={screen}>
@@ -136,7 +144,15 @@ export function CoffeeAppView({ route }: AppProps<Piece>) {
 					) : view.kind === "cup" ? (
 						<CupPage back={() => home("bar")} fresh={view.fresh === true} go={go} held={held} id={view.id} />
 					) : (
-						<RecipeForm back={() => home("recipes")} held={held} view={view} />
+						<RecipeForm
+							back={() => home("recipes")}
+							held={held}
+							// A recipe opened by its id alone (a mention) has its own method.
+							view={{
+								...view,
+								method: held.data.recipes.find((each) => each.id === view.id)?.method ?? view.method,
+							}}
+						/>
 					)}
 				</div>
 			</JamesAsk.Provider>
@@ -153,6 +169,22 @@ function viewOf(piece: Piece, draft: Draft | undefined): View {
 
 function pieceOf(view: View): Piece {
 	return view.kind === "brew" || view.kind === "taste" ? { kind: view.kind } : view;
+}
+
+/** The record a page shows, as a chip of its own (`mentions.ts`); the lists, the Bar and a brew have none. */
+function mentionOf(view: View, held: Held) {
+	const bean = (id: string) => held.data.beans.find((each) => each.id === id);
+	if (view.kind === "bean" && bean(view.id) !== undefined)
+		return mentionPart(BeanMention, { id: view.id }, beanLabel(bean(view.id)));
+	if (view.kind === "cup") {
+		const brew = held.data.brews.find((each) => each.id === view.id);
+		if (brew !== undefined) return mentionPart(BrewMention, { id: brew.id }, brewLabel(brew, bean(brew.bean)));
+	}
+	if (view.kind === "recipe") {
+		const recipe = held.data.recipes.find((each) => each.id === view.id);
+		if (recipe !== undefined) return mentionPart(RecipeMention, { id: recipe.id }, recipeLabel(recipe));
+	}
+	return undefined;
 }
 
 /** A screen's name on the chip James is asked with. */

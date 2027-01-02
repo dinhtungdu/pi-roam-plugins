@@ -10,15 +10,25 @@ export type AskProps = {
 	readonly assistant?: string;
 	/**
 	 * Draws the button. `ask` is called in the press itself: his popup opens with `what` in his message box after all that is
-	 * there, the caret after it. Nothing is sent. `what` is a quote, Markdown that ends in a blank line; or a screen, a chip named
-	 * `title` carrying `line` (what is on it, in words) and the page's address, put in once however often it is asked. `at`: what
+	 * there, the caret after it. Nothing is sent. `what` is a quote, Markdown that ends in a blank line; a screen, a chip named
+	 * `title` carrying `line` (what is on it, in words) and the page's address; or a mention of your own type (`mentionPart`), as
+	 * a chip. A chip is put in once however often it is asked. `at`: what
 	 * was pressed, which his popup comes out of; left out, his face in the bar. `face` shows how he is (working, an answer
 	 * waiting, failed), grey while nothing is on.
 	 */
 	readonly children: (
-		ask: (what: string | { readonly title: string; readonly line: string }, at?: HTMLElement) => void,
+		ask: (what: string | AskScreen | AskMention, at?: HTMLElement) => void,
 		him: { readonly name: string; readonly face: ReactNode },
 	) => ReactNode;
+};
+
+export type AskScreen = { readonly title: string; readonly line: string };
+/** A mention part, as `mentionPart` makes it. */
+export type AskMention = {
+	readonly kind: "mention";
+	readonly type: string;
+	readonly subject: unknown;
+	readonly label: string;
 };
 
 /** Draws nothing where there is nobody to ask. A plugin names it by a copy of this line; without Assistants it is nothing as well. */

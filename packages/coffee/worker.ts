@@ -1,10 +1,22 @@
 // The agents' coffee tools, behind code mode as `tung__coffee__tools`, each while its switch is on in the nearest Coffee
 // tools thing (seeded in Pi, so every session has them). Each call holds the server's collection for its call.
-import { agentTool, defineFacet, described, int, obj, opt, str } from "@earendil-works/pi-roam/v1";
+import {
+	agentTool,
+	type Ctx,
+	defineFacet,
+	described,
+	int,
+	obj,
+	opt,
+	type PiRoamPrincipal,
+	str,
+} from "@earendil-works/pi-roam/v1";
 import { chord } from "@earendil-works/pi-roam/v1/worker";
 import { answered, defineTool, switchedTools, switchesTools } from "@earendil-works/pi-roam/v1/worker/harness";
+import { mentionExpander } from "@earendil-works/pi-roam/v1/worker/mentions";
 import { adviceFor } from "./advice.ts";
 import { BeanChange, BrewChange, Coffee, CoffeeToolsKind, Collection, RecipeChange, SWITCHES } from "./contract.ts";
+import { BeanMention, BrewMention, RecipeMention, type RecordSubject } from "./mentions.ts";
 
 const Saved = obj({ id: str() });
 const Logged = obj({ id: str(), change: str(), why: str() });
@@ -86,7 +98,29 @@ const tools = [
 	}),
 ];
 
+/** A record a chip names, read now for the agent: its fields and id, material only. */
+export const expander = (part: "beans" | "recipes" | "brews", what: string) => ({
+	ids: ({ id }: RecordSubject) => [[`${what}_id`, id]] as [string, string][],
+	available: () => ({ kind: "readable" }) as const,
+	expand: async ({ id }: RecordSubject, _at: unknown, _budget: unknown, ctx: Ctx<PiRoamPrincipal>) => {
+		const all = await (await ctx.get(Coffee, {})).everything({}, ctx);
+		const found = (all[part] as readonly { id: string }[]).find((each) => each.id === id);
+		if (found === undefined) return { kind: "unavailable", reason: `that ${what} is no longer in Coffee` } as const;
+		const { photo: _photo, reading: _reading, ...fields } = found as Record<string, unknown>;
+		return {
+			kind: "expanded",
+			attributes: [
+				["note", `a ${what} in Tung's Coffee app, as it is now (tung__coffee__tools reads and changes it)`],
+			],
+			content: [{ type: "text", text: JSON.stringify(fields).replaceAll("<", "‹") }],
+		} as const;
+	},
+});
+
 export default defineFacet((_host, self) => {
+	mentionExpander(self, BeanMention, expander("beans", "bean"));
+	mentionExpander(self, RecipeMention, expander("recipes", "recipe"));
+	mentionExpander(self, BrewMention, expander("brews", "brew"));
 	switchedTools(self, CoffeeToolsKind, tools);
 	switchesTools(self, CoffeeToolsKind, {
 		description: DESCRIPTION,

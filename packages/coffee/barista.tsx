@@ -4,7 +4,7 @@
 import { Button, Field as ElanorField, Input } from "@earendil-works/elanor-react";
 import { ErrorLine, useAction } from "@earendil-works/pi-roam/v1/web";
 import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
-import { AskAssistant } from "./ask.ts";
+import { AskAssistant, type AskMention } from "./ask.ts";
 import { BARISTA_ID } from "./barista.ts";
 import styles from "./coffee.module.css";
 import type { Held } from "./parts.tsx";
@@ -26,10 +26,18 @@ export function Says({ line }: { readonly line: string }): null {
 }
 
 /**
- * **Ask James**, his face with how he is beside the words: a press puts the screen, `title` with `line`, in his message box as
- * a chip, his popup coming out of it.
+ * **Ask James**, his face with how he is beside the words: a press puts a chip in his message box, his popup coming out of it:
+ * the record the screen shows (`mention`), else the screen, `title` with `line`.
  */
-export function AskJames({ title, line }: { readonly title: string; readonly line: string }) {
+export function AskJames({
+	title,
+	line,
+	mention,
+}: {
+	readonly title: string;
+	readonly line: string;
+	readonly mention: AskMention | undefined;
+}) {
 	return (
 		<AskAssistant assistant={BARISTA_ID} session={undefined}>
 			{(ask, him) => (
@@ -39,7 +47,7 @@ export function AskJames({ title, line }: { readonly title: string; readonly lin
 					density="compact"
 					hierarchy="tertiary"
 					iconStart={him.face}
-					onClick={(event) => ask({ title, line: `In the Coffee app: ${line}` }, event.currentTarget)}
+					onClick={(event) => ask(mention ?? { title, line: `In the Coffee app: ${line}` }, event.currentTarget)}
 					// The press would take the selection he is asked about.
 					onPointerDown={(event) => event.preventDefault()}
 				>

@@ -3,7 +3,7 @@ import { Composer } from "@earendil-works/elanor-react";
 import { uuidv7 } from "@earendil-works/pi-roam/v1";
 import { mentionPart } from "@earendil-works/pi-roam/v1/mentions";
 import { createContext, useContext, useEffect } from "react";
-import type { AskProps } from "./ask.ts";
+import type { AskMention, AskProps, AskScreen } from "./ask.ts";
 import { Face } from "./face.tsx";
 import { anchors, callers } from "./its-acts.tsx";
 import { ScreenMention, type ScreenSubject } from "./mention.ts";
@@ -18,7 +18,7 @@ let left:
 	| {
 			readonly to: string;
 			readonly quote: string;
-			readonly screen: ScreenSubject | undefined;
+			readonly chip: AskMention | undefined;
 			readonly files: File[];
 			readonly until: number;
 	  }
@@ -36,23 +36,19 @@ export function AskHim({ session, assistant, children }: AskProps) {
 	const shown = useShown();
 	if (him === undefined || mine === undefined || (his !== undefined && (his === session || his === shown)))
 		return null;
-	const ask = (what: string | { readonly title: string; readonly line: string }, at?: HTMLElement) =>
-		typeof what === "string" ? askHim(what, [], him.id, at) : askHim("", [], him.id, at, screenOf(what));
+	const ask = (what: string | AskScreen | AskMention, at?: HTMLElement) =>
+		typeof what === "string"
+			? askHim(what, [], him.id, at)
+			: askHim("", [], him.id, at, "kind" in what ? what : mentionPart(ScreenMention, screenOf(what), what.title));
 	return children(ask, { name: him.name, face: <Face inBar look={him.look} mood={mood} size={20} /> });
 }
 
 /** Opens the first assistant's popup with `quote` and `files` in his message box; false while his popup can't open yet. */
-export function askHim(
-	quote: string,
-	files: File[] = [],
-	to = "alfred",
-	at?: HTMLElement,
-	screen?: ScreenSubject,
-): boolean {
+export function askHim(quote: string, files: File[] = [], to = "alfred", at?: HTMLElement, chip?: AskMention): boolean {
 	const call = callers.get(to);
 	if (call === undefined) return false;
 	if (at !== undefined) anchors.set(to, at);
-	left = { to, quote, screen, files, until: Date.now() + LEFT_FOR };
+	left = { to, quote, chip, files, until: Date.now() + LEFT_FOR };
 	call();
 	for (const look of asked) look();
 	return true;
@@ -65,14 +61,15 @@ const screenOf = ({ title, line }: { readonly title: string; readonly line: stri
 	address: (location.pathname + location.search).slice(0, 2_000),
 });
 
-const chipOf = (screen: ScreenSubject) => ({ ...mentionPart(ScreenMention, screen, screen.title), id: uuidv7() });
-
-/** Whether the message box has a chip of this screen already: asked again, it isn't put in twice. */
-const hasScreen = (value: readonly unknown[], { title, address }: ScreenSubject) =>
+/** Whether the message box has this chip already (a screen by its name and address): asked again, it isn't put in twice. */
+const hasChip = (value: readonly unknown[], chip: AskMention) =>
 	value.some((part) => {
 		if (typeof part !== "object" || part === null) return false;
-		const { type, subject } = part as { type?: unknown; subject?: Partial<ScreenSubject> };
-		return type === ScreenMention.name && subject?.title === title && subject.address === address;
+		const { type, subject } = part as { type?: unknown; subject?: unknown };
+		if (type !== chip.type) return false;
+		if (type !== ScreenMention.name) return JSON.stringify(subject) === JSON.stringify(chip.subject);
+		const [one, other] = [subject, chip.subject] as Partial<ScreenSubject>[];
+		return one?.title === other?.title && one?.address === other?.address;
 	});
 
 /** In every message box, drawing nothing: in his popup's it puts the quote in. */
@@ -85,8 +82,10 @@ export function QuoteHand(): null {
 		const look = () => {
 			clearTimeout(timer);
 			if (left === undefined || left.to !== whose || left.until < Date.now()) return;
-			const { screen } = left;
-			const chip = screen === undefined || hasScreen(actions.getValue(), screen) ? undefined : chipOf(screen);
+			const chip =
+				left.chip === undefined || hasChip(actions.getValue(), left.chip)
+					? undefined
+					: { ...left.chip, id: uuidv7() };
 			if (
 				chip !== undefined
 					? actions.insert([chip], { space: true })

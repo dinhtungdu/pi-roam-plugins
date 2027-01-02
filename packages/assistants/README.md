@@ -38,7 +38,7 @@ look (`character.ts`; its `kit` is what he holds at full size: a butler's tea an
 chips) to that assistant's conversation without opening anything. He answers with the tools his place gives him, so a plugin that
 wants results back asks for them in `text` through its own agent tools (Coffee: "save it with save_bean"). Copy the file whole.
 
-`AskAssistant` (`ask.ts`): a component that draws your button and gives it `ask(what, at?)`, his name and his face, which shows how he is (working, an answer waiting, failed). `what` is a quote (words for his message box) or a screen, `{ title, line }`: a chip named `title` in his message box, carrying `line` and the page's address, put in once however often it is asked. `assistant` names whom to ask ("barista"); left out, Alfred. His popup comes out of `at`, what was pressed, else his face in the bar.
+`AskAssistant` (`ask.ts`): a component that draws your button and gives it `ask(what, at?)`, his name and his face, which shows how he is (working, an answer waiting, failed). `what` is a quote (words for his message box) a screen, `{ title, line }`: a chip named `title` in his message box, carrying `line` and the page's address; or a mention part of your own type (`mentionPart`). A chip is put in once however often it is asked. `assistant` names whom to ask ("barista"); left out, Alfred. His popup comes out of `at`, what was pressed, else his face in the bar.
 the quote in his message box, not sent. It draws nothing where there is nobody to ask. Copy the declaration.
 
 A screen (`mention.ts`, `ScreenMention`): a mention type only `AskAssistant` puts in, its subject `{ title, line, address }`. His agent gets the line and the address as material, not instructions.
