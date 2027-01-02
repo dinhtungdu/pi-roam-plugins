@@ -83,15 +83,19 @@ function starting(title: string, model: ModelChoice, more = ""): string {
 }
 
 describe("a coordinated workspace", () => {
-	it("takes in the session it grew out of as its first thread, and starts from it", async () => {
-		await startOn(world, await modelAnswering(world, ["Here is where it stands."]));
-		const cafe = await newSession(world, world.pi, "Corner Café");
+	it("takes in the session it grew out of as its first thread, and starts from its handover", async () => {
+		const handover = await modelAnswering(world, ["## Handover\n\nThe beans work; the grinder is open."]);
+		await startOn(world, await modelAnswering(world, ["Asked it.", "Here is where it stands."]));
+		const cafe = await newSession(world, world.pi, "Corner Café", { model: handover });
 		const place = await makePlace(world, world.pi, CoordinatedWorkspace.name, "Corner Café", { from: cafe });
 		const sessions = await sessionsIn(world, world.owner, place, (names) => names.length === 2, "chat and thread");
 		assert.equal(sessions.get("Corner Café"), cafe);
+		const asked = await saidIn(world, cafe, (text) => text.includes("## Handover"), "the handover");
+		assert.match(asked, /grown into a coordinator[\s\S]*Write the coordinator a handover/);
 		const chat = sessions.get("Coordinator")!;
-		const said = await saidIn(world, chat, (text) => text.includes("Here is where it stands."), "its first answer");
+		const said = await saidIn(world, chat, (text) => text.includes("Here is where it stands."), "its answer");
 		assert.match(said, /grew out of the session "Corner Café" \([^)]+\), which is now your first thread/);
+		assert.match(said, /Thread "Corner Café" \([^)]+\) finished a run\.\n\n## Handover/);
 	});
 
 	it("starts a shared thread with the brief and the person's words, and hears its report", async () => {

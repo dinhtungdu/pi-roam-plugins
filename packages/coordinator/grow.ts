@@ -1,6 +1,7 @@
 // A session that grew into a coordinator: right after the make, it is moved in as the first thread, by whoever made the
-// coordinator (Pi checks their rights as for its own Move), and the coordinator's chat is told where the work comes from,
-// so it starts from that thread instead of nothing. Safe to repeat: `made` is retried until it succeeds.
+// coordinator (Pi checks their rights as for its own Move); the coordinator's chat is told where the work comes from, and
+// the thread, which knows it all, is asked for a handover, whose answer reaches the chat as its report. Safe to repeat:
+// `made` is retried until it succeeds, and each message has its own request id.
 
 import {
 	BACKGROUND_CONTEXT,
@@ -56,7 +57,25 @@ export async function grow(
 		},
 		ctx,
 	);
+	if (refused !== undefined) return;
+	const thread = await ctx.get(SessionControl, { session: from });
+	await thread.send(
+		{
+			text: HANDOVER,
+			author: { kind: "agent", session: own.session, name: "Coordinator" },
+			requestId: `coordinator:handover:${from}`,
+			whenBusy: "followUp",
+		},
+		ctx,
+	);
 }
+
+/** What the thread is asked for: all the coordinator needs to go on without its chat. */
+const HANDOVER =
+	"This session's work has grown into a coordinator, and this session is now its first thread. Write the " +
+	"coordinator a handover it can work from without this chat: what works, what is open, the decisions made and why, " +
+	"and how to work on it (the rules, the tests, where the files and logs are, the sources). Complete and plain, in " +
+	"one answer; it reaches the coordinator as your report. Then go on as before when given work.";
 
 /** Moves `from` from `parent` into `place` as its maker; `undefined` done, else why not. */
 async function moved(
@@ -97,10 +116,11 @@ function principalOf(by: Source): PiRoamPrincipal | undefined {
 function grewText(thread: SessionId, name: string): string {
 	return (
 		`This coordinator grew out of the session "${name}" (${thread}), which is now your first thread, with all of ` +
-		"its history. Nothing was said here yet, so start from it: read where that work stands, its newest answers with " +
-		`${toolName("answers")} and what the person asked with ${toolName("read")}. If something is unclear, ask the ` +
-		`thread with ${toolName("tell")}; its answer reaches you as a report. Then tell the person in a few lines where ` +
-		"the work stands and what is open, so they can go on here, and offer a goal for the Coordinator if it has none."
+		"its history. It was asked to write you a handover (what works, what is open, how to work on it), which arrives " +
+		"here as its report. Say in one line that you asked it, and end your turn. When the report comes, tell the " +
+		"person in a few lines where the work stands and what is open, so they go on here, and offer a goal for the " +
+		`Coordinator if it has none. For more, ask the thread with ${toolName("tell")}, or read it with ` +
+		`${toolName("answers")} and ${toolName("read")}.`
 	);
 }
 

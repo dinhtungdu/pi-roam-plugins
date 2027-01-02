@@ -14,8 +14,9 @@ Open **Coordinator** in the bar (or its tile on Home without Studio) and press *
 folders, a note) and a folder to work in. It gets a new folder unless you pick one. You can change all this in its Settings.
 
 **Make it a coordinator** in a session's menu (Coding's sidebar) is for work that outgrew one session: a coordinator
-named after it, in the same place, takes the session in as its first thread, with all its history. Its chat starts by
-reading that thread and tells you where the work stands, so you go on there.
+named after it, in the same place, takes the session in as its first thread, with all its history. The thread is asked
+for a handover (what works, what is open, how to work on it), which reaches the chat as its report, and the
+coordinator tells you from it where the work stands, so you go on there.
 
 **+ New** in a project makes one that uses the project's folder. Agents can make one when asked, unless **Coordinator tools** is off
 in the Global settings.
