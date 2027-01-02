@@ -360,6 +360,15 @@ describe("the app", { concurrency: 2 }, () => {
 			await b.wait(
 				`!document.querySelector('[data-coordinator-screen]') && !!document.querySelector('[data-coordinator-home]')`,
 			);
+			// In a thread, right goes back to the threads, as its back button.
+			await page.open(`/at/w/${at.place}`);
+			await b.wait(`${now} === "chat"`);
+			await b.click(tab("threads"));
+			await b.wait(shown(row(at.menu)));
+			await b.click(`${row(at.menu)} a`);
+			await b.wait(shown(`[data-coordinator-thread="${at.menu}"]`));
+			await b.swipe(60, 500, 360, 505);
+			await b.wait(`${now} === "threads" && !document.querySelector('[data-coordinator-thread="${at.menu}"]')`);
 		}),
 	);
 

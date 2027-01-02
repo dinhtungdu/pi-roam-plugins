@@ -22,6 +22,7 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import { SessionFrame, StartComposer } from "@earendil-works/pi-roam/v1/web/coding";
 import { markOf, reasonOf } from "@earendil-works/pi-roam/v1/web/sessions";
+import { useRef } from "react";
 import { AddHere } from "./add-here.tsx";
 import styles from "./app.module.css";
 import { ContextTab } from "./context.tsx";
@@ -34,6 +35,7 @@ import { Overview, type Resolve } from "./overview.tsx";
 import { usePlaceActs } from "./place-acts.tsx";
 import { type AppRoute, appRoute, CHAT, type Route, type Shown } from "./route.ts";
 import { ClosedThread } from "./slots.ts";
+import { useTabSwipe } from "./swipe.ts";
 import type { ThreadsHeld } from "./threads-held.ts";
 import { useKeepView, type View } from "./views.ts";
 
@@ -248,8 +250,9 @@ function Opened({
 }) {
 	const { t } = useMessages(messages);
 	const go = useUpTo(workspace, to);
+	const page = useBackSwipe(go);
 	return (
-		<div className={styles.panel}>
+		<div className={styles.panel} ref={page}>
 			<Head acts={[acts]} back={{ label: t("back"), go }} beside name={name} />
 			<div className={styles.panel} data-studio-pane="">
 				{children}
@@ -312,6 +315,7 @@ function OpenedThread({ workspace, held, session }: PanelProps & { readonly sess
 		go();
 	};
 	const { acts, dialog } = usePlaceActs(session, back);
+	const page = useBackSwipe(back);
 	const mark = held.can.mark;
 	const resolved = held.data.threads.rows.some((note) => note.session === session && note.resolved);
 	const inCoding: Act = {
@@ -322,7 +326,7 @@ function OpenedThread({ workspace, held, session }: PanelProps & { readonly sess
 		open: () => links.open({ kind: "workspace", workspace: session }, { kind: "app", app: CodingApp }),
 	};
 	return (
-		<div className={styles.frame} data-coordinator-thread={session}>
+		<div className={styles.frame} data-coordinator-thread={session} ref={page}>
 			<Head
 				acts={[
 					mark === undefined ? [] : [resolving(mark, session, resolved, t(resolved ? "reopen" : "resolve"))],
@@ -344,6 +348,27 @@ function OpenedThread({ workspace, held, session }: PanelProps & { readonly sess
 			{dialog}
 		</div>
 	);
+}
+
+/**
+ * On a phone, a swipe right goes back, as the back button does; in a thread only from its chat, the first of its tabs
+ * (Pi's strip), as a swipe on a later one goes to the tab before.
+ */
+function useBackSwipe(back: () => void) {
+	const narrow = useNarrowViewport();
+	const page = useRef<HTMLDivElement>(null);
+	const inChat = () => {
+		const tab = page.current?.querySelector("[data-coding-strip-body]:not([hidden])");
+		return tab == null || tab.getAttribute("data-coding-strip-body") === "transcript";
+	};
+	useTabSwipe({
+		on: narrow,
+		page: () => page.current,
+		has: (by) => by === -1,
+		go: back,
+		leaves: (by) => by === 1 || !inChat(),
+	});
+	return page;
 }
 
 /** Shown, it is read. */
