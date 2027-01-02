@@ -37,7 +37,6 @@ import {
 import { mentionExpander } from "@earendil-works/pi-roam/v1/worker/mentions";
 import { type Ability, type May, needOf } from "./abilities.ts";
 import { caringTools, personWroteAt } from "./caring-tools.ts";
-import { characterOf } from "./cast.ts";
 import { type Ended, MayI, Whose } from "./contract.ts";
 import { AssistantMention } from "./mention.ts";
 import { lookedAfter, lookingAt, persona } from "./persona.ts";
@@ -103,10 +102,9 @@ export default defineFacet((host, own) => {
 		const himself = defineExtension({
 			name: assistantsPlugin.id("himself"),
 			sections: [
-				told("assistant", ({ character, may }) => {
+				told("assistant", ({ character, him, may }) => {
 					equip(character);
-					const him = characterOf(character);
-					return him === undefined ? undefined : persona(him, may);
+					return him === null ? undefined : persona(him, may);
 				}),
 				told("looking_after", ({ character, cares }) => (character === "" ? undefined : lookedAfter(cares))),
 				// Told anew with each question: a section is said only as it changes, and one said long ago is overlooked.

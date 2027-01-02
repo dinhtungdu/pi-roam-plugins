@@ -13,6 +13,7 @@ import {
 	str,
 } from "@earendil-works/pi-roam/v1";
 import { Ability, May, Say } from "./abilities.ts";
+import { Character } from "./character.ts";
 import { messages } from "./messages.ts";
 import { assistantsPlugin } from "./plugin.ts";
 import { Found, Read, ReadFrom, SearchFor } from "./recall.ts";
@@ -34,11 +35,12 @@ export type House = Static<typeof House>;
 
 /** The caller's assistants, those called at least once. */
 export const MyAssistants = assistantsPlugin.remote("mine", {
-	version: 2,
+	version: 3,
 	params: {},
 	hostAddress: () => Server(),
 	admission: obj({}),
-	state: { houses: arr(House) },
+	/** `cast`: every assistant there is, the one Cmd+I calls first. */
+	state: { houses: arr(House), cast: arr(Character) },
 	methods: {
 		/** Answers where he lives, made at the first call. */
 		call: method(obj({ character: str() }), obj({ session: str() })),
@@ -67,7 +69,7 @@ export const Cared = obj({ task: str(), rounds: int(), seen: int(), asking: bool
 export type Cared = Static<typeof Cared>;
 
 export const Whose = assistantsPlugin.remote("whose", {
-	version: 3,
+	version: 4,
 	params: { session: SessionId },
 	hostAddress: () => Server(),
 	admission: obj({}),
@@ -76,7 +78,14 @@ export const Whose = assistantsPlugin.remote("whose", {
 		/** `memory`: the page he keeps, a thing's id. */
 		now: method(
 			obj({}),
-			obj({ character: str(), looking: nullable(Looking), may: May, memory: str(), cares: arr(Care) }),
+			obj({
+				character: str(),
+				him: nullable(Character),
+				looking: nullable(Looking),
+				may: May,
+				memory: str(),
+				cares: arr(Care),
+			}),
 		),
 		/**
 		 * He will give `session` work, and looks after it from then on; `told`: the person spoke to him last. Answers its name,

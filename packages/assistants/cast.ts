@@ -1,7 +1,9 @@
-// The assistants there are, the first the one a key calls. Another one is another file like `alfred.ts`, and a line here.
+// Alfred, the first of the cast: Assistants contributes him to its own `Cast`, as other plugins contribute theirs.
 import { ALFRED } from "./alfred.ts";
 import type { Character } from "./character.ts";
 
-export const CAST: readonly [Character, ...Character[]] = [ALFRED];
+export const OWN: readonly Character[] = [ALFRED];
 
-export const characterOf = (id: string): Character | undefined => CAST.find((one) => one.id === id);
+/** The cast in the order it stands: Alfred first, the one Cmd+I calls where he stands. */
+export const inOrder = (cast: readonly Character[]): Character[] =>
+	cast.filter((one, at) => cast.findIndex((other) => other.id === one.id) === at);

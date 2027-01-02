@@ -24,7 +24,7 @@ import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
 import { defineMentionType, mentionPart } from "@earendil-works/pi-roam/v1/mentions";
 import { Http, type HttpRequest, type HttpResponse, OneThing, ServerRuntime } from "@earendil-works/pi-roam/v1/server";
 import { AgentConversation, ROOT_MAIN } from "@earendil-works/pi-roam/v1/sessions";
-import { CAST } from "./cast.ts";
+import { ALFRED } from "./alfred.ts";
 import { MyAssistants } from "./contract.ts";
 import { assistantsPlugin } from "./plugin.ts";
 
@@ -45,8 +45,7 @@ export function serveShare(host: Parameters<typeof contribute>[0]): void {
 		const asHim = <T>(principal: PiRoamPrincipal, act: (session: SessionId, own: Ctx) => Promise<T>) =>
 			runtime.value.host.root(
 				async (own) => {
-					const [him] = CAST;
-					const { session } = await (await own.get(MyAssistants, {})).call({ character: him.id }, own);
+					const { session } = await (await own.get(MyAssistants, {})).call({ character: ALFRED.id }, own);
 					return act(session as SessionId, own);
 				},
 				BACKGROUND_CONTEXT,
@@ -61,9 +60,7 @@ export function serveShare(host: Parameters<typeof contribute>[0]): void {
 						const name = nameOf(await bodyOf(request));
 						if (name === undefined) return { kind: "error", status: 400 };
 						const value = await asHim(principal, async (session, own) => {
-							const device = await own.get(OneThing, { kind: ThisDevice.name });
-							// This device's thing is its machine, by the same id.
-							const machine = (await until(device.thing, (thing) => thing !== "", own)) as unknown as MachineId;
+							const machine = await thisDevice(own);
 							const files = await own.get(Files, { workspace: session as unknown as WorkspaceId, machine });
 							const { url, path } = await files.attach({ name }, own);
 							return { url, file: { machine, path, name } };
@@ -84,16 +81,7 @@ export function serveShare(host: Parameters<typeof contribute>[0]): void {
 								mentionPart(FileMention, { machine, path }, name),
 							]),
 						];
-						await asHim(principal, async (session, own) => {
-							const held = await own.get(AgentConversation, {
-								session,
-								conversation: ROOT_MAIN as ConversationKey,
-							});
-							await held.submit?.(
-								{ parts, whenBusy: "followUp", requestId: `share:${crypto.randomUUID()}` },
-								own,
-							);
-						});
+						await asHim(principal, (session, own) => sendTo(session, parts, `share:${crypto.randomUUID()}`, own));
 						return { kind: "json", value: {} };
 					},
 				},
@@ -101,6 +89,34 @@ export function serveShare(host: Parameters<typeof contribute>[0]): void {
 		});
 	});
 }
+
+type Part = string | ReturnType<typeof mentionPart>;
+
+/** Sends `parts` to his main conversation as the caller's message, after what he is at. */
+export async function sendTo(session: SessionId, parts: readonly Part[], requestId: string, ctx: Ctx): Promise<void> {
+	const held = await ctx.get(AgentConversation, { session, conversation: ROOT_MAIN as ConversationKey });
+	await held.submit?.({ parts: [...parts], whenBusy: "followUp", requestId }, ctx);
+}
+
+/** A hand-off's words and files (on This device), each file a chip as a shared one is. */
+export async function handedOff(
+	text: string,
+	files: readonly { path: string; name: string }[],
+	ctx: Ctx,
+): Promise<Part[]> {
+	const machine = files.length === 0 ? "" : await thisDevice(ctx);
+	return [text, ...files.flatMap(({ path, name }) => [" ", mentionPart(FileMention, { machine, path }, name)])];
+}
+
+/** This device's machine: its thing is its machine, by the same id. */
+const thisDevice = async (ctx: Ctx): Promise<MachineId> =>
+	(await until(
+		(
+			await ctx.get(OneThing, { kind: ThisDevice.name })
+		).thing,
+		(thing) => thing !== "",
+		ctx,
+	)) as unknown as MachineId;
 
 async function bodyOf(request: HttpRequest): Promise<string> {
 	const chunks: Uint8Array[] = [];

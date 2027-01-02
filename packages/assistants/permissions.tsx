@@ -4,10 +4,9 @@ import { ErrorLine, KeyIcon, RowSheet, useAction, useMessages } from "@earendil-
 import type { RailAction } from "@earendil-works/pi-roam/v1/web/coding";
 import { useSyncExternalStore } from "react";
 import { ABILITIES, type Say } from "./abilities.ts";
-import { CAST } from "./cast.ts";
 import type { Character } from "./character.ts";
 import { messages } from "./messages.ts";
-import { useHouse, useMine } from "./mine.ts";
+import { useCast, useHouse, useMine } from "./mine.ts";
 import { ModelRows } from "./model-rows.tsx";
 import styles from "./permissions.module.css";
 import { assistantsPlugin } from "./plugin.ts";
@@ -44,7 +43,7 @@ export const Permissions: RailAction = {
 	},
 };
 
-export const PermissionSheets = () => CAST.map((him) => <Sheet him={him} key={him.id} />);
+export const PermissionSheets = () => useCast().map((him) => <Sheet him={him} key={him.id} />);
 
 function Sheet({ him }: { readonly him: Character }) {
 	const { t } = useMessages(messages);

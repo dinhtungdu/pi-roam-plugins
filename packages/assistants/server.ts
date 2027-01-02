@@ -10,6 +10,7 @@ import {
 	type KindName,
 	type PersonId,
 	type PiRoamPrincipal,
+	type SessionId,
 	sessionOf,
 	ThingsList,
 	until,
@@ -32,14 +33,15 @@ import { AT_FIRST } from "./abilities.ts";
 import { ArchiveHolds } from "./archive-holds.ts";
 import { Awake } from "./awake.ts";
 import { caresOf, catchUp, handOver, heard, unsent } from "./caring.ts";
-import { CAST, characterOf } from "./cast.ts";
+import { inOrder, OWN } from "./cast.ts";
 import { type Character, memoryOf } from "./character.ts";
+import { type Assistant, Cast, HandOff } from "./contract.server.ts";
 import { MayI, MyAssistants, Whose } from "./contract.ts";
 import { messages } from "./messages.ts";
 import { memoryFirst } from "./persona.ts";
 import { assistantsPlugin } from "./plugin.ts";
 import { read, search } from "./recall.ts";
-import { serveShare } from "./share.ts";
+import { handedOff, sendTo, serveShare } from "./share.ts";
 import { SpeaksTo } from "./speaks-to.ts";
 import { type HouseRow, Houses, mayOf, serveHouses } from "./store.ts";
 
@@ -47,6 +49,9 @@ type Server = Ctx<PiRoamPrincipal>;
 type Person = Extract<PiRoamPrincipal, { readonly kind: "person" }>;
 
 export default defineFacet((host, self) => {
+	contribute(host, assistantsPlugin.id("own-cast"), (self) => {
+		for (const him of OWN) self.contribute(Cast, him);
+	});
 	serveHouses(host);
 	serveShare(host);
 	serveRequestTypes(self, [MayI]);
@@ -56,6 +61,8 @@ export default defineFacet((host, self) => {
 		({ session }, _principal, _admitted, self) => {
 			const houses = self.get(Houses, {});
 			const runtime = self.registry(ServerRuntime);
+			const cast = self.registry(Cast);
+			const characterOf = (id: string) => castOf(cast.value).find((one) => one.id === id);
 			/** The person whose assistant lives here; only an assistant's session has one. */
 			const personAt = async (ctx: Server): Promise<Person> => {
 				const [house] = (await houses.rows.at.page({ session }, 1, ctx)).items;
@@ -69,7 +76,8 @@ export default defineFacet((host, self) => {
 			return {
 				now: async (_args, ctx) => {
 					const [house] = (await houses.rows.at.page({ session }, 1, ctx)).items;
-					if (house === undefined) return { character: "", looking: null, may: AT_FIRST, memory: "", cares: [] };
+					if (house === undefined)
+						return { character: "", him: null, looking: null, may: AT_FIRST, memory: "", cares: [] };
 					const [looking] = (await houses.lookings.at.page({ session }, 1, ctx)).items;
 					const him = characterOf(house.character);
 					const said = (await houses.says.at.page({ session }, 20, ctx)).items;
@@ -78,8 +86,9 @@ export default defineFacet((host, self) => {
 							him === undefined ? [] : await memoriesIn(session as unknown as WorkspaceId, him, server);
 						return {
 							character: house.character,
+							him: him ?? null,
 							looking: looking ?? null,
-							may: mayOf(session, said),
+							may: mayOf(session, said, him?.may),
 							memory: memory?.thing ?? "",
 							cares: await caresOf(session, server),
 						};
@@ -111,12 +120,13 @@ export default defineFacet((host, self) => {
 		const all = self.liveQuery(houses.rows.all, {}, { first: 100 });
 		// Those who live here already, though nothing here says so yet, are at home before anyone calls them.
 		const runtime = self.registry(ServerRuntime);
+		const cast = self.registry(Cast);
 		self.onLive(async (ctx) => {
 			const things = await ctx.get(Things, {});
 			const [owner, pi] = [await things.owner({}, ctx), await things.pi({}, ctx)];
 			const { items } = await (await ctx.get(Houses, {})).rows.all.page({}, 100, ctx);
 			for (const house of items) await tidied(house, ctx);
-			for (const him of CAST)
+			for (const him of castOf(cast.value))
 				if (!items.some(({ character }) => character === him.id) && (await foundAt(pi, him, ctx)) !== undefined)
 					await runtime.value.host.root(
 						async (own) => void (await (await own.get(MyAssistants, {})).call({ character: him.id }, own)),
@@ -144,16 +154,19 @@ export default defineFacet((host, self) => {
 			const houses = self.get(Houses, {});
 			const runtime = self.registry(ServerRuntime);
 			const mine = self.liveQuery(houses.rows.of, { person }, { first: 100 });
+			const cast = self.registry(Cast);
+			const characterOf = (id: string) => castOf(cast.value).find((one) => one.id === id);
 			const says = self.liveQuery(houses.says.all, {}, { first: 500 });
 			const cares = self.liveQuery(houses.cares.all, {}, { first: 500 });
 			return {
-				houses: self.derive([mine, says, cares], ([{ rows }, said, cared]) =>
+				cast: self.derive([cast], ([all]) => castOf(all)),
+				houses: self.derive([mine, says, cares, cast], ([{ rows }, said, cared, all]) =>
 					rows
 						.filter(({ ready }) => ready)
 						.map(({ character, session }) => ({
 							character,
 							session,
-							may: mayOf(session, said.rows),
+							may: mayOf(session, said.rows, castOf(all).find((one) => one.id === character)?.may),
 							cares: cared.rows.filter(({ by }) => by === session).map((care) => care.session),
 						})),
 				),
@@ -193,7 +206,35 @@ export default defineFacet((host, self) => {
 		},
 		{ admit: (_params, principal) => constant(principal.kind === "person" ? IN : OUT) },
 	);
+	host.serve(
+		HandOff,
+		(_params, principal, _admitted, self) => {
+			const runtime = self.registry(ServerRuntime);
+			return {
+				give: async ({ assistant, text, files }, ctx) => {
+					const as = principal as Person;
+					return runtime.value.host.root(
+						async (own) => {
+							const { session } = await (await own.get(MyAssistants, {})).call({ character: assistant }, own);
+							await sendTo(
+								session as SessionId,
+								await handedOff(text, files, own),
+								`hand-off:${crypto.randomUUID()}`,
+								own,
+							);
+							return true;
+						},
+						ctx,
+						{ principal: as },
+					);
+				},
+			};
+		},
+		{ admit: (_params, principal) => constant(principal.kind === "person" ? IN : OUT) },
+	);
 });
+
+const castOf = (cast: readonly Assistant[]): Character[] => inOrder(cast as readonly Character[]);
 
 const IN = allow({});
 const OUT = deny("assistants: only a person's own");

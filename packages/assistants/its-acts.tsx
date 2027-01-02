@@ -5,10 +5,9 @@ import { InstructionsKind } from "@earendil-works/pi-roam/v1/prompt";
 import { MenuBookIcon, navigate, useThings } from "@earendil-works/pi-roam/v1/web";
 import type { RailAction } from "@earendil-works/pi-roam/v1/web/coding";
 import { useEffect } from "react";
-import { CAST } from "./cast.ts";
 import { type Character, memoryOf } from "./character.ts";
 import { messages } from "./messages.ts";
-import { useMine } from "./mine.ts";
+import { useCast, useMine } from "./mine.ts";
 import type { ActsSource } from "./own-acts.ts";
 import { Permissions, theirs } from "./permissions.tsx";
 import { assistantsPlugin } from "./plugin.ts";
@@ -45,6 +44,7 @@ export const callers = new Map<string, () => void>();
 
 export const ItsActs: ActsSource = ({ onSessions }) => {
 	const houses = useMine()?.data.houses;
+	const cast = useCast();
 	for (const { session } of houses ?? []) theirs.add(session);
 	useEffect(
 		() =>
@@ -57,7 +57,7 @@ export const ItsActs: ActsSource = ({ onSessions }) => {
 			),
 		[houses, onSessions],
 	);
-	return CAST.map((him) => {
+	return cast.map((him) => {
 		const session = houses?.find(({ character }) => character === him.id)?.session;
 		return session === undefined ? null : <KnowsPage him={him} key={him.id} session={session} />;
 	});

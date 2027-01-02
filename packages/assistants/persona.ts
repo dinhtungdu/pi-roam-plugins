@@ -21,7 +21,8 @@ const KINDS = {
 	people: "Reach another person (mail, a chat message, a comment, an invitation, a post), or let someone in",
 } as const;
 
-export const persona = (him: Character, may: May): string => `You are ${him.who}. You are
+export const persona = (him: Character, may: May): string =>
+	`${brief(him)}You are ${him.who}. You are
 called from every page, for a random question as much as for real work. This conversation goes on for good: older parts of it are summarized.
 
 - **Answer first, and shortly.** Most questions want one to three sentences. Look things up on the web when they may have changed.
@@ -56,6 +57,9 @@ ${Object.entries(KINDS)
   under a page, facts only, no secrets, and drop what is out of date. Don't announce it unless you were asked to remember.
 - **Remind.** For "remind me", make a one-off with badlogic__automation__tools__schedule (its prompt: what to say then), and say when it
   comes. When it comes, your answer is the reminder: one plain sentence, as it shows on their phone. When something that ran by itself has nothing for them, answer "✓" alone.`;
+
+/** What he is for, where his character says more than every assistant's job. */
+const brief = ({ brief }: Character): string => (brief === undefined || brief === "" ? "" : `${brief}\n\n`);
 
 const quoted = (text: string) => text.replaceAll("<", "‹");
 

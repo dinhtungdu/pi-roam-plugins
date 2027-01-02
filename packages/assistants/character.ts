@@ -1,33 +1,45 @@
-// What makes one assistant another: a name, a manner, a look and lines of his own. All else (the window, the memory, what
-// is asked first) is the same for each. Plain data, so that the server, the agent and the page read one file.
+// What makes one assistant another: a name, a manner, a look and lines of his own, where he appears and what he may do at
+// first. All else (the window, the memory, what is asked first) is the same for each. Plain data, so that the server hands
+// the cast to the page and to his agent as it is (`Cast`, `contract.server.ts`).
+import { arr, int, obj, opt, type Static, str } from "@earendil-works/pi-roam/v1";
+import { Say } from "./abilities.ts";
 
 /** Drawings in rows of letters: a letter is a colour (`face.module.css`), `.` is nothing; 16 wide, from the row under the top. */
-export type Look = {
+const Look = obj({
 	/** All of him but his feet, at the size of an icon. */
-	readonly small: string;
+	small: str(),
 	/** At full size in parts, which move apart from each other: his head without eyes, all under it, and his night's cap over it. */
-	readonly head: string;
-	readonly body: string;
-	readonly nightcap: string;
-	/** Where his eyes are, a dot each, and the first of the two columns of each foot. */
-	readonly eyes: readonly (readonly [x: number, y: number])[];
-	readonly feet: readonly [left: number, right: number];
-};
+	head: str(),
+	body: str(),
+	nightcap: str(),
+	/** Where his eyes are, `[x, y]` each, and the first of the two columns of each foot, `[left, right]`. */
+	eyes: arr(arr(int())),
+	feet: arr(int()),
+});
+export type Look = Static<typeof Look>;
 
-export type Character = {
+export const Character = obj({
 	/** For good: what is kept of him is kept under it. */
-	readonly id: string;
+	id: str(),
 	/** His session's name, and so the one under everything he writes elsewhere. */
-	readonly name: string;
+	name: str(),
 	/** Who he is, told to his agent as "You are …". */
-	readonly who: string;
-	readonly lines: {
-		readonly asks: string;
-		readonly failed: string;
-		readonly looks: string;
-		readonly runs: string;
-	};
-	readonly look: Look;
-};
+	who: str(),
+	/** What he is for beyond what every assistant is told: his job, in his instructions. `""`: nothing more. */
+	brief: opt(str()),
+	lines: obj({ asks: str(), failed: str(), looks: str(), runs: str() }),
+	look: Look,
+	/** The apps his face and Cmd+I are in, by their ids ("tung.coffee.app"); left out: every page. */
+	apps: opt(arr(str())),
+	/** The person's say at first, where it isn't as for Alfred (`AT_FIRST`). */
+	may: opt(
+		obj({ read: opt(Say), work: opt(Say), write: opt(Say), settings: opt(Say), delete: opt(Say), people: opt(Say) }),
+	),
+});
+export type Character = Static<typeof Character>;
 
 export const memoryOf = ({ name }: Character): string => `What ${name} remembers`;
+
+/** Whether `him` stands on a page that shows the app `app` (`undefined`: no app). */
+export const appearsIn = ({ apps }: Character, app: string | undefined): boolean =>
+	apps === undefined || (app !== undefined && apps.includes(app));

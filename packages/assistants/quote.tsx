@@ -2,10 +2,9 @@
 import { Composer } from "@earendil-works/elanor-react";
 import { createContext, useContext, useEffect } from "react";
 import type { AskProps } from "./ask.ts";
-import { CAST } from "./cast.ts";
 import { Face } from "./face.tsx";
 import { callers } from "./its-acts.tsx";
-import { useHouse, useMine } from "./mine.ts";
+import { useHere, useMine } from "./mine.ts";
 import { useShown } from "./shown.ts";
 
 /** Whose popup a message box is in; `""`: none's. */
@@ -18,21 +17,21 @@ const asked = new Set<() => void>();
 
 /** `AskAssistant`: the first of them is the one asked, as by the key. */
 export function AskHim({ session, children }: AskProps) {
-	const [him] = CAST;
+	const [him] = useHere();
 	const mine = useMine();
-	const his = useHouse(him)?.session;
+	const his = mine?.data.houses.find(({ character }) => character === him?.id)?.session;
 	const shown = useShown();
-	if (mine === undefined || (his !== undefined && (his === session || his === shown))) return null;
-	const ask = (quote: string) => askHim(quote);
+	if (him === undefined || mine === undefined || (his !== undefined && (his === session || his === shown)))
+		return null;
+	const ask = (quote: string) => askHim(quote, [], him.id);
 	return children(ask, { name: him.name, face: <Face look={him.look} mood="asleep" size={20} /> });
 }
 
 /** Opens the first assistant's popup with `quote` and `files` in his message box; false while his popup can't open yet. */
-export function askHim(quote: string, files: File[] = []): boolean {
-	const [him] = CAST;
-	const call = callers.get(him.id);
+export function askHim(quote: string, files: File[] = [], to = "alfred"): boolean {
+	const call = callers.get(to);
 	if (call === undefined) return false;
-	left = { to: him.id, quote, files, until: Date.now() + LEFT_FOR };
+	left = { to, quote, files, until: Date.now() + LEFT_FOR };
 	call();
 	for (const look of asked) look();
 	return true;

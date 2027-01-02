@@ -4,11 +4,10 @@ import { mentionPart, rankLabel } from "@earendil-works/pi-roam/v1/mentions";
 import { SmartToyIcon } from "@earendil-works/pi-roam/v1/web";
 import { mentionType, type SourceProps } from "@earendil-works/pi-roam/v1/web/mentions";
 import { type ComponentProps, useEffect } from "react";
-import { CAST, characterOf } from "./cast.ts";
 import { AssistantMention, type AssistantSubject } from "./mention.ts";
 import type { MentionAssistant } from "./mention-him.ts";
 import { messages } from "./messages.ts";
-import { useHouse, useMine } from "./mine.ts";
+import { useCast, useHere, useMine } from "./mine.ts";
 
 export function assistantMention(self: FacetSelf): void {
 	mentionType(self, AssistantMention, {
@@ -21,9 +20,10 @@ export function assistantMention(self: FacetSelf): void {
 
 function Source({ query, base, where, report }: SourceProps<AssistantSubject>) {
 	const houses = useMine()?.data.houses;
+	const cast = useCast();
 	useEffect(() => {
 		const items = (base ? (houses ?? []) : []).flatMap(({ character, session }) => {
-			const name = characterOf(character)?.name;
+			const name = cast.find(({ id }) => id === character)?.name;
 			// In his own conversation he is `@pi`.
 			if (name === undefined || session === "" || session === where.session) return [];
 			const score = rankLabel(query, name);
@@ -31,15 +31,15 @@ function Source({ query, base, where, report }: SourceProps<AssistantSubject>) {
 			return score > 0 ? [{ key: session, subject: { session: session as SessionId }, label: name, score }] : [];
 		});
 		report({ query, items, done: true });
-	}, [query, base, where.session, houses, report]);
+	}, [query, base, where.session, houses, report, cast]);
 	return null;
 }
 
 /** `MentionAssistant`: the first of them. */
 export function HimToMention({ children }: ComponentProps<typeof MentionAssistant>) {
-	const [him] = CAST;
-	const session = useHouse(him)?.session ?? "";
-	if (session === "") return null;
+	const [him] = useHere();
+	const session = useMine()?.data.houses.find(({ character }) => character === him?.id)?.session ?? "";
+	if (him === undefined || session === "") return null;
 	// Cast: as above.
 	return children({
 		name: him.name,

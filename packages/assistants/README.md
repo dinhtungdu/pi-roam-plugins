@@ -1,6 +1,6 @@
 # Assistants
 
-Personal assistants you can call from any page. For now there is one: Alfred, a butler.
+Personal assistants you can call from any page, or from the apps they are kept to. Alfred, a butler, is on every page; other plugins bring their own.
 
 - **Call him** by pressing his face, or Cmd+I (Ctrl+I). His face is beside your name, or at the end of the bottom bar on a phone. It is
   grey at rest, and in colour while he works, has an answer you haven't seen, or failed. He opens as a popup over the page. Press
@@ -29,7 +29,16 @@ Personal assistants you can call from any page. For now there is one: Alfred, a 
 
 ## For other plugins
 
-`AskAssistant` (`ask.ts`): a component that draws your button and gives it `ask(quote)`, his name and his face. `ask` opens his popup with
+`Cast` (`contract.server.ts`, server): a registry of assistants. Contribute one entry: id, name, who, `brief` (his job), lines and
+look (`character.ts`), `apps` (the app ids his face and Cmd+I are in; left out: every page) and `may` (the person's say at first, where
+it isn't Alfred's). He gets his own session, memory, face and Model and permissions, as Alfred. On a page of his app he stands first:
+Cmd+I and `AskAssistant` reach him there.
+
+`HandOff` (`contract.server.ts`, server): `give({ assistant, text, files })`, as the person, sends `text` and files on This device (as
+chips) to that assistant's conversation without opening anything. He answers with the tools his place gives him, so a plugin that
+wants results back asks for them in `text` through its own agent tools (Coffee: "save it with save_bean"). Copy the file whole.
+
+`AskAssistant` (`ask.ts`): a component that draws your button and gives it `ask(quote)`, his name and his face: the first who stands on the page. `ask` opens his popup with
 the quote in his message box, not sent. It draws nothing where there is nobody to ask. Copy the declaration.
 
 `@Alfred` (`mention.ts`): a mention type in every message box. Its subject is `{ session }`, his own, so a plugin that takes mentions knows
@@ -52,8 +61,7 @@ His menu has only Memory, Model and permissions, and Settings (`its-acts.tsx`). 
 
 ## Add another assistant
 
-Copy `alfred.ts` (`character.ts` describes the fields: id, name, personality, lines and drawing) and add a line to `cast.ts`. The new one
-gets its own session, memory and face.
+From another plugin: contribute him to `Cast`. Here: copy `alfred.ts` and add him to `OWN` in `cast.ts`.
 
 ## How it works
 
@@ -62,7 +70,7 @@ The plugin stores only his memory. His model is the default for new sessions at 
 
 | File | Job |
 | --- | --- |
-| `character.ts`, `alfred.ts`, `cast.ts` | Define each assistant |
+| `character.ts`, `alfred.ts`, `cast.ts`, `contract.server.ts` | Define each assistant; the `Cast` registry and `HandOff` |
 | `server.ts`, `store.ts` | Make his session, memory and rights once per owner. The worker asks here whose session it is (`Whose`) |
 | `worker.ts`, `persona.ts` | His instructions, what you are looking at, calls that wait for a yes, and how each session's run ended |
 | `abilities.ts`, `permissions.tsx` | Sort calls by permission, and the sheet to set them |

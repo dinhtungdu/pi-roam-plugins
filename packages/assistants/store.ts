@@ -149,7 +149,9 @@ export function serveHouses(host: FacetHost<PiRoamPrincipal>): void {
 export const mayOf = (
 	at: SessionId,
 	said: readonly { readonly at: SessionId; readonly ability: Ability; readonly say: Say }[],
+	first: Partial<May> = {},
 ): May => ({
 	...AT_FIRST,
+	...Object.fromEntries(Object.entries(first).filter(([, say]) => say !== undefined)),
 	...Object.fromEntries(said.filter((one) => one.at === at).map(({ ability, say }) => [ability, say])),
 });

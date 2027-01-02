@@ -23,14 +23,13 @@ import { TitleBarItem } from "@earendil-works/pi-roam/v1/web/chrome";
 import { SessionFrame } from "@earendil-works/pi-roam/v1/web/coding";
 import { Activity, type CSSProperties, type RefObject, useEffect, useRef, useState } from "react";
 import { Bubble } from "./bubble.tsx";
-import { CAST } from "./cast.ts";
 import type { Character } from "./character.ts";
 import { Face, type Mood } from "./face.tsx";
 import { Figure } from "./figure.tsx";
 import { callers, useMemoryPage } from "./its-acts.tsx";
 import { lookingNow, selectedNow } from "./looking.ts";
 import { messages } from "./messages.ts";
-import { useHouse, useMine, useMood, useWords } from "./mine.ts";
+import { useCast, useHere, useHouse, useMine, useMood, useWords } from "./mine.ts";
 import type { OwnFaceProps } from "./own-face.ts";
 import { showPermissions } from "./permissions.tsx";
 import { EDGE, usePlace, useSide, useThere } from "./place.ts";
@@ -52,12 +51,13 @@ export function Assistants() {
 	const narrow = useNarrowViewport();
 	const sheet = useSheet();
 	const [beside, setBeside] = useState<string>();
-	const open = narrow ? CAST.find(({ id }) => sheet.isOpen(id))?.id : beside;
+	const here = useHere();
+	const open = narrow ? here.find(({ id }) => sheet.isOpen(id))?.id : beside;
 	const close = () => {
 		setBeside(undefined);
 		if (narrow && open !== undefined) sheet.close();
 	};
-	return CAST.map((him, at) => (
+	return here.map((him, at) => (
 		<Assistant
 			close={close}
 			him={him}
@@ -523,7 +523,8 @@ function Memory({
 /** An assistant's face for Studio, wherever a session's creature stands or a sender is named (`own-face.ts`). */
 export function OwnFaces({ session, sender, mood, size, children }: OwnFaceProps) {
 	const houses = useMine()?.data.houses ?? [];
-	const him = CAST.find(({ id, name }) =>
+	const cast = useCast();
+	const him = cast.find(({ id, name }) =>
 		houses.some((house) => house.character === id && (house.session === session || name === sender)),
 	);
 	return children(him === undefined ? undefined : <Face look={him.look} mood={mood} size={size} />);

@@ -11,7 +11,6 @@ import {
 } from "@earendil-works/pi-roam/v1";
 import { Things } from "@earendil-works/pi-roam/v1/server";
 import { SessionControl } from "@earendil-works/pi-roam/v1/sessions";
-import { characterOf } from "./cast.ts";
 import { type Care, type Cared, type Ended, ROUNDS_MAX } from "./contract.ts";
 import { assistantsPlugin } from "./plugin.ts";
 import { type CareRow, Houses } from "./store.ts";
@@ -55,8 +54,7 @@ export async function handOver(
 ): Promise<{ name: string; rounds: number; text: string; before: Cared | null }> {
 	const houses = await ctx.get(Houses, {});
 	const [house] = (await houses.rows.at.page({ session: by }, 1, ctx)).items;
-	const him = characterOf(house?.character ?? "");
-	if (him === undefined) throw invalid("args", "assistants: only an assistant looks after sessions");
+	if (house === undefined) throw invalid("args", "assistants: only an assistant looks after sessions");
 	if ((await houses.rows.at.page({ session }, 1, ctx)).items.length > 0)
 		throw invalid("args", "assistants: that is an assistant's own session");
 	if (!(await isLive(session, ctx))) throw invalid("args", `assistants: ${session} is no session, or it is archived`);
@@ -79,7 +77,7 @@ export async function handOver(
 	};
 	// Before the send, which his own tool makes through Pi's agent to agent, so that a quick end finds it.
 	await houses.care(care, ctx);
-	const replies = `(${him.name} reads your final answer by himself once your run ends: no need to send it to him.)`;
+	const replies = `(${await nameOf(by, ctx)} reads your final answer by himself once your run ends: no need to send it to him.)`;
 	const text = before?.asking
 		? `${message}\n\n(This answers what you asked by a card. Take the card back with pi__things__workspace__withdraw, so that nobody else is asked.)\n\n${replies}`
 		: `${message}\n\n${replies}`;
