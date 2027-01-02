@@ -14,11 +14,11 @@ export type AskProps = {
 	 * `title` carrying `line` (what is on it, in words) and the page's address; or a mention of your own type (`mentionPart`), as
 	 * a chip. A chip is put in once however often it is asked. `at`: what
 	 * was pressed, which his popup comes out of; left out, his face in the bar. `face` shows how he is (working, an answer
-	 * waiting, failed), grey while nothing is on.
+	 * waiting, failed), grey while nothing is on; `head` is his head alone, in colour, for inside a button.
 	 */
 	readonly children: (
 		ask: (what: string | AskScreen | AskMention, at?: HTMLElement) => void,
-		him: { readonly name: string; readonly face: ReactNode },
+		him: { readonly name: string; readonly face: ReactNode; readonly head: ReactNode },
 	) => ReactNode;
 };
 

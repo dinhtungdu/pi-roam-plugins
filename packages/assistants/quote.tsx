@@ -41,7 +41,11 @@ export function AskHim({ session, assistant, children }: AskProps) {
 		typeof what === "string"
 			? askHim(what, [], him.id, at)
 			: askHim("", [], him.id, at, "kind" in what ? what : mentionPart(ScreenMention, screenOf(what), what.title));
-	return children(ask, { name: him.name, face: <Face inBar look={him.look} mood={mood} size={20} /> });
+	return children(ask, {
+		name: him.name,
+		face: <Face inBar look={him.look} mood={mood} size={20} />,
+		head: <Face head look={him.look} mood={mood} size={16} />,
+	});
 }
 
 /** Opens the first assistant's popup with `quote` and `files` in his message box; false while his popup can't open yet. */

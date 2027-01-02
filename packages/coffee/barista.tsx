@@ -47,7 +47,7 @@ export function AskJames({
 					data-coffee-james=""
 					density="compact"
 					hierarchy="secondary"
-					iconEnd={him.face}
+					iconEnd={him.head}
 					onClick={(event) => ask(mention ?? { title, line: `In the Coffee app: ${line}` }, event.currentTarget)}
 					// The press would take the selection he is asked about.
 					onPointerDown={(event) => event.preventDefault()}

@@ -9,8 +9,15 @@ export type Mood = "asleep" | "working" | "wants" | "failed";
 /** What is drawn of a look, made once: he stands in many places. */
 const made = new WeakMap<
 	Look,
-	{ readonly dots: Dots; readonly stand: string; readonly steps: readonly [string, string] }
+	{
+		readonly dots: Dots;
+		readonly head: Dots;
+		readonly stand: string;
+		readonly steps: readonly [string, string];
+	}
 >();
+/** The rows of his icon that are his head, down to the chin. */
+const HEAD_ROWS = 9;
 
 function drawn(look: Look) {
 	let one = made.get(look);
@@ -20,6 +27,13 @@ function drawn(look: Look) {
 			dot(x, 14) + dot(x + 1, 14) + (long ? dot(x, 15) + dot(x + 1, 15) : "");
 		one = {
 			dots: dotsOf(look.small, 0),
+			head: dotsOf(
+				look.small
+					.split("\n")
+					.slice(0, HEAD_ROWS + 1)
+					.join("\n"),
+				0,
+			),
 			stand: foot(left, true) + foot(right, true),
 			steps: [foot(left, true) + foot(right, false), foot(left, false) + foot(right, true)],
 		};
@@ -33,14 +47,35 @@ export function Face({
 	mood,
 	size,
 	inBar = false,
+	head = false,
 }: {
 	readonly look: Look;
 	readonly mood: Mood;
 	readonly size: number;
 	/** Grey at rest, and in colour only while he works, has something or failed. */
 	readonly inBar?: boolean;
+	/** His head alone, a little wider than high: no feet, so no walk; he bobs while he works. */
+	readonly head?: boolean;
 }) {
-	const { dots, stand, steps } = drawn(look);
+	const { dots, head: headDots, stand, steps } = drawn(look);
+	if (head)
+		return (
+			<svg
+				aria-hidden="true"
+				className={styles.face}
+				data-assistant-face={mood}
+				style={{ inlineSize: (size * 6) / 5, blockSize: size }}
+				viewBox="2 -0.5 12 10"
+			>
+				<g className={styles.all}>
+					<g className={styles.figure}>
+						{headDots.map(([colour, d]) => (
+							<path className={styles[colour]} d={d} key={colour} />
+						))}
+					</g>
+				</g>
+			</svg>
+		);
 	return (
 		<svg
 			aria-hidden="true"
