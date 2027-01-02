@@ -33,6 +33,8 @@ export const messages = studioPlugin.messages({
 		undo: "Undo",
 		// A chat's foot on a phone, and the switch for the line it leaves out.
 		write: "Write a message",
+		removeChip: (label: string) => `Remove ${label}`,
+		moreChips: (count: number) => `and ${count} more`,
 		attachesNothing: "Studio attaches nothing",
 		lineShown: "Show model, branch and cost",
 		lineShownHint: "Always on in Coding on a desktop",

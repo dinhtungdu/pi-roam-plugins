@@ -164,7 +164,8 @@ Details:
 | `"row"` | In place of the whole row, for something short like a recording |
 
 Without the mark it stays hidden until the box opens, except what stands above the field: that gets its own line. Adding text
-to the box, or focusing it, opens it.
+to the box, or focusing it, opens it. Chips alone (what a message is about) don't: the box stays small with the first chip beside the pill, its ×
+taking it out and "+N" for more, where Paste stands; the keyboard opens the box with them, and the microphone sends them with its words.
 
 **Sessions of a plugin with its own app** show on Home only when they ask something, and never in "Needs you". Without an app,
 they belong to Coding and show as usual.

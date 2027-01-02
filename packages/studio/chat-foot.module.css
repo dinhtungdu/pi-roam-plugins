@@ -448,6 +448,32 @@
 	}
 }
 
+/* A box with chips alone rests: its first chip, and how many more, beside the pill where Paste stood, no higher than the row. */
+.chips {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: var(--semantic-dimension-space-gap-small);
+	min-inline-size: 0;
+}
+
+.chips > [data-studio-chip] {
+	min-inline-size: 0;
+	max-inline-size: 100%;
+}
+
+.chipLabel {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.moreChips {
+	flex: none;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+}
+
 .keyboard[class] {
 	-webkit-tap-highlight-color: transparent;
 }

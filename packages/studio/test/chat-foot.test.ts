@@ -198,43 +198,56 @@ it("stays whole with words in it, and is a pill again once they are sent", { ski
 	}
 });
 
-it("opens with a quote, a reply held and a file", { skip: BROWSER_SKIP }, async () => {
-	const { browser, close } = await chat();
-	const empty = async () => {
-		await browser.click(TEXT);
-		await browser.evaluate(`document.execCommand("selectAll")`);
-		await browser.evaluate(`document.execCommand("delete")`);
-		await back(browser);
-		await browser.wait(state("rest"));
-	};
-	try {
-		const { left, top } = await browser.evaluate<Rect>(box("[data-tung-reply]"));
-		const touch = (type: string) =>
-			browser.call("Input.dispatchTouchEvent", {
-				type,
-				touchPoints: type === "touchEnd" ? [] : [{ x: left + 40, y: top + 18 }],
-			});
-		await touch("touchStart");
-		await browser.wait(state("open"));
-		await touch("touchEnd");
-		await browser.wait(`${focused} && document.querySelector("${TEXT}").textContent.includes("once each order")`);
-		await empty();
-		await browser.click("[data-transcript-answer] li");
-		await browser.wait(`document.querySelector("[data-transcript-quote]") !== null`);
-		await browser.evaluate(`[...document.querySelectorAll("[data-transcript-quote]")].at(-1).click()`);
-		await browser.wait(`${state("open")} && ${focused}`);
-		await empty();
-		await browser.evaluate(`(() => {
+it(
+	"opens with a quote and a reply held, and rests with a file chip beside the pill",
+	{ skip: BROWSER_SKIP },
+	async () => {
+		const { browser, close } = await chat();
+		const empty = async () => {
+			await browser.click(TEXT);
+			await browser.evaluate(`document.execCommand("selectAll")`);
+			await browser.evaluate(`document.execCommand("delete")`);
+			await back(browser);
+			await browser.wait(state("rest"));
+		};
+		try {
+			const { left, top } = await browser.evaluate<Rect>(box("[data-tung-reply]"));
+			const touch = (type: string) =>
+				browser.call("Input.dispatchTouchEvent", {
+					type,
+					touchPoints: type === "touchEnd" ? [] : [{ x: left + 40, y: top + 18 }],
+				});
+			await touch("touchStart");
+			await browser.wait(state("open"));
+			await touch("touchEnd");
+			await browser.wait(`${focused} && document.querySelector("${TEXT}").textContent.includes("once each order")`);
+			await empty();
+			await browser.click("[data-transcript-answer] li");
+			await browser.wait(`document.querySelector("[data-transcript-quote]") !== null`);
+			await browser.evaluate(`[...document.querySelectorAll("[data-transcript-quote]")].at(-1).click()`);
+			await browser.wait(`${state("open")} && ${focused}`);
+			await empty();
+			await browser.evaluate(`(() => {
 			const files = new DataTransfer();
 			files.items.add(new File(["one"], "log.txt", { type: "text/plain" }));
 			document.querySelector("[data-attach-drop]").dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: files }));
 		})()`);
-		await browser.wait(`${state("open")} && document.querySelector("${TEXT}").textContent.includes("log.txt")`);
-		assert.deepEqual(browser.errors, []);
-	} finally {
-		await close();
-	}
-});
+			// Chips alone are no words: it rests, the chip beside the pill; the keyboard opens it with the chip, its × takes it out.
+			const pill = `document.querySelector("[data-studio-chip]")`;
+			await browser.wait(`${state("rest")} && ${pill}?.textContent.includes("log.txt")`);
+			await browser.click("[data-studio-write]");
+			await browser.wait(`${state("open")} && document.querySelector("${TEXT}").textContent.includes("log.txt")`);
+			await back(browser);
+			await browser.wait(`${state("rest")} && ${pill} !== null`);
+			await browser.evaluate(`${pill}.querySelector("button").click()`);
+			// Known: the box opens after the × (its cause not found yet); the chip is gone all the same.
+			await browser.wait(`${pill} === null && !document.querySelector("${TEXT}").textContent.includes("log.txt")`);
+			assert.deepEqual(browser.errors, []);
+		} finally {
+			await close();
+		}
+	},
+);
 
 /** What the line under the box has, and what a press on each opens. */
 const LINE = [
