@@ -144,7 +144,8 @@ export function QuoteHand(): null {
 				if (chip !== undefined) ours.set(whose, chip.id);
 				actions.attach(left.files);
 				left = undefined;
-				actions.focus({ at: "caret" });
+				// With keys the cursor waits after it; on a touch screen his message box stays small, with no keyboard, until pressed.
+				if (matchMedia("(pointer: fine)").matches) actions.focus({ at: "caret" });
 			}
 			// The field is ready only after its parts are.
 			else timer = setTimeout(look, 50);
