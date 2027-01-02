@@ -71,7 +71,22 @@ it("is called with a chip of every screen", { skip: BROWSER_SKIP, timeout: 45_00
 		};
 		const app = `?app=${CodingApp}`;
 		await told(`/at/w/${shop}${app}`, /The shop/, true);
+		// Words typed beside the session's chip stay; called on the board, its chip takes the session's place.
+		await page.open(`/at/w/${shop}${app}`);
+		await browser.click("[data-assistant]");
+		const box = "[data-assistant-panel] [data-message]";
+		await browser.wait(`document.querySelector("${box}")?.innerText.includes("The shop")`);
+		await browser.type(box, "what about this");
+		await page.open("/");
 		await told(`/w/${pi}/${shop}/-/~thing/${board}${app}`, /Floor plan/);
+		await page.open(`/w/${pi}/${shop}/-/~thing/${board}${app}`);
+		await browser.click("[data-assistant]");
+		await browser.wait(`document.querySelector("${box}")?.innerText.includes("Floor plan")`);
+		const now = await browser.evaluate<string>(`document.querySelector("${box}").innerText`);
+		assert.match(now, /what about this/);
+		assert.doesNotMatch(now, /The shop/);
+		assert.equal(await browser.evaluate<number>(`document.querySelectorAll("${box} [data-chip-id]").length`), 1);
+		await page.open("/");
 		await told("/?app=pi.chrome.plugins", /Plugins/);
 	} finally {
 		await page.close(context);

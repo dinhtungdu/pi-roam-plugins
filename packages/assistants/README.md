@@ -13,7 +13,7 @@ Personal assistants you can call from any page, or from the apps they are kept t
 - **He is called with what you have open:** opening him (his face, Cmd+I, his row on Home) puts a chip for the screen in his message
   box, the cursor after it, nothing sent: a session, a project, a document or board by Pi's own mentions, else the screen (its name,
   what is on it in words, its address). Words you had selected go in as a quote. Both are yours to see and take out; called again on
-  the same screen, no second chip. He is told nothing of the page besides.
+  the same screen, no second chip, and on another, its chip takes the place of the one he put in before, what you typed kept. He is told nothing of the page besides.
 - **He helps with what you are at.** With a topic of the Tutor open he reads your goal, progress and latest answers, and helps at your level.
   The tutor still does the teaching and grading.
 - **He looks after sessions.** Ask for something and he gives a session the job, checks the result and tells you when it is done or

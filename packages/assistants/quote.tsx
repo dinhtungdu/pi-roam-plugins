@@ -8,6 +8,7 @@ import { Face } from "./face.tsx";
 import { anchors, callers } from "./its-acts.tsx";
 import { ScreenMention, type ScreenSubject } from "./mention.ts";
 import { useCast, useMine, useMood } from "./mine.ts";
+import { assistantsPlugin } from "./plugin.ts";
 import { useShown } from "./shown.ts";
 
 /** Whose popup a message box is in; `""`: none's. */
@@ -92,6 +93,28 @@ const hasChip = (value: readonly unknown[], chip: AskMention) =>
 		return one?.title === other?.title && one?.address === other?.address;
 	});
 
+/**
+ * By assistant, the chip put in his message box last: the one a chip of another screen takes the place of. Kept for the tab, as
+ * his draft outlives a reload.
+ */
+const ours = {
+	key: (to: string) => `${assistantsPlugin.id("chip")}.${to}`,
+	get: (to: string): string | undefined => sessionStorage.getItem(ours.key(to)) ?? undefined,
+	set: (to: string, id: string) => sessionStorage.setItem(ours.key(to), id),
+};
+
+/** Where chip `id` stands in `value`, a chip counting one and text its length (Elanor's offsets); `undefined`: not there. */
+function offsetOf(value: readonly unknown[], id: string | undefined): number | undefined {
+	if (id === undefined) return undefined;
+	let at = 0;
+	for (const part of value) {
+		if (typeof part === "string") at += part.length;
+		else if ((part as { id?: unknown }).id === id) return at;
+		else at += 1;
+	}
+	return undefined;
+}
+
 /** In every message box, drawing nothing: in his popup's it puts the quote in. */
 export function QuoteHand(): null {
 	const actions = Composer.useActions();
@@ -102,15 +125,19 @@ export function QuoteHand(): null {
 		const look = () => {
 			clearTimeout(timer);
 			if (left === undefined || left.to !== whose || left.until < Date.now()) return;
-			const chip =
-				left.chip === undefined || hasChip(actions.getValue(), left.chip)
-					? undefined
-					: { ...left.chip, id: uuidv7() };
-			if (
-				chip !== undefined
-					? actions.insert(left.quote === "" ? [chip] : [chip, "\n\n", left.quote], { space: true })
-					: left.quote === "" || actions.insert([left.quote], { startLine: true })
-			) {
+			const value = actions.getValue();
+			const chip = left.chip === undefined || hasChip(value, left.chip) ? undefined : { ...left.chip, id: uuidv7() };
+			// The chip put in before, of another screen and still unsent, gives way to this one where it stands; the rest stays.
+			const before = offsetOf(value, ours.get(whose));
+			const put =
+				chip === undefined
+					? left.quote === "" || actions.insert([left.quote], { startLine: true })
+					: before !== undefined
+						? actions.insert([chip], { at: { start: before, end: before + 1 } }) &&
+							(left.quote === "" || actions.insert([left.quote], { startLine: true }))
+						: actions.insert(left.quote === "" ? [chip] : [chip, "\n\n", left.quote], { space: true });
+			if (put) {
+				if (chip !== undefined) ours.set(whose, chip.id);
 				actions.attach(left.files);
 				left = undefined;
 				actions.focus({ at: "caret" });
