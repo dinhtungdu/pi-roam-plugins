@@ -17,8 +17,8 @@ export const inboxPath = () => homePath([INBOX], CodingApp);
 export const startPath = (place: WorkspaceId) => homePath([NEW, place], CodingApp);
 export const settingsPath = (pi: string) => `/w/${pi}/settings`;
 
-/** Whether `pathname` is a workspace's, by its ids alone (`/at/w/…`) or whole. */
-export const isWorkspacePath = (pathname: string) => /^\/(at\/)?w\//.test(pathname);
+/** Whether `pathname` is a workspace's, by its ids alone (`/at/w/…`) or whole, in Pi's app on Android too (`/pwa/w/…`). */
+export const isWorkspacePath = (pathname: string) => /^\/(at\/)?w\//.test(pathname.replace(/^\/pwa(?=\/|$)/, ""));
 
 /** Whether `address` is the Settings of a place or a thing, drawn in Coding. */
 export const isSettingsPath = (address: string) => /\/~settings(?=[/?]|$)/.test(address);
