@@ -23,6 +23,7 @@ import {
 import { switchesValue } from "@earendil-works/pi-roam/v1/harness";
 import { Http, type HttpRequest, type HttpResponse, ServerRuntime } from "@earendil-works/pi-roam/v1/server";
 import { serveToolSwitches } from "@earendil-works/pi-roam/v1/server/harness";
+import { companion } from "./companion.ts";
 import {
 	type Bean,
 	type Brew,
@@ -134,6 +135,10 @@ export default defineFacet((host) => {
 				tare: async () => {
 					await command("tare");
 					return null;
+				},
+				companion: async (_args, ctx) => {
+					if (principal.kind !== "person") throw forbidden("coffee: only a person opens the companion");
+					return { session: await companion(principal.person, ctx) };
 				},
 			};
 		},

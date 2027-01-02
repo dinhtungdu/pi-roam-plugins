@@ -77,6 +77,17 @@ Claude sign-in.
 Every session's agents get `tung__coffee__tools` (behind code mode): `read`, `save_bean`, `save_recipe`, `log_brew`, which takes the compass
 point (`x`, `y`, `tasted`) or taste words, and answers the same next change the app shows. A place's Settings can switch each off under Agent tools, **Coffee**.
 
+## The companion (a prototype)
+
+**Coffee companion** is one long-lived session in the Pi's top place, made the first time it is asked for, with a **Barista
+brief** (Instructions) in it (`companion.ts`). Bar, Brew, a bag's page and a cup each have two ways to it, to compare:
+
+- **Ask in Pi** opens Pi's own chat of that session.
+- **Ask here** shows the same chat in a sheet over the screen, Pi's own `Transcript` and `SessionComposer` (`companion.tsx`), so
+  Brew's live chart stays in sight.
+
+Both first put what is on screen in the chat as a note to the people (chat mode): the agent hears it with the next message.
+
 ## For other plugins
 
 Nothing.

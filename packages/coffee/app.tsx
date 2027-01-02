@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { BeanPage, CupPage, Cups } from "./bean.tsx";
 import { BrewFlow, Taste } from "./brew.tsx";
 import styles from "./coffee.module.css";
+import { AskCompanion } from "./companion.tsx";
 import { type Bean, type BrewMethod, Coffee, type Recipe, type RecipeChange } from "./contract.ts";
 import { ProfileEditor } from "./lita.tsx";
 import {
@@ -236,6 +237,10 @@ function BarView({ held, go }: { readonly held: Held; readonly go: Go }) {
 			<Button hierarchy="primary" className={styles.huge} onClick={() => go({ kind: "brew", draft })}>
 				{using === "espresso" ? "Pull a shot" : "Start a pour over"}
 			</Button>
+			<AskCompanion
+				context={`the Bar. On the bar: ${beanName(bean)}${bean.roaster ? ` from ${bean.roaster}` : ""}${rest === undefined ? "" : `, day ${rest.days} off roast`}. Next ${using === "espresso" ? "shot" : "pour over"}: ${plan || "no numbers yet"}${advice === undefined ? "" : ` (${advice.change})`}.`}
+				held={held}
+			/>
 			{last === undefined ? null : (
 				<>
 					<h2 className={styles.groupName}>Last cup</h2>

@@ -4,5 +4,5 @@
 	"version": "0.1.0",
 	"title": "Coffee",
 	"description": "Home coffee: beans with their photos, espresso and pour-over recipes, every brew logged, and what to change next.",
-	"requires": ["pi.harness"]
+	"requires": ["pi.harness", "pi.prompt", "pi.sessions", "pi.transcript"]
 }

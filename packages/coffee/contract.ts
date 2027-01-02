@@ -178,6 +178,8 @@ export const Coffee = coffeePlugin.remote("coffee", {
 		hold: method(obj({})),
 		/** Zeroes the scale. */
 		tare: method(obj({})),
+		/** The coffee companion's session (`companion.ts`), made with its barista brief the first time. A person's alone. */
+		companion: method(obj({}), obj({ session: str() })),
 	},
 });
 
