@@ -139,6 +139,9 @@ function useViewSwipe(tabs: SessionTabs): void {
 			if (view !== undefined) tabs.show(view.pane);
 		},
 		leaves: (by) => by === -1 && at === 0,
+		tabs: () => [
+			...(tabs.area.current?.querySelectorAll<HTMLElement>("[data-coding-strip] [data-coding-chip]") ?? []),
+		],
 	});
 }
 

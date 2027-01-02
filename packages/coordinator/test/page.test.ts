@@ -338,9 +338,22 @@ describe("the app", { concurrency: 2 }, () => {
 			const at = await cafe(world);
 			await page.open(`/at/w/${at.place}`);
 			const now = `document.querySelector('[data-coordinator-tab][aria-selected="true"]')?.dataset.coordinatorTab`;
-			const settled = `!document.querySelector('[data-coordinator-screen] [style*="transform"]')`;
+			const settled = `!document.documentElement.hasAttribute("data-swipe-settling")`;
 			await b.wait(`${now} === "chat"`);
-			await b.swipe(330, 500, 30, 510);
+			// Half way, the ground of Chat lies half way to Threads, where Studio gives the tab shown one.
+			const touch = (type: string, x?: number) =>
+				b.call("Input.dispatchTouchEvent", { type, touchPoints: x === undefined ? [] : [{ x, y: 500 }] });
+			await touch("touchStart", 330);
+			for (const x of [310, 280, 250, 220, 190]) await touch("touchMove", x);
+			if (STUDIO)
+				await b.wait(`(() => {
+					const [chat, threads] = ["chat", "threads"].map((tab) => document.querySelector('[data-coordinator-tab="' + tab + '"]').getBoundingClientRect().left);
+					const at = document.querySelector("[data-studio-tabs] [aria-hidden='true'][style*='absolute']")?.getBoundingClientRect().left;
+					return at > chat + 4 && at < threads - 4;
+				})()`);
+			if (process.env.TAB_SHOTS) await b.screenshot(`${process.env.TAB_SHOTS}/coordinator-mid-swipe.png`);
+			for (const x of [140, 90, 30]) await touch("touchMove", x);
+			await touch("touchEnd");
 			await b.wait(`${now} === "threads" && ${settled}`);
 			await b.wait(shown(row(at.menu)));
 			await shot("swiped-to-threads");

@@ -14,7 +14,7 @@ Makes Pi simpler to get around and calmer to look at.
   initial at the top. Press Coding while it is open to show its list.
 - **The list of sessions on a phone** lies still between the top and bottom bars: swipe right or press its button and the
   page's pane slides off it to the right, following your thumb, as a desktop's sidebar opens beside it. Swipe left anywhere or tap the pane to close it.
-  A session's tabs go by a swipe too, left to the next, right to the one before; the list lies before the first tab, Chat. Every swipe
+  A session's tabs go by a swipe too, left to the next, right to the one before, the tab's ground gliding along with the page; the list lies before the first tab, Chat. Every swipe
   feels the same (`swipe.ts`, shared with Coordinator).
 - **Home** has the message box, then what needs you, what is running, what is due today and what you used last. It covers
   all of Pi, not only sessions. Cmd+J (Ctrl+J) goes there and back.

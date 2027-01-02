@@ -72,7 +72,82 @@ export type TabSwipe = {
 	readonly go: (by: 1 | -1) => void;
 	/** Whether a swipe toward `by` is another's: one right on the first tab, where what lies before has its own. */
 	readonly leaves?: (by: 1 | -1) => boolean;
+	/** The tabs in order, the one shown marked `data-active`: its ground glides to the next with the page. */
+	readonly tabs?: () => readonly HTMLElement[];
 };
+
+/** Where a tab is in its row, in the row's own coordinates (it scrolls). */
+type Box = { x: number; y: number; w: number; h: number };
+const boxOf = (tab: HTMLElement, row: HTMLElement): Box => {
+	const at = tab.getBoundingClientRect();
+	const of = row.getBoundingClientRect();
+	return {
+		x: at.left - of.left - row.clientLeft + row.scrollLeft,
+		y: at.top - of.top - row.clientTop + row.scrollTop,
+		w: at.width,
+		h: at.height,
+	};
+};
+
+/**
+ * The ground of the tab shown, lifted off it for a swipe: it lies under the tabs' words in their row and glides toward
+ * the tab the page goes to, as far as the page has gone.
+ */
+function liftGround(tabs: readonly HTMLElement[]) {
+	const at = tabs.findIndex((tab) => tab.hasAttribute("data-active"));
+	const shown = tabs[at];
+	const row = shown?.parentElement;
+	if (shown === undefined || row == null) return undefined;
+	const look = getComputedStyle(shown);
+	// A tab shown by a line, not a ground (Pi's own look), keeps it.
+	if (look.backgroundColor === "transparent" || look.backgroundColor === "rgba(0, 0, 0, 0)") return undefined;
+	const from = boxOf(shown, row);
+	const ground = document.createElement("span");
+	ground.setAttribute("aria-hidden", "true");
+	Object.assign(ground.style, {
+		position: "absolute",
+		left: "0",
+		top: `${from.y}px`,
+		height: `${from.h}px`,
+		width: `${from.w}px`,
+		transform: `translateX(${from.x}px)`,
+		background: look.backgroundColor,
+		borderRadius: look.borderRadius,
+		zIndex: "-1",
+		pointerEvents: "none",
+	});
+	const before = { position: row.style.position, isolation: row.style.isolation };
+	if (getComputedStyle(row).position === "static") row.style.position = "relative";
+	row.style.isolation = "isolate";
+	row.prepend(ground);
+	shown.style.setProperty("background", "transparent");
+	const boxes = new Map<number, Box | undefined>();
+	const toward = (by: 1 | -1) => {
+		if (!boxes.has(by)) {
+			const next = tabs[at + by];
+			boxes.set(by, next === undefined ? undefined : boxOf(next, row));
+			next?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+		}
+		return boxes.get(by);
+	};
+	/** Puts it `share` of the way toward the tab `by` away, in `ms` (none: at once). */
+	const put = (by: 1 | -1, share: number, ms = 0) => {
+		const to = toward(by) ?? from;
+		const x = from.x + (to.x - from.x) * share;
+		const w = from.w + (to.w - from.w) * share;
+		ground.style.transition = ms === 0 ? "none" : `transform ${ms}ms ${SETTLE}, width ${ms}ms ${SETTLE}`;
+		ground.style.transform = `translateX(${x}px)`;
+		ground.style.width = `${w}px`;
+	};
+	/** Gives the tabs their own grounds back. */
+	const drop = () => {
+		ground.remove();
+		shown.style.removeProperty("background");
+		row.style.position = before.position;
+		row.style.isolation = before.isolation;
+	};
+	return { put, drop };
+}
 
 /** Lets the page `swipe` shows be swiped to the tab beside. */
 export function useTabSwipe(swipe: TabSwipe): void {
@@ -101,9 +176,22 @@ export function useTabSwipe(swipe: TabSwipe): void {
 			target = undefined;
 		};
 		const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+		/** The shown tab's ground, lifted while a swipe is under way. */
+		let ground: ReturnType<typeof liftGround>;
+		const dropGround = () => {
+			ground?.drop();
+			ground = undefined;
+		};
+		/** The share of the way to the tab `by` away the page has gone. */
+		const share = (by: 1 | -1) =>
+			now.current.leaves?.(by) === true || !now.current.has(by)
+				? 0
+				: Math.min(1, Math.abs(touch.at) / Math.max(1, root?.clientWidth ?? innerWidth));
 		const paint = () => {
 			frame = 0;
 			if (root === null) return;
+			const by: 1 | -1 = touch.at < 0 ? 1 : -1;
+			ground?.put(by, share(by));
 			root.style.transition = "none";
 			root.style.transform = `translateX(${touch.at}px)`;
 		};
@@ -124,6 +212,7 @@ export function useTabSwipe(swipe: TabSwipe): void {
 		let settling = false;
 		const settled = (page: HTMLElement | null) => {
 			clear(page);
+			dropGround();
 			settling = false;
 			document.documentElement.removeAttribute(SETTLING);
 		};
@@ -168,6 +257,8 @@ export function useTabSwipe(swipe: TabSwipe): void {
 					return;
 				}
 				touch.taken = true;
+				dropGround();
+				ground = liftGround(now.current.tabs?.() ?? []);
 				touch.x = found.clientX;
 				if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
 			}
@@ -204,6 +295,7 @@ export function useTabSwipe(swipe: TabSwipe): void {
 			const ms = settleTime(left, width, goes ? toward : -toward);
 			settling = true;
 			document.documentElement.setAttribute(SETTLING, "");
+			ground?.put(by, goes ? 1 : 0, ms);
 			if (!goes) return slide(page, 0, ms, () => settled(page));
 			if (still()) {
 				settled(page);
@@ -215,6 +307,8 @@ export function useTabSwipe(swipe: TabSwipe): void {
 				requestAnimationFrame(() => {
 					const next = now.current.page();
 					if (next !== page) clear(page);
+					// The tab shown is the next one now, with its own ground.
+					dropGround();
 					if (next === null) return settled(null);
 					next.style.transition = "none";
 					next.style.transform = `translateX(${by * width * 0.3}px)`;

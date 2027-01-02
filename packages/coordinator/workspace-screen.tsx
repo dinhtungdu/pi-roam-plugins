@@ -100,6 +100,11 @@ function Ready({
 	useTabSwipe({
 		on: narrow && tab !== undefined,
 		page: () => pages.current,
+		tabs: () => [
+			...(pages.current?.parentElement?.querySelectorAll<HTMLElement>(
+				"[data-coordinator-tab], [data-coordinator-view]",
+			) ?? []),
+		],
 		has: (by) => order[beside(by)] !== undefined || beside(by) === -1,
 		go: (by) => {
 			if (beside(by) === -1) return toList();
