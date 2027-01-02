@@ -1,8 +1,7 @@
 # Assistants
 
-Personal assistants you can call from any page, or from the apps they are kept to. Alfred, a butler, is on every page; other plugins bring their own.
+Personal assistants you can call from any page, or from the apps they are kept to. Alfred, a butler, is on every page, in the bar; other plugins bring their own, asked from their apps' own screens.
 
-- **One slot for all of them.** The bar holds one face: the assistant of the app you're in (James, Coffee's barista, in Coffee), else Alfred. The others' faces stand small in the popup's title bar: press one to swap to him, or press Cmd+I again. A dot on the slot says another one has news.
 - **Call him** by pressing his face, or Cmd+I (Ctrl+I). His face is beside your name, or at the end of the bottom bar on a phone. It is
   grey at rest, and in colour while he works, has an answer you haven't seen, or failed. He opens as a popup over the page. Press
   outside, on him, Back or Escape to close; on a phone also swipe down on its title bar. It is one conversation that never ends, made at the first press.
@@ -31,15 +30,15 @@ Personal assistants you can call from any page, or from the apps they are kept t
 ## For other plugins
 
 `Cast` (`contract.server.ts`, server): a registry of assistants. Contribute one entry: id, name, who, `brief` (his job), lines and
-look (`character.ts`; its `kit` is what he holds at full size: a butler's tea and tray, or a barista's cup and kettle), `apps` (the app ids his face and Cmd+I are in; left out: every page) and `may` (the person's say at first, where
-it isn't Alfred's). He gets his own session, memory, face and Model and permissions, as Alfred. On a page of his app he stands first:
-Cmd+I and `AskAssistant` reach him there.
+look (`character.ts`; its `kit` is what he holds at full size: a butler's tea and tray, or a barista's cup and kettle), `apps` and `may`
+(the person's say at first, where it isn't Alfred's). He gets his own session, memory and Model and permissions, as Alfred. Without
+`apps` he is on every page, in the bar; with it he isn't in the bar, and those apps ask him from their own screens with `AskAssistant`.
 
 `HandOff` (`contract.server.ts`, server): `give({ assistant, text, files })`, as the person, sends `text` and files on This device (as
 chips) to that assistant's conversation without opening anything. He answers with the tools his place gives him, so a plugin that
 wants results back asks for them in `text` through its own agent tools (Coffee: "save it with save_bean"). Copy the file whole.
 
-`AskAssistant` (`ask.ts`): a component that draws your button and gives it `ask(quote)`, his name and his face: the first who stands on the page. `ask` opens his popup with
+`AskAssistant` (`ask.ts`): a component that draws your button and gives it `ask(quote, at?)`, his name and his face, which shows how he is (working, an answer waiting, failed). `assistant` names whom to ask ("barista"); left out, Alfred. His popup comes out of `at`, what was pressed, else his face in the bar. `ask` opens his popup with
 the quote in his message box, not sent. It draws nothing where there is nobody to ask. Copy the declaration.
 
 `@Alfred` (`mention.ts`): a mention type in every message box. Its subject is `{ session }`, his own, so a plugin that takes mentions knows

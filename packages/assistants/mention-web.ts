@@ -7,7 +7,7 @@ import { type ComponentProps, useEffect } from "react";
 import { AssistantMention, type AssistantSubject } from "./mention.ts";
 import type { MentionAssistant } from "./mention-him.ts";
 import { messages } from "./messages.ts";
-import { useCast, useHere, useMine } from "./mine.ts";
+import { useCast, useMine } from "./mine.ts";
 
 export function assistantMention(self: FacetSelf): void {
 	mentionType(self, AssistantMention, {
@@ -37,7 +37,7 @@ function Source({ query, base, where, report }: SourceProps<AssistantSubject>) {
 
 /** `MentionAssistant`: the first of them. */
 export function HimToMention({ children }: ComponentProps<typeof MentionAssistant>) {
-	const [him] = useHere();
+	const him = useCast().find(({ apps }) => apps === undefined);
 	const session = useMine()?.data.houses.find(({ character }) => character === him?.id)?.session ?? "";
 	if (him === undefined || session === "") return null;
 	// Cast: as above.

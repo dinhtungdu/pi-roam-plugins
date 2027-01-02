@@ -21,16 +21,15 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import { TitleBarItem } from "@earendil-works/pi-roam/v1/web/chrome";
 import { SessionFrame } from "@earendil-works/pi-roam/v1/web/coding";
-import { Activity, type CSSProperties, type RefObject, useEffect, useRef, useState } from "react";
-import { ALFRED } from "./alfred.ts";
+import { Activity, type CSSProperties, type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { Bubble } from "./bubble.tsx";
 import type { Character } from "./character.ts";
 import { Face, type Mood } from "./face.tsx";
 import { Figure } from "./figure.tsx";
-import { callers, useMemoryPage } from "./its-acts.tsx";
+import { anchors, callers, useMemoryPage } from "./its-acts.tsx";
 import { lookingNow, selectedNow } from "./looking.ts";
 import { messages } from "./messages.ts";
-import { useCast, useHere, useHouse, useMine, useMood, useWords } from "./mine.ts";
+import { useCast, useHouse, useMine, useMood, useWords } from "./mine.ts";
 import type { OwnFaceProps } from "./own-face.ts";
 import { showPermissions } from "./permissions.tsx";
 import { EDGE, usePlace, useSide, useThere } from "./place.ts";
@@ -49,84 +48,52 @@ export const Ask: Command = {
 };
 
 /**
- * One slot in the bar for all of them: the one nearest the app shown (Coffee's barista in Coffee, else Alfred), or the one open.
- * The others are a press away in the popup's title bar (`Others`), and Cmd+I again goes on to the next.
+ * Each of them, with his popup: those on every page (Alfred) stand in the bar, and Cmd+I calls the first of them. One kept to some
+ * apps (`apps`) isn't in the bar: those apps ask him from their own screens (`AskAssistant`), and his popup comes out of the face
+ * pressed there.
  */
 export function Assistants() {
 	const narrow = useNarrowViewport();
 	const sheet = useSheet();
-	const mine = useMine();
 	const [beside, setBeside] = useState<string>();
 	const cast = useCast();
-	const [nearest] = useHere();
 	const open = narrow ? cast.find(({ id }) => sheet.isOpen(id))?.id : beside;
-	// The one swapped to stands in the slot while his popup is open.
-	const [picked, setPicked] = useState<string>();
-	const front = cast.find(({ id }) => id === picked) ?? nearest;
-	const stand = useRef<HTMLSpanElement>(null);
-	const [moods, setMoods] = useState<Readonly<Record<string, Mood>>>({});
-	const shut = () => {
+	const close = () => {
 		setBeside(undefined);
 		if (narrow && open !== undefined) sheet.close();
 	};
-	const close = () => {
-		shut();
-		setPicked(undefined);
-	};
-	const others = cast.filter(({ id }) => id !== front?.id);
-	useCommand(
-		Ask,
-		mine === undefined || front === undefined
-			? undefined
-			: () => {
-					if (open === undefined) return callers.get(front.id)?.();
-					const at = cast.findIndex(({ id }) => id === open);
-					const next = cast[(at + 1) % cast.length];
-					if (next !== undefined && next.id !== open) callers.get(next.id)?.();
-				},
-	);
+	const first = cast.find(inBar)?.id;
 	return cast.map((him) => (
 		<Assistant
 			close={close}
 			him={him}
-			inSlot={him.id === front?.id}
+			isFirst={him.id === first}
 			key={him.id}
-			moods={moods}
 			narrow={narrow}
-			onMood={(mood) => setMoods((all) => (all[him.id] === mood ? all : { ...all, [him.id]: mood }))}
 			onOpen={() => {
-				shut();
-				setPicked(him.id);
+				close();
 				if (narrow) sheet.open(him.id);
 				else setBeside(him.id);
 			}}
 			open={open === him.id}
-			others={others}
-			stand={stand}
 		/>
 	));
 }
 
+/** He stands in the bar: he is on every page. */
+const inBar = ({ apps }: Character) => apps === undefined;
+
 function Assistant({
 	him,
-	inSlot,
+	isFirst,
 	narrow,
 	open,
 	onOpen,
 	close,
-	stand,
-	others,
-	moods,
-	onMood,
 }: {
 	readonly him: Character;
-	/** He stands in the bar's one slot; the others' popups come out of it too. */
-	readonly inSlot: boolean;
-	readonly stand: RefObject<HTMLSpanElement | null>;
-	/** Those to swap to from his popup, and how each is. */
-	readonly others: readonly Character[];
-	readonly moods: Readonly<Record<string, Mood>>;
-	readonly onMood: (mood: Mood) => void;
+	/** A key calls him. */
+	readonly isFirst: boolean;
 	readonly narrow: boolean;
 	readonly open: boolean;
 	readonly onOpen: () => void;
@@ -142,10 +109,20 @@ function Assistant({
 	const call = useAction(mine);
 	// On his own page he is there already.
 	const atHis = session !== "" && shown === session;
+	const bar = useRef<HTMLSpanElement>(null);
+	// Out of the bar, his popup comes out of the face pressed in an app's screen.
+	const stand = useMemo<RefObject<HTMLElement | null>>(
+		() =>
+			inBar(him)
+				? bar
+				: {
+						get current() {
+							return anchors.get(him.id) ?? null;
+						},
+					},
+		[him],
+	);
 	const side = useSide(stand);
-	useEffect(() => onMood(mood), [mood, onMood]);
-	/** Another has news: the slot shows it too. */
-	const news = others.some(({ id }) => moods[id] === "wants" || moods[id] === "failed");
 	const shows = open && !atHis;
 	const { there, gone } = useThere(shows);
 	// Expanded, he fills the window and is still the popup over the page.
@@ -174,6 +151,7 @@ function Assistant({
 		onOpen();
 		if (mine !== undefined) void call.run((ctx) => mine.plain.call({ character: him.id }, ctx));
 	};
+	useCommand(Ask, isFirst && mine !== undefined && !atHis ? toggle : undefined);
 	// Called from elsewhere (his row on Home), he comes; open already, he stays.
 	const calls = useRef(toggle);
 	calls.current = () => {
@@ -191,15 +169,9 @@ function Assistant({
 		<>
 			{house === undefined ? null : <Looks atHis={atHis} him={him} open={open} selected={selected} />}
 			{/* A phone's bar keeps him: its places stay where they are. */}
-			{!inSlot || (atHis && side === "under") ? null : (
-				// Alfred's id, as the bar has long known the slot by it.
-				<TitleBarItem id={`${assistantsPlugin.id(ALFRED.id)}.every-page`}>
-					<span
-						className={styles.stand}
-						data-side={side}
-						data-takes={there && !shows ? "" : undefined}
-						ref={stand}
-					>
+			{!inBar(him) || (atHis && side === "under") ? null : (
+				<TitleBarItem id={`${assistantsPlugin.id(him.id)}.every-page`}>
+					<span className={styles.stand} data-side={side} data-takes={there && !shows ? "" : undefined} ref={bar}>
 						<IconButton
 							aria-current={atHis ? "page" : undefined}
 							aria-expanded={open}
@@ -217,8 +189,6 @@ function Assistant({
 							<Face inBar look={him.look} mood={mood} size={narrow ? 64 / 3 : 16} />
 							{mood === "wants" || mood === "failed" ? (
 								<span aria-hidden="true" className={styles.dot} data-mood={mood} />
-							) : news ? (
-								<span aria-hidden="true" className={styles.dot} data-mood="wants" />
 							) : null}
 						</IconButton>
 						{open || atHis ? null : (
@@ -264,8 +234,6 @@ function Assistant({
 									goes={!shows}
 									him={him}
 									mood={mood}
-									moods={moods}
-									others={others}
 									place={place?.popup}
 									session={session}
 									setBig={setBig}
@@ -369,8 +337,6 @@ function Looks({
 
 function Panel({
 	him,
-	others,
-	moods,
 	place,
 	session,
 	mood,
@@ -381,8 +347,6 @@ function Panel({
 	setBig,
 }: {
 	readonly him: Character;
-	readonly others: readonly Character[];
-	readonly moods: Readonly<Record<string, Mood>>;
 	readonly big: boolean;
 	readonly setBig: (big: boolean) => void;
 	readonly place: CSSProperties | undefined;
@@ -418,18 +382,6 @@ function Panel({
 					<h2 className={styles.name}>{him.name}</h2>
 					{cares > 0 ? <p className={styles.cares}>{t("caring", cares)}</p> : null}
 				</div>
-				{others.map((other) => (
-					<IconButton
-						aria-label={t("open", other.name)}
-						data-assistant-swap={other.id}
-						hierarchy="tertiary"
-						key={other.id}
-						onClick={() => callers.get(other.id)?.()}
-						title={t("open", other.name)}
-					>
-						<Face look={other.look} mood={moods[other.id] ?? "asleep"} size={16} />
-					</IconButton>
-				))}
 				{session === "" ? null : <Memory close={close} him={him} session={session} />}
 				{session === "" ? null : (
 					<IconButton

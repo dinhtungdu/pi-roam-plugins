@@ -6,12 +6,15 @@ import type { ReactNode } from "react";
 export type AskProps = {
 	/** Where what is asked about stands: in his own conversation there is nothing to ask him about it. */
 	readonly session: SessionId | undefined;
+	/** Whom to ask, by his id in the cast ("barista"); left out: the one in the bar, Alfred. */
+	readonly assistant?: string;
 	/**
 	 * Draws the button. `ask` is called in the press itself: his popup opens with `quote`, Markdown that ends in a blank line, in
-	 * his message box after all that is there. Nothing is sent.
+	 * his message box after all that is there. Nothing is sent. `at`: what was pressed, which his popup comes out of; left out,
+	 * his face in the bar. `face` shows how he is (working, an answer waiting, failed), grey while nothing is on.
 	 */
 	readonly children: (
-		ask: (quote: string) => void,
+		ask: (quote: string, at?: HTMLElement) => void,
 		him: { readonly name: string; readonly face: ReactNode },
 	) => ReactNode;
 };

@@ -31,7 +31,10 @@ export const Character = obj({
 	brief: opt(str()),
 	lines: obj({ asks: str(), failed: str(), looks: str(), runs: str() }),
 	look: Look,
-	/** The apps his face and Cmd+I are in, by their ids ("tung.coffee.app"); left out: every page. */
+	/**
+	 * Left out: he is on every page, in the bar, and Cmd+I calls him (Alfred). Given: he isn't in the bar; these apps (by their ids,
+	 * "tung.coffee.app") ask him from their own screens with `AskAssistant`.
+	 */
 	apps: opt(arr(str())),
 	/** The person's say at first, where it isn't as for Alfred (`AT_FIRST`). */
 	may: opt(
@@ -41,7 +44,3 @@ export const Character = obj({
 export type Character = Static<typeof Character>;
 
 export const memoryOf = ({ name }: Character): string => `What ${name} remembers`;
-
-/** Whether `him` stands on a page that shows the app `app` (`undefined`: no app). */
-export const appearsIn = ({ apps }: Character, app: string | undefined): boolean =>
-	apps === undefined || (app !== undefined && apps.includes(app));

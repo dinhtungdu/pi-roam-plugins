@@ -41,6 +41,8 @@ const ACTS = [Memory.id, Permissions.id, "pi.coding.settings"];
 
 /** By character: opens his popup where his face stands (`assistants.tsx`), so a press on his row (Home's) calls him. */
 export const callers = new Map<string, () => void>();
+/** By character, out of the bar: the face last pressed to call him in an app's screen, which his popup comes out of. */
+export const anchors = new Map<string, HTMLElement>();
 
 export const ItsActs: ActsSource = ({ onSessions }) => {
 	const houses = useMine()?.data.houses;

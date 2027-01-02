@@ -2,10 +2,10 @@
 import { PI_WORKSPACE, sessionOf, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
 import { AgentConversation, ROOT_MAIN, type SessionSummary } from "@earendil-works/pi-roam/v1/sessions";
-import { useHeld, useMessages, usePageView, useSelection } from "@earendil-works/pi-roam/v1/web";
+import { useHeld, useMessages, useSelection } from "@earendil-works/pi-roam/v1/web";
 import { markOf } from "@earendil-works/pi-roam/v1/web/sessions";
 import { Awake } from "./awake.ts";
-import { appearsIn, type Character } from "./character.ts";
+import type { Character } from "./character.ts";
 import { MyAssistants } from "./contract.ts";
 import { doingOf } from "./doing.ts";
 import type { Mood } from "./face.tsx";
@@ -22,19 +22,6 @@ export function useMine() {
 
 /** Every assistant there is; the first one Cmd+I calls. */
 export const useCast = (): readonly Character[] => useMine()?.data.cast ?? [];
-
-/** The id of the app the page shows; `undefined`: none. */
-export function useApp(): string | undefined {
-	const page = usePageView();
-	return page.kind === "app" ? page.app.id : undefined;
-}
-
-/** Those who stand on this page: one kept to its app before those of every page, whom the key and a question reach first. */
-export function useHere(): readonly Character[] {
-	const app = useApp();
-	const here = useCast().filter((him) => appearsIn(him, app));
-	return [...here.filter(({ apps }) => apps !== undefined), ...here.filter(({ apps }) => apps === undefined)];
-}
 
 /** Where `him` lives; `undefined` until he was first called. */
 export const useHouse = ({ id }: Character) => useMine()?.data.houses.find(({ character }) => character === id);

@@ -3,8 +3,8 @@ import { Composer } from "@earendil-works/elanor-react";
 import { createContext, useContext, useEffect } from "react";
 import type { AskProps } from "./ask.ts";
 import { Face } from "./face.tsx";
-import { callers } from "./its-acts.tsx";
-import { useHere, useMine } from "./mine.ts";
+import { anchors, callers } from "./its-acts.tsx";
+import { useCast, useMine, useMood } from "./mine.ts";
 import { useShown } from "./shown.ts";
 
 /** Whose popup a message box is in; `""`: none's. */
@@ -15,22 +15,25 @@ let left: { readonly to: string; readonly quote: string; readonly files: File[];
 const LEFT_FOR = 15_000;
 const asked = new Set<() => void>();
 
-/** `AskAssistant`: the first of them is the one asked, as by the key. */
-export function AskHim({ session, children }: AskProps) {
-	const [him] = useHere();
+/** `AskAssistant`: the one named, else the first in the bar, as by the key. */
+export function AskHim({ session, assistant, children }: AskProps) {
+	const cast = useCast();
+	const him = cast.find(({ id, apps }) => (assistant === undefined ? apps === undefined : id === assistant));
 	const mine = useMine();
 	const his = mine?.data.houses.find(({ character }) => character === him?.id)?.session;
+	const mood = useMood(his ?? "");
 	const shown = useShown();
 	if (him === undefined || mine === undefined || (his !== undefined && (his === session || his === shown)))
 		return null;
-	const ask = (quote: string) => askHim(quote, [], him.id);
-	return children(ask, { name: him.name, face: <Face look={him.look} mood="asleep" size={20} /> });
+	const ask = (quote: string, at?: HTMLElement) => askHim(quote, [], him.id, at);
+	return children(ask, { name: him.name, face: <Face inBar look={him.look} mood={mood} size={20} /> });
 }
 
 /** Opens the first assistant's popup with `quote` and `files` in his message box; false while his popup can't open yet. */
-export function askHim(quote: string, files: File[] = [], to = "alfred"): boolean {
+export function askHim(quote: string, files: File[] = [], to = "alfred", at?: HTMLElement): boolean {
 	const call = callers.get(to);
 	if (call === undefined) return false;
+	if (at !== undefined) anchors.set(to, at);
 	left = { to, quote, files, until: Date.now() + LEFT_FOR };
 	call();
 	for (const look of asked) look();
