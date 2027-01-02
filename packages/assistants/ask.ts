@@ -9,12 +9,14 @@ export type AskProps = {
 	/** Whom to ask, by his id in the cast ("barista"); left out: the one in the bar, Alfred. */
 	readonly assistant?: string;
 	/**
-	 * Draws the button. `ask` is called in the press itself: his popup opens with `quote`, Markdown that ends in a blank line, in
-	 * his message box after all that is there. Nothing is sent. `at`: what was pressed, which his popup comes out of; left out,
-	 * his face in the bar. `face` shows how he is (working, an answer waiting, failed), grey while nothing is on.
+	 * Draws the button. `ask` is called in the press itself: his popup opens with `what` in his message box after all that is
+	 * there, the caret after it. Nothing is sent. `what` is a quote, Markdown that ends in a blank line; or a screen, a chip named
+	 * `title` carrying `line` (what is on it, in words) and the page's address, put in once however often it is asked. `at`: what
+	 * was pressed, which his popup comes out of; left out, his face in the bar. `face` shows how he is (working, an answer
+	 * waiting, failed), grey while nothing is on.
 	 */
 	readonly children: (
-		ask: (quote: string, at?: HTMLElement) => void,
+		ask: (what: string | { readonly title: string; readonly line: string }, at?: HTMLElement) => void,
 		him: { readonly name: string; readonly face: ReactNode },
 	) => ReactNode;
 };

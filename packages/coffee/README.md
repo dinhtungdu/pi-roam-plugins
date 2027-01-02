@@ -92,7 +92,7 @@ reach people. He has his session, memory and Model and permissions as Alfred has
 
 - **Ask James** stands at the end of each screen's top row: beside the Bar, Shelf and Recipes tabs, and beside the back link
   on a bag, cup, recipe and Brew. His face in it is grey at rest and in colour while he works, has an
-  answer or failed. A press opens his chat out of it, with the screen in his message box: what it says of itself (`Says` in
+  answer or failed. A press opens his chat out of it, with the screen as a chip in his message box (its name: Bar, a bag's, a recipe's) that carries what it says of itself (`Says` in
   `barista.tsx`: the Bar's bag and next numbers, Brew's numbers as they are now, a bag's or cup's details), with the ids to find
   the records by. He isn't in Pi's bars: those are Alfred's.
 - A bag's photo, link or words is handed to him (`HandOff`, `server.ts`): the bean shows as being read until he saves it with

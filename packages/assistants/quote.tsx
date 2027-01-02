@@ -1,9 +1,12 @@
 // Asked about words on the page (`ask.ts`): he comes, and they stand as a quote in his message box.
 import { Composer } from "@earendil-works/elanor-react";
+import { uuidv7 } from "@earendil-works/pi-roam/v1";
+import { mentionPart } from "@earendil-works/pi-roam/v1/mentions";
 import { createContext, useContext, useEffect } from "react";
 import type { AskProps } from "./ask.ts";
 import { Face } from "./face.tsx";
 import { anchors, callers } from "./its-acts.tsx";
+import { ScreenMention, type ScreenSubject } from "./mention.ts";
 import { useCast, useMine, useMood } from "./mine.ts";
 import { useShown } from "./shown.ts";
 
@@ -11,7 +14,15 @@ import { useShown } from "./shown.ts";
 export const InPopup = createContext("");
 
 /** What is to go into his message box. A popup that never comes leaves nothing behind. */
-let left: { readonly to: string; readonly quote: string; readonly files: File[]; readonly until: number } | undefined;
+let left:
+	| {
+			readonly to: string;
+			readonly quote: string;
+			readonly screen: ScreenSubject | undefined;
+			readonly files: File[];
+			readonly until: number;
+	  }
+	| undefined;
 const LEFT_FOR = 15_000;
 const asked = new Set<() => void>();
 
@@ -25,20 +36,44 @@ export function AskHim({ session, assistant, children }: AskProps) {
 	const shown = useShown();
 	if (him === undefined || mine === undefined || (his !== undefined && (his === session || his === shown)))
 		return null;
-	const ask = (quote: string, at?: HTMLElement) => askHim(quote, [], him.id, at);
+	const ask = (what: string | { readonly title: string; readonly line: string }, at?: HTMLElement) =>
+		typeof what === "string" ? askHim(what, [], him.id, at) : askHim("", [], him.id, at, screenOf(what));
 	return children(ask, { name: him.name, face: <Face inBar look={him.look} mood={mood} size={20} /> });
 }
 
 /** Opens the first assistant's popup with `quote` and `files` in his message box; false while his popup can't open yet. */
-export function askHim(quote: string, files: File[] = [], to = "alfred", at?: HTMLElement): boolean {
+export function askHim(
+	quote: string,
+	files: File[] = [],
+	to = "alfred",
+	at?: HTMLElement,
+	screen?: ScreenSubject,
+): boolean {
 	const call = callers.get(to);
 	if (call === undefined) return false;
 	if (at !== undefined) anchors.set(to, at);
-	left = { to, quote, files, until: Date.now() + LEFT_FOR };
+	left = { to, quote, screen, files, until: Date.now() + LEFT_FOR };
 	call();
 	for (const look of asked) look();
 	return true;
 }
+
+/** A screen as it is asked about: its words, bounded, and the page's address. */
+const screenOf = ({ title, line }: { readonly title: string; readonly line: string }): ScreenSubject => ({
+	title: title.slice(0, 120),
+	line: line.slice(0, 2_000),
+	address: (location.pathname + location.search).slice(0, 2_000),
+});
+
+const chipOf = (screen: ScreenSubject) => ({ ...mentionPart(ScreenMention, screen, screen.title), id: uuidv7() });
+
+/** Whether the message box has a chip of this screen already: asked again, it isn't put in twice. */
+const hasScreen = (value: readonly unknown[], { title, address }: ScreenSubject) =>
+	value.some((part) => {
+		if (typeof part !== "object" || part === null) return false;
+		const { type, subject } = part as { type?: unknown; subject?: Partial<ScreenSubject> };
+		return type === ScreenMention.name && subject?.title === title && subject.address === address;
+	});
 
 /** In every message box, drawing nothing: in his popup's it puts the quote in. */
 export function QuoteHand(): null {
@@ -50,7 +85,13 @@ export function QuoteHand(): null {
 		const look = () => {
 			clearTimeout(timer);
 			if (left === undefined || left.to !== whose || left.until < Date.now()) return;
-			if (left.quote === "" || actions.insert([left.quote], { startLine: true })) {
+			const { screen } = left;
+			const chip = screen === undefined || hasScreen(actions.getValue(), screen) ? undefined : chipOf(screen);
+			if (
+				chip !== undefined
+					? actions.insert([chip], { space: true })
+					: left.quote === "" || actions.insert([left.quote], { startLine: true })
+			) {
 				actions.attach(left.files);
 				left = undefined;
 				actions.focus({ at: "caret" });

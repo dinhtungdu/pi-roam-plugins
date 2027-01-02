@@ -25,8 +25,11 @@ export function Says({ line }: { readonly line: string }): null {
 	return null;
 }
 
-/** **Ask James**, his face with how he is beside the words: a press asks him about `line`, his popup coming out of it. */
-export function AskJames({ line }: { readonly line: string }) {
+/**
+ * **Ask James**, his face with how he is beside the words: a press puts the screen, `title` with `line`, in his message box as
+ * a chip, his popup coming out of it.
+ */
+export function AskJames({ title, line }: { readonly title: string; readonly line: string }) {
 	return (
 		<AskAssistant assistant={BARISTA_ID} session={undefined}>
 			{(ask, him) => (
@@ -36,7 +39,7 @@ export function AskJames({ line }: { readonly line: string }) {
 					density="compact"
 					hierarchy="tertiary"
 					iconStart={him.face}
-					onClick={(event) => ask(`From the Coffee app, I'm looking at: ${line}\n\n`, event.currentTarget)}
+					onClick={(event) => ask({ title, line: `In the Coffee app: ${line}` }, event.currentTarget)}
 					// The press would take the selection he is asked about.
 					onPointerDown={(event) => event.preventDefault()}
 				>

@@ -78,7 +78,7 @@ export function CoffeeAppView({ route }: AppProps<Piece>) {
 	const home = (tab: Tab = "bar") => setView({ kind: "home", tab });
 	const flowing = view.kind === "brew" || view.kind === "taste";
 	const line = said?.view === view ? said.line : held === undefined ? "Coffee" : lineOf(view, held);
-	const ask = <AskJames line={line} />;
+	const ask = <AskJames line={line} title={held === undefined ? "Coffee" : titleOf(view, held)} />;
 
 	return (
 		<ScreenLine.Provider value={screen}>
@@ -153,6 +153,31 @@ function viewOf(piece: Piece, draft: Draft | undefined): View {
 
 function pieceOf(view: View): Piece {
 	return view.kind === "brew" || view.kind === "taste" ? { kind: view.kind } : view;
+}
+
+/** A screen's name on the chip James is asked with. */
+function titleOf(view: View, held: Held): string {
+	const bean = (id: string) => beanName(held.data.beans.find((each) => each.id === id));
+	switch (view.kind) {
+		case "home":
+			return { bar: "Bar", shelf: "Shelf", recipes: "Recipes" }[view.tab];
+		case "bean":
+			return bean(view.id);
+		case "cup": {
+			const brew = held.data.brews.find((each) => each.id === view.id);
+			return brew === undefined ? "A cup" : `Cup of ${bean(brew.bean)}`;
+		}
+		case "brew":
+			return `Brew: ${bean(view.draft.bean)}`;
+		case "taste":
+			return `Tasting ${bean(view.draft.bean)}`;
+		case "recipe": {
+			const recipe = held.data.recipes.find((each) => each.id === view.id);
+			return recipe === undefined
+				? `New ${METHOD[view.method].toLowerCase()} recipe`
+				: recipe.name || "Untitled recipe";
+		}
+	}
 }
 
 /** What a screen is, in a line, where it says nothing more of itself: with the ids James finds the records by. */

@@ -4,6 +4,7 @@ import { assistantsPlugin } from "./plugin.ts";
 export const messages = assistantsPlugin.messages({
 	en: {
 		mentioned: "Assistants",
+		screen: "Screen",
 		ask: "Ask your assistant",
 		open: (name: string) => `Ask ${name}`,
 		close: "Close",

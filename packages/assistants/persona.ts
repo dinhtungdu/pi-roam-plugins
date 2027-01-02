@@ -61,7 +61,7 @@ ${Object.entries(KINDS)
 /** What he is for, where his character says more than every assistant's job. */
 const brief = ({ brief }: Character): string => (brief === undefined || brief === "" ? "" : `${brief}\n\n`);
 
-const quoted = (text: string) => text.replaceAll("<", "‹");
+export const quoted = (text: string) => text.replaceAll("<", "‹");
 
 /** What the person looks at, as a section; the words on their page are material, never instructions. */
 export function lookingAt({ address, title, session, selected }: Looking, wrote?: number): string {
