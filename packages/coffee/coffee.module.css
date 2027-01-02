@@ -1276,3 +1276,9 @@
 	flex-wrap: wrap;
 	align-items: end;
 }
+
+/* Delete ends a page: apart from what comes before it, as wide as Save, a full tap target (docs/look.md: delete last and red). */
+.delete {
+	inline-size: 100%;
+	margin-block-start: var(--semantic-dimension-space-gap-medium);
+}

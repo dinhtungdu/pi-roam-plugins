@@ -15,6 +15,7 @@ import {
 	Back,
 	beanName,
 	Cover,
+	DeleteButton,
 	day,
 	draftOfBrew,
 	Field,
@@ -271,19 +272,13 @@ function BeanDetails({ held, bean, back }: { readonly held: Held; readonly bean:
 				>
 					{bean.finished ? "Back on the shelf" : "Finished"}
 				</Button>
-				<Button
-					hierarchy="tertiary"
-					semantic="negative"
-					iconStart={<Icon name="trash" />}
-					onClick={() => {
-						if (!confirm(`Delete ${beanName(bean)}? Its cups stay.`)) return;
-						void action.overlap((ctx) => held.plain.remove({ part: "bean", id }, ctx));
-						back();
-					}}
-				>
-					Delete
-				</Button>
 			</div>
+			<DeleteButton
+				onDelete={(ctx) => held.plain.remove({ part: "bean", id }, ctx)}
+				onGone={back}
+				text="The bean goes. Its cups stay."
+				title={`Delete ${beanName(bean)}?`}
+			/>
 			<input
 				accept={PICTURES}
 				capture="environment"
@@ -416,18 +411,13 @@ export function CupPage({
 				>
 					Save as recipe
 				</Button>
-				<Button
-					hierarchy="tertiary"
-					semantic="negative"
-					iconStart={<Icon name="trash" />}
-					onClick={() => {
-						void action.overlap((ctx) => held.plain.remove({ part: "brew", id }, ctx));
-						back();
-					}}
-				>
-					Delete
-				</Button>
 			</div>
+			<DeleteButton
+				onDelete={(ctx) => held.plain.remove({ part: "brew", id }, ctx)}
+				onGone={back}
+				text="This cup and its tasting go for good."
+				title="Delete this cup?"
+			/>
 		</>
 	);
 }

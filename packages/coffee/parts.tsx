@@ -1,8 +1,8 @@
 // What the Coffee screens share: the collection as the page holds it, photos fetched signed in, words for numbers and
 // days, and the small parts (fields, chips, icons) every screen draws with.
 import { Button, Chip as ElanorChip, Field as ElanorField, Input, TextArea } from "@earendil-works/elanor-react";
-import { PAGE_SIGN_IN_STORAGE, SIGN_IN_STORAGE } from "@earendil-works/pi-roam/v1";
-import type { useHeld } from "@earendil-works/pi-roam/v1/web";
+import { type Context, PAGE_SIGN_IN_STORAGE, SIGN_IN_STORAGE } from "@earendil-works/pi-roam/v1";
+import { ConfirmSheet, type useHeld } from "@earendil-works/pi-roam/v1/web";
 import { type ReactNode, useEffect, useState } from "react";
 import { adviceFor, type Plan, seconds } from "./advice.ts";
 import { JamesHere } from "./barista.tsx";
@@ -393,5 +393,47 @@ export function Icon({ name }: { readonly name: keyof typeof PATHS }) {
 		>
 			<path d={PATHS[name]} />
 		</svg>
+	);
+}
+
+/** Delete at a page's end: a wide quiet red button, apart from the rest, and Pi's question before it takes anything away. */
+export function DeleteButton({
+	title,
+	text,
+	onDelete,
+	onGone,
+}: {
+	readonly title: string;
+	readonly text: string;
+	readonly onDelete: (ctx: Context) => Promise<unknown>;
+	/** Once it is deleted: leave the page. */
+	readonly onGone: () => void;
+}) {
+	const [asking, setAsking] = useState(false);
+	return (
+		<>
+			<Button
+				hierarchy="tertiary"
+				semantic="negative"
+				className={styles.delete}
+				iconStart={<Icon name="trash" />}
+				onClick={() => setAsking(true)}
+			>
+				Delete
+			</Button>
+			{asking ? (
+				<ConfirmSheet
+					act="Delete"
+					onClose={() => setAsking(false)}
+					onConfirm={async (ctx) => {
+						await onDelete(ctx);
+						// Back closed the question while it ran: stay (Pi's ConfirmSheet aborts then).
+						if (!ctx.abortSignal?.aborted) onGone();
+					}}
+					text={text}
+					title={title}
+				/>
+			) : null}
+		</>
 	);
 }

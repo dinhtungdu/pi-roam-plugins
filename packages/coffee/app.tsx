@@ -20,6 +20,7 @@ import {
 	Chip,
 	Chips,
 	Cover,
+	DeleteButton,
 	type Draft,
 	draftOfBrew,
 	Field,
@@ -680,19 +681,12 @@ function RecipeForm({
 				Save recipe
 			</Button>
 			{recipe === undefined ? null : (
-				<div className={styles.actions}>
-					<Button
-						hierarchy="tertiary"
-						semantic="negative"
-						iconStart={<Icon name="trash" />}
-						onClick={() => {
-							void action.overlap((ctx) => held.plain.remove({ part: "recipe", id: recipe.id }, ctx));
-							back();
-						}}
-					>
-						Delete
-					</Button>
-				</div>
+				<DeleteButton
+					onDelete={(ctx) => held.plain.remove({ part: "recipe", id: recipe.id }, ctx)}
+					onGone={back}
+					text="The recipe goes. Your cups with it stay."
+					title={`Delete ${recipeLabel(recipe)}?`}
+				/>
 			)}
 		</>
 	);
