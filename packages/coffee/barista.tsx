@@ -26,7 +26,7 @@ export function Says({ line }: { readonly line: string }): null {
 }
 
 /**
- * **Ask James**, his face with how he is beside the words: a press puts a chip in his message box, his popup coming out of it:
+ * **Ask James**, the words with his face after them, showing how he is: a press puts a chip in his message box, his popup coming out of it:
  * the record the screen shows (`mention`), else the screen, `title` with `line`.
  */
 export function AskJames({
@@ -46,7 +46,7 @@ export function AskJames({
 					data-coffee-james=""
 					density="compact"
 					hierarchy="tertiary"
-					iconStart={him.face}
+					iconEnd={him.face}
 					onClick={(event) => ask(mention ?? { title, line: `In the Coffee app: ${line}` }, event.currentTarget)}
 					// The press would take the selection he is asked about.
 					onPointerDown={(event) => event.preventDefault()}
