@@ -7,7 +7,7 @@
 // opened stands on it, as Choose model does. On a desktop the box is Pi's own, and that line always there in Coding; in a chat
 // another app shows it is as on a phone. A small pane (`data-studio-small-chat`) has the phone's row on a desktop too: there the
 // cursor may be in the box while it is at rest, and the first letter opens it.
-import { Chip, Composer, IconButton } from "@earendil-works/elanor-react";
+import { Composer, IconButton } from "@earendil-works/elanor-react";
 import { createPortal, KeyboardIcon, useMessages, useSheet } from "@earendil-works/pi-roam/v1/web";
 import { usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
 import type { AttacherProps } from "@earendil-works/pi-roam/v1/web/transcript";
@@ -91,11 +91,9 @@ function Line({ foot }: { readonly foot: HTMLElement }) {
 function Foot({ foot, phone }: { readonly foot: HTMLElement; readonly phone: boolean }) {
 	const { t } = useMessages(messages);
 	const written = Composer.useValue((value) => value);
-	// Chips are what the message is about, words the message: a box that holds chips alone rests, the first of them shown.
+	// Chips are what the message is about, words the message: a box that holds chips alone rests, a mark on its keyboard saying so.
 	const empty = Composer.useStatus().empty || wordless(written);
 	const chips = empty ? chipsIn(written) : [];
-	const actions = Composer.useActions();
-	const chipsPlace = useChipsPlace(foot);
 	const sheet = useSheet();
 	const [open, setOpen] = useState(!empty);
 	const [wanted] = usePreference(LineShown);
@@ -247,45 +245,22 @@ function Foot({ foot, phone }: { readonly foot: HTMLElement; readonly phone: boo
 		return () => listening.abort();
 	}, [foot, chat, phone]);
 	const left = useEffectEvent(() => empty && leave());
-	const [first] = chips;
+	const marked = !open && chips.length > 0;
 	return (
 		<>
-			{chipsPlace === undefined || first === undefined || open
-				? null
-				: createPortal(
-						<span className={styles.chips}>
-							<Chip.Root data-studio-chip="" density="compact" variant="soft">
-								<Chip.Label className={styles.chipLabel}>{first.label}</Chip.Label>
-								<Chip.Remove
-									aria-label={t("removeChip", first.label)}
-									onClick={() => {
-										const at = offsetOf(actions.getValue(), first.id);
-										if (at === undefined) return;
-										actions.insert([], { at: { start: at, end: at + 1 } });
-										// Taking a chip out writes nothing: the box rests.
-										close();
-									}}
-								/>
-							</Chip.Root>
-							{chips.length > 1 ? (
-								<span className={styles.moreChips} title={t("moreChips", chips.length - 1)}>
-									{`+${chips.length - 1}`}
-								</span>
-							) : null}
-						</span>,
-						chipsPlace,
-					)}
 			{keys === undefined
 				? null
 				: createPortal(
 						<IconButton
-							aria-label={t("write")}
+							aria-label={marked ? t("writeWith", chips.length) : t("write")}
 							className={styles.keyboard}
+							data-studio-marked={marked ? "" : undefined}
 							data-studio-write=""
 							hierarchy="tertiary"
 							onClick={write}
 						>
 							<KeyboardIcon />
+							{marked ? <span aria-hidden="true" className={styles.mark} /> : null}
 						</IconButton>,
 						keys,
 					)}
@@ -295,7 +270,6 @@ function Foot({ foot, phone }: { readonly foot: HTMLElement; readonly phone: boo
 
 type Part = string | { readonly id: string; readonly label?: unknown };
 
-/** Whether what is written is chips alone, no words. */
 /** Chips and blanks, or blanks alone: what is left as a chip is taken out is a space. */
 const wordless = (value: readonly Part[]) => value.every((part) => typeof part !== "string" || part.trim() === "");
 
@@ -304,33 +278,6 @@ const chipsIn = (value: readonly Part[]) =>
 	value.flatMap((part) =>
 		typeof part === "string" ? [] : [{ id: part.id, label: typeof part.label === "string" ? part.label : "" }],
 	);
-
-/** Where chip `id` stands, a chip counting one and text its length (Elanor's offsets); `undefined`: not there. */
-function offsetOf(value: readonly Part[], id: string): number | undefined {
-	let at = 0;
-	for (const part of value) {
-		if (typeof part === "string") at += part.length;
-		else if (part.id === id) return at;
-		else at += 1;
-	}
-	return undefined;
-}
-
-/** An element of ours in the row at rest, beside the pill where a plugin's own stands (`data-studio-rests`), for the chips. */
-function useChipsPlace(foot: HTMLElement): HTMLElement | undefined {
-	const [place, setPlace] = useState<HTMLElement>();
-	useEffect(() => {
-		const composer = foot.querySelector("[data-composer]");
-		if (composer === null) return;
-		const made = document.createElement("span");
-		made.dataset.studioRests = "";
-		made.className = styles.chipsPlace ?? "";
-		composer.prepend(made);
-		setPlace(made);
-		return () => made.remove();
-	}, [foot]);
-	return place;
-}
 
 /** The cursor at the end of the box. */
 function toEnd(field: HTMLElement | null): void {

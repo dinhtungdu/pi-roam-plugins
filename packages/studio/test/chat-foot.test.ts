@@ -199,7 +199,7 @@ it("stays whole with words in it, and is a pill again once they are sent", { ski
 });
 
 it(
-	"opens with a quote and a reply held, and rests with a file chip beside the pill",
+	"opens with a quote and a reply held, and rests with a file chip, a mark on its keyboard",
 	{ skip: BROWSER_SKIP },
 	async () => {
 		const { browser, close } = await chat();
@@ -232,16 +232,12 @@ it(
 			files.items.add(new File(["one"], "log.txt", { type: "text/plain" }));
 			document.querySelector("[data-attach-drop]").dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: files }));
 		})()`);
-			// Chips alone are no words: it rests, the chip beside the pill; the keyboard opens it with the chip, its × takes it out.
-			const pill = `document.querySelector("[data-studio-chip]")`;
-			await browser.wait(`${state("rest")} && ${pill}?.textContent.includes("log.txt")`);
+			// Chips alone are no words: it rests, a mark on its keyboard; the keyboard opens it with the chip.
+			const marked = `document.querySelector("[data-studio-write][data-studio-marked]") !== null`;
+			await browser.wait(`${state("rest")} && ${marked}`);
 			await browser.click("[data-studio-write]");
-			await browser.wait(`${state("open")} && document.querySelector("${TEXT}").textContent.includes("log.txt")`);
-			await back(browser);
-			await browser.wait(`${state("rest")} && ${pill} !== null`);
-			await browser.evaluate(`${pill}.querySelector("button").click()`);
 			await browser.wait(
-				`${pill} === null && !document.querySelector("${TEXT}").textContent.includes("log.txt") && ${state("rest")}`,
+				`${state("open")} && document.querySelector("${TEXT}").textContent.includes("log.txt") && !(${marked})`,
 			);
 			assert.deepEqual(browser.errors, []);
 		} finally {
