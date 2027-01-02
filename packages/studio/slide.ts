@@ -5,8 +5,9 @@
 // - by a swipe, under the thumb: right from the chat to open, left anywhere to close. Let go past half way or flung,
 //   it goes on; else it goes back.
 // Smooth as a phone's own: a move writes one transform, once a frame, on a pane that has a layer of its own, and the
-// list stays laid out while it is closed, so nothing is built while the thumb moves. Pi's own swipe from the chat
-// still opens the drawer (its sheet, for Back) by the same rule; only where it puts the drawer is not shown. Elanor's
+// list stays laid out while it is closed, so nothing is built while the thumb moves. Pi's own swipe doesn't hear a
+// swipe taken here: it opened its drawer a few px in, and that render and the restyles after it froze the pane under
+// the thumb on a phone. The drawer opens (its sheet, for Back) once the thumb has let go, as the pane settles. Elanor's
 // swipe on the drawer is turned off.
 import { useEffect } from "react";
 import "./slide.module.css";
@@ -146,7 +147,8 @@ export function SlideOver() {
 				// As Pi's: from the chat, not from the screen's edge (the system's Back), nor what drags by itself.
 				const root = pane();
 				if (root === null || !root.contains(target) || touch.clientX < EDGE) return;
-				if (target.closest(OWN_DRAG) !== null || ownsDrags(target)) return;
+				// What drags by itself is asked at the first sideways move: reading styles here restyled the page at every touch.
+				if (target.closest(OWN_DRAG) !== null) return;
 			} else if (target.closest(OWN_DRAG) !== null) return;
 			const samples = [{ x: 0, t: event.timeStamp }];
 			swipe = {
@@ -168,10 +170,11 @@ export function SlideOver() {
 				if (Math.hypot(dx, dy) < DECIDE) return;
 				const wrongWay = swipe.opens ? dx <= 0 : dx >= 0;
 				const steep = Math.abs(dy) > Math.abs(dx) * Math.tan((ANGLE * Math.PI) / 180);
+				const drags = swipe.opens && event.target instanceof Element && ownsDrags(event.target);
 				const scrolls =
 					swipe.opens && event.target instanceof Element && scrollerTakes(event.target, pane() ?? document.body);
 				// A first move Safari won't let be cancelled still counts, as in Pi's swipe: sideways the page doesn't scroll.
-				if (wrongWay || steep || scrolls || document.getSelection()?.isCollapsed === false) {
+				if (wrongWay || steep || drags || scrolls || document.getSelection()?.isCollapsed === false) {
 					swipe = undefined;
 					return;
 				}
@@ -182,9 +185,9 @@ export function SlideOver() {
 				if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
 				mark();
 			}
-			// Pi's swipe opening the drawer hears the move too; only the page's scroll is kept from it.
+			// Neither the page's scroll nor Pi's swipe moves with it.
 			if (event.cancelable) event.preventDefault();
-			if (!swipe.opens) event.stopPropagation();
+			event.stopPropagation();
 			const along = touch.clientX - swipe.x;
 			swipe.at = swipe.opens ? Math.min(width, Math.max(0, along)) : Math.min(0, Math.max(-width, along));
 			swipe.samples.push({ x: along, t: event.timeStamp });
